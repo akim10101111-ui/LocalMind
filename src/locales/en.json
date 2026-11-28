@@ -706,7 +706,7 @@
     },
     "contentReportSheet": {
       "title": "Report Content",
-      "privacyNote": "We do not send any message content or conversation details. Please describe the specific issue you encountered.",
+      "privacyNote": "To review your report, SoRa will receive the selected assistant reply, the report category, and your note. Do not include personal data that is not needed for the review.",
       "categoryLabel": "Report Category",
       "selectCategory": "Select a category",
       "categories": {
@@ -716,15 +716,12 @@
         "violence": "Violence",
         "other": "Other"
       },
-      "descriptionLabel": "Description",
+      "descriptionLabel": "Additional details (optional)",
       "descriptionPlaceholder": "Please describe the issue with this content...",
-      "includeModelInfo": "Include model information",
-      "includeModelInfoDescription": "Include the model name and identifier to help us investigate",
-      "noActiveModelNote": "No model is currently active",
       "submit": "Submit Report",
       "validation": {
         "title": "Missing Information",
-        "message": "Please select a category and provide a description."
+        "message": "The reported message could not be found. Close the form and try again."
       },
       "success": {
         "title": "Report Submitted",
@@ -733,7 +730,8 @@
       "error": {
         "title": "Report Failed",
         "message": "Failed to submit report. Please try again."
-      }
+      },
+      "reportedContentLabel": "Assistant reply being reported"
     },
     "modelErrorReportSheet": {
       "title": "Report Model Loading Issue",
