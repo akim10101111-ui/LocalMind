@@ -16,6 +16,7 @@ import {
   serverStore,
   ttsStore,
   uiStore,
+  userMemoryStore,
 } from '../store';
 import type {GenerationLease} from '../store/generationLease';
 import type {PersistedTurnTimings} from '../utils/completionTypes';
@@ -273,10 +274,16 @@ const prepareCompletion = async ({
   const sessionToolNames = (
     (sessionCompletionSettings?.tools as ToolDefinition[] | undefined) ?? []
   ).map(tool => tool.function?.name ?? '');
-  const systemPromptFragments = collectSystemPromptFragments(sessionToolNames, {
-    now: new Date(),
-    maxToolTurns: DEFAULT_MAX_TURNS,
-  });
+  // Wait for local memory hydration before building the prompt so every
+  // chat session sees the same saved profile, including after an app restart.
+  await userMemoryStore.ready;
+  const systemPromptFragments = [
+    ...collectSystemPromptFragments(sessionToolNames, {
+      now: new Date(),
+      maxToolTurns: DEFAULT_MAX_TURNS,
+    }),
+    userMemoryStore.promptFragment,
+  ].filter(fragment => !!fragment && fragment.trim().length > 0);
 
   const messages = assembleMessages(systemMessages, systemPromptFragments, [
     ...chatMessages,
