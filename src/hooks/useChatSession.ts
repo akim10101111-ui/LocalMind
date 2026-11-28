@@ -897,19 +897,59 @@ export const useChatSession = (
       model: modelStore.activeModel,
     });
 
-    const {cleanCompletionParams, messageInfo} = await prepareCompletion({
-      imageUris: imageUris || [],
-      message,
-      systemMessages,
-      contextId,
-      assistant,
-      conversationIdRef: conversationIdRef.current,
-      isMultimodalEnabled,
-      l10n,
-      currentMessages,
-      spoken: !!opts.spoken,
-    });
+    const sendSessionId = chatSessionStore.activeSessionId;
+    let preparedCompletion: Awaited<ReturnType<typeof prepareCompletion>>;
+    try {
+      preparedCompletion = await prepareCompletion({
+        imageUris: imageUris || [],
+        message,
+        systemMessages,
+        contextId,
+        assistant,
+        conversationIdRef: conversationIdRef.current,
+        isMultimodalEnabled,
+        l10n,
+        currentMessages,
+        spoken: !!opts.spoken,
+      });
+    } catch (error) {
+      // Attachment preparation happens before runAgent starts. Roll back the
+      // optimistic user row and return the draft to the composer; otherwise a
+      // bad URI leaves a broken turn in the active chat and the next send
+      // inherits the same failing attachment.
+      const errorCode = error instanceof Error ? error.message : String(error);
+      const friendlyError =
+        errorCode === 'IMAGE_ATTACHMENT_SIZE_LIMIT'
+          ? uiStore.language === 'ru'
+            ? 'Изображение слишком большое. Выбери фото меньшего размера.'
+            : 'This image is too large. Choose a smaller image.'
+          : uiStore.language === 'ru'
+            ? 'Не удалось подготовить изображение. Выбери его ещё раз.'
+            : 'Could not prepare the image. Please attach it again.';
 
+      runUi.stop();
+      if (sendSessionId) {
+        await chatSessionStore.deleteMessageFromSession(
+          sendSessionId,
+          textMessage.id,
+        );
+        if (wasUntitled) {
+          await chatSessionStore.updateSessionTitleBySessionId(
+            sendSessionId,
+            NEW_SESSION_TITLE,
+          );
+        }
+        await chatSessionStore.addMessageToSession(
+          sendSessionId,
+          systemRow(friendlyError),
+        );
+        return {message, sessionId: sendSessionId};
+      }
+      await addSystemMessage(friendlyError);
+      return;
+    }
+
+    const {cleanCompletionParams, messageInfo} = preparedCompletion;
     currentMessageInfo.current = messageInfo;
     opts.onTurnCreated?.(messageInfo.id);
 
