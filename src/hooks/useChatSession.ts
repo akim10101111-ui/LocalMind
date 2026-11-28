@@ -981,7 +981,12 @@ export const useChatSession = (
           sendSessionId,
           systemRow(friendlyError),
         );
-        return {message, sessionId: sendSessionId};
+        // Restore only the text draft. Keeping a failed attachment in the
+        // composer would cause the user to hit the same error on every retry.
+        return {
+          message: {...message, imageUris: undefined},
+          sessionId: sendSessionId,
+        };
       }
       await addSystemMessage(friendlyError);
       return;
