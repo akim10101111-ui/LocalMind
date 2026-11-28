@@ -20,7 +20,6 @@ import {Sheet} from '../../components';
 import {useTheme} from '../../hooks';
 import {createStyles} from './styles';
 import {L10nContext} from '../../utils';
-import {uiStore} from '../../store';
 import {reflowNotice} from './reflowNotice';
 
 const ChevronRightButtonIcon = ({color}: {color: string}) => (
@@ -86,7 +85,7 @@ export const AboutScreen: React.FC = () => {
                 SoRa
               </Text>
               <Text variant="bodyMedium" style={styles.description}>
-                {uiStore.language === 'ru' ? 'Ваш персональный ИИ-помощник на базе SoRa.' : 'Your personal AI assistant powered by SoRa.'}
+                {l10n.about.description}
               </Text>
               <View style={styles.versionContainer}>
                 <TouchableOpacity
