@@ -239,7 +239,7 @@ const prepareCompletion = async ({
                 : '',
             ]
               .filter(Boolean)
-              .join('\\n'),
+              .join('\n'),
             imageUris: availableUris,
           });
         }
