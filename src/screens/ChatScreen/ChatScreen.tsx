@@ -1,4 +1,4 @@
-import React, {useRef, ReactNode} from 'react';
+import React, {useRef, ReactNode, useState} from 'react';
 import {StyleSheet, View} from 'react-native';
 
 import {observer} from 'mobx-react';
