@@ -1,4 +1,4 @@
-import React, {useRef, ReactNode, useState} from 'react';
+import React, {useRef, ReactNode} from 'react';
 import {StyleSheet, View} from 'react-native';
 
 import {observer} from 'mobx-react';
@@ -8,7 +8,6 @@ import {
   Bubble,
   ChatView,
   ErrorSnackbar,
-  ModelErrorReportSheet,
 } from '../../components';
 
 import {useChatSession} from '../../hooks';
@@ -29,7 +28,6 @@ import {
   resolveReasoningCapability,
 } from '../../utils/reasoningCapability';
 import {MessageType} from '../../utils/types';
-import {ErrorState} from '../../utils/errors';
 import {user, assistant} from '../../utils/chat';
 
 import {VideoPalScreen} from './VideoPalScreen';
@@ -64,10 +62,6 @@ export const ChatScreen: React.FC = observer(() => {
     : undefined;
   const isVideoPal = activePal && hasVideoCapability(activePal);
 
-  // State for model error report sheet
-  const [isErrorReportVisible, setIsErrorReportVisible] = useState(false);
-  const [errorToReport, setErrorToReport] = useState<ErrorState | null>(null);
-
   const {handleSendPress, handleStopPress} = useChatSession(
     currentMessageInfo,
     user,
@@ -76,20 +70,6 @@ export const ChatScreen: React.FC = observer(() => {
 
   // Handle deep linking for message prefill
   const {pendingMessage, clearPendingMessage} = usePendingMessage();
-
-  // Handlers for model error report
-  const handleReportModelError = React.useCallback(() => {
-    if (modelStore.modelLoadError) {
-      setErrorToReport(modelStore.modelLoadError);
-      setIsErrorReportVisible(true);
-      modelStore.clearModelLoadError();
-    }
-  }, []);
-
-  const handleCloseErrorReport = React.useCallback(() => {
-    setIsErrorReportVisible(false);
-    setErrorToReport(null);
-  }, []);
 
   // Resolver is the single source of truth for reasoning capability.
   // Pill is reachable whenever the model is not known to be non-reasoning
@@ -297,14 +277,8 @@ export const ChatScreen: React.FC = observer(() => {
         <ErrorSnackbar
           error={modelStore.modelLoadError}
           onDismiss={() => modelStore.clearModelLoadError()}
-          onReport={handleReportModelError}
         />
       )}
-      <ModelErrorReportSheet
-        isVisible={isErrorReportVisible}
-        onClose={handleCloseErrorReport}
-        error={errorToReport}
-      />
     </>
   );
 });
