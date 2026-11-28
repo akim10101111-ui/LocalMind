@@ -14,7 +14,7 @@ const MAX_FACT_CHARS = 240;
 const MAX_TOTAL_CHARS = 5000;
 
 const SECRET_OR_SENSITIVE_PATTERN =
-  /(password|passcode|парол[ья]|одноразов(ый|ый) код|one[- ]time code|api[- ]?key|access token|refresh token|private key|seed phrase|recovery phrase|паспорт|passport|номер карты|card number|cvv|cvc|банковск(ий|ие) реквизит|адрес проживания|домашний адрес|home address|телефон|phone number|email address|электронная почта|диагноз|медицинск(ий|ие) данн|medical record|религиозн(ый|ые) убежден|religious belief|сексуальн(ая|ые) жизнь|sexual orientation|судимост|criminal record)/i;
+  /(password|passcode|парол[ья]|одноразов(ый|ый) код|one[- ]time code|api[- ]?key|access token|refresh token|private key|seed phrase|recovery phrase|паспорт|passport|номер карты|card number|cvv|cvc|банковск(ий|ие) реквизит|адрес проживания|домашний адрес|home address|телефон|phone number|email address|электронная почта|диагноз|медицинск(ий|ие) данн|medical record|религиозн(ый|ые) убежден|religious belief|политическ(ие|их) убежден|political belief|этническ(ая|ое) принадлеж|ethnicity|sexual orientation|сексуальн(ая|ые) жизнь|судимост|criminal record|immigration status|инвалидност|disability)/i;
 const EMAIL_PATTERN = /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/i;
 const PHONE_PATTERN = /(?:\+?\d[\d ()-]{7,}\d)/;
 
@@ -25,8 +25,7 @@ const cleanFact = (value: unknown): string => {
   return value
     .replace(/[\u0000-\u001F\u007F]/g, ' ')
     .replace(/\s+/g, ' ')
-    .trim()
-    .slice(0, MAX_FACT_CHARS);
+    .trim();
 };
 
 export const isSafeUserMemoryFact = (value: string): boolean =>
@@ -37,7 +36,8 @@ export const isSafeUserMemoryFact = (value: string): boolean =>
   !PHONE_PATTERN.test(value);
 
 class UserMemoryStore {
-  // Memory is ready by default, but facts are written only after an explicit user request.\n  enabled = true;
+  // Memory is ready by default, but facts are written only after an explicit user request.
+  enabled = true;
   facts: UserMemoryFact[] = [];
   hydrated = false;
   readonly ready: Promise<void>;
