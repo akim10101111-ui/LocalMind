@@ -12,3 +12,4 @@ export * from './TTSStore';
 export * from './ASRStore';
 export * from './SearchProviderStore';
 export * from './LocalApiServerStore';
+export * from './UserMemoryStore';
