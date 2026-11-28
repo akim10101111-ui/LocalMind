@@ -72,7 +72,7 @@ export const ChatCameraSheet: React.FC<ChatCameraSheetProps> = ({
 
     if (!hasPermission && !permissionAttemptedRef.current) {
       permissionAttemptedRef.current = true;
-      void requestCameraAccess();
+      requestCameraAccess().catch(() => undefined);
     }
   }, [hasPermission, isVisible, requestCameraAccess]);
 
@@ -266,8 +266,8 @@ export const ChatCameraSheet: React.FC<ChatCameraSheetProps> = ({
                 styles.shutterRing,
                 {
                   borderColor: theme.colors.onSurface,
-                  opacity: isInitialized && !isCapturing ? 1 : 0.45,
                 },
+                !(isInitialized && !isCapturing) && styles.shutterRingInactive,
               ]}>
               <IconButton
                 icon="circle"
@@ -360,6 +360,9 @@ const styles = StyleSheet.create({
     borderWidth: 3,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  shutterRingInactive: {
+    opacity: 0.45,
   },
   captureProgress: {
     position: 'absolute',
