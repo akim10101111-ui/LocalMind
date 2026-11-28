@@ -208,7 +208,17 @@ export const ChatScreen: React.FC = observer(() => {
   // Simple on/off pill (effortless models): carries the on/off intent on the
   // reasoning carrier (effort undefined) so remote OFF is not a no-op.
   const handleThinkingToggle = async (enabled: boolean) => {
-    await persistReasoning(enabled);
+    const previousEnabled = thinkingEnabled;
+    const previousEffort = storedEffort;
+    setThinkingEnabled(enabled);
+    setStoredEffort(undefined);
+    try {
+      await persistReasoning(enabled);
+    } catch (error) {
+      setThinkingEnabled(previousEnabled);
+      setStoredEffort(previousEffort);
+      console.warn('[SoRa] Could not save reasoning preference:', error);
+    }
   };
 
   // Graded pill cycle: off -> values[0] -> ... -> values[n] -> off.
