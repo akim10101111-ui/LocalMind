@@ -18,7 +18,6 @@ import {
 } from '../../../store';
 import ReactNativeHapticFeedback from 'react-native-haptic-feedback';
 import {ModelOrigin} from '../../../utils/types';
-import {persistChatImage} from '../../../utils/chatImageUri';
 
 jest.mock('../../../utils/chatImageUri', () => ({
   persistChatImage: jest.fn(async (uri: string) => uri),
