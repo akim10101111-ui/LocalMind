@@ -95,6 +95,17 @@ describe('UserMemoryStore', () => {
     expect(store.forget('unknown item')).toBe(0);
   });
 
+  it('does not delete multiple facts for an ambiguous forget phrase', async () => {
+    const store = await createStore();
+    store.remember('Prefers Russian-language replies');
+    store.remember('Prefers Russian-language examples');
+
+    expect(() => store.forget('Russian-language')).toThrow(/Several saved facts match/);
+    expect(store.facts).toHaveLength(2);
+    expect(store.forget('Prefers Russian-language replies')).toBe(1);
+    expect(store.facts).toHaveLength(1);
+  });
+
   it('clears saved facts without changing chat history or the memory preference', async () => {
     const store = await createStore();
     store.remember('Prefers concise answers');
