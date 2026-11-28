@@ -116,12 +116,20 @@ describe('SearchProviderStore', () => {
   describe('preferences', () => {
     it('sets the active provider only for selectable providers', async () => {
       const store = await newStore();
-      // Switch away from the brave default so the write is observable.
+      // Switch away from the You.com default so the write is observable.
       store.setActiveProvider('tavily');
       expect(store.activeProviderId).toBe('tavily');
 
       store.setActiveProvider('parallel');
       expect(store.activeProviderId).toBe('tavily');
+    });
+
+    it('activates keyless search with explicit consent', async () => {
+      const store = await newStore();
+      store.activateFreeSearch();
+      expect(store.activeProviderId).toBe('you');
+      expect(store.hasConsentedToSearch).toBe(true);
+      expect(store.canSearch).toBe(true);
     });
 
     it('clamps result count into range', async () => {
@@ -146,7 +154,7 @@ describe('SearchProviderStore', () => {
       const store = await newStore();
       store.activeProviderId = 'parallel'; // gated; only reachable via stale storage
       store.normalizeHydratedPrefs();
-      expect(store.activeProviderId).toBe('brave');
+      expect(store.activeProviderId).toBe('you');
     });
 
     it('clamps a persisted out-of-range result count', async () => {
