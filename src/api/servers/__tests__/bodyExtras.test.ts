@@ -141,13 +141,13 @@ const openaiRows: Row[] = [
     (effort): Row => [
       `on at ${effort}`,
       {enabled: true, effort},
-      {thinking: {type: 'enabled', effort}},
+      {thinking: {type: 'enabled'}, reasoning_effort: effort},
     ],
   ),
   [
     'on at an effort that is not a level',
     {enabled: true, effort: NOT_A_LEVEL},
-    {thinking: {type: 'enabled', effort: NOT_A_LEVEL}},
+    {thinking: {type: 'enabled'}, reasoning_effort: NOT_A_LEVEL},
   ],
 ];
 
