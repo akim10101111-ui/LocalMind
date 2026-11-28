@@ -6,7 +6,13 @@ import {searchProviderStore, uiStore, userMemoryStore} from '../../../store';
 const render = (ui: React.ReactElement) =>
   baseRender(ui, {withSafeArea: true, withNavigation: true});
 
-describe('SoRa SettingsScreen', () => {\n  beforeEach(() => {\n    searchProviderStore.setActiveProvider('you');\n    searchProviderStore.setConsent(false);\n    userMemoryStore.clear();\n    userMemoryStore.setEnabled(true);\n  });
+describe('SoRa SettingsScreen', () => {
+  beforeEach(() => {
+    searchProviderStore.setActiveProvider('you');
+    searchProviderStore.setConsent(false);
+    userMemoryStore.clear();
+    userMemoryStore.setEnabled(true);
+  });
   it('shows cloud-only SoRa controls and app preferences', () => {
     const {getByText, getByTestId, queryByText} = render(<SettingsScreen />);
 
@@ -15,7 +21,12 @@ describe('SoRa SettingsScreen', () => {\n  beforeEach(() => {\n    searchProvide
     expect(getByText(uiStore.language === 'ru' ? 'Внешний вид' : 'Appearance')).toBeTruthy();
     expect(getByText(uiStore.language === 'ru' ? 'Голос и диктовка' : 'Voice and dictation')).toBeTruthy();
     expect(getByText(uiStore.language === 'ru' ? 'История и память' : 'History and memory')).toBeTruthy();
-    expect(getByTestId('sora-check-connection')).toBeTruthy();\n    expect(getByTestId('sora-memory-enabled')).toBeTruthy();\n    expect(getByTestId('sora-memory-clear')).toBeTruthy();\n    expect(getByTestId('sora-web-search-enabled')).toBeTruthy();\n    expect(getByText(uiStore.language === 'ru' ? 'Долговременная память' : 'Long-term memory')).toBeTruthy();\n    expect(getByText(uiStore.language === 'ru' ? 'Поиск в интернете' : 'Internet search')).toBeTruthy();
+    expect(getByTestId('sora-check-connection')).toBeTruthy();
+    expect(getByTestId('sora-memory-enabled')).toBeTruthy();
+    expect(getByTestId('sora-memory-clear')).toBeTruthy();
+    expect(getByTestId('sora-web-search-enabled')).toBeTruthy();
+    expect(getByText(uiStore.language === 'ru' ? 'Долговременная память' : 'Long-term memory')).toBeTruthy();
+    expect(getByText(uiStore.language === 'ru' ? 'Поиск в интернете' : 'Internet search')).toBeTruthy();
     expect(queryByText('Model Initialization Settings')).toBeNull();
     expect(queryByText('GPU layers')).toBeNull();
     expect(queryByText(/Z\.A\.I|GLM-4|Space-Z|space-z\.ai/i)).toBeNull();
