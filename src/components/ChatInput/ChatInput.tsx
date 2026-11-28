@@ -10,8 +10,7 @@ import {
   ScrollView,
   Image,
 } from 'react-native';
-import {launchCamera, launchImageLibrary} from 'react-native-image-picker';
-import {useCameraPermission} from 'react-native-vision-camera';
+import {launchImageLibrary} from 'react-native-image-picker';
 import ReactNativeHapticFeedback from 'react-native-haptic-feedback';
 import * as RNFS from '@dr.pogodin/react-native-fs';
 import {pick, keepLocalCopy} from '@react-native-documents/picker';
@@ -32,6 +31,7 @@ import {
 import {useTheme, useVoiceCapture} from '../../hooks';
 
 import {createStyles} from './styles';
+import {ChatCameraSheet} from '../ChatCameraSheet';
 
 import {
   asrStore,
@@ -175,9 +175,6 @@ export const ChatInput = observer(
       asrStore.captureState === 'recording' ||
       asrStore.captureState === 'transcribing';
 
-    // Camera permission hook from react-native-vision-camera
-    const {hasPermission, requestPermission} = useCameraPermission();
-
     const hasActiveModel = !!modelStore.activeModelId;
 
     // Use `defaultValue` if provided
@@ -191,12 +188,21 @@ export const ChatInput = observer(
       onDefaultImagesChange ?? setInternalSelectedImages;
     // State for image upload menu
     const [showImageUploadMenu, setShowImageUploadMenu] = React.useState(false);
+    const [showCameraSheet, setShowCameraSheet] = React.useState(false);
     // State for showing "model not loaded" helper text
     const [showModelWarning, setShowModelWarning] = React.useState(false);
     const isEditMode = chatSessionStore.isEditMode;
     const isStopping = chatSessionStore.isStopping;
 
     const styles = createStyles({theme, isEditMode});
+
+    React.useEffect(() => {
+      if (!showCameraSheet) {
+        return;
+      }
+      modelStore.disableAutoRelease('camera-photo');
+      return () => modelStore.enableAutoRelease('camera-photo');
+    }, [showCameraSheet]);
 
     // For camera input, use promptText if provided
     const isVideoCapable =
@@ -288,30 +294,7 @@ export const ChatInput = observer(
       setShowImageUploadMenu(true);
     };
 
-    // Need to figure this out:
-    // Handle taking a photo with the camera using react-native-image-picker
-    // but with permission checking from react-native-vision-camera
-    const appendExtractedImageText = async (uris: string[]) => {
-      const extracted: string[] = [];
-      for (let index = 0; index < uris.length; index++) {
-        const recognized = (await extractTextFromImage(uris[index])).trim();
-        if (recognized) extracted.push(`Фото ${index + 1}:\n${recognized}`);
-      }
-      if (extracted.length === 0) {
-        Alert.alert(
-          uiStore.language === 'ru' ? 'Текст не найден' : 'No text found',
-          uiStore.language === 'ru'
-            ? 'На изображении не удалось распознать текст.'
-            : 'No readable text was found in the image.',
-        );
-        return;
-      }
-      appendToComposer(
-        `[Текст с изображений]\n${extracted.join('\n\n')}\n[/Текст с изображений]`,
-      );
-    };
-
-    const handleTakePhoto = async () => {
+    const handleTakePhoto = () => {
       if (selectedImages.length >= 3) {
         Alert.alert(
           uiStore.language === 'ru' ? 'Лимит вложений' : 'Attachment limit',
@@ -322,65 +305,21 @@ export const ChatInput = observer(
         setShowImageUploadMenu(false);
         return;
       }
-      try {
-        if (!hasPermission) {
-          const permissionResult = await requestPermission();
-          if (!permissionResult) {
-            Alert.alert(
-              l10n.camera.permissionTitle,
-              l10n.camera.permissionMessage,
-            );
-            setShowImageUploadMenu(false);
-            return;
-          }
-        }
+      setShowImageUploadMenu(false);
+      setShowCameraSheet(true);
+    };
 
-        // Disable auto-release during camera operation
-        // this is only needed on Android.
-        modelStore.disableAutoRelease('camera-photo');
-
-        const result = await launchCamera({
-          mediaType: 'photo',
-          maxWidth: 1600,
-          maxHeight: 1600,
-          quality: 0.7,
-        });
-
-        if (result.errorCode === 'camera_unavailable') {
-          Alert.alert(l10n.camera.errorTitle, l10n.camera.noDevice);
-        } else if (result.errorCode) {
-          Alert.alert(
-            l10n.errors.cameraErrorTitle,
-            l10n.errors.cameraErrorMessage,
-          );
-        } else if (
-          result.assets &&
-          result.assets.length > 0 &&
-          result.assets[0].uri
-        ) {
-          const uri = await persistChatImage(
-            result.assets[0].uri,
-            result.assets[0].fileName,
-          );
-          if (
-            modelStore.activeModelCaps?.visionActive ||
-            modelStore.activeModel?.origin === ModelOrigin.REMOTE
-          ) {
-            setSelectedImages([...selectedImages, uri]);
-          } else {
-            await appendExtractedImageText([uri]);
-          }
-        }
-        setShowImageUploadMenu(false);
-      } catch (error) {
-        console.error('Error taking photo:', error);
-        Alert.alert(
-          l10n.errors.cameraErrorTitle,
-          l10n.errors.cameraErrorMessage,
+    const handleCameraCapture = async (uri: string) => {
+      const persistentUri = await persistChatImage(uri, 'camera.jpg');
+      if (
+        modelStore.activeModelCaps?.visionActive ||
+        modelStore.activeModel?.origin === ModelOrigin.REMOTE
+      ) {
+        setSelectedImages(current =>
+          current.length < 3 ? [...current, persistentUri] : current,
         );
-      } finally {
-        // Re-enable auto-release after camera operation
-        modelStore.enableAutoRelease('camera-photo');
+      } else {
+        await appendExtractedImageText([persistentUri]);
       }
     };
 
@@ -862,6 +801,11 @@ export const ChatInput = observer(
           )}
         </View>
       </View>
+      <ChatCameraSheet
+        isVisible={showCameraSheet}
+        onClose={() => setShowCameraSheet(false)}
+        onCapture={handleCameraCapture}
+      />
     );
   },
 );
