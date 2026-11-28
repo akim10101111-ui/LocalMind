@@ -312,6 +312,16 @@ export const ChatInput = observer(
     };
 
     const handleTakePhoto = async () => {
+      if (selectedImages.length >= 3) {
+        Alert.alert(
+          uiStore.language === 'ru' ? 'Лимит вложений' : 'Attachment limit',
+          uiStore.language === 'ru'
+            ? 'Можно прикрепить не более трёх изображений к одному сообщению.'
+            : 'You can attach up to three images to one message.',
+        );
+        setShowImageUploadMenu(false);
+        return;
+      }
       try {
         if (!hasPermission) {
           const permissionResult = await requestPermission();
@@ -376,6 +386,16 @@ export const ChatInput = observer(
 
     // Handle selecting images from the gallery
     const handleSelectImages = async () => {
+      if (selectedImages.length >= 3) {
+        Alert.alert(
+          uiStore.language === 'ru' ? 'Лимит вложений' : 'Attachment limit',
+          uiStore.language === 'ru'
+            ? 'Можно прикрепить не более трёх изображений к одному сообщению.'
+            : 'You can attach up to three images to one message.',
+        );
+        setShowImageUploadMenu(false);
+        return;
+      }
       try {
         // Disable auto-release during gallery operation
         // this is only needed on Android.
@@ -383,7 +403,7 @@ export const ChatInput = observer(
 
         const result = await launchImageLibrary({
           mediaType: 'photo',
-          selectionLimit: 3,
+          selectionLimit: 3 - selectedImages.length,
           maxWidth: 1600,
           maxHeight: 1600,
           quality: 0.72,
