@@ -34,7 +34,6 @@ export const ChatCameraSheet: React.FC<ChatCameraSheetProps> = ({
   const isRu = uiStore.language === 'ru';
   const cameraRef = useRef<Camera>(null);
   const permissionAttemptedRef = useRef(false);
-  const devicePosition = useRef<'back' | 'front'>('back');
   const [position, setPosition] = useState<'back' | 'front'>('back');
   const [flashMode, setFlashMode] = useState<FlashMode>('off');
   const [isInitialized, setIsInitialized] = useState(false);
@@ -81,7 +80,6 @@ export const ChatCameraSheet: React.FC<ChatCameraSheetProps> = ({
     if (position === 'front') {
       setFlashMode('off');
     }
-    devicePosition.current = position;
     setIsInitialized(false);
   }, [position]);
 
