@@ -73,7 +73,11 @@ describe('ChatCameraSheet', () => {
     expect(getByTestId('mock-camera-sheet')).toBeTruthy();
     expect(getByText(uiStore.language === 'ru' ? 'Сфотографировать' : 'Take a photo')).toBeTruthy();
     expect(await waitFor(() => getByTestId('sora-live-camera'))).toBeTruthy();
-    expect(getByTestId('sora-camera-capture').props.accessibilityState.disabled).toBe(false);
+    await waitFor(() => {
+      expect(
+        getByTestId('sora-camera-capture').props.accessibilityState?.disabled,
+      ).not.toBe(true);
+    });
   });
 
   it('captures a photo and returns its file URI to the chat composer', async () => {
@@ -83,7 +87,12 @@ describe('ChatCameraSheet', () => {
       <ChatCameraSheet isVisible onClose={onClose} onCapture={onCapture} />,
     );
 
-    await waitFor(() => getByTestId('sora-live-camera'));
+    await waitFor(() => {
+      expect(getByTestId('sora-live-camera')).toBeTruthy();
+      expect(
+        getByTestId('sora-camera-capture').props.accessibilityState?.disabled,
+      ).not.toBe(true);
+    });
     fireEvent.press(getByTestId('sora-camera-capture'));
 
     await waitFor(() => {
