@@ -2,6 +2,7 @@ import React from 'react';
 import {fireEvent, waitFor} from '@testing-library/react-native';
 
 import {render} from '../../../../jest/test-utils';
+import {uiStore} from '../../../store';
 
 const mockTakePhoto = jest.fn();
 const mockRequestCameraPermission = jest.fn();
@@ -17,7 +18,7 @@ jest.mock('react-native-vision-camera', () => {
     ReactModule.useEffect(() => {
       props.onInitialized?.();
     }, [props.device?.id]);
-    return <View testID={props.testID ?? 'mock-live-camera'} />;
+    return <View testID={props.testID ?? 'mock-live-camera'} accessibilityLabel={props.device?.id} />;
   });
   return {
     Camera: MockCamera,
@@ -71,7 +72,7 @@ describe('ChatCameraSheet', () => {
     );
 
     expect(getByTestId('mock-camera-sheet')).toBeTruthy();
-    expect(getByText('Take a photo')).toBeTruthy();
+    expect(getByText(uiStore.language === 'ru' ? 'Сфотографировать' : 'Take a photo')).toBeTruthy();
     expect(await waitFor(() => getByTestId('sora-live-camera'))).toBeTruthy();
     expect(getByTestId('sora-camera-capture').props.accessibilityState.disabled).toBe(false);
   });
@@ -109,7 +110,7 @@ describe('ChatCameraSheet', () => {
 
     await waitFor(() => getByTestId('sora-live-camera'));
     fireEvent.press(getByTestId('sora-camera-switch'));
-    await waitFor(() => expect(getByTestId('sora-live-camera')).toBeTruthy());
+    await waitFor(() => expect(getByTestId('sora-live-camera').props.accessibilityLabel).toBe('front'));
   });
 
   it('shows an in-app permission action when camera access is denied', async () => {
@@ -122,7 +123,7 @@ describe('ChatCameraSheet', () => {
       />,
     );
 
-    expect(getByText('Allow camera access to take a photo.')).toBeTruthy();
+    expect(getByText(uiStore.language === 'ru' ? 'Разрешите доступ к камере, чтобы сделать снимок.' : 'Allow camera access to take a photo.')).toBeTruthy();
     expect(getByTestId('sora-camera-request-permission')).toBeTruthy();
     await waitFor(() => {
       expect(mockRequestCameraPermission).toHaveBeenCalledTimes(1);
