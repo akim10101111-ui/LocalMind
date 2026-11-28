@@ -162,10 +162,12 @@ function openaiReasoningExtras(
   return {
     thinking: {
       type: reasoning.enabled ? 'enabled' : 'disabled',
-      ...(reasoning.enabled && reasoning.effort
-        ? {effort: reasoning.effort}
-        : {}),
     },
+    // Z.AI documents reasoning_effort as a top-level request field,
+    // separately from the thinking.type switch.
+    ...(reasoning.enabled && reasoning.effort
+      ? {reasoning_effort: reasoning.effort}
+      : {}),
   };
 }
 
