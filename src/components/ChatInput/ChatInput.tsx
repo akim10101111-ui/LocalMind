@@ -294,6 +294,41 @@ export const ChatInput = observer(
       setShowImageUploadMenu(true);
     };
 
+    const appendExtractedImageText = async (uris: string[]) => {
+      const extracted: string[] = [];
+      try {
+        for (let index = 0; index < uris.length; index += 1) {
+          const recognized = (await extractTextFromImage(uris[index])).trim();
+          if (recognized) {
+            extracted.push(`Фото ${index + 1}:\\n${recognized}`);
+          }
+        }
+      } catch (error) {
+        console.warn('[SoRa] Image text extraction failed:', error);
+        Alert.alert(
+          uiStore.language === 'ru' ? 'Не удалось прочитать изображение' : 'Could not read the image',
+          uiStore.language === 'ru'
+            ? 'Попробуйте другое фото или отправьте изображение напрямую.'
+            : 'Try another photo or attach the image directly.',
+        );
+        return;
+      }
+
+      if (extracted.length === 0) {
+        Alert.alert(
+          uiStore.language === 'ru' ? 'Текст не найден' : 'No text found',
+          uiStore.language === 'ru'
+            ? 'На изображении не удалось распознать текст.'
+            : 'No readable text was found in the image.',
+        );
+        return;
+      }
+
+      appendToComposer(
+        `[Текст с изображений]\\n${extracted.join('\\n\\n')}\\n[/Текст с изображений]`,
+      );
+    };
+
     const handleTakePhoto = () => {
       if (selectedImages.length >= 3) {
         Alert.alert(
@@ -315,9 +350,7 @@ export const ChatInput = observer(
         modelStore.activeModelCaps?.visionActive ||
         modelStore.activeModel?.origin === ModelOrigin.REMOTE
       ) {
-        setSelectedImages(current =>
-          current.length < 3 ? [...current, persistentUri] : current,
-        );
+        setSelectedImages([...selectedImages, persistentUri]);
       } else {
         await appendExtractedImageText([persistentUri]);
       }
