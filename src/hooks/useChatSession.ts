@@ -276,7 +276,9 @@ const prepareCompletion = async ({
   ).map(tool => tool.function?.name ?? '');
   // Wait for local memory hydration before building the prompt so every
   // chat session sees the same saved profile, including after an app restart.
-  await userMemoryStore.ready;
+  await userMemoryStore.ready.catch(error => {
+    console.warn('[SoRa] Continuing without persistent memory:', error);
+  });
   const systemPromptFragments = [
     ...collectSystemPromptFragments(sessionToolNames, {
       now: new Date(),
