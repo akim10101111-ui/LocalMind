@@ -79,7 +79,11 @@ const resolveSoRaModel = (serverId: string): Model | undefined =>
  * Chat sessions and their database are deliberately left untouched.
  */
 export async function initializeSoRa(): Promise<void> {
-  await Promise.all([palStore.ready, userMemoryStore.ready]);
+  await palStore.ready;
+  await userMemoryStore.ready.catch(error => {
+    // Memory is optional: storage failure must not stop the assistant from starting.
+    console.warn('[SoRa] Persistent memory is unavailable:', error);
+  });
   if (!serverStore.isHydrated) {
     return;
   }
