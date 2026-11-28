@@ -318,7 +318,7 @@ jobs:
             android/android-build.log
             android-payload-report.txt
           if-no-files-found: warn
-          retention-days: 30
+          retention-days: 3
           compression-level: 0
 
       - name: Write build summary
