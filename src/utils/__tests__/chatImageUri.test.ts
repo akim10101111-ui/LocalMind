@@ -101,7 +101,7 @@ describe('persistChatImage', () => {
   it('copies a content URI into persistent app documents', async () => {
     const expected = `file://${DOCUMENTS}/sora_chat_image_123_ab12cd.jpg`;
     mockedKeepLocalCopy.mockResolvedValue([
-      {status: 'success', localUri: expected},
+      {status: 'success', localUri: expected, sourceUri: 'content://media/external/images/123'},
     ] as Awaited<ReturnType<typeof keepLocalCopy>>);
 
     await expect(
@@ -137,7 +137,7 @@ describe('persistChatImage', () => {
 
   it('fails with a clear error when the provider copy fails', async () => {
     mockedKeepLocalCopy.mockResolvedValue([
-      {status: 'error', copyError: 'permission denied'},
+      {status: 'error', sourceUri: 'content://media/external/images/123', copyError: 'permission denied'},
     ] as Awaited<ReturnType<typeof keepLocalCopy>>);
     await expect(
       persistChatImage('content://media/external/images/123', 'photo.jpg'),
