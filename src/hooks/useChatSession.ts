@@ -78,7 +78,7 @@ import {
 const persistentImageUriBySource = new Map<string, string>();
 
 const imageUriToDataUrl = async (uri: string): Promise<string> => {
-  if (/^data:image\\//i.test(uri) || /^https?:\\/\\//i.test(uri)) {
+  if (/^data:image\//i.test(uri) || /^https?:\/\//i.test(uri)) {
     return uri;
   }
 
