@@ -16,6 +16,7 @@ import {
   uiStore,
 } from '../../store';
 import {ROUTES} from '../../utils/navigationConstants';
+import {SORA_API_BASE_URL} from '../../config';
 
 const SORA_MODEL_ID = 'glm-4-plus';
 
@@ -98,32 +99,26 @@ export const SettingsScreen: React.FC = observer(() => {
           </Text>
           <Text variant="bodyMedium" style={styles.description}>
             {isRu
-              ? 'Управляйте приложением и подключением к вашему ИИ.'
-              : 'Manage the app and your AI connection.'}
+              ? 'Настраивайте внешний вид, голос и работу SoRa.'
+              : 'Personalize the appearance, voice and behaviour of SoRa.'}
           </Text>
           </View>
         </View>
 
         <Card style={styles.card} mode="contained">
           <Card.Title
-            title={isRu ? 'SoRa AI' : 'SoRa AI'}
-            subtitle={isRu ? 'Единый облачный ИИ · Z.AI' : 'Single cloud AI · Z.AI'}
+            title={isRu ? 'Подключение SoRa' : 'SoRa connection'}
             titleStyle={styles.cardTitle}
           />
           <Card.Content>
             <Text variant="bodyMedium" style={styles.rowDescription}>
               {isRu
-                ? 'В приложении используется одна модель. Выбирать или скачивать локальные языковые модели не нужно.'
-                : 'The app uses one model. No local language model needs to be selected or downloaded.'}
+                ? 'SoRa готова к работе. Дополнительная настройка подключения не требуется.'
+                : 'SoRa is ready to use. No connection setup is required.'}
             </Text>
             <Text variant="labelLarge" style={styles.status}>
               {statusText}
             </Text>
-            {!isConnected && serverStore.error ? (
-              <Text variant="bodySmall" style={styles.rowDescription}>
-                {serverStore.error}
-              </Text>
-            ) : null}
             <Button
               mode="contained"
               onPress={checkConnection}
@@ -133,7 +128,7 @@ export const SettingsScreen: React.FC = observer(() => {
               buttonColor={theme.colors.primary}
               textColor={theme.colors.onPrimary}
               testID="sora-check-connection">
-              {isRu ? 'Проверить подключение' : 'Check connection'}
+              {isRu ? 'Проверить' : 'Check now'}
             </Button>
           </Card.Content>
         </Card>
@@ -150,7 +145,7 @@ export const SettingsScreen: React.FC = observer(() => {
                   {isRu ? 'Тёмная тема' : 'Dark theme'}
                 </Text>
                 <Text variant="bodySmall" style={styles.rowDescription}>
-                  {isRu ? 'Чёрный фон и фирменный коралловый акцент.' : 'Dark surfaces with the SoRa coral accent.'}
+                  {isRu ? 'Чёрный фон и фирменный оранжевый акцент.' : 'Dark surfaces with the SoRa orange accent.'}
                 </Text>
               </View>
               <Switch
@@ -235,8 +230,8 @@ export const SettingsScreen: React.FC = observer(() => {
             <Divider style={styles.divider} />
             <Text variant="bodySmall" style={styles.rowDescription}>
               {isRu
-                ? 'Для ответа SoRa передаёт Z.AI сообщения текущего диалога как контекст. Полная история остаётся в базе приложения на устройстве.'
-                : 'To generate a reply, SoRa sends the current conversation context to Z.AI. The full chat history remains in the app database on this device.'}
+                ? 'Для ответа часть сообщений текущего диалога передаётся облачному сервису SoRa. Полная история диалогов хранится в приложении на устройстве.'
+                : 'To generate a reply, part of the current conversation is sent to the SoRa cloud service. The full chat history remains in the app database on this device.'}
             </Text>
           </Card.Content>
         </Card>
