@@ -60,8 +60,11 @@ jobs:
             src/store/ModelStore.ts \
             src/store/SearchProviderStore.ts \
             src/store/UserMemoryStore.ts \
+            src/config/soraPersona.ts \
+            src/config/__tests__/soraPersona.test.ts \
             src/store/__tests__/SearchProviderStore.test.ts \
             src/store/__tests__/UserMemoryStore.test.ts \
+            src/config/__tests__/soraPersona.test.ts \
             __mocks__/stores/userMemoryStore.ts \
             __mocks__/stores/searchProviderStore.ts \
             jest/setup.ts \
