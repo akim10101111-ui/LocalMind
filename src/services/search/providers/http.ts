@@ -150,11 +150,21 @@ export const fetchJson = async <T>(
   return JSON.parse(text) as T;
 };
 
-export const fetchText = async (
+export interface FetchTextResponse {
+  text: string;
+  headers: Headers;
+  status: number;
+}
+
+/**
+ * Text response variant that exposes response headers for protocols such as
+ * MCP Streamable HTTP, which may return a session id during initialization.
+ */
+export const fetchTextResponse = async (
   input: string,
   init: RequestInit,
   timeoutMs: number = DEFAULT_TIMEOUT_MS,
-): Promise<string> => {
+): Promise<FetchTextResponse> => {
   const res = await withTimeout(input, init, timeoutMs);
   if (!res.ok) {
     throw new Error(`request failed (${res.status})`);
@@ -163,5 +173,16 @@ export const fetchText = async (
   // RN fetch is XHR-backed (no streaming reader), so the full body is
   // materialized here before this slice — the clamp caps output, not peak memory.
   const text = await res.text();
-  return text.length > MAX_BODY_BYTES ? text.slice(0, MAX_BODY_BYTES) : text;
+  return {
+    text: text.length > MAX_BODY_BYTES ? text.slice(0, MAX_BODY_BYTES) : text,
+    headers: res.headers,
+    status: res.status,
+  };
 };
+
+export const fetchText = async (
+  input: string,
+  init: RequestInit,
+  timeoutMs: number = DEFAULT_TIMEOUT_MS,
+): Promise<string> =>
+  (await fetchTextResponse(input, init, timeoutMs)).text;
