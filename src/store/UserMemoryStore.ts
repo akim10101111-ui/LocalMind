@@ -126,21 +126,29 @@ class UserMemoryStore {
     if (!query) {
       throw new Error('A memory phrase is required.');
     }
-    let removed = 0;
+    const exact = this.facts.find(
+      fact =>
+        fact.id.toLocaleLowerCase() === query ||
+        fact.text.toLocaleLowerCase() === query,
+    );
+    const matches = exact
+      ? [exact]
+      : this.facts.filter(fact =>
+          fact.text.toLocaleLowerCase().includes(query),
+        );
+    if (matches.length > 1) {
+      throw new Error(
+        'Several saved facts match that phrase. Ask the user which exact fact to forget.',
+      );
+    }
+    if (matches.length === 0) {
+      return 0;
+    }
+    const targetId = matches[0].id;
     runInAction(() => {
-      const next = this.facts.filter(fact => {
-        const matches =
-          fact.id === query ||
-          fact.text.toLocaleLowerCase() === query ||
-          fact.text.toLocaleLowerCase().includes(query);
-        if (matches) {
-          removed += 1;
-        }
-        return !matches;
-      });
-      this.facts = next;
+      this.facts = this.facts.filter(fact => fact.id !== targetId);
     });
-    return removed;
+    return 1;
   }
 
   clear(): void {
