@@ -4,7 +4,7 @@ import {SEARCH_PROVIDERS} from '../../src/store/SearchProviderStore';
 import type {SearchProviderId} from '../../src/services/search/types';
 
 class MockSearchProviderStore {
-  activeProviderId: SearchProviderId = 'brave';
+  activeProviderId: SearchProviderId = 'you';
   resultCount = 5;
   hasConsentedToSearch = false;
 
@@ -15,6 +15,7 @@ class MockSearchProviderStore {
   setConsent: jest.Mock;
   setKey: jest.Mock;
   clearKey: jest.Mock;
+  activateFreeSearch: jest.Mock;
 
   constructor() {
     makeAutoObservable(this, {
@@ -23,6 +24,7 @@ class MockSearchProviderStore {
       setConsent: false,
       setKey: false,
       clearKey: false,
+      activateFreeSearch: false,
     });
 
     this.setActiveProvider = jest.fn((id: SearchProviderId) => {
@@ -41,6 +43,10 @@ class MockSearchProviderStore {
     this.clearKey = jest.fn(async (id: SearchProviderId) => {
       delete this.keys[id];
       return true;
+    });
+    this.activateFreeSearch = jest.fn(() => {
+      this.activeProviderId = 'you';
+      this.hasConsentedToSearch = true;
     });
   }
 

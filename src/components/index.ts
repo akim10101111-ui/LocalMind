@@ -4,6 +4,7 @@ export * from './Avatar';
 export * from './Bubble';
 export * from './ChatGenerationSettingsSheet';
 export * from './ChatInput';
+export * from './ChatCameraSheet';
 export * from './ChatView';
 export * from './ChatHeader';
 export * from './ChatEmptyPlaceholder';

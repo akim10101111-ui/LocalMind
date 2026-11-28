@@ -1,6 +1,7 @@
 import React, {useRef} from 'react';
 import {AccessibilityInfo} from 'react-native';
 import * as RNFS from '@dr.pogodin/react-native-fs';
+import {isAllowedChatImageUri, persistChatImage} from '../utils/chatImageUri';
 
 import {toJS} from 'mobx';
 import type {JinjaFormattedChatResult} from 'llama.rn';
@@ -15,6 +16,7 @@ import {
   serverStore,
   ttsStore,
   uiStore,
+  userMemoryStore,
 } from '../store';
 import type {GenerationLease} from '../store/generationLease';
 import type {PersistedTurnTimings} from '../utils/completionTypes';
@@ -74,18 +76,27 @@ import {
 // messages API. Creates the empty `assistant_turn` row up-front so the
 // active-vs-persisted predicate sees the right "last message" before the
 // run flips to `preparing`.
+const persistentImageUriBySource = new Map<string, string>();
+const MAX_IMAGES_IN_MODEL_CONTEXT = 3;
+
 const imageUriToDataUrl = async (uri: string): Promise<string> => {
   if (/^data:image\//i.test(uri) || /^https?:\/\//i.test(uri)) {
     return uri;
   }
 
-  // Image picker returns an app-readable file:// URI on Android. A local
-  // filesystem URI is never meaningful to the remote Z.AI server, so inline
-  // the image bytes as an OpenAI-compatible data URL before sending.
-  const path = decodeURIComponent(uri.replace(/^file:\/\//, ''));
+  // Persist provider-backed content:// and temporary picker URIs before
+  // reading them. The original picker permission can expire after the
+  // picker closes or after Android recreates the activity.
+  let persistentUri = persistentImageUriBySource.get(uri);
+  if (!persistentUri || !isAllowedChatImageUri(persistentUri)) {
+    persistentUri = await persistChatImage(uri);
+    persistentImageUriBySource.set(uri, persistentUri);
+  }
+
+  const path = decodeURIComponent(persistentUri.replace(/^file:\/\//, ''));
   const stat = await RNFS.stat(path);
   const size = Number(stat.size);
-  if (!Number.isFinite(size) || size <= 0 || size > 5_000_000) {
+  if (!Number.isFinite(size) || size <= 0 || size > 4_000_000) {
     throw new Error('IMAGE_ATTACHMENT_SIZE_LIMIT');
   }
 
@@ -94,6 +105,8 @@ const imageUriToDataUrl = async (uri: string): Promise<string> => {
     extension === 'png' ? 'image/png' :
     extension === 'webp' ? 'image/webp' :
     extension === 'gif' ? 'image/gif' :
+    extension === 'heic' ? 'image/heic' :
+    extension === 'heif' ? 'image/heif' :
     'image/jpeg';
   const base64 = await RNFS.readFile(path, 'base64');
   return `data:${mime};base64,${base64}`;
@@ -134,7 +147,10 @@ const prepareCompletion = async ({
   let userMessageContent: any;
 
   if (hasImages && isMultimodalEnabled) {
-    const inlineImageUris = await Promise.all(imageUris.map(imageUriToDataUrl));
+    const inlineImageUris: string[] = [];
+    for (const uri of imageUris) {
+      inlineImageUris.push(await imageUriToDataUrl(uri));
+    }
     userMessageContent = [
       {
         type: 'text',
@@ -161,21 +177,75 @@ const prepareCompletion = async ({
   // message). AssistantTurn rows pass through to convertToChatMessages,
   // which expands each step into assistant + tool API messages.
   const messagesWithInlineImages = isMultimodalEnabled
-    ? await Promise.all(
-        currentMessages.map(async item => {
+    ? await (async () => {
+        // Re-sending every image from a long chat on every turn bloats
+        // memory and request bodies. Keep only the newest three images in
+        // the model context; all original images remain visible in history.
+        const imagesToKeepByIndex = new Map<number, string[]>();
+        let remainingImages = Math.max(
+          0,
+          MAX_IMAGES_IN_MODEL_CONTEXT -
+            Math.min(imageUris.length, MAX_IMAGES_IN_MODEL_CONTEXT),
+        );
+        for (
+          let index = currentMessages.length - 1;
+          index >= 0 && remainingImages > 0;
+          index -= 1
+        ) {
+          const item = currentMessages[index];
+          if (item.type !== 'text' || !item.imageUris?.length) {
+            continue;
+          }
+          const keep = item.imageUris.slice(-remainingImages);
+          imagesToKeepByIndex.set(index, keep);
+          remainingImages -= keep.length;
+        }
+
+        const prepared: MessageType.Any[] = [];
+        for (let index = 0; index < currentMessages.length; index += 1) {
+          const item = currentMessages[index];
           if (
             item.type !== 'text' ||
             !item.imageUris ||
             item.imageUris.length === 0
           ) {
-            return item;
+            prepared.push(item);
+            continue;
           }
-          return {
+
+          const keptUris = imagesToKeepByIndex.get(index) ?? [];
+          const availableUris: string[] = [];
+          for (const uri of keptUris) {
+            try {
+              availableUris.push(await imageUriToDataUrl(uri));
+            } catch (error) {
+              // An old temporary picker URI may have expired after an app
+              // update. It must not poison every future message in the chat.
+              console.warn(
+                '[SoRa] Skipping an unavailable historical image:',
+                error,
+              );
+            }
+          }
+          const omittedCount = item.imageUris.length - keptUris.length;
+          prepared.push({
             ...item,
-            imageUris: await Promise.all(item.imageUris.map(imageUriToDataUrl)),
-          };
-        }),
-      )
+            text: [
+              item.text,
+              omittedCount > 0
+                ? '[Earlier image omitted from model context to reduce memory use.]'
+                : '',
+              keptUris.length > availableUris.length
+                ? '[A previously attached image is no longer available.]'
+                : '',
+            ]
+              .filter(Boolean)
+              .join('\n'),
+            imageUris: availableUris,
+          });
+        }
+        return prepared;
+      })()
     : currentMessages;
 
   let chatMessages = convertToChatMessages(
@@ -204,10 +274,18 @@ const prepareCompletion = async ({
   const sessionToolNames = (
     (sessionCompletionSettings?.tools as ToolDefinition[] | undefined) ?? []
   ).map(tool => tool.function?.name ?? '');
-  const systemPromptFragments = collectSystemPromptFragments(sessionToolNames, {
-    now: new Date(),
-    maxToolTurns: DEFAULT_MAX_TURNS,
+  // Wait for local memory hydration before building the prompt so every
+  // chat session sees the same saved profile, including after an app restart.
+  await userMemoryStore.ready.catch(error => {
+    console.warn('[SoRa] Continuing without persistent memory:', error);
   });
+  const systemPromptFragments = [
+    ...collectSystemPromptFragments(sessionToolNames, {
+      now: new Date(),
+      maxToolTurns: DEFAULT_MAX_TURNS,
+    }),
+    userMemoryStore.promptFragment,
+  ].filter(fragment => !!fragment && fragment.trim().length > 0);
 
   const messages = assembleMessages(systemMessages, systemPromptFragments, [
     ...chatMessages,
@@ -866,19 +944,64 @@ export const useChatSession = (
       model: modelStore.activeModel,
     });
 
-    const {cleanCompletionParams, messageInfo} = await prepareCompletion({
-      imageUris: imageUris || [],
-      message,
-      systemMessages,
-      contextId,
-      assistant,
-      conversationIdRef: conversationIdRef.current,
-      isMultimodalEnabled,
-      l10n,
-      currentMessages,
-      spoken: !!opts.spoken,
-    });
+    const sendSessionId = chatSessionStore.activeSessionId;
+    let preparedCompletion: Awaited<ReturnType<typeof prepareCompletion>>;
+    try {
+      preparedCompletion = await prepareCompletion({
+        imageUris: imageUris || [],
+        message,
+        systemMessages,
+        contextId,
+        assistant,
+        conversationIdRef: conversationIdRef.current,
+        isMultimodalEnabled,
+        l10n,
+        currentMessages,
+        spoken: !!opts.spoken,
+      });
+    } catch (error) {
+      // Attachment preparation happens before runAgent starts. Roll back the
+      // optimistic user row and return the draft to the composer; otherwise a
+      // bad URI leaves a broken turn in the active chat and the next send
+      // inherits the same failing attachment.
+      const errorCode = error instanceof Error ? error.message : String(error);
+      const friendlyError =
+        errorCode === 'IMAGE_ATTACHMENT_SIZE_LIMIT'
+          ? uiStore.language === 'ru'
+            ? 'Изображение слишком большое. Выбери фото меньшего размера.'
+            : 'This image is too large. Choose a smaller image.'
+          : uiStore.language === 'ru'
+            ? 'Не удалось подготовить изображение. Выбери его ещё раз.'
+            : 'Could not prepare the image. Please attach it again.';
 
+      runUi.stop();
+      if (sendSessionId) {
+        await chatSessionStore.deleteMessageFromSession(
+          sendSessionId,
+          textMessage.id,
+        );
+        if (wasUntitled) {
+          await chatSessionStore.updateSessionTitleBySessionId(
+            sendSessionId,
+            NEW_SESSION_TITLE,
+          );
+        }
+        await chatSessionStore.addMessageToSession(
+          sendSessionId,
+          systemRow(friendlyError),
+        );
+        // Restore only the text draft. Keeping a failed attachment in the
+        // composer would cause the user to hit the same error on every retry.
+        return {
+          message: {...message, imageUris: undefined},
+          sessionId: sendSessionId,
+        };
+      }
+      await addSystemMessage(friendlyError);
+      return;
+    }
+
+    const {cleanCompletionParams, messageInfo} = preparedCompletion;
     currentMessageInfo.current = messageInfo;
     opts.onTurnCreated?.(messageInfo.id);
 
@@ -1043,6 +1166,35 @@ export const useChatSession = (
       });
 
       const errorMessage = (error as Error).message;
+      const isImagePayloadFailure =
+        /(image_url|image|vision|multimodal|invalid image|unsupported image)/i.test(
+          errorMessage,
+        );
+      if (isImagePayloadFailure) {
+        // A server-side image rejection must not poison the conversation.
+        // Keep the text, but detach stale image references so the next text
+        // message can continue in this same chat without requiring New chat.
+        for (const priorMessage of currentMessages) {
+          if (
+            priorMessage.type === 'text' &&
+            priorMessage.imageUris &&
+            priorMessage.imageUris.length > 0
+          ) {
+            await chatSessionStore.updateMessage(
+              priorMessage.id,
+              messageInfo.sessionId,
+              {imageUris: []},
+            );
+          }
+        }
+        if (hasImages) {
+          await chatSessionStore.updateMessage(
+            textMessage.id,
+            messageInfo.sessionId,
+            {imageUris: []},
+          );
+        }
+      }
       // Native tool-call parser throws on truncated JSON when the model
       // ran out of context mid-args (most often `render_html` with a
       // long string). Detect by error shape and route through the

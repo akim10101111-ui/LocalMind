@@ -1,11 +1,18 @@
 import * as RNFS from '@dr.pogodin/react-native-fs';
 import {Platform} from 'react-native';
+import {keepLocalCopy} from '@react-native-documents/picker';
 
-import {isAllowedChatImageUri} from '../chatImageUri';
+import {isAllowedChatImageUri, persistChatImage} from '../chatImageUri';
+
+jest.mock('@react-native-documents/picker', () => ({
+  keepLocalCopy: jest.fn(),
+}));
 
 const savedOS = Platform.OS;
 const CACHE = RNFS.CachesDirectoryPath;
 const TMP = RNFS.TemporaryDirectoryPath;
+const DOCUMENTS = RNFS.DocumentDirectoryPath;
+const mockedKeepLocalCopy = keepLocalCopy as jest.MockedFunction<typeof keepLocalCopy>;
 const ANDROID_PICK = `file://${CACHE}/rn_image_picker_lib_temp_0f8a.jpg`;
 const IOS_NAME = 'A1B2C3D4-E5F6-4789-ABCD-EF0123456789.jpg';
 const IOS_PICK = `file://${TMP}${IOS_NAME}`;
@@ -14,6 +21,7 @@ describe('isAllowedChatImageUri', () => {
   afterEach(() => {
     Platform.OS = savedOS;
     jest.restoreAllMocks();
+    mockedKeepLocalCopy.mockReset();
   });
 
   describe('android', () => {
@@ -23,6 +31,14 @@ describe('isAllowedChatImageUri', () => {
 
     it('allows an image picker cache file', () => {
       expect(isAllowedChatImageUri(ANDROID_PICK)).toBe(true);
+    });
+
+    it('allows SoRa images copied to persistent app documents', () => {
+      expect(
+        isAllowedChatImageUri(
+          `file://${DOCUMENTS}/sora_chat_image_123_ab12cd.jpg`,
+        ),
+      ).toBe(true);
     });
 
     it.each([
@@ -73,5 +89,58 @@ describe('isAllowedChatImageUri', () => {
     ])('rejects %j', uri => {
       expect(isAllowedChatImageUri(uri)).toBe(false);
     });
+  });
+});
+
+
+describe('persistChatImage', () => {
+  beforeEach(() => {
+    mockedKeepLocalCopy.mockReset();
+  });
+
+  it('copies a content URI into persistent app documents', async () => {
+    const expected = `file://${DOCUMENTS}/sora_chat_image_123_ab12cd.jpg`;
+    mockedKeepLocalCopy.mockResolvedValue([
+      {status: 'success', localUri: expected, sourceUri: 'content://media/external/images/123'},
+    ] as Awaited<ReturnType<typeof keepLocalCopy>>);
+
+    await expect(
+      persistChatImage('content://media/external/images/123', 'photo.jpg'),
+    ).resolves.toBe(expected);
+
+    expect(mockedKeepLocalCopy).toHaveBeenCalledWith(
+      expect.objectContaining({
+        destination: 'documentDirectory',
+        files: [
+          expect.objectContaining({
+            uri: 'content://media/external/images/123',
+            fileName: expect.stringMatching(/\.jpg$/),
+          }),
+        ],
+      }),
+    );
+  });
+
+  it('does not copy an image that is already in SoRa documents', async () => {
+    const uri = `file://${DOCUMENTS}/sora_chat_image_123_ab12cd.jpg`;
+    await expect(persistChatImage(uri)).resolves.toBe(uri);
+    expect(mockedKeepLocalCopy).not.toHaveBeenCalled();
+  });
+
+  it('returns data and web image URLs unchanged', async () => {
+    const data = 'data:image/png;base64,AAAA';
+    const web = 'https://example.test/photo.png';
+    await expect(persistChatImage(data)).resolves.toBe(data);
+    await expect(persistChatImage(web)).resolves.toBe(web);
+    expect(mockedKeepLocalCopy).not.toHaveBeenCalled();
+  });
+
+  it('fails with a clear error when the provider copy fails', async () => {
+    mockedKeepLocalCopy.mockResolvedValue([
+      {status: 'error', sourceUri: 'content://media/external/images/123', copyError: 'permission denied'},
+    ] as Awaited<ReturnType<typeof keepLocalCopy>>);
+    await expect(
+      persistChatImage('content://media/external/images/123', 'photo.jpg'),
+    ).rejects.toThrow('permission denied');
   });
 });

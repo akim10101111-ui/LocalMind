@@ -64,6 +64,7 @@ import {mockTTSStore} from '../__mocks__/stores/ttsStore';
 import {mockASRStore} from '../__mocks__/stores/asrStore';
 import {mockSearchProviderStore} from '../__mocks__/stores/searchProviderStore';
 import {mockLocalApiServerStore} from '../__mocks__/stores/localApiServerStore';
+import {mockUserMemoryStore} from '../__mocks__/stores/userMemoryStore';
 
 jest.mock('@react-native-clipboard/clipboard', () => mockClipboard);
 
@@ -138,6 +139,7 @@ jest.mock('../src/store', () => {
     ttsStore: mockTTSStore,
     asrStore: mockASRStore,
     searchProviderStore: mockSearchProviderStore,
+    userMemoryStore: mockUserMemoryStore,
     localApiServerStore: mockLocalApiServerStore,
     isValidLocalApiPort,
     defaultCompletionSettings: mockDefaultCompletionSettings,

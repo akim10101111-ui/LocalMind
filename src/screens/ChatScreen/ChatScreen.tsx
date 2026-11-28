@@ -8,7 +8,6 @@ import {
   Bubble,
   ChatView,
   ErrorSnackbar,
-  ModelErrorReportSheet,
 } from '../../components';
 
 import {useChatSession} from '../../hooks';
@@ -29,7 +28,6 @@ import {
   resolveReasoningCapability,
 } from '../../utils/reasoningCapability';
 import {MessageType} from '../../utils/types';
-import {ErrorState} from '../../utils/errors';
 import {user, assistant} from '../../utils/chat';
 
 import {VideoPalScreen} from './VideoPalScreen';
@@ -64,10 +62,6 @@ export const ChatScreen: React.FC = observer(() => {
     : undefined;
   const isVideoPal = activePal && hasVideoCapability(activePal);
 
-  // State for model error report sheet
-  const [isErrorReportVisible, setIsErrorReportVisible] = useState(false);
-  const [errorToReport, setErrorToReport] = useState<ErrorState | null>(null);
-
   const {handleSendPress, handleStopPress} = useChatSession(
     currentMessageInfo,
     user,
@@ -76,20 +70,6 @@ export const ChatScreen: React.FC = observer(() => {
 
   // Handle deep linking for message prefill
   const {pendingMessage, clearPendingMessage} = usePendingMessage();
-
-  // Handlers for model error report
-  const handleReportModelError = React.useCallback(() => {
-    if (modelStore.modelLoadError) {
-      setErrorToReport(modelStore.modelLoadError);
-      setIsErrorReportVisible(true);
-      modelStore.clearModelLoadError();
-    }
-  }, []);
-
-  const handleCloseErrorReport = React.useCallback(() => {
-    setIsErrorReportVisible(false);
-    setErrorToReport(null);
-  }, []);
 
   // Resolver is the single source of truth for reasoning capability.
   // Pill is reachable whenever the model is not known to be non-reasoning
@@ -114,12 +94,19 @@ export const ChatScreen: React.FC = observer(() => {
   );
   React.useEffect(() => {
     let cancelled = false;
-    chatSessionStore.getCurrentCompletionSettings().then(settings => {
-      if (!cancelled) {
-        setThinkingEnabled(settings.enable_thinking ?? true);
-        setStoredEffort(settings.reasoning?.effort);
-      }
-    });
+    chatSessionStore
+      .getCurrentCompletionSettings()
+      .then(settings => {
+        if (!cancelled) {
+          setThinkingEnabled(settings.enable_thinking ?? true);
+          setStoredEffort(settings.reasoning?.effort);
+        }
+      })
+      .catch(error => {
+        if (!cancelled) {
+          console.warn('[SoRa] Could not restore reasoning preference:', error);
+        }
+      });
     return () => {
       cancelled = true;
     };
@@ -208,7 +195,17 @@ export const ChatScreen: React.FC = observer(() => {
   // Simple on/off pill (effortless models): carries the on/off intent on the
   // reasoning carrier (effort undefined) so remote OFF is not a no-op.
   const handleThinkingToggle = async (enabled: boolean) => {
-    await persistReasoning(enabled);
+    const previousEnabled = thinkingEnabled;
+    const previousEffort = storedEffort;
+    setThinkingEnabled(enabled);
+    setStoredEffort(undefined);
+    try {
+      await persistReasoning(enabled);
+    } catch (error) {
+      setThinkingEnabled(previousEnabled);
+      setStoredEffort(previousEffort);
+      console.warn('[SoRa] Could not save reasoning preference:', error);
+    }
   };
 
   // Graded pill cycle: off -> values[0] -> ... -> values[n] -> off.
@@ -232,9 +229,17 @@ export const ChatScreen: React.FC = observer(() => {
         nextEffort = values[idx + 1];
       }
     }
+    const previousEnabled = thinkingEnabled;
+    const previousEffort = storedEffort;
     setThinkingEnabled(nextEnabled);
     setStoredEffort(nextEffort);
-    await persistReasoning(nextEnabled, nextEffort);
+    try {
+      await persistReasoning(nextEnabled, nextEffort);
+    } catch (error) {
+      setThinkingEnabled(previousEnabled);
+      setStoredEffort(previousEffort);
+      console.warn('[SoRa] Could not save reasoning preference:', error);
+    }
   };
 
   // If the active pal is a video pal, show the video pal screen
@@ -287,14 +292,8 @@ export const ChatScreen: React.FC = observer(() => {
         <ErrorSnackbar
           error={modelStore.modelLoadError}
           onDismiss={() => modelStore.clearModelLoadError()}
-          onReport={handleReportModelError}
         />
       )}
-      <ModelErrorReportSheet
-        isVisible={isErrorReportVisible}
-        onClose={handleCloseErrorReport}
-        error={errorToReport}
-      />
     </>
   );
 });

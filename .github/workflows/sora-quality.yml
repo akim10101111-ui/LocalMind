@@ -58,13 +58,42 @@ jobs:
             src/store/ServerStore.ts \
             src/store/PalStore.ts \
             src/store/ModelStore.ts \
+            src/store/SearchProviderStore.ts \
+            src/store/UserMemoryStore.ts \
+            src/store/__tests__/SearchProviderStore.test.ts \
+            src/store/__tests__/UserMemoryStore.test.ts \
+            __mocks__/stores/userMemoryStore.ts \
+            __mocks__/stores/searchProviderStore.ts \
+            jest/setup.ts \
+            src/services/talents/UserMemoryEngine.ts \
+            src/services/talents/__tests__/UserMemoryEngine.test.ts \
+            src/services/search/providers/http.ts \
+            src/services/search/providers/you.ts \
+            src/services/search/providers/__tests__/you.test.ts \
             src/services/soRa.ts \
+            src/api/feedback.ts \
+            src/api/__tests__/feedback.test.ts \
+            src/api/servers/index.ts \
+            src/api/servers/__tests__/bodyExtras.test.ts \
+            src/hooks/useChatSession.ts \
+            src/utils/chatImageUri.ts \
+            src/utils/__tests__/chatImageUri.test.ts \
+            src/components/ChatEmptyPlaceholder/ChatEmptyPlaceholder.tsx \
+            src/components/ChatEmptyPlaceholder/styles.ts \
+            src/components/ContentReportSheet/ContentReportSheet.tsx \
+            src/components/ContentReportSheet/styles.ts \
             src/screens/OnboardingScreens/useOnboardingHandlers.ts \
             src/screens/SettingsScreen/SettingsScreen.tsx \
             src/screens/SettingsScreen/__tests__/SettingsScreen.test.tsx \
             src/screens/ChatScreen/ModelNotLoadedMessage/ModelNotLoadedMessage.tsx \
             src/screens/ChatScreen/ModelNotLoadedMessage/__tests__/ModelNotLoadedMessage.test.tsx \
             src/components/ChatInput/ChatInput.tsx \
+            src/components/ChatCameraSheet/ChatCameraSheet.tsx \
+            src/components/ChatCameraSheet/__tests__/ChatCameraSheet.test.tsx \
+            src/screens/AboutScreen/AboutScreen.tsx \
+            src/screens/AboutScreen/__tests__/AboutScreen.test.tsx \
+            src/components/ChatView/ChatView.tsx \
+            src/screens/ChatScreen/ChatScreen.tsx \
             src/components/HeaderRight/HeaderRight.tsx \
             src/components/PalsSheets/ModelSelector.tsx \
             src/components/PalsSheets/__tests__/ModelSelector.test.tsx \
@@ -80,6 +109,15 @@ jobs:
         run: |
           yarn jest \
             src/components/ChatInput/__tests__/ChatInput.test.tsx \
+            src/components/ChatCameraSheet/__tests__/ChatCameraSheet.test.tsx \
+            src/store/__tests__/SearchProviderStore.test.ts \
+            src/store/__tests__/UserMemoryStore.test.ts \
+            src/services/talents/__tests__/UserMemoryEngine.test.ts \
+            src/services/search/providers/__tests__/you.test.ts \
+            src/screens/AboutScreen/__tests__/AboutScreen.test.tsx \
+            src/api/__tests__/feedback.test.ts \
+            src/api/servers/__tests__/bodyExtras.test.ts \
+            src/utils/__tests__/chatImageUri.test.ts \
             src/screens/SettingsScreen/__tests__/SettingsScreen.test.tsx \
             src/screens/ChatScreen/ModelNotLoadedMessage/__tests__/ModelNotLoadedMessage.test.tsx \
             src/components/PalsSheets/__tests__/ModelSelector.test.tsx \

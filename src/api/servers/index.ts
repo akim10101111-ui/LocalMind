@@ -152,7 +152,23 @@ function ollamaReasoningExtras(
 function openaiReasoningExtras(
   reasoning: ReasoningIntent | undefined,
 ): Record<string, unknown> {
-  return reasoning?.effort ? {reasoning_effort: reasoning.effort} : {};
+  if (!reasoning) {
+    return {};
+  }
+
+  // SoRa's Z.AI adapter translates the standard reasoning intent to the
+  // provider's explicit thinking switch. Carry OFF as well as ON; omitting
+  // the field makes the provider revert to its default.
+  return {
+    thinking: {
+      type: reasoning.enabled ? 'enabled' : 'disabled',
+    },
+    // Z.AI documents reasoning_effort as a top-level request field,
+    // separately from the thinking.type switch.
+    ...(reasoning.enabled && reasoning.effort
+      ? {reasoning_effort: reasoning.effort}
+      : {}),
+  };
 }
 
 /**

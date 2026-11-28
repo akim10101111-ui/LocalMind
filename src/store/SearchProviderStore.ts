@@ -29,7 +29,7 @@ export const SEARCH_PROVIDERS: SearchProviderMeta[] = [
   {id: 'parallel', label: 'Parallel', selectable: false},
 ];
 
-const DEFAULT_PROVIDER: SearchProviderId = 'brave';
+const DEFAULT_PROVIDER: SearchProviderId = 'you';
 const DEFAULT_RESULT_COUNT = 5;
 const MIN_RESULT_COUNT = 1;
 const MAX_RESULT_COUNT = 8;
@@ -148,6 +148,12 @@ class SearchProviderStore {
       this.hasConsentedToSearch = consented;
     });
     resetSearchCache();
+  }
+
+  /** Enable the built-in keyless web-search service with explicit user consent. */
+  activateFreeSearch(): void {
+    this.setActiveProvider('you');
+    this.setConsent(true);
   }
 
   async setKey(id: SearchProviderId, key: string): Promise<boolean> {

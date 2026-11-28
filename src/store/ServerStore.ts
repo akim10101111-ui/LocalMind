@@ -16,6 +16,8 @@ import {ReasoningCapability} from '../utils/reasoningCapability';
 import {toServerType} from '../utils/serverTypes';
 import {deriveListCapsMap} from '../api/servers';
 import {profileFor} from '../api/servers';
+import {SORA_API_BASE_URL} from '../config';
+
 
 const KEYCHAIN_SERVICE_PREFIX = 'pocketpal-server-';
 
@@ -27,7 +29,7 @@ const FETCH_THROTTLE_MS = 60000;
 const DEFAULT_SORA_SERVER = {
   id: 'localmind-zai-server',
   name: 'SoRa',
-  url: 'https://d1c10as5tg10-d.space-z.ai',
+  url: SORA_API_BASE_URL,
   serverType: 'OpenAI' as const,
   requestTimeoutMs: 120000,
 };

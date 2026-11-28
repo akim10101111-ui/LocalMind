@@ -1,5 +1,5 @@
 import React, {useMemo} from 'react';
-import {ScrollView, StyleSheet, View} from 'react-native';
+import {Alert, ScrollView, StyleSheet, View} from 'react-native';
 import {observer} from 'mobx-react';
 import {useNavigation} from '@react-navigation/native';
 import {Button, Card, Divider, Switch, Text} from 'react-native-paper';
@@ -14,8 +14,11 @@ import {
   serverStore,
   ttsStore,
   uiStore,
+  searchProviderStore,
+  userMemoryStore,
 } from '../../store';
 import {ROUTES} from '../../utils/navigationConstants';
+import {SORA_API_BASE_URL} from '../../config';
 
 const SORA_MODEL_ID = 'glm-4-plus';
 
@@ -65,7 +68,7 @@ export const SettingsScreen: React.FC = observer(() => {
   );
 
   const server = serverStore.servers.find(
-    item => item.url.replace(/\/+$/, '') === 'https://d1c10as5tg10-d.space-z.ai',
+    item => item.url.replace(/\/+$/, '') === SORA_API_BASE_URL,
   );
   const remoteModels = server
     ? serverStore.serverModels.get(server.id) ?? []
@@ -98,32 +101,26 @@ export const SettingsScreen: React.FC = observer(() => {
           </Text>
           <Text variant="bodyMedium" style={styles.description}>
             {isRu
-              ? 'Управляйте приложением и подключением к вашему ИИ.'
-              : 'Manage the app and your AI connection.'}
+              ? 'Настраивайте внешний вид, голос и работу SoRa.'
+              : 'Personalize the appearance, voice and behaviour of SoRa.'}
           </Text>
           </View>
         </View>
 
         <Card style={styles.card} mode="contained">
           <Card.Title
-            title={isRu ? 'SoRa AI' : 'SoRa AI'}
-            subtitle={isRu ? 'Единый облачный ИИ · Z.AI' : 'Single cloud AI · Z.AI'}
+            title={isRu ? 'Подключение SoRa' : 'SoRa connection'}
             titleStyle={styles.cardTitle}
           />
           <Card.Content>
             <Text variant="bodyMedium" style={styles.rowDescription}>
               {isRu
-                ? 'В приложении используется одна модель. Выбирать или скачивать локальные языковые модели не нужно.'
-                : 'The app uses one model. No local language model needs to be selected or downloaded.'}
+                ? 'SoRa готова к работе. Дополнительная настройка подключения не требуется.'
+                : 'SoRa is ready to use. No connection setup is required.'}
             </Text>
             <Text variant="labelLarge" style={styles.status}>
               {statusText}
             </Text>
-            {!isConnected && serverStore.error ? (
-              <Text variant="bodySmall" style={styles.rowDescription}>
-                {serverStore.error}
-              </Text>
-            ) : null}
             <Button
               mode="contained"
               onPress={checkConnection}
@@ -133,7 +130,7 @@ export const SettingsScreen: React.FC = observer(() => {
               buttonColor={theme.colors.primary}
               textColor={theme.colors.onPrimary}
               testID="sora-check-connection">
-              {isRu ? 'Проверить подключение' : 'Check connection'}
+              {isRu ? 'Проверить' : 'Check now'}
             </Button>
           </Card.Content>
         </Card>
@@ -150,7 +147,7 @@ export const SettingsScreen: React.FC = observer(() => {
                   {isRu ? 'Тёмная тема' : 'Dark theme'}
                 </Text>
                 <Text variant="bodySmall" style={styles.rowDescription}>
-                  {isRu ? 'Чёрный фон и фирменный коралловый акцент.' : 'Dark surfaces with the SoRa coral accent.'}
+                  {isRu ? 'Чёрный фон и фирменный оранжевый акцент.' : 'Dark surfaces with the SoRa orange accent.'}
                 </Text>
               </View>
               <Switch
@@ -235,8 +232,111 @@ export const SettingsScreen: React.FC = observer(() => {
             <Divider style={styles.divider} />
             <Text variant="bodySmall" style={styles.rowDescription}>
               {isRu
-                ? 'Для ответа SoRa передаёт Z.AI сообщения текущего диалога как контекст. Полная история остаётся в базе приложения на устройстве.'
-                : 'To generate a reply, SoRa sends the current conversation context to Z.AI. The full chat history remains in the app database on this device.'}
+                ? 'Для ответа часть сообщений текущего диалога передаётся облачному сервису SoRa. Полная история диалогов хранится в приложении на устройстве.'
+                : 'To generate a reply, part of the current conversation is sent to the SoRa cloud service. The full chat history remains in the app database on this device.'}
+            </Text>
+          </Card.Content>
+        </Card>
+
+        <Card style={styles.card} mode="contained">
+          <Card.Title
+            title={isRu ? 'Долговременная память' : 'Long-term memory'}
+            titleStyle={styles.cardTitle}
+          />
+          <Card.Content>
+            <View style={styles.row}>
+              <View style={styles.rowCopy}>
+                <Text variant="titleMedium" style={styles.rowTitle}>
+                  {isRu ? 'Помнить между чатами' : 'Remember across chats'}
+                </Text>
+                <Text variant="bodySmall" style={styles.rowDescription}>
+                  {isRu
+                    ? 'SoRa сохраняет только факты, которые ты прямо попросишь запомнить. Они хранятся на устройстве, а при включённой памяти передаются облачной SoRa как контекст для ответа.'
+                    : 'SoRa saves only facts you explicitly ask it to remember. They are stored on this device and, when memory is enabled, sent to the SoRa cloud service as context for replies.'}
+                </Text>
+              </View>
+              <Switch
+                testID="sora-memory-enabled"
+                value={userMemoryStore.enabled}
+                onValueChange={value => userMemoryStore.setEnabled(value)}
+              />
+            </View>
+            <Divider style={styles.divider} />
+            <View style={styles.row}>
+              <View style={styles.rowCopy}>
+                <Text variant="titleMedium" style={styles.rowTitle}>
+                  {isRu ? 'Сохранено фактов' : 'Saved facts'}
+                </Text>
+                <Text variant="bodySmall" style={styles.rowDescription}>
+                  {isRu
+                    ? 'Пароли, контакты, точные адреса и чувствительные сведения не сохраняются.'
+                    : 'Passwords, contact details, exact addresses and sensitive details are not saved.'}
+                </Text>
+              </View>
+              <Text variant="titleMedium" style={styles.value}>
+                {userMemoryStore.facts.length}
+              </Text>
+            </View>
+            <Button
+              mode="outlined"
+              disabled={userMemoryStore.facts.length === 0}
+              onPress={() =>
+                Alert.alert(
+                  isRu ? 'Очистить память?' : 'Clear memory?',
+                  isRu
+                    ? 'Все сохранённые факты будут удалены с этого устройства. История чатов останется.'
+                    : 'All saved facts will be removed from this device. Chat history will remain.',
+                  [
+                    {text: isRu ? 'Отмена' : 'Cancel', style: 'cancel'},
+                    {
+                      text: isRu ? 'Очистить' : 'Clear',
+                      style: 'destructive',
+                      onPress: () => userMemoryStore.clear(),
+                    },
+                  ],
+                )
+              }
+              style={styles.button}
+              textColor={theme.colors.primary}
+              testID="sora-memory-clear">
+              {isRu ? 'Очистить память' : 'Clear memory'}
+            </Button>
+          </Card.Content>
+        </Card>
+
+        <Card style={styles.card} mode="contained">
+          <Card.Title
+            title={isRu ? 'Поиск в интернете' : 'Internet search'}
+            titleStyle={styles.cardTitle}
+          />
+          <Card.Content>
+            <View style={styles.row}>
+              <View style={styles.rowCopy}>
+                <Text variant="titleMedium" style={styles.rowTitle}>
+                  {isRu ? 'Актуальная информация' : 'Current information'}
+                </Text>
+                <Text variant="bodySmall" style={styles.rowDescription}>
+                  {isRu
+                    ? 'SoRa сможет искать свежие сведения и открывать найденные страницы. Внешнему поиску отправляется только поисковый запрос, а не вся переписка.'
+                    : 'SoRa can search for fresh information and open pages. Only the search query is sent to the external search service, not the full conversation.'}
+                </Text>
+              </View>
+              <Switch
+                testID="sora-web-search-enabled"
+                value={searchProviderStore.canSearch}
+                onValueChange={value => {
+                  if (value) {
+                    searchProviderStore.activateFreeSearch();
+                  } else {
+                    searchProviderStore.setConsent(false);
+                  }
+                }}
+              />
+            </View>
+            <Text variant="bodySmall" style={styles.rowDescription}>
+              {isRu
+                ? 'Поиск включён без отдельного API-ключа. Есть бесплатный дневной лимит; при его исчерпании SoRa сообщит об этом и не будет выдумывать результаты.'
+                : 'Search is available without a separate API key and has a free daily limit. When the limit is reached, SoRa will say so instead of inventing results.'}
             </Text>
           </Card.Content>
         </Card>

@@ -291,6 +291,8 @@ export const ChatView = observer(
     const [menuPosition, setMenuPosition] = React.useState({x: 0, y: 0});
     const [selectedMessage, setSelectedMessage] =
       React.useState<MessageType.Any | null>(null);
+    const [reportedMessage, setReportedMessage] =
+      React.useState<MessageType.Any | null>(null);
     const [isReportSheetVisible, setIsReportSheetVisible] =
       React.useState(false);
 
@@ -770,15 +772,21 @@ export const ChatView = observer(
         });
       }
 
-      baseItems.push({
-        label: reportContentLabel,
-        onPress: () => {
-          setIsReportSheetVisible(true);
-          handleMenuDismiss();
-        },
-        icon: () => <AlertIcon stroke={theme.colors.primary} />,
-        disabled: false,
-      });
+      // Content reports apply to assistant output only. Keep the exact
+      // selected answer separately because handleMenuDismiss clears the menu
+      // selection as soon as the sheet opens.
+      if (!isAuthor) {
+        baseItems.push({
+          label: reportContentLabel,
+          onPress: () => {
+            setReportedMessage(selectedMessage);
+            setIsReportSheetVisible(true);
+            handleMenuDismiss();
+          },
+          icon: () => <AlertIcon stroke={theme.colors.primary} />,
+          disabled: false,
+        });
+      }
 
       return baseItems;
     }, [
@@ -795,6 +803,22 @@ export const ChatView = observer(
       editLabel,
       reportContentLabel,
     ]);
+
+    const reportedContent = React.useMemo(() => {
+      if (!reportedMessage) {
+        return '';
+      }
+      if (reportedMessage.type === 'text') {
+        return reportedMessage.text;
+      }
+      if (reportedMessage.type === 'assistant_turn') {
+        return reportedMessage.steps
+          .map(step => step.content?.trim() ?? '')
+          .filter(Boolean)
+          .join('\n\n');
+      }
+      return '';
+    }, [reportedMessage]);
 
     // ============ RENDER FUNCTIONS ============
     // Render menu item (with submenu support)
@@ -1024,11 +1048,13 @@ export const ChatView = observer(
                     chatMessages.length !== 0 ? undefined : 'center',
                 },
               ]}
-              initialNumToRender={10}
+              initialNumToRender={6}
+              maxToRenderPerBatch={4}
+              updateCellsBatchingPeriod={50}
+              windowSize={7}
               ListEmptyComponent={renderListEmptyComponent}
               ListFooterComponent={renderListFooterComponent}
               ListHeaderComponent={renderListHeaderComponent}
-              maxToRenderPerBatch={6}
               onEndReachedThreshold={0.75}
               style={[styles.flatList, {marginBottom: bottomComponentHeight}]}
               showsVerticalScrollIndicator={false}
@@ -1242,7 +1268,12 @@ export const ChatView = observer(
           {/* Content report sheet */}
           <ContentReportSheet
             isVisible={isReportSheetVisible}
-            onClose={() => setIsReportSheetVisible(false)}
+            reportedContent={reportedContent}
+            messageId={reportedMessage?.id}
+            onClose={() => {
+              setIsReportSheetVisible(false);
+              setReportedMessage(null);
+            }}
           />
 
           {increaseSheetOpen && activeModel && currentNCtx !== undefined ? (

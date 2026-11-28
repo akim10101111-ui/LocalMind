@@ -10,12 +10,12 @@ import {
   ScrollView,
   Image,
 } from 'react-native';
-import {launchCamera, launchImageLibrary} from 'react-native-image-picker';
-import {useCameraPermission} from 'react-native-vision-camera';
+import {launchImageLibrary} from 'react-native-image-picker';
 import ReactNativeHapticFeedback from 'react-native-haptic-feedback';
 import * as RNFS from '@dr.pogodin/react-native-fs';
 import {pick, keepLocalCopy} from '@react-native-documents/picker';
 import {extractTextFromImage, extractTextFromPdf} from '../../services/ocr';
+import {persistChatImage} from '../../utils/chatImageUri';
 
 import {observer} from 'mobx-react';
 import {IconButton, Text} from 'react-native-paper';
@@ -31,6 +31,7 @@ import {
 import {useTheme, useVoiceCapture} from '../../hooks';
 
 import {createStyles} from './styles';
+import {ChatCameraSheet} from '../ChatCameraSheet';
 
 import {
   asrStore,
@@ -174,9 +175,6 @@ export const ChatInput = observer(
       asrStore.captureState === 'recording' ||
       asrStore.captureState === 'transcribing';
 
-    // Camera permission hook from react-native-vision-camera
-    const {hasPermission, requestPermission} = useCameraPermission();
-
     const hasActiveModel = !!modelStore.activeModelId;
 
     // Use `defaultValue` if provided
@@ -190,12 +188,21 @@ export const ChatInput = observer(
       onDefaultImagesChange ?? setInternalSelectedImages;
     // State for image upload menu
     const [showImageUploadMenu, setShowImageUploadMenu] = React.useState(false);
+    const [showCameraSheet, setShowCameraSheet] = React.useState(false);
     // State for showing "model not loaded" helper text
     const [showModelWarning, setShowModelWarning] = React.useState(false);
     const isEditMode = chatSessionStore.isEditMode;
     const isStopping = chatSessionStore.isStopping;
 
     const styles = createStyles({theme, isEditMode});
+
+    React.useEffect(() => {
+      if (!showCameraSheet) {
+        return;
+      }
+      modelStore.disableAutoRelease('camera-photo');
+      return () => modelStore.enableAutoRelease('camera-photo');
+    }, [showCameraSheet]);
 
     // For camera input, use promptText if provided
     const isVideoCapable =
@@ -287,15 +294,26 @@ export const ChatInput = observer(
       setShowImageUploadMenu(true);
     };
 
-    // Need to figure this out:
-    // Handle taking a photo with the camera using react-native-image-picker
-    // but with permission checking from react-native-vision-camera
     const appendExtractedImageText = async (uris: string[]) => {
       const extracted: string[] = [];
-      for (let index = 0; index < uris.length; index++) {
-        const recognized = (await extractTextFromImage(uris[index])).trim();
-        if (recognized) extracted.push(`Фото ${index + 1}:\n${recognized}`);
+      try {
+        for (let index = 0; index < uris.length; index += 1) {
+          const recognized = (await extractTextFromImage(uris[index])).trim();
+          if (recognized) {
+            extracted.push(`Фото ${index + 1}:\\n${recognized}`);
+          }
+        }
+      } catch (error) {
+        console.warn('[SoRa] Image text extraction failed:', error);
+        Alert.alert(
+          uiStore.language === 'ru' ? 'Не удалось прочитать изображение' : 'Could not read the image',
+          uiStore.language === 'ru'
+            ? 'Попробуйте другое фото или отправьте изображение напрямую.'
+            : 'Try another photo or attach the image directly.',
+        );
+        return;
       }
+
       if (extracted.length === 0) {
         Alert.alert(
           uiStore.language === 'ru' ? 'Текст не найден' : 'No text found',
@@ -305,71 +323,51 @@ export const ChatInput = observer(
         );
         return;
       }
+
       appendToComposer(
-        `[Текст с изображений]\n${extracted.join('\n\n')}\n[/Текст с изображений]`,
+        `[Текст с изображений]\\n${extracted.join('\\n\\n')}\\n[/Текст с изображений]`,
       );
     };
 
-    const handleTakePhoto = async () => {
-      try {
-        if (!hasPermission) {
-          const permissionResult = await requestPermission();
-          if (!permissionResult) {
-            Alert.alert(
-              l10n.camera.permissionTitle,
-              l10n.camera.permissionMessage,
-            );
-            setShowImageUploadMenu(false);
-            return;
-          }
-        }
-
-        // Disable auto-release during camera operation
-        // this is only needed on Android.
-        modelStore.disableAutoRelease('camera-photo');
-
-        const result = await launchCamera({
-          mediaType: 'photo',
-          quality: 0.8,
-        });
-
-        if (result.errorCode === 'camera_unavailable') {
-          Alert.alert(l10n.camera.errorTitle, l10n.camera.noDevice);
-        } else if (result.errorCode) {
-          Alert.alert(
-            l10n.errors.cameraErrorTitle,
-            l10n.errors.cameraErrorMessage,
-          );
-        } else if (
-          result.assets &&
-          result.assets.length > 0 &&
-          result.assets[0].uri
-        ) {
-          const uri = result.assets[0].uri;
-          if (
-            modelStore.activeModelCaps?.visionActive ||
-            modelStore.activeModel?.origin === ModelOrigin.REMOTE
-          ) {
-            setSelectedImages([...selectedImages, uri]);
-          } else {
-            await appendExtractedImageText([uri]);
-          }
-        }
-        setShowImageUploadMenu(false);
-      } catch (error) {
-        console.error('Error taking photo:', error);
+    const handleTakePhoto = () => {
+      if (selectedImages.length >= 3) {
         Alert.alert(
-          l10n.errors.cameraErrorTitle,
-          l10n.errors.cameraErrorMessage,
+          uiStore.language === 'ru' ? 'Лимит вложений' : 'Attachment limit',
+          uiStore.language === 'ru'
+            ? 'Можно прикрепить не более трёх изображений к одному сообщению.'
+            : 'You can attach up to three images to one message.',
         );
-      } finally {
-        // Re-enable auto-release after camera operation
-        modelStore.enableAutoRelease('camera-photo');
+        setShowImageUploadMenu(false);
+        return;
+      }
+      setShowImageUploadMenu(false);
+      setShowCameraSheet(true);
+    };
+
+    const handleCameraCapture = async (uri: string) => {
+      const persistentUri = await persistChatImage(uri, 'camera.jpg');
+      if (
+        modelStore.activeModelCaps?.visionActive ||
+        modelStore.activeModel?.origin === ModelOrigin.REMOTE
+      ) {
+        setSelectedImages([...selectedImages, persistentUri]);
+      } else {
+        await appendExtractedImageText([persistentUri]);
       }
     };
 
     // Handle selecting images from the gallery
     const handleSelectImages = async () => {
+      if (selectedImages.length >= 3) {
+        Alert.alert(
+          uiStore.language === 'ru' ? 'Лимит вложений' : 'Attachment limit',
+          uiStore.language === 'ru'
+            ? 'Можно прикрепить не более трёх изображений к одному сообщению.'
+            : 'You can attach up to three images to one message.',
+        );
+        setShowImageUploadMenu(false);
+        return;
+      }
       try {
         // Disable auto-release during gallery operation
         // this is only needed on Android.
@@ -377,20 +375,27 @@ export const ChatInput = observer(
 
         const result = await launchImageLibrary({
           mediaType: 'photo',
-          selectionLimit: 5, // Allow multiple images
-          quality: 0.8,
+          selectionLimit: 3 - selectedImages.length,
+          maxWidth: 1600,
+          maxHeight: 1600,
+          quality: 0.7,
         });
 
         if (result.assets && result.assets.length > 0) {
-          const newUris = result.assets
-            .filter(asset => asset.uri)
-            .map(asset => asset.uri as string);
+          // Copy picker/provider URIs one at a time into persistent app
+          // storage. This also keeps peak memory low on budget Android phones.
+          const newUris: string[] = [];
+          for (const asset of result.assets) {
+            if (asset.uri) {
+              newUris.push(await persistChatImage(asset.uri, asset.fileName));
+            }
+          }
 
           if (newUris.length > 0) {
             if (
-            modelStore.activeModelCaps?.visionActive ||
-            modelStore.activeModel?.origin === ModelOrigin.REMOTE
-          ) {
+              modelStore.activeModelCaps?.visionActive ||
+              modelStore.activeModel?.origin === ModelOrigin.REMOTE
+            ) {
               setSelectedImages([...selectedImages, ...newUris]);
             } else {
               await appendExtractedImageText(newUris);
@@ -542,7 +547,8 @@ export const ChatInput = observer(
           : 'Connecting to SoRa…';
 
     return (
-      <View style={styles.container}>
+      <>
+        <View style={styles.container}>
         <View style={styles.inputContainer}>
           {/* Edit Bar (when in edit mode) */}
           {isEditMode && (
@@ -829,6 +835,12 @@ export const ChatInput = observer(
           )}
         </View>
       </View>
+        <ChatCameraSheet
+          isVisible={showCameraSheet}
+          onClose={() => setShowCameraSheet(false)}
+          onCapture={handleCameraCapture}
+        />
+      </>
     );
   },
 );

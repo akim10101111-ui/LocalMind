@@ -130,24 +130,24 @@ const ollamaRows: Row[] = [
  */
 const openaiRows: Row[] = [
   NO_INTENT,
-  ['off', {enabled: false}, {}],
+  ['off', {enabled: false}, {thinking: {type: 'disabled'}}],
   [
     'off, an effort still stored',
     {enabled: false, effort: 'high'},
-    {reasoning_effort: 'high'},
+    {thinking: {type: 'disabled'}},
   ],
-  ['on, no effort', {enabled: true}, {}],
+  ['on, no effort', {enabled: true}, {thinking: {type: 'enabled'}}],
   ...EFFORT_LEVELS.map(
     (effort): Row => [
       `on at ${effort}`,
       {enabled: true, effort},
-      {reasoning_effort: effort},
+      {thinking: {type: 'enabled'}, reasoning_effort: effort},
     ],
   ),
   [
     'on at an effort that is not a level',
     {enabled: true, effort: NOT_A_LEVEL},
-    {reasoning_effort: NOT_A_LEVEL},
+    {thinking: {type: 'enabled'}, reasoning_effort: NOT_A_LEVEL},
   ],
 ];
 
