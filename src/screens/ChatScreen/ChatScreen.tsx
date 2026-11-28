@@ -94,12 +94,19 @@ export const ChatScreen: React.FC = observer(() => {
   );
   React.useEffect(() => {
     let cancelled = false;
-    chatSessionStore.getCurrentCompletionSettings().then(settings => {
-      if (!cancelled) {
-        setThinkingEnabled(settings.enable_thinking ?? true);
-        setStoredEffort(settings.reasoning?.effort);
-      }
-    });
+    chatSessionStore
+      .getCurrentCompletionSettings()
+      .then(settings => {
+        if (!cancelled) {
+          setThinkingEnabled(settings.enable_thinking ?? true);
+          setStoredEffort(settings.reasoning?.effort);
+        }
+      })
+      .catch(error => {
+        if (!cancelled) {
+          console.warn('[SoRa] Could not restore reasoning preference:', error);
+        }
+      });
     return () => {
       cancelled = true;
     };
@@ -222,9 +229,17 @@ export const ChatScreen: React.FC = observer(() => {
         nextEffort = values[idx + 1];
       }
     }
+    const previousEnabled = thinkingEnabled;
+    const previousEffort = storedEffort;
     setThinkingEnabled(nextEnabled);
     setStoredEffort(nextEffort);
-    await persistReasoning(nextEnabled, nextEffort);
+    try {
+      await persistReasoning(nextEnabled, nextEffort);
+    } catch (error) {
+      setThinkingEnabled(previousEnabled);
+      setStoredEffort(previousEffort);
+      console.warn('[SoRa] Could not save reasoning preference:', error);
+    }
   };
 
   // If the active pal is a video pal, show the video pal screen
