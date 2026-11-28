@@ -18,7 +18,7 @@ describe('SoRa SettingsScreen', () => {
     expect(getByTestId('sora-check-connection')).toBeTruthy();
     expect(queryByText('Model Initialization Settings')).toBeNull();
     expect(queryByText('GPU layers')).toBeNull();
-    expect(queryByText(/Z\\.A\\.I|GLM-4|Space-Z|space-z\\.ai/i)).toBeNull();
+    expect(queryByText(/Z\.A\.I|GLM-4|Space-Z|space-z\.ai/i)).toBeNull();
   });
 
   it('binds the dark theme switch to the persisted UI preference', () => {
