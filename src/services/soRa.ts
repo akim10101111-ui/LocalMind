@@ -1,8 +1,10 @@
 import {runInAction} from 'mobx';
 import {chatSessionStore, modelStore, palStore, serverStore} from '../store';
 import {ModelOrigin, type Model} from '../utils/types';
+import {SORA_API_BASE_URL} from '../config';
 
-const SORA_SERVER_URL = 'https://d1c10as5tg10-d.space-z.ai';
+
+const SORA_SERVER_URL = SORA_API_BASE_URL;
 const SORA_MODEL_ID = 'glm-4-plus';
 const SORA_SYSTEM_PROMPT =
   'You are SoRa, a helpful, capable AI assistant. Reply in the user’s language. Be clear, accurate, thoughtful, and honest about uncertainty. Do not invent facts, sources, or actions. Use the conversation history supplied by the app to maintain continuity.';
