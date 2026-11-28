@@ -37,7 +37,7 @@ export const isSafeUserMemoryFact = (value: string): boolean =>
   !PHONE_PATTERN.test(value);
 
 class UserMemoryStore {
-  enabled = false;
+  // Memory is ready by default, but facts are written only after an explicit user request.\n  enabled = true;
   facts: UserMemoryFact[] = [];
   hydrated = false;
   readonly ready: Promise<void>;
