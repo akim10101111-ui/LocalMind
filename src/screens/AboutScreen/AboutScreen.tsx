@@ -88,6 +88,11 @@ export const AboutScreen: React.FC = () => {
               <Text variant="bodyMedium" style={styles.description}>
                 {l10n.about.description}
               </Text>
+              <Text variant="bodySmall" style={styles.description}>
+                {uiStore.language === 'ru'
+                  ? 'Создатель SoRa: Ливиу Обухов Лилиановичь'
+                  : 'Created by: Ливиу Обухов Лилиановичь'}
+              </Text>
               <View style={styles.versionContainer}>
                 <TouchableOpacity
                   style={styles.versionButton}
