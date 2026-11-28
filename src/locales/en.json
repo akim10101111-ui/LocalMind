@@ -561,7 +561,7 @@
   },
   "about": {
     "screenTitle": "App Info",
-    "description": "SoRa is your personal AI assistant powered by the Z.AI cloud service. Your chat history is saved in the app on your device.",
+    "description": "SoRa is your personal AI assistant with cloud-powered replies. Your chat history is saved in the app on your device.",
     "supportProject": "Feedback and suggestions",
     "supportProjectDescription": "Found a bug or have an idea? Send feedback to help improve SoRa.",
     "versionCopiedTitle": "Version copied",
