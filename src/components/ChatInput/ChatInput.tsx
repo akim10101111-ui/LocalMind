@@ -514,7 +514,8 @@ export const ChatInput = observer(
           : 'Connecting to SoRa…';
 
     return (
-      <View style={styles.container}>
+      <>
+        <View style={styles.container}>
         <View style={styles.inputContainer}>
           {/* Edit Bar (when in edit mode) */}
           {isEditMode && (
@@ -801,11 +802,12 @@ export const ChatInput = observer(
           )}
         </View>
       </View>
-      <ChatCameraSheet
-        isVisible={showCameraSheet}
-        onClose={() => setShowCameraSheet(false)}
-        onCapture={handleCameraCapture}
-      />
+        <ChatCameraSheet
+          isVisible={showCameraSheet}
+          onClose={() => setShowCameraSheet(false)}
+          onCapture={handleCameraCapture}
+        />
+      </>
     );
   },
 );
