@@ -2,6 +2,7 @@ import React, {useRef} from 'react';
 import {AccessibilityInfo} from 'react-native';
 import * as RNFS from '@dr.pogodin/react-native-fs';
 import {isAllowedChatImageUri, persistChatImage} from '../utils/chatImageUri';
+import {SORA_PERSONA_PROMPT} from '../config/soraPersona';
 
 import {toJS} from 'mobx';
 import type {JinjaFormattedChatResult} from 'llama.rn';
@@ -280,6 +281,7 @@ const prepareCompletion = async ({
     console.warn('[SoRa] Continuing without persistent memory:', error);
   });
   const systemPromptFragments = [
+    SORA_PERSONA_PROMPT,
     ...collectSystemPromptFragments(sessionToolNames, {
       now: new Date(),
       maxToolTurns: DEFAULT_MAX_TURNS,
