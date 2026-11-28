@@ -65,7 +65,7 @@ export class UserMemoryEngine implements TalentEngine {
         function: {
           name: this.name,
           description:
-            'Save one short, useful fact or preference to the user memory stored on this device. Use when the user explicitly asks you to remember something or clearly confirms. A clear self-introduction of the user's preferred first name (for example, “My name is Alex”) counts as consent to remember that first name only. Do not save guesses, secrets, passwords, contact details, exact addresses, financial credentials, health data, religion, political beliefs, sexuality, or other sensitive personal information. Save only one fact at a time.',
+            `Save one short, useful fact or preference to the user memory stored on this device. Use when the user explicitly asks you to remember something or clearly confirms. A clear self-introduction of the user's preferred first name (for example, “My name is Alex”) counts as consent to remember that first name only. Do not save guesses, secrets, passwords, contact details, exact addresses, financial credentials, health data, religion, political beliefs, sexuality, or other sensitive personal information. Save only one fact at a time.`,
           parameters: {
             type: 'object',
             properties: {
