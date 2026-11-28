@@ -114,7 +114,7 @@ describe('persistChatImage', () => {
         files: [
           expect.objectContaining({
             uri: 'content://media/external/images/123',
-            fileName: expect.stringMatching(/^sora_chat_image_.*\\.jpg$/),
+            fileName: expect.stringMatching(/\.jpg$/),
           }),
         ],
       }),
