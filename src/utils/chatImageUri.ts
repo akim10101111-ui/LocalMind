@@ -8,11 +8,11 @@ const FILE_SCHEME = 'file://';
 const ANDROID_PICKER_NAME_PREFIX = 'rn_image_picker_lib_temp_';
 const SORA_CHAT_IMAGE_PREFIX = 'sora_chat_image_';
 const IOS_PICKER_NAME =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\\..+$/i;
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\..+$/i;
 const IOS_PRIVATE_PREFIX = '/private';
 
 const withoutTrailingSlashes = (path: string): string =>
-  path.replace(/\\/+$/, '');
+  path.replace(/\/+$/, '');
 
 const withoutPrivatePrefix = (path: string): string =>
   path.startsWith(`${IOS_PRIVATE_PREFIX}/`)
@@ -75,7 +75,7 @@ export const persistChatImage = async (
     typeof uri !== 'string' ||
     uri.length === 0 ||
     uri.startsWith('data:image/') ||
-    /^https?:\\/\\//i.test(uri)
+    /^https?:\/\//i.test(uri)
   ) {
     return uri;
   }
