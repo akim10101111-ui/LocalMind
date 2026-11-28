@@ -34,7 +34,6 @@ jest.mock('react-native-vision-camera', () => {
 });
 
 jest.mock('../../Sheet', () => {
-  const ReactModule = require('react');
   const {View, Text} = require('react-native');
   const MockSheet: any = ({isVisible, title, children}: any) =>
     isVisible ? (
