@@ -322,7 +322,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   statusOverlay: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     padding: 24,
     alignItems: 'center',
     justifyContent: 'center',
