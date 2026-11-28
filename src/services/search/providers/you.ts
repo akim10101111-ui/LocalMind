@@ -1,6 +1,6 @@
 import type {SearchProvider, SearchHit, SearchOptions} from '../types';
 import {hfUserAgent} from '../../../utils/hfUserAgent';
-import {fetchJson, fetchText} from './http';
+import {fetchJson, fetchTextResponse} from './http';
 
 /** Official keyless You.com MCP profile: 100 search queries per day. */
 const YOU_FREE_MCP_URL = 'https://api.you.com/mcp/free';
@@ -9,9 +9,9 @@ const YOU_KEYED_URL = 'https://ydc-index.io/v1/search';
 const MCP_PROTOCOL_VERSION = '2026-07-28';
 
 export const YOU_FREE_LIMIT_MESSAGE =
-  'The free web-search daily limit has been reached (100 queries per day). Try again tomorrow or add a You.com API key in Internet Search settings.';
+  'The free web-search daily limit has been reached (100 queries per day). Try again tomorrow or add an API key in Internet Search settings.';
 export const YOU_KEYED_LIMIT_MESSAGE =
-  'You.com rate limit reached. Try again shortly.';
+  'The web-search rate limit was reached. Try again shortly.';
 
 interface YouWebResult {
   title?: string;
@@ -27,6 +27,11 @@ interface YouResponse {
 
 type JsonRecord = Record<string, any>;
 
+interface McpExchange {
+  payload?: JsonRecord;
+  sessionId?: string;
+}
+
 const parseJsonOrSse = (raw: string): JsonRecord => {
   const trimmed = raw.trim();
   if (!trimmed) {
@@ -35,8 +40,8 @@ const parseJsonOrSse = (raw: string): JsonRecord => {
   try {
     return JSON.parse(trimmed) as JsonRecord;
   } catch {
-    // Streamable HTTP may return a Server-Sent Events stream. The final
-    // JSON-RPC response is carried in the data field.
+    // Streamable HTTP may return an SSE stream. Read the final complete data
+    // event rather than assuming the first event is the JSON-RPC response.
     const dataEvents = trimmed
       .split(/\r?\n/)
       .filter(line => line.startsWith('data:'))
@@ -46,7 +51,7 @@ const parseJsonOrSse = (raw: string): JsonRecord => {
       try {
         return JSON.parse(dataEvents[index]) as JsonRecord;
       } catch {
-        // Ignore non-JSON progress events and continue to the final payload.
+        // Ignore progress events and continue to the final payload.
       }
     }
     throw new Error('unexpected MCP response');
@@ -59,21 +64,23 @@ const rpcPost = async (
   params: JsonRecord | undefined,
   signal?: AbortSignal,
   toolName?: string,
-): Promise<JsonRecord | undefined> => {
+  sessionId?: string,
+): Promise<McpExchange> => {
   const body: JsonRecord = {
     jsonrpc: '2.0',
     method,
     ...(id === undefined ? {} : {id}),
     ...(params === undefined ? {} : {params}),
   };
-  const raw = await fetchText(
+  const response = await fetchTextResponse(
     YOU_FREE_MCP_URL,
     {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         Accept: 'application/json, text/event-stream',
-        'MCP-Protocol-Version': MCP_PROTOCOL_VERSION,
+        ...(sessionId ? {'MCP-Protocol-Version': MCP_PROTOCOL_VERSION} : {}),
+        ...(sessionId ? {'Mcp-Session-Id': sessionId} : {}),
         'Mcp-Method': method,
         ...(toolName ? {'Mcp-Name': toolName} : {}),
         'User-Agent': hfUserAgent(),
@@ -83,18 +90,36 @@ const rpcPost = async (
     },
     12000,
   );
+  const responseSessionId =
+    response.headers.get('Mcp-Session-Id') ??
+    response.headers.get('mcp-session-id') ??
+    sessionId;
+
   if (id === undefined) {
-    return undefined;
+    // Notifications commonly return HTTP 202 with an empty body. If a body is
+    // present, still surface a JSON-RPC error rather than silently ignoring it.
+    if (response.text.trim()) {
+      const payload = parseJsonOrSse(response.text);
+      if (payload.error) {
+        throw new Error(
+          typeof payload.error.message === 'string'
+            ? payload.error.message
+            : 'MCP notification failed',
+        );
+      }
+    }
+    return {sessionId: responseSessionId};
   }
-  const response = parseJsonOrSse(raw);
-  if (response.error) {
+
+  const payload = parseJsonOrSse(response.text);
+  if (payload.error) {
     const message =
-      typeof response.error.message === 'string'
-        ? response.error.message
+      typeof payload.error.message === 'string'
+        ? payload.error.message
         : 'MCP request failed';
     throw new Error(message);
   }
-  return response;
+  return {payload, sessionId: responseSessionId};
 };
 
 const parseMcpSearchResult = (response: JsonRecord): YouResponse => {
@@ -122,15 +147,14 @@ const parseMcpSearchResult = (response: JsonRecord): YouResponse => {
         return parsed as YouResponse;
       }
     } catch {
-      // Continue: some MCP servers return a short human-readable preamble
-      // before the JSON search payload.
+      // Some MCP servers include a text preamble before the JSON payload.
       const firstBrace = item.text.indexOf('{');
       const lastBrace = item.text.lastIndexOf('}');
       if (firstBrace >= 0 && lastBrace > firstBrace) {
         try {
           return JSON.parse(item.text.slice(firstBrace, lastBrace + 1)) as YouResponse;
         } catch {
-          // Fall through to the explicit response error below.
+          // Continue and return an explicit error if no JSON was found.
         }
       }
     }
@@ -178,12 +202,7 @@ export class YouProvider implements SearchProvider {
               'X-API-Key': key,
               'User-Agent': hfUserAgent(),
             },
-            body: JSON.stringify({
-              query,
-              count: opts.maxResults,
-              freshness: 'month',
-              country: 'US',
-            }),
+            body: JSON.stringify({query, count: opts.maxResults}),
             signal,
           },
           {retryOn429: true},
@@ -197,10 +216,10 @@ export class YouProvider implements SearchProvider {
       return normalizeResults(data ?? {});
     }
 
-    // The free profile is an MCP endpoint, not the older REST /agents/search
-    // route. It needs no account or API key and is limited to 100 searches/day.
+    // Streamable HTTP requires an initialize handshake. Servers may be
+    // stateful, so preserve the session id returned by the initialize response.
     try {
-      await rpcPost(
+      const initialized = await rpcPost(
         'initialize',
         1,
         {
@@ -210,13 +229,24 @@ export class YouProvider implements SearchProvider {
         },
         signal,
       );
-      await rpcPost('notifications/initialized', undefined, undefined, signal);
-      const response = await rpcPost(
+      let sessionId = initialized.sessionId;
+
+      const notification = await rpcPost(
+        'notifications/initialized',
+        undefined,
+        undefined,
+        signal,
+        undefined,
+        sessionId,
+      );
+      sessionId = notification.sessionId ?? sessionId;
+
+      const called = await rpcPost(
         'tools/call',
         2,
         {
           name: 'you-search',
-          arguments: {query, count: opts.maxResults, extraction: 'highlights'},
+          arguments: {query, count: opts.maxResults},
           _meta: {
             'com.you.com/search': {
               count: opts.maxResults,
@@ -226,8 +256,9 @@ export class YouProvider implements SearchProvider {
         },
         signal,
         'you-search',
+        sessionId,
       );
-      return normalizeResults(parseMcpSearchResult(response ?? {}));
+      return normalizeResults(parseMcpSearchResult(called.payload ?? {}));
     } catch (error) {
       if (error instanceof Error && /429|rate.?limit|daily limit|quota/i.test(error.message)) {
         throw new Error(YOU_FREE_LIMIT_MESSAGE);
