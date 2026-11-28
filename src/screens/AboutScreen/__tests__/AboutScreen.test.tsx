@@ -27,6 +27,7 @@ describe('AboutScreen', () => {
     const {getByText, queryByText} = render(<AboutScreen />);
 
     expect(getByText('SoRa')).toBeTruthy();
+    expect(getByText(/Ливиу Обухов Лилиановичь/)).toBeTruthy();
     expect(queryByText(/Z\.A\.I|GLM-4|Space-Z|space-z\.ai/i)).toBeNull();
     expect(getByText(l10n.en.about.description)).toBeTruthy();
     expect(getByText('v1.0.0 (100)')).toBeTruthy();
