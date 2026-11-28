@@ -11,13 +11,14 @@ describe('SoRa SettingsScreen', () => {
     const {getByText, getByTestId, queryByText} = render(<SettingsScreen />);
 
     expect(getByText(uiStore.language === 'ru' ? 'Настройки SoRa' : 'SoRa settings')).toBeTruthy();
-    expect(getByText('SoRa AI')).toBeTruthy();
+    expect(getByText(uiStore.language === 'ru' ? 'Подключение SoRa' : 'SoRa connection')).toBeTruthy();
     expect(getByText(uiStore.language === 'ru' ? 'Внешний вид' : 'Appearance')).toBeTruthy();
     expect(getByText(uiStore.language === 'ru' ? 'Голос и диктовка' : 'Voice and dictation')).toBeTruthy();
     expect(getByText(uiStore.language === 'ru' ? 'История и память' : 'History and memory')).toBeTruthy();
     expect(getByTestId('sora-check-connection')).toBeTruthy();
     expect(queryByText('Model Initialization Settings')).toBeNull();
     expect(queryByText('GPU layers')).toBeNull();
+    expect(queryByText(/Z\\.A\\.I|GLM-4|Space-Z|space-z\\.ai/i)).toBeNull();
   });
 
   it('binds the dark theme switch to the persisted UI preference', () => {
