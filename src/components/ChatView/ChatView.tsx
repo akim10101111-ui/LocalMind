@@ -1048,11 +1048,13 @@ export const ChatView = observer(
                     chatMessages.length !== 0 ? undefined : 'center',
                 },
               ]}
-              initialNumToRender={10}
+              initialNumToRender={6}
+              maxToRenderPerBatch={4}
+              updateCellsBatchingPeriod={50}
+              windowSize={7}
               ListEmptyComponent={renderListEmptyComponent}
               ListFooterComponent={renderListFooterComponent}
               ListHeaderComponent={renderListHeaderComponent}
-              maxToRenderPerBatch={6}
               onEndReachedThreshold={0.75}
               style={[styles.flatList, {marginBottom: bottomComponentHeight}]}
               showsVerticalScrollIndicator={false}
