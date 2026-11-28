@@ -5,37 +5,21 @@ import {
 } from '../you';
 import type {SearchProvider} from '../../types';
 
-const response = (
-  body: string,
-  sessionId?: string,
-  statusCode = 200,
-) => ({
+const response = (body: string, statusCode = 200) => ({
   ok: statusCode >= 200 && statusCode < 300,
   status: statusCode,
-  headers: {
-    get: (name: string) =>
-      name.toLowerCase() === 'mcp-session-id' ? sessionId ?? null : null,
-  },
+  headers: {get: () => null},
   text: () => Promise.resolve(body),
 });
 
-const json = (body: unknown, sessionId?: string) =>
-  response(JSON.stringify(body), sessionId);
-
-const initializeReply = {
-  jsonrpc: '2.0',
-  id: 1,
-  result: {
-    protocolVersion: '2026-07-28',
-    capabilities: {},
-    serverInfo: {name: 'search', version: '1'},
-  },
-};
+const json = (body: unknown) => response(JSON.stringify(body));
 
 const searchReply = (web: unknown[]) => ({
   jsonrpc: '2.0',
-  id: 2,
+  id: 1,
   result: {
+    resultType: 'complete',
+    structuredContent: {results: {web}},
     content: [
       {
         type: 'text',
@@ -50,23 +34,19 @@ describe('YouProvider', () => {
     global.fetch = jest.fn();
   });
 
-  it('uses the keyless MCP free profile and completes an initialized session', async () => {
-    (global.fetch as jest.Mock)
-      .mockResolvedValueOnce(json(initializeReply, 'session-123'))
-      .mockResolvedValueOnce(response('', 'session-123', 202))
-      .mockResolvedValueOnce(
-        json(
-          searchReply([
-            {
-              title: 'Latest result',
-              url: 'https://example.com/news',
-              description: 'A current report.',
-              page_age: '2026-11-29T00:00:00Z',
-            },
-          ]),
-          'session-123',
-        ),
-      );
+  it('uses the keyless MCP free profile with the current protocol metadata', async () => {
+    (global.fetch as jest.Mock).mockResolvedValueOnce(
+      json(
+        searchReply([
+          {
+            title: 'Latest result',
+            url: 'https://example.com/news',
+            description: 'A current report.',
+            page_age: '2026-11-29T00:00:00Z',
+          },
+        ]),
+      ),
+    );
 
     const provider = new YouProvider(() => '');
     const hits = await provider.search('latest AI news', {maxResults: 4});
@@ -79,39 +59,34 @@ describe('YouProvider', () => {
         publishedAt: '2026-11-29T00:00:00Z',
       },
     ]);
-    expect(global.fetch).toHaveBeenCalledTimes(3);
 
-    const [url, initializeRequest] = (global.fetch as jest.Mock).mock.calls[0];
+    expect(global.fetch).toHaveBeenCalledTimes(1);
+    const [url, init] = (global.fetch as jest.Mock).mock.calls[0];
     expect(url).toBe('https://api.you.com/mcp/free');
-    expect(initializeRequest.method).toBe('POST');
-    expect(initializeRequest.headers['X-API-Key']).toBeUndefined();
-    expect(JSON.parse(initializeRequest.body)).toMatchObject({
+    expect(init.method).toBe('POST');
+    expect(init.headers['X-API-Key']).toBeUndefined();
+    expect(init.headers['MCP-Protocol-Version']).toBe('2026-07-28');
+    expect(init.headers['Mcp-Method']).toBe('tools/call');
+    expect(init.headers['Mcp-Name']).toBe('you-search');
+    expect(JSON.parse(init.body)).toMatchObject({
       jsonrpc: '2.0',
       id: 1,
-      method: 'initialize',
-      params: {
-        protocolVersion: '2026-07-28',
-        capabilities: {},
-      },
-    });
-
-    const [, notificationRequest] = (global.fetch as jest.Mock).mock.calls[1];
-    expect(notificationRequest.headers['Mcp-Session-Id']).toBe('session-123');
-    expect(JSON.parse(notificationRequest.body)).toMatchObject({
-      jsonrpc: '2.0',
-      method: 'notifications/initialized',
-    });
-
-    const [, searchRequest] = (global.fetch as jest.Mock).mock.calls[2];
-    expect(searchRequest.headers['Mcp-Session-Id']).toBe('session-123');
-    expect(searchRequest.headers['Mcp-Name']).toBe('you-search');
-    expect(JSON.parse(searchRequest.body)).toMatchObject({
-      jsonrpc: '2.0',
-      id: 2,
       method: 'tools/call',
       params: {
         name: 'you-search',
         arguments: {query: 'latest AI news', count: 4},
+        _meta: {
+          'io.modelcontextprotocol/protocolVersion': '2026-07-28',
+          'io.modelcontextprotocol/clientInfo': {
+            name: 'SoRa Android',
+            version: '1.0.0',
+          },
+          'io.modelcontextprotocol/clientCapabilities': {},
+          'com.you.com/search': {
+            count: 4,
+            safesearch: 'moderate',
+          },
+        },
       },
     });
   });
@@ -119,21 +94,10 @@ describe('YouProvider', () => {
   it('accepts SSE data events from the MCP server', async () => {
     const sse = [
       'event: message',
-      `data: ${JSON.stringify(initializeReply)}`,
+      `data: ${JSON.stringify(searchReply([{title: 'A', url: 'https://example.com/a'}]))}`,
       '',
     ].join('\n');
-    (global.fetch as jest.Mock)
-      .mockResolvedValueOnce(response(sse))
-      .mockResolvedValueOnce(response('', undefined, 202))
-      .mockResolvedValueOnce(
-        response(
-          [
-            'event: message',
-            `data: ${JSON.stringify(searchReply([{title: 'A', url: 'https://example.com/a'}]))}`,
-            '',
-          ].join('\n'),
-        ),
-      );
+    (global.fetch as jest.Mock).mockResolvedValueOnce(response(sse));
 
     await expect(
       new YouProvider(() => '').search('q', {maxResults: 2}),
@@ -167,10 +131,7 @@ describe('YouProvider', () => {
   });
 
   it('maps a free-tier 429 to a clear daily-limit message', async () => {
-    (global.fetch as jest.Mock)
-      .mockResolvedValueOnce(json(initializeReply))
-      .mockResolvedValueOnce(response('', undefined, 202))
-      .mockResolvedValueOnce(response('', undefined, 429));
+    (global.fetch as jest.Mock).mockResolvedValueOnce(response('', 429));
 
     await expect(
       new YouProvider(() => '').search('q', {maxResults: 3}),
@@ -178,9 +139,7 @@ describe('YouProvider', () => {
   });
 
   it('maps a keyed API 429 to a retry message', async () => {
-    (global.fetch as jest.Mock).mockResolvedValueOnce(
-      response('', undefined, 429),
-    );
+    (global.fetch as jest.Mock).mockResolvedValueOnce(response('', 429));
 
     await expect(
       new YouProvider(() => 'key').search('q', {maxResults: 3}),
@@ -188,19 +147,16 @@ describe('YouProvider', () => {
   });
 
   it('rejects JSON-RPC tool errors rather than silently returning empty results', async () => {
-    (global.fetch as jest.Mock)
-      .mockResolvedValueOnce(json(initializeReply))
-      .mockResolvedValueOnce(response('', undefined, 202))
-      .mockResolvedValueOnce(
-        json({
-          jsonrpc: '2.0',
-          id: 2,
-          result: {
-            isError: true,
-            content: [{type: 'text', text: 'search unavailable'}],
-          },
-        }),
-      );
+    (global.fetch as jest.Mock).mockResolvedValueOnce(
+      json({
+        jsonrpc: '2.0',
+        id: 1,
+        result: {
+          isError: true,
+          content: [{type: 'text', text: 'search unavailable'}],
+        },
+      }),
+    );
 
     await expect(
       new YouProvider(() => '').search('q', {maxResults: 3}),
@@ -208,22 +164,37 @@ describe('YouProvider', () => {
   });
 
   it('filters invalid and non-HTTP result URLs', async () => {
-    (global.fetch as jest.Mock)
-      .mockResolvedValueOnce(json(initializeReply))
-      .mockResolvedValueOnce(response('', undefined, 202))
-      .mockResolvedValueOnce(
-        json(
-          searchReply([
-            {title: 'Valid', url: 'https://example.com'},
-            {title: 'No URL'},
-            {title: 'Unsafe', url: 'file:///etc/passwd'},
-          ]),
-        ),
-      );
+    (global.fetch as jest.Mock).mockResolvedValueOnce(
+      json(
+        searchReply([
+          {title: 'Valid', url: 'https://example.com'},
+          {title: 'No URL'},
+          {title: 'Unsafe', url: 'file:///etc/passwd'},
+        ]),
+      ),
+    );
 
     await expect(
       new YouProvider(() => '').search('q', {maxResults: 3}),
     ).resolves.toMatchObject([{title: 'Valid', url: 'https://example.com'}]);
+  });
+
+  it('falls back to the first content highlight when the description is missing', async () => {
+    (global.fetch as jest.Mock).mockResolvedValueOnce(
+      json(
+        searchReply([
+          {
+            title: 'Highlights',
+            url: 'https://example.com/highlights',
+            contents: {highlights: ['Useful excerpt.']},
+          },
+        ]),
+      ),
+    );
+
+    await expect(
+      new YouProvider(() => '').search('q', {maxResults: 3}),
+    ).resolves.toMatchObject([{snippet: 'Useful excerpt.'}]);
   });
 
   it('has no native read and leaves deep reading to the default reader', () => {
