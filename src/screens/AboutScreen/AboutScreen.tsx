@@ -20,6 +20,7 @@ import {Sheet} from '../../components';
 import {useTheme} from '../../hooks';
 import {createStyles} from './styles';
 import {L10nContext} from '../../utils';
+import {uiStore} from '../../store';
 import {reflowNotice} from './reflowNotice';
 
 const ChevronRightButtonIcon = ({color}: {color: string}) => (
