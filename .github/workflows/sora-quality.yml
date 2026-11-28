@@ -62,6 +62,9 @@ jobs:
             src/store/UserMemoryStore.ts \
             src/store/__tests__/SearchProviderStore.test.ts \
             src/store/__tests__/UserMemoryStore.test.ts \
+            __mocks__/stores/userMemoryStore.ts \
+            __mocks__/stores/searchProviderStore.ts \
+            jest/setup.ts \
             src/services/talents/UserMemoryEngine.ts \
             src/services/talents/__tests__/UserMemoryEngine.test.ts \
             src/services/search/providers/http.ts \
