@@ -16,6 +16,7 @@ import ReactNativeHapticFeedback from 'react-native-haptic-feedback';
 import * as RNFS from '@dr.pogodin/react-native-fs';
 import {pick, keepLocalCopy} from '@react-native-documents/picker';
 import {extractTextFromImage, extractTextFromPdf} from '../../services/ocr';
+import {persistChatImage} from '../../utils/chatImageUri';
 
 import {observer} from 'mobx-react';
 import {IconButton, Text} from 'react-native-paper';
@@ -330,7 +331,9 @@ export const ChatInput = observer(
 
         const result = await launchCamera({
           mediaType: 'photo',
-          quality: 0.8,
+          maxWidth: 1600,
+          maxHeight: 1600,
+          quality: 0.72,
         });
 
         if (result.errorCode === 'camera_unavailable') {
@@ -345,7 +348,10 @@ export const ChatInput = observer(
           result.assets.length > 0 &&
           result.assets[0].uri
         ) {
-          const uri = result.assets[0].uri;
+          const uri = await persistChatImage(
+            result.assets[0].uri,
+            result.assets[0].fileName,
+          );
           if (
             modelStore.activeModelCaps?.visionActive ||
             modelStore.activeModel?.origin === ModelOrigin.REMOTE
@@ -377,20 +383,27 @@ export const ChatInput = observer(
 
         const result = await launchImageLibrary({
           mediaType: 'photo',
-          selectionLimit: 5, // Allow multiple images
-          quality: 0.8,
+          selectionLimit: 3,
+          maxWidth: 1600,
+          maxHeight: 1600,
+          quality: 0.72,
         });
 
         if (result.assets && result.assets.length > 0) {
-          const newUris = result.assets
-            .filter(asset => asset.uri)
-            .map(asset => asset.uri as string);
+          // Copy picker/provider URIs one at a time into persistent app
+          // storage. This also keeps peak memory low on budget Android phones.
+          const newUris: string[] = [];
+          for (const asset of result.assets) {
+            if (asset.uri) {
+              newUris.push(await persistChatImage(asset.uri, asset.fileName));
+            }
+          }
 
           if (newUris.length > 0) {
             if (
-            modelStore.activeModelCaps?.visionActive ||
-            modelStore.activeModel?.origin === ModelOrigin.REMOTE
-          ) {
+              modelStore.activeModelCaps?.visionActive ||
+              modelStore.activeModel?.origin === ModelOrigin.REMOTE
+            ) {
               setSelectedImages([...selectedImages, ...newUris]);
             } else {
               await appendExtractedImageText(newUris);
