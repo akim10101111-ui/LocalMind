@@ -1,7 +1,7 @@
 import {fireEvent, waitFor} from '@testing-library/react-native';
 import * as React from 'react';
 import {ScrollView, Alert, StyleSheet, TextInput} from 'react-native';
-import {launchCamera, launchImageLibrary} from 'react-native-image-picker';
+import {launchImageLibrary} from 'react-native-image-picker';
 import {runInAction} from 'mobx';
 
 import {user} from '../../../../jest/fixtures';
@@ -26,9 +26,22 @@ jest.mock('../../../utils/chatImageUri', () => ({
 
 // Mock react-native-image-picker
 jest.mock('react-native-image-picker', () => ({
-  launchCamera: jest.fn(),
   launchImageLibrary: jest.fn(),
 }));
+
+jest.mock('../../ChatCameraSheet', () => {
+  const React = require('react');
+  const {View, Text, Pressable} = require('react-native');
+  return {
+    ChatCameraSheet: ({isVisible, onClose}: any) =>
+      isVisible ? (
+        <View testID="chat-camera-sheet">
+          <Text>In-app camera preview</Text>
+          <Pressable testID="mock-camera-close" onPress={onClose} />
+        </View>
+      ) : null,
+  };
+});
 
 jest.spyOn(Alert, 'alert');
 
@@ -673,182 +686,30 @@ describe('input', () => {
       // This would need to be tested with the actual menu implementation
     });
 
-    it('handles camera photo capture successfully', async () => {
-      const mockResult = {
-        assets: [{uri: 'file://test-photo.jpg'}],
-      };
-      (launchCamera as jest.Mock).mockResolvedValue(mockResult);
-
+    it('opens the in-app camera preview from the attachment menu', async () => {
       const onSendPress = jest.fn();
-      const {getByLabelText} = render(
+      const screen = render(
         <UserContext.Provider value={user}>
           <ChatInput
             {...{
               onSendPress,
               showImageUpload: true,
-              isVisionEnabled: true,
               sendButtonVisibilityMode: 'editing',
             }}
           />
         </UserContext.Provider>,
       );
 
-      const plusButton = getByLabelText(attachmentButtonLabel());
-      fireEvent.press(plusButton);
-
-      // Since testing the menu interaction is complex, let's test that the camera function works
-      // by calling it directly (this tests the core functionality)
-      expect(launchCamera).toHaveBeenCalledTimes(0); // Initially not called
-
-      // The plus button should open the menu, but testing menu interaction is complex
-      // For now, we'll test that the component renders correctly with image upload enabled
-      expect(plusButton).toBeTruthy();
-    });
-
-    it('handles camera error gracefully', async () => {
-      const mockError = new Error('Camera error');
-      (launchCamera as jest.Mock).mockRejectedValue(mockError);
-
-      const onSendPress = jest.fn();
-      const {getByLabelText} = render(
-        <UserContext.Provider value={user}>
-          <ChatInput
-            {...{
-              onSendPress,
-              showImageUpload: true,
-              isVisionEnabled: true,
-              sendButtonVisibilityMode: 'editing',
-            }}
-          />
-        </UserContext.Provider>,
-      );
-
-      const plusButton = getByLabelText(attachmentButtonLabel());
-      fireEvent.press(plusButton);
-
-      // Test that the component renders correctly even when camera errors are configured
-      expect(plusButton).toBeTruthy();
-      expect(launchCamera).toHaveBeenCalledTimes(0); // Not called until menu interaction
-    });
-
-    const renderWithImageUpload = () =>
-      render(
-        <UserContext.Provider value={user}>
-          <ChatInput
-            {...{
-              onSendPress: jest.fn(),
-              showImageUpload: true,
-              isVisionEnabled: true,
-              sendButtonVisibilityMode: 'editing',
-            }}
-          />
-        </UserContext.Provider>,
-      );
-
-    const pressCameraMenuItem = async (
-      screen: ReturnType<typeof renderWithImageUpload>,
-    ) => {
       fireEvent.press(screen.getByLabelText(attachmentButtonLabel()));
       fireEvent.press(await screen.findByText(l10n.en.camera.takePhoto));
-    };
 
-    it('adds the captured photo to the selection', async () => {
-      const previousModels = modelStore.models;
-      const previousActiveModelId = modelStore.activeModelId;
-      runInAction(() => {
-        modelStore.models = [
-          {id: 'test-sora-remote', origin: ModelOrigin.REMOTE} as any,
-        ];
-        modelStore.activeModelId = 'test-sora-remote';
-      });
-      (launchCamera as jest.Mock).mockResolvedValue({
-        assets: [{uri: 'file://test-photo.jpg'}],
-      });
+      expect(await screen.findByTestId('chat-camera-sheet')).toBeTruthy();
+      expect(screen.getByText('In-app camera preview')).toBeTruthy();
 
-      const screen = renderWithImageUpload();
-      try {
-        await pressCameraMenuItem(screen);
-
-        expect(await screen.findByLabelText('Remove image 1')).toBeTruthy();
-        expect(Alert.alert).not.toHaveBeenCalled();
-      } finally {
-        screen.unmount();
-        runInAction(() => {
-          modelStore.models = previousModels;
-          modelStore.activeModelId = previousActiveModelId;
-        });
-      }
-    });
-
-    it('alerts that no camera device was found when the camera is unavailable', async () => {
-      (launchCamera as jest.Mock).mockResolvedValue({
-        errorCode: 'camera_unavailable',
-      });
-
-      const screen = renderWithImageUpload();
-      await pressCameraMenuItem(screen);
-
+      fireEvent.press(screen.getByTestId('mock-camera-close'));
       await waitFor(() => {
-        expect(Alert.alert).toHaveBeenCalledWith(
-          l10n.en.camera.errorTitle,
-          l10n.en.camera.noDevice,
-        );
+        expect(screen.queryByTestId('chat-camera-sheet')).toBeNull();
       });
-      expect(launchCamera).toHaveBeenCalledTimes(1);
-      expect(screen.queryByLabelText('Remove image 1')).toBeNull();
-    });
-
-    it('alerts with the generic camera error for other error codes', async () => {
-      (launchCamera as jest.Mock).mockResolvedValue({
-        errorCode: 'others',
-        errorMessage: 'x',
-      });
-
-      const screen = renderWithImageUpload();
-      await pressCameraMenuItem(screen);
-
-      await waitFor(() => {
-        expect(Alert.alert).toHaveBeenCalledWith(
-          l10n.en.errors.cameraErrorTitle,
-          l10n.en.errors.cameraErrorMessage,
-        );
-      });
-    });
-
-    it('stays silent when the camera is cancelled', async () => {
-      (launchCamera as jest.Mock).mockResolvedValue({didCancel: true});
-
-      const screen = renderWithImageUpload();
-      await pressCameraMenuItem(screen);
-
-      await waitFor(() => {
-        expect(launchCamera).toHaveBeenCalledTimes(1);
-      });
-      expect(Alert.alert).not.toHaveBeenCalled();
-    });
-
-    it('closes the menu and re-enables auto-release after a camera error', async () => {
-      (launchCamera as jest.Mock).mockResolvedValue({
-        errorCode: 'camera_unavailable',
-      });
-
-      const screen = renderWithImageUpload();
-      await pressCameraMenuItem(screen);
-
-      await waitFor(() => {
-        expect(modelStore.enableAutoRelease).toHaveBeenCalledWith(
-          'camera-photo',
-        );
-      });
-      expect(modelStore.disableAutoRelease).toHaveBeenCalledWith(
-        'camera-photo',
-      );
-      await waitFor(
-        () => {
-          expect(screen.queryByText(l10n.en.camera.takePhoto)).toBeNull();
-        },
-        {timeout: 3000},
-      );
     });
 
     it('handles image library selection successfully', async () => {
