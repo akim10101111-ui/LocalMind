@@ -79,7 +79,7 @@ const rpcPost = async (
       headers: {
         'Content-Type': 'application/json',
         Accept: 'application/json, text/event-stream',
-        ...(sessionId ? {'MCP-Protocol-Version': MCP_PROTOCOL_VERSION} : {}),
+        'MCP-Protocol-Version': MCP_PROTOCOL_VERSION,
         ...(sessionId ? {'Mcp-Session-Id': sessionId} : {}),
         'Mcp-Method': method,
         ...(toolName ? {'Mcp-Name': toolName} : {}),
