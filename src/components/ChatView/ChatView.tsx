@@ -815,7 +815,7 @@ export const ChatView = observer(
         return reportedMessage.steps
           .map(step => step.content?.trim() ?? '')
           .filter(Boolean)
-          .join('\\n\\n');
+          .join('\n\n');
       }
       return '';
     }, [reportedMessage]);
