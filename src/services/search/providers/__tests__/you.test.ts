@@ -139,7 +139,9 @@ describe('YouProvider', () => {
   });
 
   it('maps a keyed API 429 to a retry message', async () => {
-    (global.fetch as jest.Mock).mockResolvedValueOnce(response('', 429));
+    (global.fetch as jest.Mock)
+      .mockResolvedValueOnce(response('', 429))
+      .mockResolvedValueOnce(response('', 429));
 
     await expect(
       new YouProvider(() => 'key').search('q', {maxResults: 3}),
