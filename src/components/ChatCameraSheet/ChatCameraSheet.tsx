@@ -161,7 +161,7 @@ export const ChatCameraSheet: React.FC<ChatCameraSheetProps> = ({
       title={isRu ? 'Сфотографировать' : 'Take a photo'}
       isVisible={isVisible}
       onClose={onClose}
-      snapPoints={['72%']}
+      snapPoints={['68%']}
       enablePanDownToClose={!isCapturing}>
       <Sheet.View style={styles.sheetContent}>
         <View
@@ -178,6 +178,7 @@ export const ChatCameraSheet: React.FC<ChatCameraSheetProps> = ({
               isActive={isVisible}
               photo
               photoQualityBalance="speed"
+              enableZoomGesture
               onInitialized={() => {
                 setCameraError('');
                 setIsInitialized(true);
@@ -189,9 +190,6 @@ export const ChatCameraSheet: React.FC<ChatCameraSheetProps> = ({
 
           {(!hasPermission || !device || cameraError) && (
             <View style={styles.statusOverlay}>
-              {isVisible && hasPermission && !device ? (
-                <ActivityIndicator color={theme.colors.onSurfaceVariant} />
-              ) : null}
               <Text
                 variant="bodyMedium"
                 style={[
