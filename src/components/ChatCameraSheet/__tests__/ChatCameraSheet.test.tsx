@@ -1,0 +1,131 @@
+import React from 'react';
+import {fireEvent, waitFor} from '@testing-library/react-native';
+
+import {render} from '../../../../jest/test-utils';
+
+const mockTakePhoto = jest.fn();
+const mockRequestCameraPermission = jest.fn();
+let mockHasCameraPermission = true;
+const mockBackDevice = {id: 'back', name: 'Back Camera', position: 'back', hasFlash: true};
+const mockFrontDevice = {id: 'front', name: 'Front Camera', position: 'front', hasFlash: false};
+
+jest.mock('react-native-vision-camera', () => {
+  const ReactModule = require('react');
+  const {View} = require('react-native');
+  const MockCamera = ReactModule.forwardRef((props: any, ref: any) => {
+    ReactModule.useImperativeHandle(ref, () => ({takePhoto: mockTakePhoto}));
+    ReactModule.useEffect(() => {
+      props.onInitialized?.();
+    }, [props.device?.id]);
+    return <View testID={props.testID ?? 'mock-live-camera'} />;
+  });
+  return {
+    Camera: MockCamera,
+    useCameraDevice: jest.fn((position: string) =>
+      position === 'front' ? mockFrontDevice : mockBackDevice,
+    ),
+    useCameraFormat: jest.fn(() => undefined),
+    useCameraPermission: jest.fn(() => ({
+      hasPermission: mockHasCameraPermission,
+      requestPermission: mockRequestCameraPermission,
+    })),
+  };
+});
+
+jest.mock('../../Sheet', () => {
+  const ReactModule = require('react');
+  const {View, Text} = require('react-native');
+  const MockSheet: any = ({isVisible, title, children}: any) =>
+    isVisible ? (
+      <View testID="mock-camera-sheet">
+        <Text>{title}</Text>
+        {children}
+      </View>
+    ) : null;
+  MockSheet.View = ({children, style}: any) => (
+    <View style={style}>{children}</View>
+  );
+  return {Sheet: MockSheet};
+});
+
+import {ChatCameraSheet} from '../ChatCameraSheet';
+
+describe('ChatCameraSheet', () => {
+  beforeEach(() => {
+    mockHasCameraPermission = true;
+    mockTakePhoto.mockReset().mockResolvedValue({
+      path: '/data/user/0/ai.localmind.app/cache/photo.jpg',
+      width: 1600,
+      height: 1200,
+    });
+    mockRequestCameraPermission.mockReset().mockResolvedValue(false);
+  });
+
+  it('renders the live in-app camera preview when permission is available', async () => {
+    const {getByTestId, getByText} = render(
+      <ChatCameraSheet
+        isVisible
+        onClose={jest.fn()}
+        onCapture={jest.fn()}
+      />,
+    );
+
+    expect(getByTestId('mock-camera-sheet')).toBeTruthy();
+    expect(getByText('Take a photo')).toBeTruthy();
+    expect(await waitFor(() => getByTestId('sora-live-camera'))).toBeTruthy();
+    expect(getByTestId('sora-camera-capture').props.accessibilityState.disabled).toBe(false);
+  });
+
+  it('captures a photo and returns its file URI to the chat composer', async () => {
+    const onCapture = jest.fn().mockResolvedValue(undefined);
+    const onClose = jest.fn();
+    const {getByTestId} = render(
+      <ChatCameraSheet isVisible onClose={onClose} onCapture={onCapture} />,
+    );
+
+    await waitFor(() => getByTestId('sora-live-camera'));
+    fireEvent.press(getByTestId('sora-camera-capture'));
+
+    await waitFor(() => {
+      expect(mockTakePhoto).toHaveBeenCalledWith({
+        flash: 'off',
+        enableShutterSound: true,
+      });
+      expect(onCapture).toHaveBeenCalledWith(
+        'file:///data/user/0/ai.localmind.app/cache/photo.jpg',
+      );
+      expect(onClose).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  it('switches between the back and front camera', async () => {
+    const {getByTestId} = render(
+      <ChatCameraSheet
+        isVisible
+        onClose={jest.fn()}
+        onCapture={jest.fn()}
+      />,
+    );
+
+    await waitFor(() => getByTestId('sora-live-camera'));
+    fireEvent.press(getByTestId('sora-camera-switch'));
+    await waitFor(() => expect(getByTestId('sora-live-camera')).toBeTruthy());
+  });
+
+  it('shows an in-app permission action when camera access is denied', async () => {
+    mockHasCameraPermission = false;
+    const {getByTestId, getByText} = render(
+      <ChatCameraSheet
+        isVisible
+        onClose={jest.fn()}
+        onCapture={jest.fn()}
+      />,
+    );
+
+    expect(getByText('Allow camera access to take a photo.')).toBeTruthy();
+    expect(getByTestId('sora-camera-request-permission')).toBeTruthy();
+    await waitFor(() => {
+      expect(mockRequestCameraPermission).toHaveBeenCalledTimes(1);
+    });
+  });
+});
