@@ -19,6 +19,7 @@ interface YouWebResult {
   description?: string;
   snippets?: string[];
   page_age?: string;
+  contents?: {highlights?: string[]};
 }
 
 interface YouResponse {
@@ -26,11 +27,6 @@ interface YouResponse {
 }
 
 type JsonRecord = Record<string, any>;
-
-interface McpExchange {
-  payload?: JsonRecord;
-  sessionId?: string;
-}
 
 const parseJsonOrSse = (raw: string): JsonRecord => {
   const trimmed = raw.trim();
@@ -58,20 +54,11 @@ const parseJsonOrSse = (raw: string): JsonRecord => {
   }
 };
 
-const rpcPost = async (
-  method: string,
-  id: number | undefined,
-  params: JsonRecord | undefined,
+const callFreeSearch = async (
+  query: string,
+  count: number,
   signal?: AbortSignal,
-  toolName?: string,
-  sessionId?: string,
-): Promise<McpExchange> => {
-  const body: JsonRecord = {
-    jsonrpc: '2.0',
-    method,
-    ...(id === undefined ? {} : {id}),
-    ...(params === undefined ? {} : {params}),
-  };
+): Promise<JsonRecord> => {
   const response = await fetchTextResponse(
     YOU_FREE_MCP_URL,
     {
@@ -80,36 +67,35 @@ const rpcPost = async (
         'Content-Type': 'application/json',
         Accept: 'application/json, text/event-stream',
         'MCP-Protocol-Version': MCP_PROTOCOL_VERSION,
-        ...(sessionId ? {'Mcp-Session-Id': sessionId} : {}),
-        'Mcp-Method': method,
-        ...(toolName ? {'Mcp-Name': toolName} : {}),
+        'Mcp-Method': 'tools/call',
+        'Mcp-Name': 'you-search',
         'User-Agent': hfUserAgent(),
       },
-      body: JSON.stringify(body),
+      body: JSON.stringify({
+        jsonrpc: '2.0',
+        id: 1,
+        method: 'tools/call',
+        params: {
+          name: 'you-search',
+          arguments: {query, count},
+          _meta: {
+            'io.modelcontextprotocol/protocolVersion': MCP_PROTOCOL_VERSION,
+            'io.modelcontextprotocol/clientInfo': {
+              name: 'SoRa Android',
+              version: '1.0.0',
+            },
+            'io.modelcontextprotocol/clientCapabilities': {},
+            'com.you.com/search': {
+              count,
+              safesearch: 'moderate',
+            },
+          },
+        },
+      }),
       signal,
     },
     12000,
   );
-  const responseSessionId =
-    response.headers.get('Mcp-Session-Id') ??
-    response.headers.get('mcp-session-id') ??
-    sessionId;
-
-  if (id === undefined) {
-    // Notifications commonly return HTTP 202 with an empty body. If a body is
-    // present, still surface a JSON-RPC error rather than silently ignoring it.
-    if (response.text.trim()) {
-      const payload = parseJsonOrSse(response.text);
-      if (payload.error) {
-        throw new Error(
-          typeof payload.error.message === 'string'
-            ? payload.error.message
-            : 'MCP notification failed',
-        );
-      }
-    }
-    return {sessionId: responseSessionId};
-  }
 
   const payload = parseJsonOrSse(response.text);
   if (payload.error) {
@@ -119,7 +105,7 @@ const rpcPost = async (
         : 'MCP request failed';
     throw new Error(message);
   }
-  return {payload, sessionId: responseSessionId};
+  return payload;
 };
 
 const parseMcpSearchResult = (response: JsonRecord): YouResponse => {
@@ -172,7 +158,11 @@ const normalizeResults = (data: YouResponse): SearchHit[] => {
     .map(result => ({
       title: result.title ?? '',
       url: result.url ?? '',
-      snippet: result.description || result.snippets?.[0] || '',
+      snippet:
+        result.description ||
+        result.contents?.highlights?.[0] ||
+        result.snippets?.[0] ||
+        '',
       ...(result.page_age ? {publishedAt: result.page_age} : {}),
     }));
 };
@@ -216,49 +206,9 @@ export class YouProvider implements SearchProvider {
       return normalizeResults(data ?? {});
     }
 
-    // Streamable HTTP requires an initialize handshake. Servers may be
-    // stateful, so preserve the session id returned by the initialize response.
     try {
-      const initialized = await rpcPost(
-        'initialize',
-        1,
-        {
-          protocolVersion: MCP_PROTOCOL_VERSION,
-          capabilities: {},
-          clientInfo: {name: 'SoRa Android', version: '1.0.0'},
-        },
-        signal,
-      );
-      let sessionId = initialized.sessionId;
-
-      const notification = await rpcPost(
-        'notifications/initialized',
-        undefined,
-        undefined,
-        signal,
-        undefined,
-        sessionId,
-      );
-      sessionId = notification.sessionId ?? sessionId;
-
-      const called = await rpcPost(
-        'tools/call',
-        2,
-        {
-          name: 'you-search',
-          arguments: {query, count: opts.maxResults},
-          _meta: {
-            'com.you.com/search': {
-              count: opts.maxResults,
-              safesearch: 'moderate',
-            },
-          },
-        },
-        signal,
-        'you-search',
-        sessionId,
-      );
-      return normalizeResults(parseMcpSearchResult(called.payload ?? {}));
+      const result = await callFreeSearch(query, opts.maxResults, signal);
+      return normalizeResults(parseMcpSearchResult(result));
     } catch (error) {
       if (error instanceof Error && /429|rate.?limit|daily limit|quota/i.test(error.message)) {
         throw new Error(YOU_FREE_LIMIT_MESSAGE);
