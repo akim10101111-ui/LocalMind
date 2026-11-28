@@ -14,7 +14,7 @@ const MAX_FACT_CHARS = 240;
 const MAX_TOTAL_CHARS = 5000;
 
 const SECRET_OR_SENSITIVE_PATTERN =
-  /(password|passcode|парол[ья]|одноразов(ый|ый) код|one[- ]time code|api[- ]?key|access token|refresh token|private key|seed phrase|recovery phrase|паспорт|passport|номер карты|card number|cvv|cvc|банковск(ий|ие) реквизит|адрес проживания|домашний адрес|home address|телефон|phone number|email address|электронная почта|диагноз|медицинск(ий|ие) данн|medical record|религиозн(ый|ые) убежден|religious belief|политическ(ие|их) убежден|political belief|этническ(ая|ое) принадлеж|ethnicity|sexual orientation|сексуальн(ая|ые) жизнь|судимост|criminal record|immigration status|инвалидност|disability)/i;
+  /(password|passcode|парол[ья]|одноразов(ый|ый) код|one[- ]time code|api[- ]?key|access token|refresh token|private key|seed phrase|recovery phrase|паспорт|passport|номер карты|card number|cvv|cvc|банковск(ий|ие) реквизит|адрес проживания|домашний адрес|home address|телефон|phone number|email address|электронная почта|диагноз|медицинск(ий|ие) данн|diagnosis|medical diagnosis|medical record|medical data|health information|medical condition|medication|религиозн(ый|ые) убежден|religious belief|политическ(ие|их) убежден|political belief|этническ(ая|ое) принадлеж|ethnicity|sexual orientation|сексуальн(ая|ые) жизнь|судимост|criminal record|immigration status|инвалидност|disability)/i;
 const EMAIL_PATTERN = /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/i;
 const PHONE_PATTERN = /(?:\+?\d[\d ()-]{7,}\d)/;
 
