@@ -58,6 +58,15 @@ jobs:
             src/store/ServerStore.ts \
             src/store/PalStore.ts \
             src/store/ModelStore.ts \
+            src/store/SearchProviderStore.ts \
+            src/store/UserMemoryStore.ts \
+            src/store/__tests__/SearchProviderStore.test.ts \
+            src/store/__tests__/UserMemoryStore.test.ts \
+            src/services/talents/UserMemoryEngine.ts \
+            src/services/talents/__tests__/UserMemoryEngine.test.ts \
+            src/services/search/providers/http.ts \
+            src/services/search/providers/you.ts \
+            src/services/search/providers/__tests__/you.test.ts \
             src/services/soRa.ts \
             src/api/feedback.ts \
             src/api/__tests__/feedback.test.ts \
@@ -98,6 +107,10 @@ jobs:
           yarn jest \
             src/components/ChatInput/__tests__/ChatInput.test.tsx \
             src/components/ChatCameraSheet/__tests__/ChatCameraSheet.test.tsx \
+            src/store/__tests__/SearchProviderStore.test.ts \
+            src/store/__tests__/UserMemoryStore.test.ts \
+            src/services/talents/__tests__/UserMemoryEngine.test.ts \
+            src/services/search/providers/__tests__/you.test.ts \
             src/screens/AboutScreen/__tests__/AboutScreen.test.tsx \
             src/api/__tests__/feedback.test.ts \
             src/api/servers/__tests__/bodyExtras.test.ts \
