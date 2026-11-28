@@ -76,6 +76,8 @@ jobs:
             src/screens/ChatScreen/ModelNotLoadedMessage/ModelNotLoadedMessage.tsx \
             src/screens/ChatScreen/ModelNotLoadedMessage/__tests__/ModelNotLoadedMessage.test.tsx \
             src/components/ChatInput/ChatInput.tsx \
+            src/components/ChatCameraSheet/ChatCameraSheet.tsx \
+            src/components/ChatCameraSheet/__tests__/ChatCameraSheet.test.tsx \
             src/components/ChatView/ChatView.tsx \
             src/screens/ChatScreen/ChatScreen.tsx \
             src/components/HeaderRight/HeaderRight.tsx \
@@ -93,6 +95,7 @@ jobs:
         run: |
           yarn jest \
             src/components/ChatInput/__tests__/ChatInput.test.tsx \
+            src/components/ChatCameraSheet/__tests__/ChatCameraSheet.test.tsx \
             src/api/__tests__/feedback.test.ts \
             src/api/servers/__tests__/bodyExtras.test.ts \
             src/utils/__tests__/chatImageUri.test.ts \
