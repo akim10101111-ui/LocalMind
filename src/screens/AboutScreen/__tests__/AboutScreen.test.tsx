@@ -23,10 +23,12 @@ describe('AboutScreen', () => {
     jest.clearAllMocks();
   });
 
-  it('renders LocalMind version and onboarding tour without legacy feedback', () => {
+  it('renders the SoRa brand and onboarding tour without provider disclosure', () => {
     const {getByText, queryByText} = render(<AboutScreen />);
 
-    expect(getByText('LocalMind')).toBeTruthy();
+    expect(getByText('SoRa')).toBeTruthy();
+    expect(queryByText(/Z\\.A\\.I|GLM-4|Space-Z|space-z\\.ai/i)).toBeNull();
+    expect(getByText(l10n.en.about.description)).toBeTruthy();
     expect(getByText('v1.0.0 (100)')).toBeTruthy();
     expect(getByText(l10n.en.about.tour)).toBeTruthy();
     expect(queryByText(l10n.en.about.supportProject)).toBeNull();
