@@ -343,7 +343,7 @@ export const ChatInput = observer(
           mediaType: 'photo',
           maxWidth: 1600,
           maxHeight: 1600,
-          quality: 0.72,
+          quality: 0.7,
         });
 
         if (result.errorCode === 'camera_unavailable') {
@@ -406,7 +406,7 @@ export const ChatInput = observer(
           selectionLimit: 3 - selectedImages.length,
           maxWidth: 1600,
           maxHeight: 1600,
-          quality: 0.72,
+          quality: 0.7,
         });
 
         if (result.assets && result.assets.length > 0) {
