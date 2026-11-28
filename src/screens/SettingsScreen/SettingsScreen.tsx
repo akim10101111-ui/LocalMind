@@ -251,8 +251,8 @@ export const SettingsScreen: React.FC = observer(() => {
                 </Text>
                 <Text variant="bodySmall" style={styles.rowDescription}>
                   {isRu
-                    ? 'SoRa сохраняет только факты, которые ты прямо попросишь запомнить. Память хранится на этом устройстве и используется в разных диалогах.'
-                    : 'SoRa saves only facts you explicitly ask it to remember. Memory is stored on this device and shared across conversations.'}
+                    ? 'SoRa сохраняет только факты, которые ты прямо попросишь запомнить. Они хранятся на устройстве, а при включённой памяти передаются облачной SoRa как контекст для ответа.'
+                    : 'SoRa saves only facts you explicitly ask it to remember. They are stored on this device and, when memory is enabled, sent to the SoRa cloud service as context for replies.'}
                 </Text>
               </View>
               <Switch
