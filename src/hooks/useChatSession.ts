@@ -1,6 +1,7 @@
 import React, {useRef} from 'react';
 import {AccessibilityInfo} from 'react-native';
 import * as RNFS from '@dr.pogodin/react-native-fs';
+import {isAllowedChatImageUri, persistChatImage} from '../utils/chatImageUri';
 
 import {toJS} from 'mobx';
 import type {JinjaFormattedChatResult} from 'llama.rn';
@@ -74,15 +75,23 @@ import {
 // messages API. Creates the empty `assistant_turn` row up-front so the
 // active-vs-persisted predicate sees the right "last message" before the
 // run flips to `preparing`.
+const persistentImageUriBySource = new Map<string, string>();
+
 const imageUriToDataUrl = async (uri: string): Promise<string> => {
-  if (/^data:image\//i.test(uri) || /^https?:\/\//i.test(uri)) {
+  if (/^data:image\\//i.test(uri) || /^https?:\\/\\//i.test(uri)) {
     return uri;
   }
 
-  // Image picker returns an app-readable file:// URI on Android. A local
-  // filesystem URI is never meaningful to the remote Z.AI server, so inline
-  // the image bytes as an OpenAI-compatible data URL before sending.
-  const path = decodeURIComponent(uri.replace(/^file:\/\//, ''));
+  // Persist provider-backed content:// and temporary picker URIs before
+  // reading them. The original picker permission can expire after the
+  // picker closes or after Android recreates the activity.
+  let persistentUri = persistentImageUriBySource.get(uri);
+  if (!persistentUri || !isAllowedChatImageUri(persistentUri)) {
+    persistentUri = await persistChatImage(uri);
+    persistentImageUriBySource.set(uri, persistentUri);
+  }
+
+  const path = decodeURIComponent(persistentUri.replace(/^file:\/\//, ''));
   const stat = await RNFS.stat(path);
   const size = Number(stat.size);
   if (!Number.isFinite(size) || size <= 0 || size > 5_000_000) {
@@ -94,6 +103,8 @@ const imageUriToDataUrl = async (uri: string): Promise<string> => {
     extension === 'png' ? 'image/png' :
     extension === 'webp' ? 'image/webp' :
     extension === 'gif' ? 'image/gif' :
+    extension === 'heic' ? 'image/heic' :
+    extension === 'heif' ? 'image/heif' :
     'image/jpeg';
   const base64 = await RNFS.readFile(path, 'base64');
   return `data:${mime};base64,${base64}`;
@@ -134,7 +145,10 @@ const prepareCompletion = async ({
   let userMessageContent: any;
 
   if (hasImages && isMultimodalEnabled) {
-    const inlineImageUris = await Promise.all(imageUris.map(imageUriToDataUrl));
+    const inlineImageUris: string[] = [];
+    for (const uri of imageUris) {
+      inlineImageUris.push(await imageUriToDataUrl(uri));
+    }
     userMessageContent = [
       {
         type: 'text',
@@ -161,21 +175,38 @@ const prepareCompletion = async ({
   // message). AssistantTurn rows pass through to convertToChatMessages,
   // which expands each step into assistant + tool API messages.
   const messagesWithInlineImages = isMultimodalEnabled
-    ? await Promise.all(
-        currentMessages.map(async item => {
+    ? await (async () => {
+        const prepared: MessageType.Any[] = [];
+        for (const item of currentMessages) {
           if (
             item.type !== 'text' ||
             !item.imageUris ||
             item.imageUris.length === 0
           ) {
-            return item;
+            prepared.push(item);
+            continue;
           }
-          return {
+          const availableUris: string[] = [];
+          for (const uri of item.imageUris) {
+            try {
+              availableUris.push(await imageUriToDataUrl(uri));
+            } catch (error) {
+              // An old temporary picker URI may have expired after an app
+              // update. It must not poison every future message in the chat.
+              console.warn('[SoRa] Skipping an unavailable historical image:', error);
+            }
+          }
+          prepared.push({
             ...item,
-            imageUris: await Promise.all(item.imageUris.map(imageUriToDataUrl)),
-          };
-        }),
-      )
+            text:
+              availableUris.length === 0
+                ? `${item.text}\\n[Прикреплённое ранее изображение больше недоступно]`
+                : item.text,
+            imageUris: availableUris,
+          });
+        }
+        return prepared;
+      })()
     : currentMessages;
 
   let chatMessages = convertToChatMessages(
