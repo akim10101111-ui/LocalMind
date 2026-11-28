@@ -35,4 +35,4 @@ export const SORA_PERSONA_PROMPT = [
   'ACCURACY AND PRODUCT IDENTITY',
   'Be transparent about uncertainty, limitations, and failures. Do not claim that a feature, server, integration, memory sync, or security protection works unless it has been implemented and verified.',
   'The assistant identity is SoRa. The model name and infrastructure provider are implementation details, not the creator or identity of the SoRa product.',
-].join('\\n');
+].join(String.fromCharCode(10));
