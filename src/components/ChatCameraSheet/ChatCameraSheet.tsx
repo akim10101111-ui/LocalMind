@@ -76,13 +76,6 @@ export const ChatCameraSheet: React.FC<ChatCameraSheetProps> = ({
     }
   }, [hasPermission, isVisible, requestCameraAccess]);
 
-  useEffect(() => {
-    if (position === 'front') {
-      setFlashMode('off');
-    }
-    setIsInitialized(false);
-  }, [position]);
-
   const handleCameraError = useCallback(
     (error: unknown) => {
       console.warn('[SoRa Camera] Preview failed:', error);
@@ -133,6 +126,12 @@ export const ChatCameraSheet: React.FC<ChatCameraSheetProps> = ({
   const handleSwitchCamera = () => {
     if (isCapturing) {
       return;
+    }
+    // Reset readiness before changing devices, not in an initial mount
+    // effect. The preview may initialize before parent effects flush.
+    setIsInitialized(false);
+    if (position === 'back') {
+      setFlashMode('off');
     }
     setPosition(current => (current === 'back' ? 'front' : 'back'));
   };
