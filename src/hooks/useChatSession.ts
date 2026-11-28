@@ -76,6 +76,7 @@ import {
 // active-vs-persisted predicate sees the right "last message" before the
 // run flips to `preparing`.
 const persistentImageUriBySource = new Map<string, string>();
+const MAX_IMAGES_IN_MODEL_CONTEXT = 3;
 
 const imageUriToDataUrl = async (uri: string): Promise<string> => {
   if (/^data:image\//i.test(uri) || /^https?:\/\//i.test(uri)) {
@@ -94,7 +95,7 @@ const imageUriToDataUrl = async (uri: string): Promise<string> => {
   const path = decodeURIComponent(persistentUri.replace(/^file:\/\//, ''));
   const stat = await RNFS.stat(path);
   const size = Number(stat.size);
-  if (!Number.isFinite(size) || size <= 0 || size > 5_000_000) {
+  if (!Number.isFinite(size) || size <= 0 || size > 4_000_000) {
     throw new Error('IMAGE_ATTACHMENT_SIZE_LIMIT');
   }
 
@@ -176,8 +177,32 @@ const prepareCompletion = async ({
   // which expands each step into assistant + tool API messages.
   const messagesWithInlineImages = isMultimodalEnabled
     ? await (async () => {
+        // Re-sending every image from a long chat on every turn bloats
+        // memory and request bodies. Keep only the newest three images in
+        // the model context; all original images remain visible in history.
+        const imagesToKeepByIndex = new Map<number, string[]>();
+        let remainingImages = Math.max(
+          0,
+          MAX_IMAGES_IN_MODEL_CONTEXT -
+            Math.min(imageUris.length, MAX_IMAGES_IN_MODEL_CONTEXT),
+        );
+        for (
+          let index = currentMessages.length - 1;
+          index >= 0 && remainingImages > 0;
+          index -= 1
+        ) {
+          const item = currentMessages[index];
+          if (item.type !== 'text' || !item.imageUris?.length) {
+            continue;
+          }
+          const keep = item.imageUris.slice(-remainingImages);
+          imagesToKeepByIndex.set(index, keep);
+          remainingImages -= keep.length;
+        }
+
         const prepared: MessageType.Any[] = [];
-        for (const item of currentMessages) {
+        for (let index = 0; index < currentMessages.length; index += 1) {
+          const item = currentMessages[index];
           if (
             item.type !== 'text' ||
             !item.imageUris ||
@@ -186,22 +211,35 @@ const prepareCompletion = async ({
             prepared.push(item);
             continue;
           }
+
+          const keptUris = imagesToKeepByIndex.get(index) ?? [];
           const availableUris: string[] = [];
-          for (const uri of item.imageUris) {
+          for (const uri of keptUris) {
             try {
               availableUris.push(await imageUriToDataUrl(uri));
             } catch (error) {
               // An old temporary picker URI may have expired after an app
               // update. It must not poison every future message in the chat.
-              console.warn('[SoRa] Skipping an unavailable historical image:', error);
+              console.warn(
+                '[SoRa] Skipping an unavailable historical image:',
+                error,
+              );
             }
           }
+          const omittedCount = item.imageUris.length - keptUris.length;
           prepared.push({
             ...item,
-            text:
-              availableUris.length === 0
-                ? `${item.text}\\n[Прикреплённое ранее изображение больше недоступно]`
-                : item.text,
+            text: [
+              item.text,
+              omittedCount > 0
+                ? '[Earlier image omitted from model context to reduce memory use.]'
+                : '',
+              keptUris.length > availableUris.length
+                ? '[A previously attached image is no longer available.]'
+                : '',
+            ]
+              .filter(Boolean)
+              .join('\\n'),
             imageUris: availableUris,
           });
         }
