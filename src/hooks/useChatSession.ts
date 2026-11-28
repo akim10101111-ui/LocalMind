@@ -1114,6 +1114,35 @@ export const useChatSession = (
       });
 
       const errorMessage = (error as Error).message;
+      const isImagePayloadFailure =
+        /(image_url|image|vision|multimodal|invalid image|unsupported image)/i.test(
+          errorMessage,
+        );
+      if (isImagePayloadFailure) {
+        // A server-side image rejection must not poison the conversation.
+        // Keep the text, but detach stale image references so the next text
+        // message can continue in this same chat without requiring New chat.
+        for (const priorMessage of currentMessages) {
+          if (
+            priorMessage.type === 'text' &&
+            priorMessage.imageUris &&
+            priorMessage.imageUris.length > 0
+          ) {
+            await chatSessionStore.updateMessage(
+              priorMessage.id,
+              messageInfo.sessionId,
+              {imageUris: []},
+            );
+          }
+        }
+        if (hasImages) {
+          await chatSessionStore.updateMessage(
+            textMessage.id,
+            messageInfo.sessionId,
+            {imageUris: []},
+          );
+        }
+      }
       // Native tool-call parser throws on truncated JSON when the model
       // ran out of context mid-args (most often `render_html` with a
       // long string). Detect by error shape and route through the
