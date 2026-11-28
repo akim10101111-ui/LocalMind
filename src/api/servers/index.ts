@@ -162,7 +162,9 @@ function openaiReasoningExtras(
   return {
     thinking: {
       type: reasoning.enabled ? 'enabled' : 'disabled',
-      ...(reasoning.effort ? {effort: reasoning.effort} : {}),
+      ...(reasoning.enabled && reasoning.effort
+        ? {effort: reasoning.effort}
+        : {}),
     },
   };
 }
