@@ -13,7 +13,7 @@ class MockSearchProviderStore {
   setActiveProvider: jest.Mock;
   setResultCount: jest.Mock;
   setConsent: jest.Mock;
-  setKey: jest.Mock;
+  setKey: jest.Mock;\n  activateFreeSearch: jest.Mock;
   clearKey: jest.Mock;
 
   constructor() {
@@ -22,7 +22,7 @@ class MockSearchProviderStore {
       setResultCount: false,
       setConsent: false,
       setKey: false,
-      clearKey: false,
+      clearKey: false,\n      activateFreeSearch: false,
     });
 
     this.setActiveProvider = jest.fn((id: SearchProviderId) => {
