@@ -15,11 +15,11 @@ export const createStyles = ({
     },
 
     plusButton: {
-      height: 36,
-      width: 36,
+      height: 48,
+      width: 48,
       alignItems: 'center',
       justifyContent: 'center',
-      borderRadius: 18,
+      borderRadius: 24,
       backgroundColor: theme.colors.secondaryDefault,
       opacity: 1,
     },
@@ -100,8 +100,8 @@ export const createStyles = ({
       alignItems: 'center',
       justifyContent: 'space-between',
       paddingHorizontal: 14,
-      paddingVertical: 8,
-      minHeight: 46,
+      paddingVertical: 10,
+      minHeight: 56,
       backgroundColor: theme.colors.surface,
     },
     leftControls: {
