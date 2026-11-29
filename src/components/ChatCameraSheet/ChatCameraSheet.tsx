@@ -160,7 +160,7 @@ export const ChatCameraSheet: React.FC<ChatCameraSheetProps> = ({
       title={isRu ? 'Сфотографировать' : 'Take a photo'}
       isVisible={isVisible}
       onClose={onClose}
-      snapPoints={['60%']}
+      snapPoints={['84%']}
       enablePanDownToClose={!isCapturing}>
       <Sheet.View style={styles.sheetContent}>
         <View
@@ -307,8 +307,8 @@ const styles = StyleSheet.create({
   },
   preview: {
     flex: 1,
-    minHeight: 250,
-    borderRadius: 22,
+    minHeight: 320,
+    borderRadius: 26,
     overflow: 'hidden',
     position: 'relative',
   },
@@ -336,7 +336,7 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   captureControls: {
-    minHeight: 74,
+    minHeight: 88,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -353,9 +353,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   shutterRing: {
-    width: 68,
-    height: 68,
-    borderRadius: 34,
+    width: 76,
+    height: 76,
+    borderRadius: 38,
     borderWidth: 3,
     alignItems: 'center',
     justifyContent: 'center',
