@@ -4,6 +4,7 @@ import {
   Dimensions,
   StatusBar,
   StyleSheet,
+  Text,
   View,
 } from 'react-native';
 
