@@ -4,10 +4,10 @@ import {Theme} from '../../../utils/types';
 export const createStyles = (theme: Theme) =>
   StyleSheet.create({
     container: {
-      height: 46,
+      height: 54,
       backgroundColor: 'transparent',
-      paddingRight: 16,
-      paddingLeft: 16,
+      paddingRight: 18,
+      paddingLeft: 18,
       maxWidth: 'auto',
     },
     leadingContainer: {

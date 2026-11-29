@@ -1,24 +1,18 @@
 import React, {useContext} from 'react';
-import {View} from 'react-native';
+import {Text, View} from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 
-import {useTheme} from '../../../hooks';
 import {L10nContext} from '../../../utils';
 import {ROUTES} from '../../../utils/navigationConstants';
 import {createStyles} from './styles';
 import {SoRaLogo} from '../../../assets/icons';
 
-const SPLASH_MIN_DWELL_MS = 600;
+const SPLASH_MIN_DWELL_MS = 1200;
 
-/**
- * Brand splash — post-hydration, pre-Onboarding-1. Renders the
- * 112×112 mark from Figma `884:28352` then transitions after
- * `SPLASH_MIN_DWELL_MS`.
- */
+/** Minimal SoRa brand intro shown before the first-run welcome flow. */
 export const SplashScreen: React.FC = () => {
   const navigation = useNavigation<any>();
-  const theme = useTheme();
-  const styles = createStyles(theme);
+  const styles = createStyles();
   const l10n = useContext(L10nContext);
 
   React.useEffect(() => {
@@ -30,12 +24,15 @@ export const SplashScreen: React.FC = () => {
 
   return (
     <View testID="onboarding-splash" style={styles.root}>
-      <SoRaLogo
-        width={112}
-        height={112}
-        accessibilityLabel={l10n.onboarding.splash.brand}
-        accessibilityRole="image"
-      />
+      <View style={styles.markGlow}>
+        <SoRaLogo
+          width={116}
+          height={116}
+          accessibilityLabel={l10n.onboarding.splash.brand}
+          accessibilityRole="image"
+        />
+      </View>
+      <Text accessibilityRole="header" style={styles.brandName}>SoRa</Text>
     </View>
   );
 };
