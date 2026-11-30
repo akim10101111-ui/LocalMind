@@ -1,6 +1,6 @@
 import * as React from 'react';
 import {
-  Dimensions,
+  useWindowDimensions,
   StatusBar,
   StyleSheet,
   Text,
@@ -55,7 +55,6 @@ const isDebugMode = __DEV__;
 
 const Drawer = createDrawerNavigator();
 
-const screenWidth = Dimensions.get('window').width;
 
 // Component that handles deep linking - must be inside NavigationContainer
 const DeepLinkHandler = () => {
@@ -98,6 +97,8 @@ const SwitchPoint: React.FC<SwitchPointProps> = observer(({drawer}) => {
 
 const App = observer(() => {
   const theme = useTheme();
+  const {width: screenWidth} = useWindowDimensions();
+  const drawerWidth = Math.max(240, Math.min(360, Math.round(screenWidth * 0.82)));
   useNavigationBarAppearance();
   const styles = createStyles(theme);
   const currentL10n = l10n[uiStore.language];
@@ -135,8 +136,7 @@ const App = observer(() => {
                         screenOptions={{
                           headerLeft: () => <HeaderLeft />,
                           drawerStyle: {
-                            width:
-                              screenWidth > 400 ? 320 : screenWidth * 0.8,
+                            width: drawerWidth,
                           },
                           headerStyle: {
                             backgroundColor: theme.colors.background,
