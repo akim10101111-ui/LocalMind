@@ -88,6 +88,8 @@ jobs:
             src/screens/OnboardingScreens/useOnboardingHandlers.ts \
             src/screens/SettingsScreen/SettingsScreen.tsx \
             src/screens/SettingsScreen/__tests__/SettingsScreen.test.tsx \
+            src/screens/OnboardingScreens/components/OnboardingScaffold/OnboardingScaffold.tsx \\
+            src/screens/OnboardingScreens/components/OnboardingScaffold/styles.ts \\
             src/screens/ChatScreen/ModelNotLoadedMessage/ModelNotLoadedMessage.tsx \
             src/screens/ChatScreen/ModelNotLoadedMessage/__tests__/ModelNotLoadedMessage.test.tsx \
             src/components/ChatInput/ChatInput.tsx \
