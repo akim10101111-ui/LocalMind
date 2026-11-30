@@ -1,4 +1,4 @@
-name: SoRa Android APK
+name: SoRa Android APK (ARM64)
 
 on:
   push:
