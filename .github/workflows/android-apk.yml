@@ -291,6 +291,18 @@ jobs:
           sha256sum "$APK"
           ls -lh "$APK"
 
+      - name: Package verified APK as ZIP for Claude
+        if: success()
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK="android/app/build/outputs/apk/prod/debug/app-prod-debug.apk"
+          test -s "$APK"
+          mkdir -p release
+          zip -j -q release/SoRa-Android-APK.zip "$APK"
+          unzip -t release/SoRa-Android-APK.zip
+          ls -lh release/SoRa-Android-APK.zip
+
       - name: Publish direct APK download
         if: success()
         uses: softprops/action-gh-release@v2
@@ -304,7 +316,9 @@ jobs:
           prerelease: true
           make_latest: false
           overwrite_files: true
-          files: android/app/build/outputs/apk/prod/debug/app-prod-debug.apk
+          files: |
+            android/app/build/outputs/apk/prod/debug/app-prod-debug.apk
+            release/SoRa-Android-APK.zip
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
