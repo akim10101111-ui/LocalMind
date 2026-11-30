@@ -276,12 +276,19 @@ class ModelStore {
   // every launch (see drainPendingProjectionCleanup).
   pendingProjectionCleanupIds: string[] = [];
 
+  // Wait until persisted model records and native download states are reconciled.
+  private initializationPromise: Promise<void> = Promise.resolve();
+
   constructor() {
     makeAutoObservable<
       ModelStore,
-      'postCompletionProbeFor' | 'generationSlot' | 'isReleasingContext'
+      | 'postCompletionProbeFor'
+      | 'generationSlot'
+      | 'isReleasingContext'
+      | 'initializationPromise'
     >(this, {
       postCompletionProbeFor: false,
+      initializationPromise: false,
       generationSlot: false,
       isReleasingContext: false,
       isGenerationBusy: false,
@@ -293,7 +300,7 @@ class ModelStore {
       remoteModels: computed,
       activeDownloads: computed,
     });
-    makePersistable(this, {
+    this.initializationPromise = makePersistable(this, {
       name: 'ModelStore',
       properties: [
         'models',
@@ -312,7 +319,15 @@ class ModelStore {
       storage: AsyncStorage,
     }).then(async () => {
       await this.initializeThreadCount();
-      this.initializeStore();
+      await this.initializeStore();
+    }).catch(async error => {
+      console.error('[ModelStore] Store initialization failed:', error);
+      try {
+        await this.initializeDownloadStatus();
+      } catch (refreshError) {
+        console.error('[ModelStore] Fallback file-status scan failed:', refreshError);
+        throw refreshError;
+      }
     });
 
     this.setupAppStateListener();
@@ -363,6 +378,11 @@ class ModelStore {
       },
     });
   }
+
+  /** Resolves after persisted models and native downloads are reconciled. */
+  waitForInitialization = async (): Promise<void> => {
+    await this.initializationPromise;
+  };
 
   private async initializeThreadCount() {
     try {
