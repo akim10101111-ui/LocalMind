@@ -1,5 +1,5 @@
 import React from 'react';
-import {View} from 'react-native';
+import {ScrollView, View} from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
 
 import {useTheme} from '../../../../hooks';
@@ -10,27 +10,21 @@ export type OnboardingScaffoldProps = {
   step: 1 | 2 | 3 | 4 | 5 | 6;
   /** Top-left slot — screen-5 in-header Back chevron (only consumer). */
   topLeft?: React.ReactNode;
-  /**
-   * Hero visual block rendered between the header band and the
-   * `content` block. Centered in the body's vertical free space.
-   */
+  /** Hero visual block rendered between the header band and content. */
   illustration?: React.ReactNode;
-  /**
-   * `content` slot — eyebrow + title + body + any additional
-   * children (chip grid, model radios, etc). Centered as a single
-   * block under the illustration.
-   */
+  /** Eyebrow, title, body and optional step content. */
   content: React.ReactNode;
   /** Bottom bar (Back + primary). Null on screen 5. */
   bottomBar?: React.ReactNode;
-  /**
-   * Lay the body in the figma-default "centered" vertical-justify
-   * mode (screens 1–4) or in the screen-5/6 "top-anchored" mode
-   * (Figma uses `pt-xxl` and lets content flow from the top).
-   */
+  /** Centered layout for screens 1–4, top-anchored layout for screens 5–6. */
   layout?: 'centered' | 'top';
 };
 
+/**
+ * Responsive first-run scaffold. The content can scroll on compact displays
+ * and with larger accessibility font sizes instead of being clipped above
+ * the persistent action bar.
+ */
 export const OnboardingScaffold: React.FC<OnboardingScaffoldProps> = ({
   step,
   topLeft,
@@ -46,15 +40,18 @@ export const OnboardingScaffold: React.FC<OnboardingScaffoldProps> = ({
       testID={`onboarding-screen-${step}`}
       style={styles.root}
       edges={['top', 'bottom']}>
-      <View
-        style={[
+      <ScrollView
+        style={styles.bodyScroll}
+        contentContainerStyle={[
           styles.body,
           layout === 'centered' ? styles.bodyCentered : styles.bodyTop,
-        ]}>
+        ]}
+        showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled">
         {topLeft ? <View style={styles.topLeftSlot}>{topLeft}</View> : null}
         {illustration}
         {content}
-      </View>
+      </ScrollView>
       {bottomBar ? <View style={styles.bottom}>{bottomBar}</View> : null}
     </SafeAreaView>
   );
