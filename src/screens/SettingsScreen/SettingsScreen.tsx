@@ -2,152 +2,155 @@ import React, {useMemo} from 'react';
 import {Alert, ScrollView, StyleSheet, View} from 'react-native';
 import {observer} from 'mobx-react';
 import {useNavigation} from '@react-navigation/native';
-import {Button, Card, Divider, Switch, Text} from 'react-native-paper';
+import {Button, Divider, Switch, Text} from 'react-native-paper';
 import {SafeAreaView} from 'react-native-safe-area-context';
 
 import {LanguageSelector} from '../../components';
-import {SoRaLogo} from '../../assets/icons';
 import {useTheme} from '../../hooks';
 import {
   asrStore,
   chatSessionStore,
-  serverStore,
   ttsStore,
   uiStore,
   searchProviderStore,
   userMemoryStore,
 } from '../../store';
 import {ROUTES} from '../../utils/navigationConstants';
-import {SORA_API_BASE_URL} from '../../config';
-
-const SORA_MODEL_ID = 'glm-4-plus';
 
 export const SettingsScreen: React.FC = observer(() => {
   const theme = useTheme();
   const navigation = useNavigation<any>();
   const isRu = uiStore.language === 'ru';
+
   const styles = useMemo(
     () =>
       StyleSheet.create({
         root: {flex: 1, backgroundColor: theme.colors.background},
-        content: {paddingHorizontal: 14, paddingTop: 10, paddingBottom: 28, gap: 8},
-        brandHeader: {flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 8, paddingHorizontal: 6},
-        brandMark: {width: 42, height: 42, borderRadius: 14, overflow: 'hidden', backgroundColor: '#08090B'},
-        brandCopy: {flex: 1, gap: 2},
-        heading: {color: theme.colors.onBackground, marginBottom: 0, fontWeight: '600'},
-        card: {
-          borderRadius: 16,
-          backgroundColor: theme.dark ? '#1F1F1D' : '#F5F3EF',
+        content: {
+          paddingHorizontal: 20,
+          paddingTop: 22,
+          paddingBottom: 40,
+          gap: 22,
+        },
+        header: {gap: 6, paddingBottom: 2},
+        heading: {
+          color: theme.colors.onBackground,
+          fontSize: 30,
+          lineHeight: 36,
+          fontWeight: '700',
+          letterSpacing: -0.8,
+        },
+        intro: {
+          color: theme.colors.onSurfaceVariant,
+          fontSize: 14,
+          lineHeight: 20,
+          maxWidth: 420,
+        },
+        section: {gap: 9},
+        sectionTitle: {
+          color: theme.colors.onSurfaceVariant,
+          fontSize: 12,
+          lineHeight: 16,
+          fontWeight: '700',
+          letterSpacing: 0.8,
+          marginLeft: 3,
+          textTransform: 'uppercase',
+        },
+        group: {
+          borderRadius: 18,
+          paddingHorizontal: 16,
+          backgroundColor: theme.dark ? '#191919' : '#F5F4F1',
           borderWidth: StyleSheet.hairlineWidth,
           borderColor: theme.colors.outlineVariant,
+          overflow: 'hidden',
         },
-        cardTitle: {color: theme.colors.onSurface, fontWeight: '700'},
-        description: {color: theme.colors.onSurfaceVariant, marginTop: 4},
         row: {
-          minHeight: 52,
+          minHeight: 58,
           flexDirection: 'row',
           alignItems: 'center',
           justifyContent: 'space-between',
-          gap: 16,
-          paddingVertical: 6,
+          gap: 14,
+          paddingVertical: 11,
         },
-        rowCopy: {flex: 1, gap: 3},
-        rowTitle: {color: theme.colors.onSurface},
-        rowDescription: {color: theme.colors.onSurfaceVariant},
+        rowCopy: {flex: 1, gap: 3, minWidth: 0},
+        rowTitle: {
+          color: theme.colors.onSurface,
+          fontSize: 15,
+          lineHeight: 20,
+          fontWeight: '600',
+        },
+        rowDescription: {
+          color: theme.colors.onSurfaceVariant,
+          fontSize: 12,
+          lineHeight: 17,
+        },
         divider: {backgroundColor: theme.colors.outlineVariant},
-        status: {
-          color: theme.colors.primary,
+        value: {
+          color: theme.colors.onSurfaceVariant,
+          fontSize: 15,
           fontWeight: '700',
-          marginTop: 8,
+          minWidth: 22,
+          textAlign: 'right',
         },
-        button: {marginTop: 10, borderRadius: 12},
-        value: {color: theme.colors.onSurface, fontWeight: '600'},
-        footer: {color: theme.colors.onSurfaceVariant, textAlign: 'center', marginTop: 4},
+        action: {
+          alignSelf: 'flex-start',
+          marginTop: 3,
+          marginBottom: 8,
+          borderRadius: 12,
+        },
+        footer: {
+          color: theme.colors.onSurfaceVariant,
+          textAlign: 'center',
+          fontSize: 12,
+          lineHeight: 18,
+          paddingHorizontal: 12,
+          marginTop: -4,
+        },
       }),
     [theme],
   );
 
-  const server = serverStore.servers.find(
-    item => item.url.replace(/\/+$/, '') === SORA_API_BASE_URL,
-  );
-  const remoteModels = server
-    ? serverStore.serverModels.get(server.id) ?? []
-    : [];
-  const isConnected = remoteModels.some(model => model.id === SORA_MODEL_ID);
-  const statusText = serverStore.isLoading
-    ? isRu ? 'Проверяем соединение…' : 'Checking connection…'
-    : isConnected
-      ? isRu ? 'Подключено' : 'Connected'
-      : isRu ? 'Нет соединения' : 'Not connected';
-
-  const checkConnection = async () => {
-    if (server) {
-      await serverStore.fetchModelsForServer(server.id);
-      return;
-    }
-    await serverStore.fetchAllRemoteModels();
+  const clearMemory = () => {
+    Alert.alert(
+      isRu ? 'Очистить память?' : 'Clear memory?',
+      isRu
+        ? 'Все сохранённые факты будут удалены с этого устройства. История чатов останется.'
+        : 'All saved facts will be removed from this device. Chat history will remain.',
+      [
+        {text: isRu ? 'Отмена' : 'Cancel', style: 'cancel'},
+        {
+          text: isRu ? 'Очистить' : 'Clear',
+          style: 'destructive',
+          onPress: () => userMemoryStore.clear(),
+        },
+      ],
+    );
   };
 
   return (
     <SafeAreaView style={styles.root} edges={['bottom']}>
-      <ScrollView contentContainerStyle={styles.content}>
-        <View style={styles.brandHeader}>
-          <View style={styles.brandMark}>
-            <SoRaLogo width={54} height={54} accessibilityLabel="SoRa" accessibilityRole="image" />
-          </View>
-          <View style={styles.brandCopy}>
-          <Text variant="headlineMedium" style={styles.heading}>
-            {isRu ? 'Настройки SoRa' : 'SoRa settings'}
+      <ScrollView
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}>
+        <View style={styles.header}>
+          <Text accessibilityRole="header" style={styles.heading}>
+            {isRu ? 'Настройки' : 'Settings'}
           </Text>
-          <Text variant="bodyMedium" style={styles.description}>
+          <Text style={styles.intro}>
             {isRu
-              ? 'Настраивайте внешний вид, голос и работу SoRa.'
-              : 'Personalize the appearance, voice and behaviour of SoRa.'}
+              ? 'Настрой приложение так, как удобно тебе.'
+              : 'Make the app feel right for you.'}
           </Text>
-          </View>
         </View>
 
-        <Card style={styles.card} mode="contained">
-          <Card.Title
-            title={isRu ? 'Подключение SoRa' : 'SoRa connection'}
-            titleStyle={styles.cardTitle}
-          />
-          <Card.Content>
-            <Text variant="bodyMedium" style={styles.rowDescription}>
-              {isRu
-                ? 'SoRa готова к работе. Дополнительная настройка подключения не требуется.'
-                : 'SoRa is ready to use. No connection setup is required.'}
-            </Text>
-            <Text variant="labelLarge" style={styles.status}>
-              {statusText}
-            </Text>
-            <Button
-              mode="contained"
-              onPress={checkConnection}
-              loading={serverStore.isLoading}
-              disabled={serverStore.isLoading}
-              style={styles.button}
-              buttonColor={theme.colors.primary}
-              textColor={theme.colors.onPrimary}
-              testID="sora-check-connection">
-              {isRu ? 'Проверить' : 'Check now'}
-            </Button>
-          </Card.Content>
-        </Card>
-
-        <Card style={styles.card} mode="contained">
-          <Card.Title
-            title={isRu ? 'Внешний вид' : 'Appearance'}
-            titleStyle={styles.cardTitle}
-          />
-          <Card.Content>
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>{isRu ? 'Внешний вид' : 'Appearance'}</Text>
+          <View style={styles.group}>
             <View style={styles.row}>
               <View style={styles.rowCopy}>
-                <Text variant="titleMedium" style={styles.rowTitle}>
-                  {isRu ? 'Тёмная тема' : 'Dark theme'}
-                </Text>
-                <Text variant="bodySmall" style={styles.rowDescription}>
-                  {isRu ? 'Чёрный фон и фирменный оранжевый акцент.' : 'Dark surfaces with the SoRa orange accent.'}
+                <Text style={styles.rowTitle}>{isRu ? 'Тёмная тема' : 'Dark theme'}</Text>
+                <Text style={styles.rowDescription}>
+                  {isRu ? 'Комфортное оформление с тёмным фоном.' : 'A comfortable dark appearance.'}
                 </Text>
               </View>
               <Switch
@@ -159,28 +162,21 @@ export const SettingsScreen: React.FC = observer(() => {
             <Divider style={styles.divider} />
             <View style={styles.row}>
               <View style={styles.rowCopy}>
-                <Text variant="titleMedium" style={styles.rowTitle}>
-                  {isRu ? 'Язык приложения' : 'App language'}
-                </Text>
+                <Text style={styles.rowTitle}>{isRu ? 'Язык приложения' : 'App language'}</Text>
               </View>
               <LanguageSelector />
             </View>
-          </Card.Content>
-        </Card>
+          </View>
+        </View>
 
-        <Card style={styles.card} mode="contained">
-          <Card.Title
-            title={isRu ? 'Голос и диктовка' : 'Voice and dictation'}
-            titleStyle={styles.cardTitle}
-          />
-          <Card.Content>
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>{isRu ? 'Голос и диктовка' : 'Voice'}</Text>
+          <View style={styles.group}>
             <View style={styles.row}>
               <View style={styles.rowCopy}>
-                <Text variant="titleMedium" style={styles.rowTitle}>
-                  {isRu ? 'Озвучивание ответов' : 'Read replies aloud'}
-                </Text>
-                <Text variant="bodySmall" style={styles.rowDescription}>
-                  {isRu ? 'Разрешить SoRa озвучивать ответы.' : 'Allow SoRa to speak its replies.'}
+                <Text style={styles.rowTitle}>{isRu ? 'Озвучивание ответов' : 'Read replies aloud'}</Text>
+                <Text style={styles.rowDescription}>
+                  {isRu ? 'Озвучивать ответы голосом.' : 'Speak assistant replies aloud.'}
                 </Text>
               </View>
               <Switch
@@ -192,11 +188,9 @@ export const SettingsScreen: React.FC = observer(() => {
             <Divider style={styles.divider} />
             <View style={styles.row}>
               <View style={styles.rowCopy}>
-                <Text variant="titleMedium" style={styles.rowTitle}>
-                  {isRu ? 'Голосовой ввод' : 'Voice input'}
-                </Text>
-                <Text variant="bodySmall" style={styles.rowDescription}>
-                  {isRu ? 'Преобразовывать речь в текст перед отправкой.' : 'Transcribe speech to text before sending.'}
+                <Text style={styles.rowTitle}>{isRu ? 'Голосовой ввод' : 'Voice input'}</Text>
+                <Text style={styles.rowDescription}>
+                  {isRu ? 'Преобразовывать речь в текст перед отправкой.' : 'Turn speech into text before sending.'}
                 </Text>
               </View>
               <Switch
@@ -205,54 +199,31 @@ export const SettingsScreen: React.FC = observer(() => {
                 onValueChange={value => asrStore.setUserASROverride(value)}
               />
             </View>
-          </Card.Content>
-        </Card>
+          </View>
+        </View>
 
-        <Card style={styles.card} mode="contained">
-          <Card.Title
-            title={isRu ? 'История и память' : 'History and memory'}
-            titleStyle={styles.cardTitle}
-          />
-          <Card.Content>
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>{isRu ? 'История и память' : 'History and memory'}</Text>
+          <View style={styles.group}>
             <View style={styles.row}>
               <View style={styles.rowCopy}>
-                <Text variant="titleMedium" style={styles.rowTitle}>
-                  {isRu ? 'Сохранённые диалоги' : 'Saved conversations'}
-                </Text>
-                <Text variant="bodySmall" style={styles.rowDescription}>
+                <Text style={styles.rowTitle}>{isRu ? 'Сохранённые диалоги' : 'Saved conversations'}</Text>
+                <Text style={styles.rowDescription}>
                   {isRu
-                    ? 'История хранится в базе SoRa на этом устройстве. После перезапуска приложения диалоги остаются доступны.'
-                    : "Chat history is stored in SoRa's on-device database and remains available after app restarts."}
+                    ? 'История остаётся в приложении на этом устройстве.'
+                    : 'Your chat history stays in the app on this device.'}
                 </Text>
               </View>
-              <Text variant="titleMedium" style={styles.value}>
-                {chatSessionStore.sessions.length}
-              </Text>
+              <Text style={styles.value}>{chatSessionStore.sessions.length}</Text>
             </View>
             <Divider style={styles.divider} />
-            <Text variant="bodySmall" style={styles.rowDescription}>
-              {isRu
-                ? 'Для ответа часть сообщений текущего диалога передаётся облачному сервису SoRa. Полная история диалогов хранится в приложении на устройстве.'
-                : 'To generate a reply, part of the current conversation is sent to the SoRa cloud service. The full chat history remains in the app database on this device.'}
-            </Text>
-          </Card.Content>
-        </Card>
-
-        <Card style={styles.card} mode="contained">
-          <Card.Title
-            title={isRu ? 'Долговременная память' : 'Long-term memory'}
-            titleStyle={styles.cardTitle}
-          />
-          <Card.Content>
             <View style={styles.row}>
               <View style={styles.rowCopy}>
-                <Text variant="titleMedium" style={styles.rowTitle}>
-                  {isRu ? 'Помнить между чатами' : 'Remember across chats'}
-                </Text>
-                <Text variant="bodySmall" style={styles.rowDescription}>
+                <Text style={styles.rowTitle}>{isRu ? 'Помнить между чатами' : 'Remember across chats'}</Text>
+                <Text style={styles.rowDescription}>
                   {isRu
-                    ? 'SoRa сохраняет только факты, которые ты прямо попросишь запомнить. Они хранятся на устройстве, а при включённой памяти передаются облачной SoRa как контекст для ответа.'
-                    : 'SoRa saves only facts you explicitly ask it to remember. They are stored on this device and, when memory is enabled, sent to the SoRa cloud service as context for replies.'}
+                    ? 'Сохранять факты, которые ты попросишь запомнить. Они хранятся на устройстве и используются как контекст ответов.'
+                    : 'Save facts you ask SoRa to remember. They stay on this device and can be used as reply context.'}
                 </Text>
               </View>
               <Switch
@@ -264,61 +235,43 @@ export const SettingsScreen: React.FC = observer(() => {
             <Divider style={styles.divider} />
             <View style={styles.row}>
               <View style={styles.rowCopy}>
-                <Text variant="titleMedium" style={styles.rowTitle}>
-                  {isRu ? 'Сохранено фактов' : 'Saved facts'}
-                </Text>
-                <Text variant="bodySmall" style={styles.rowDescription}>
+                <Text style={styles.rowTitle}>{isRu ? 'Сохранено фактов' : 'Saved facts'}</Text>
+                <Text style={styles.rowDescription}>
                   {isRu
-                    ? 'Пароли, контакты, точные адреса и чувствительные сведения не сохраняются.'
-                    : 'Passwords, contact details, exact addresses and sensitive details are not saved.'}
+                    ? 'Пароли и чувствительные данные не сохраняются.'
+                    : 'Passwords and sensitive details are not saved.'}
                 </Text>
               </View>
-              <Text variant="titleMedium" style={styles.value}>
-                {userMemoryStore.facts.length}
-              </Text>
+              <Text style={styles.value}>{userMemoryStore.facts.length}</Text>
             </View>
             <Button
-              mode="outlined"
+              mode="text"
               disabled={userMemoryStore.facts.length === 0}
-              onPress={() =>
-                Alert.alert(
-                  isRu ? 'Очистить память?' : 'Clear memory?',
-                  isRu
-                    ? 'Все сохранённые факты будут удалены с этого устройства. История чатов останется.'
-                    : 'All saved facts will be removed from this device. Chat history will remain.',
-                  [
-                    {text: isRu ? 'Отмена' : 'Cancel', style: 'cancel'},
-                    {
-                      text: isRu ? 'Очистить' : 'Clear',
-                      style: 'destructive',
-                      onPress: () => userMemoryStore.clear(),
-                    },
-                  ],
-                )
-              }
-              style={styles.button}
-              textColor={theme.colors.primary}
+              onPress={clearMemory}
+              textColor={theme.colors.error}
+              contentStyle={{justifyContent: 'flex-start'}}
+              style={styles.action}
               testID="sora-memory-clear">
               {isRu ? 'Очистить память' : 'Clear memory'}
             </Button>
-          </Card.Content>
-        </Card>
+          </View>
+          <Text style={styles.rowDescription}>
+            {isRu
+              ? 'Для ответа сервис получает только необходимый контекст текущего диалога. Полная история остаётся на устройстве.'
+              : 'Only the context needed to answer is sent for processing. The full conversation history stays on this device.'}
+          </Text>
+        </View>
 
-        <Card style={styles.card} mode="contained">
-          <Card.Title
-            title={isRu ? 'Поиск в интернете' : 'Internet search'}
-            titleStyle={styles.cardTitle}
-          />
-          <Card.Content>
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>{isRu ? 'Поиск в интернете' : 'Internet search'}</Text>
+          <View style={styles.group}>
             <View style={styles.row}>
               <View style={styles.rowCopy}>
-                <Text variant="titleMedium" style={styles.rowTitle}>
-                  {isRu ? 'Актуальная информация' : 'Current information'}
-                </Text>
-                <Text variant="bodySmall" style={styles.rowDescription}>
+                <Text style={styles.rowTitle}>{isRu ? 'Актуальная информация' : 'Current information'}</Text>
+                <Text style={styles.rowDescription}>
                   {isRu
-                    ? 'SoRa сможет искать свежие сведения и открывать найденные страницы. Внешнему поиску отправляется только поисковый запрос, а не вся переписка.'
-                    : 'SoRa can search for fresh information and open pages. Only the search query is sent to the external search service, not the full conversation.'}
+                    ? 'Разрешить поиск свежей информации по запросу. Переписка целиком не отправляется.'
+                    : 'Allow searches for current information. Your full conversation is not sent.'}
                 </Text>
               </View>
               <Switch
@@ -333,35 +286,32 @@ export const SettingsScreen: React.FC = observer(() => {
                 }}
               />
             </View>
-            <Text variant="bodySmall" style={styles.rowDescription}>
-              {isRu
-                ? 'Поиск включён без отдельного API-ключа. Есть бесплатный дневной лимит; при его исчерпании SoRa сообщит об этом и не будет выдумывать результаты.'
-                : 'Search is available without a separate API key and has a free daily limit. When the limit is reached, SoRa will say so instead of inventing results.'}
-            </Text>
-          </Card.Content>
-        </Card>
+          </View>
+        </View>
 
-        <Card style={styles.card} mode="contained">
-          <Card.Title
-            title={isRu ? 'О приложении' : 'About'}
-            titleStyle={styles.cardTitle}
-          />
-          <Card.Content>
-            <Text variant="bodyMedium" style={styles.rowDescription}>
-              {isRu ? 'SoRa · Ваш ИИ-помощник' : 'SoRa · Your AI assistant'}
-            </Text>
-            <Button
-              mode="outlined"
-              onPress={() => navigation.navigate(ROUTES.APP_INFO)}
-              style={styles.button}
-              textColor={theme.colors.primary}>
-              {isRu ? 'Информация о SoRa' : 'About SoRa'}
-            </Button>
-          </Card.Content>
-        </Card>
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>{isRu ? 'О приложении' : 'About'}</Text>
+          <View style={styles.group}>
+            <View style={styles.row}>
+              <View style={styles.rowCopy}>
+                <Text style={styles.rowTitle}>SoRa</Text>
+                <Text style={styles.rowDescription}>
+                  {isRu ? 'Информация о приложении и версия.' : 'App information and version.'}
+                </Text>
+              </View>
+              <Button
+                mode="text"
+                compact
+                onPress={() => navigation.navigate(ROUTES.APP_INFO)}
+                textColor={theme.colors.primary}>
+                {isRu ? 'Открыть' : 'Open'}
+              </Button>
+            </View>
+          </View>
+        </View>
 
-        <Text variant="bodySmall" style={styles.footer}>
-          {isRu ? 'SoRa · ИИ, который всегда рядом' : 'SoRa · Intelligence at your side'}
+        <Text style={styles.footer}>
+          {isRu ? 'SoRa · Твои настройки остаются под твоим контролем.' : 'SoRa · Your preferences stay under your control.'}
         </Text>
       </ScrollView>
     </SafeAreaView>
