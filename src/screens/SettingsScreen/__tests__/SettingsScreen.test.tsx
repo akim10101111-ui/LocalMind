@@ -13,23 +13,26 @@ describe('SoRa SettingsScreen', () => {
     userMemoryStore.clear();
     userMemoryStore.setEnabled(true);
   });
-  it('shows cloud-only SoRa controls and app preferences', () => {
-    const {getByText, getByTestId, queryByText} = render(<SettingsScreen />);
 
-    expect(getByText(uiStore.language === 'ru' ? 'Настройки SoRa' : 'SoRa settings')).toBeTruthy();
-    expect(getByText(uiStore.language === 'ru' ? 'Подключение SoRa' : 'SoRa connection')).toBeTruthy();
+  it('shows clean app preferences without exposing server controls', () => {
+    const {getByText, getByTestId, queryByText, queryByTestId} = render(
+      <SettingsScreen />,
+    );
+
+    expect(getByText(uiStore.language === 'ru' ? 'Настройки' : 'Settings')).toBeTruthy();
     expect(getByText(uiStore.language === 'ru' ? 'Внешний вид' : 'Appearance')).toBeTruthy();
-    expect(getByText(uiStore.language === 'ru' ? 'Голос и диктовка' : 'Voice and dictation')).toBeTruthy();
+    expect(getByText(uiStore.language === 'ru' ? 'Голос и диктовка' : 'Voice')).toBeTruthy();
     expect(getByText(uiStore.language === 'ru' ? 'История и память' : 'History and memory')).toBeTruthy();
-    expect(getByTestId('sora-check-connection')).toBeTruthy();
+    expect(getByTestId('sora-dark-mode')).toBeTruthy();
+    expect(getByTestId('sora-tts-enabled')).toBeTruthy();
+    expect(getByTestId('sora-asr-enabled')).toBeTruthy();
     expect(getByTestId('sora-memory-enabled')).toBeTruthy();
     expect(getByTestId('sora-memory-clear')).toBeTruthy();
     expect(getByTestId('sora-web-search-enabled')).toBeTruthy();
-    expect(getByText(uiStore.language === 'ru' ? 'Долговременная память' : 'Long-term memory')).toBeTruthy();
     expect(getByText(uiStore.language === 'ru' ? 'Поиск в интернете' : 'Internet search')).toBeTruthy();
-    expect(queryByText('Model Initialization Settings')).toBeNull();
-    expect(queryByText('GPU layers')).toBeNull();
-    expect(queryByText(/Z\.A\.I|GLM-4|Space-Z|space-z\.ai/i)).toBeNull();
+    expect(queryByText(/Подключение|Проверить соединение|Connection status|Check connection/i)).toBeNull();
+    expect(queryByTestId('sora-check-connection')).toBeNull();
+    expect(queryByText(/https?:\/\/|API URL|Server URL|GLM-4|Space-Z|Z\.A\.I/i)).toBeNull();
   });
 
   it('can disable and re-enable local memory without deleting saved facts', () => {
