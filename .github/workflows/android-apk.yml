@@ -1,4 +1,4 @@
-name: SoRa Android APK (ARM64)
+name: SoRa Android APK (ARM64 + ARMv7)
 
 on:
   push:
@@ -73,8 +73,8 @@ jobs:
           app_text = app_gradle.read_text()
           old_abi = 'abiFilters "arm64-v8a", "x86_64"'
           if old_abi in app_text:
-              app_text = app_text.replace(old_abi, 'abiFilters "arm64-v8a"')
-          elif 'abiFilters "arm64-v8a"' not in app_text:
+              app_text = app_text.replace(old_abi, 'abiFilters "arm64-v8a", "armeabi-v7a"')
+          elif 'abiFilters "arm64-v8a"' not in app_text: 
               raise SystemExit("Could not safely locate Android ABI filters in app/build.gradle")
           app_gradle.write_text(app_text)
 
@@ -87,7 +87,7 @@ jobs:
           props = props.replace("# org.gradle.parallel=true", "org.gradle.parallel=true")
           props = props.replace(
               "reactNativeArchitectures=arm64-v8a,x86_64",
-              "reactNativeArchitectures=arm64-v8a"
+              "reactNativeArchitectures=arm64-v8a,armeabi-v7a"
           )
           if "org.gradle.caching=true" not in props:
               props += "\n# Reuse Gradle outputs between CI and local builds.\norg.gradle.caching=true\n"
@@ -236,14 +236,14 @@ jobs:
           FIREBASE_FUNCTIONS_URL=https://localmind-ci.invalid
           ENV
 
-      - name: Build ARM64 production debug APK
+      - name: Build ARM64 + ARMv7 production debug APK
         working-directory: android
         shell: bash
         run: |
           set -o pipefail
           chmod +x ./gradlew
           ./gradlew --no-daemon --stacktrace --build-cache --parallel --console=plain --max-workers=4 \
-            -PreactNativeArchitectures=arm64-v8a \
+            -PreactNativeArchitectures=arm64-v8a,armeabi-v7a \
             assembleProdDebug 2>&1 | tee android-build.log
 
       # Unit tests are run separately on demand; keeping this APK workflow focused
@@ -269,7 +269,7 @@ jobs:
             --ks-key-alias androiddebugkey \
             --ks-pass pass:android \
             --key-pass pass:android \
-            --v1-signing-enabled false \
+            --v1-signing-enabled true \
             --v2-signing-enabled true \
             --v3-signing-enabled true \
             --out "$SIGNED_APK" "$APK"
@@ -310,7 +310,7 @@ jobs:
           tag_name: android-apk-latest
           name: LocalMind Android APK
           body: |
-            Latest verified ARM64 Android APK.
+            Latest verified ARM64 + ARMv7 Android APK.
             Built from commit ${{ github.sha }}.
             Workflow run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           prerelease: true
