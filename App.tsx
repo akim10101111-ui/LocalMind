@@ -156,7 +156,7 @@ const App = observer(() => {
                           component={gestureHandlerRootHOC(BenchmarkScreen)}
                           options={{
                             headerStyle: styles.headerWithoutDivider,
-                            title: currentL10n.screenTitles.benchmark ?? 'Производительность',
+                            title: uiStore.language === 'ru' ? 'Производительность' : 'Performance',
                             drawerItemStyle: {display: 'none'},
                           }}
                         />
