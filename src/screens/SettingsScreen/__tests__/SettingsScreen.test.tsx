@@ -29,6 +29,7 @@ describe('SoRa SettingsScreen', () => {
     expect(getByTestId('sora-memory-enabled')).toBeTruthy();
     expect(getByTestId('sora-memory-clear')).toBeTruthy();
     expect(getByTestId('sora-web-search-enabled')).toBeTruthy();
+    expect(getByTestId('sora-benchmark-open')).toBeTruthy();
     expect(getByText(uiStore.language === 'ru' ? 'Поиск в интернете' : 'Internet search')).toBeTruthy();
     expect(queryByText(/Подключение|Проверить соединение|Connection status|Check connection/i)).toBeNull();
     expect(queryByTestId('sora-check-connection')).toBeNull();

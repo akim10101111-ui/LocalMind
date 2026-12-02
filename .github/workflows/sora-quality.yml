@@ -144,4 +144,4 @@ jobs:
       - name: Confirm no model selector or legacy installer remains in active app entry points
         run: |
           ! grep -n "installLocalMind\|localMindInstallState" App.tsx src/components/ChatInput/ChatInput.tsx src/screens/ChatScreen/ModelNotLoadedMessage/ModelNotLoadedMessage.tsx
-          ! grep -n "ModelsScreen\|ModelsHeaderRight\|BenchmarkScreen" App.tsx
+          ! grep -n "ModelsScreen\|ModelsHeaderRight" App.tsx
