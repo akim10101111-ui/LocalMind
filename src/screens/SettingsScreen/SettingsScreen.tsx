@@ -27,18 +27,18 @@ export const SettingsScreen: React.FC = observer(() => {
       StyleSheet.create({
         root: {flex: 1, backgroundColor: theme.colors.background},
         content: {
-          paddingHorizontal: 20,
-          paddingTop: 22,
-          paddingBottom: 40,
-          gap: 22,
+          paddingHorizontal: 22,
+          paddingTop: 24,
+          paddingBottom: 48,
+          gap: 20,
         },
         header: {gap: 6, paddingBottom: 2},
         heading: {
           color: theme.colors.onBackground,
-          fontSize: 30,
-          lineHeight: 36,
+          fontSize: 32,
+          lineHeight: 38,
           fontWeight: '700',
-          letterSpacing: -0.8,
+          letterSpacing: -1,
         },
         intro: {
           color: theme.colors.onSurfaceVariant,
@@ -57,15 +57,15 @@ export const SettingsScreen: React.FC = observer(() => {
           textTransform: 'uppercase',
         },
         group: {
-          borderRadius: 18,
-          paddingHorizontal: 16,
-          backgroundColor: theme.dark ? '#191919' : '#F5F4F1',
+          borderRadius: 22,
+          paddingHorizontal: 18,
+          backgroundColor: theme.dark ? '#20201E' : '#F6F2EA',
           borderWidth: StyleSheet.hairlineWidth,
           borderColor: theme.colors.outlineVariant,
           overflow: 'hidden',
         },
         row: {
-          minHeight: 58,
+          minHeight: 62,
           flexDirection: 'row',
           alignItems: 'center',
           justifyContent: 'space-between',
@@ -304,6 +304,30 @@ export const SettingsScreen: React.FC = observer(() => {
                 compact
                 onPress={() => navigation.navigate(ROUTES.APP_INFO)}
                 textColor={theme.colors.primary}>
+                {isRu ? 'Открыть' : 'Open'}
+              </Button>
+            </View>
+          </View>
+        </View>
+
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>{isRu ? 'Дополнительно' : 'More'}</Text>
+          <View style={styles.group}>
+            <View style={styles.row}>
+              <View style={styles.rowCopy}>
+                <Text style={styles.rowTitle}>{isRu ? 'Производительность' : 'Performance'}</Text>
+                <Text style={styles.rowDescription}>
+                  {isRu
+                    ? 'Проверить скорость и возможности устройства.'
+                    : 'Check device speed and capabilities.'}
+                </Text>
+              </View>
+              <Button
+                mode="text"
+                compact
+                onPress={() => navigation.navigate(ROUTES.BENCHMARK)}
+                textColor={theme.colors.primary}
+                testID="sora-benchmark-open">
                 {isRu ? 'Открыть' : 'Open'}
               </Button>
             </View>
