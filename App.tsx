@@ -3,7 +3,6 @@ import {
   useWindowDimensions,
   StatusBar,
   StyleSheet,
-  Text,
   View,
 } from 'react-native';
 
@@ -30,7 +29,6 @@ import {Theme} from './src/utils/types';
 import {l10n, initLocale} from './src/locales';
 import {L10nContext} from './src/utils';
 import {ROUTES} from './src/utils/navigationConstants';
-import {SoRaLogo} from './src/assets/icons';
 
 import {
   SidebarContent,
@@ -236,40 +234,11 @@ const splashStyles = StyleSheet.create({
   root: {
     flex: 1,
     backgroundColor: '#08090B',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  markGlow: {
-    width: 148,
-    height: 148,
-    borderRadius: 74,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: 'rgba(255, 118, 0, 0.045)',
-    shadowColor: '#FF7600',
-    shadowOffset: {width: 0, height: 0},
-    shadowOpacity: 0.4,
-    shadowRadius: 32,
-    elevation: 18,
-  },
-  brand: {
-    marginTop: 20,
-    color: '#F6F2ED',
-    fontSize: 36,
-    lineHeight: 44,
-    fontFamily: 'serif',
-    fontWeight: '500',
-    letterSpacing: 2.2,
   },
 });
 
 const HydrationHold = () => (
-  <View testID="hydration-splash" style={splashStyles.root}>
-    <View style={splashStyles.markGlow}>
-      <SoRaLogo width={108} height={108} accessibilityLabel="SoRa" accessibilityRole="image" />
-    </View>
-    <Text style={splashStyles.brand}>SoRa</Text>
-  </View>
+  <View testID="hydration-splash" style={splashStyles.root} />
 );
 
 // Wrap the App component with AppWithMigration to show migration UI when
