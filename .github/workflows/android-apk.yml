@@ -1,4 +1,4 @@
-name: SoRa Android APK (ARM64)
+name: SoRa Android APK (ARM64 verified)
 
 on:
   push:
@@ -72,6 +72,10 @@ jobs:
           app_gradle = Path("android/app/build.gradle")
           app_text = app_gradle.read_text()
           app_text = app_text.replace(
+              'abiFilters "arm64-v8a", "armeabi-v7a"',
+              'abiFilters "arm64-v8a"'
+          )
+          app_text = app_text.replace(
               'abiFilters "arm64-v8a", "x86_64"',
               'abiFilters "arm64-v8a"'
           )
@@ -79,8 +83,10 @@ jobs:
               'abiFilters "arm64-v8a"',
               'abiFilters "arm64-v8a"'
           )
+          if 'abiFilters "arm64-v8a", "armeabi-v7a"' in app_text or 'abiFilters "arm64-v8a", "x86_64"' in app_text:
+              raise SystemExit("Could not remove unsupported secondary ABIs")
           if 'abiFilters "arm64-v8a"' not in app_text:
-              raise SystemExit("Could not safely configure ARM64 and ARMv7 ABI filters")
+              raise SystemExit("Could not safely configure ARM64 ABI filter")
           app_gradle.write_text(app_text)
 
           gradle_props = Path("android/gradle.properties")
@@ -319,7 +325,7 @@ jobs:
           tag_name: android-apk-latest
           name: LocalMind Android APK
           body: |
-            Latest verified ARM64 Android APK.
+            Latest verified ARM64 Android APK. This build excludes incomplete armeabi-v7a native payload.
             Built from commit ${{ github.sha }}.
             Workflow run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           prerelease: true
