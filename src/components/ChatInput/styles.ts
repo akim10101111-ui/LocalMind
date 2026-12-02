@@ -15,12 +15,12 @@ export const createStyles = ({
     },
 
     plusButton: {
-      height: 48,
-      width: 48,
+      height: 44,
+      width: 44,
       alignItems: 'center',
       justifyContent: 'center',
-      borderRadius: 24,
-      backgroundColor: theme.colors.secondaryDefault,
+      borderRadius: 22,
+      backgroundColor: theme.colors.primary,
       opacity: 1,
     },
     thinkingToggle: {
@@ -77,7 +77,7 @@ export const createStyles = ({
     inputContainer: {
       flex: 1,
       flexDirection: 'column',
-      borderRadius: 26,
+      borderRadius: 24,
       borderWidth: 1,
       borderColor: theme.colors.border,
       overflow: 'hidden',
@@ -90,9 +90,9 @@ export const createStyles = ({
     },
     textInputArea: {
       flex: 1,
-      paddingHorizontal: 20,
-      paddingTop: 16,
-      paddingBottom: 10,
+      paddingHorizontal: 18,
+      paddingTop: 14,
+      paddingBottom: 9,
       backgroundColor: theme.colors.surface,
     },
     controlBar: {
@@ -101,7 +101,7 @@ export const createStyles = ({
       justifyContent: 'space-between',
       paddingHorizontal: 14,
       paddingVertical: 10,
-      minHeight: 56,
+      minHeight: 52,
       backgroundColor: theme.colors.surface,
     },
     leftControls: {
