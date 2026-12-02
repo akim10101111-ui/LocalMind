@@ -1,1 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 112 112"><path d="M58 14 C41 14 29 27 28 44 C27 52 29 59 33 65 C35 69 34 76 37 82 C42 91 52 97 64 97 L67 87 C62 83 60 78 60 73 L70 69 L73 62 L83 58 L77 52 C77 30 69 14 58 14 Z" fill="#FFFFFF"/><path d="M50 39 L55 49 L66 54 L55 59 L50 70 L45 59 L34 54 L45 49 Z" fill="#FF7657"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 112 112">
+  <g fill="#D97757" transform="translate(56 56)">
+    <path d="M0-43 C5-34 7-25 5-16 C3-9 -3-9 -5-16 C-7-25 -5-34 0-43Z"/>
+    <path d="M0-43 C5-34 7-25 5-16 C3-9 -3-9 -5-16 C-7-25 -5-34 0-43Z" transform="rotate(45)"/>
+    <path d="M0-43 C5-34 7-25 5-16 C3-9 -3-9 -5-16 C-7-25 -5-34 0-43Z" transform="rotate(90)"/>
+    <path d="M0-43 C5-34 7-25 5-16 C3-9 -3-9 -5-16 C-7-25 -5-34 0-43Z" transform="rotate(135)"/>
+    <path d="M0-43 C5-34 7-25 5-16 C3-9 -3-9 -5-16 C-7-25 -5-34 0-43Z" transform="rotate(180)"/>
+    <path d="M0-43 C5-34 7-25 5-16 C3-9 -3-9 -5-16 C-7-25 -5-34 0-43Z" transform="rotate(225)"/>
+    <path d="M0-43 C5-34 7-25 5-16 C3-9 -3-9 -5-16 C-7-25 -5-34 0-43Z" transform="rotate(270)"/>
+    <path d="M0-43 C5-34 7-25 5-16 C3-9 -3-9 -5-16 C-7-25 -5-34 0-43Z" transform="rotate(315)"/>
+  </g>
+</svg>
