@@ -1,4 +1,4 @@
-name: SoRa Android APK (ARM64 + ARMv7)
+name: SoRa Android APK (ARM64)
 
 on:
   push:
@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   build-android:
-    name: Build and verify ARM64 APK
+    name: Build and verify Android phone APK
     runs-on: ubuntu-24.04
     timeout-minutes: 150
     env:
@@ -73,13 +73,13 @@ jobs:
           app_text = app_gradle.read_text()
           app_text = app_text.replace(
               'abiFilters "arm64-v8a", "x86_64"',
-              'abiFilters "arm64-v8a", "armeabi-v7a"'
+              'abiFilters "arm64-v8a"'
           )
           app_text = app_text.replace(
               'abiFilters "arm64-v8a"',
-              'abiFilters "arm64-v8a", "armeabi-v7a"'
+              'abiFilters "arm64-v8a"'
           )
-          if 'abiFilters "arm64-v8a", "armeabi-v7a"' not in app_text:
+          if 'abiFilters "arm64-v8a"' not in app_text:
               raise SystemExit("Could not safely configure ARM64 and ARMv7 ABI filters")
           app_gradle.write_text(app_text)
 
@@ -92,11 +92,11 @@ jobs:
           props = props.replace("# org.gradle.parallel=true", "org.gradle.parallel=true")
           props = props.replace(
               "reactNativeArchitectures=arm64-v8a,x86_64",
-              "reactNativeArchitectures=arm64-v8a,armeabi-v7a"
+              "reactNativeArchitectures=arm64-v8a"
           )
           props = props.replace(
               "reactNativeArchitectures=arm64-v8a",
-              "reactNativeArchitectures=arm64-v8a,armeabi-v7a"
+              "reactNativeArchitectures=arm64-v8a"
           )
           if "org.gradle.caching=true" not in props:
               props += "\n# Reuse Gradle outputs between CI and local builds.\norg.gradle.caching=true\n"
@@ -114,7 +114,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
           if ! git diff --cached --quiet; then
-            git commit -m "chore: expand LocalMind source and optimize ARM64 Android build"
+            git commit -m "chore: use verified ARM64 native payload for Android APK"
             git push origin "HEAD:${GITHUB_REF_NAME}"
           else
             echo "Source tree is already expanded and optimized."
@@ -245,14 +245,14 @@ jobs:
           FIREBASE_FUNCTIONS_URL=https://localmind-ci.invalid
           ENV
 
-      - name: Build ARM64 + ARMv7 production debug APK
+      - name: Build ARM64 production debug APK
         working-directory: android
         shell: bash
         run: |
           set -o pipefail
           chmod +x ./gradlew
           ./gradlew --no-daemon --stacktrace --build-cache --parallel --console=plain --max-workers=4 \
-            -PreactNativeArchitectures=arm64-v8a,armeabi-v7a \
+            -PreactNativeArchitectures=arm64-v8a \
             assembleProdDebug 2>&1 | tee android-build.log
 
       # Unit tests are run separately on demand; keeping this APK workflow focused
@@ -319,7 +319,7 @@ jobs:
           tag_name: android-apk-latest
           name: LocalMind Android APK
           body: |
-            Latest verified ARM64 + ARMv7 Android APK.
+            Latest verified ARM64 Android APK.
             Built from commit ${{ github.sha }}.
             Workflow run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           prerelease: true
