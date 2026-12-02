@@ -112,19 +112,8 @@ jobs:
           PY
           grep -nE 'abiFilters|org.gradle.jvmargs|org.gradle.parallel|org.gradle.caching|reactNativeArchitectures|org.gradle.workers.max' android/app/build.gradle android/gradle.properties
 
-      - name: Commit expanded source and ARM64 build configuration
-        shell: bash
-        run: |
-          set -euo pipefail
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A
-          if ! git diff --cached --quiet; then
-            git commit -m "chore: use verified ARM64 native payload for Android APK"
-            git push origin "HEAD:${GITHUB_REF_NAME}"
-          else
-            echo "Source tree is already expanded and optimized."
-          fi
+      - name: Keep source expansion local to the build
+        run: echo "Expanded source and ARM64 build configuration are applied in this runner; no concurrent push is needed."
 
       - name: Free runner disk space
         run: |
