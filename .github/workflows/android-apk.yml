@@ -275,11 +275,12 @@ jobs:
             --key-pass pass:android \
             --v1-signing-enabled true \
             --v2-signing-enabled true \
-            --v3-signing-enabled true \
+            --v3-signing-enabled false \
             --out "$SIGNED_APK" "$APK"
           mv "$SIGNED_APK" "$APK"
           SIGNATURE_REPORT="$("$APKSIGNER" verify --verbose --print-certs "$APK" 2>&1)"
           printf '%s\n' "$SIGNATURE_REPORT"
+          echo "$SIGNATURE_REPORT" | grep -q 'Verified using v1 scheme (JAR signing): true' || { echo "::error::APK V1 signature verification failed."; exit 1; }
           echo "$SIGNATURE_REPORT" | grep -q 'Verified using v2 scheme (APK Signature Scheme v2): true' || {
             echo "::error::APK V2 signature verification failed."
             exit 1
@@ -287,6 +288,11 @@ jobs:
           ZIPALIGN="$(find "$ANDROID_HOME/build-tools" -type f -name zipalign | sort -V | tail -n 1)"
           test -n "$ZIPALIGN"
           "$ZIPALIGN" -c -v 4 "$APK"
+          AAPT="$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort -V | tail -n 1)"
+          test -n "$AAPT"
+          BADGING="$("$AAPT" dump badging "$APK")"
+          printf '%s\\n' "$BADGING" | grep -q "package: name='ai.localmind.app'" || { echo "::error::Unexpected or invalid Android package identifier."; exit 1; }
+          printf '%s\\n' "$BADGING" | grep -q "sdkVersion:'24'" || { echo "::error::Unexpected minimum Android SDK in APK."; exit 1; }
           if unzip -Z1 "$APK" | grep -q '^lib/x86_64/'; then
             echo "::error::x86_64 libraries found in an ARM64-only phone APK."
             exit 1
