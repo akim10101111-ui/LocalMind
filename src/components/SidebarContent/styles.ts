@@ -97,7 +97,7 @@ export const createStyles = (theme: MD3Theme) =>
       alignItems: 'center',
       gap: 10,
       borderRadius: 22,
-      backgroundColor: theme.colors.surfaceVariant,
+      backgroundColor: theme.dark ? '#30302E' : '#F5F4EF',
       borderWidth: StyleSheet.hairlineWidth,
       borderColor: theme.colors.outlineVariant,
     },
