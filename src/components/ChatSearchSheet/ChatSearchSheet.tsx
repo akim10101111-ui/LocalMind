@@ -1,4 +1,5 @@
-import React, {useMemo, useState} from 'react';
+import React, {useState} from 'react';
+import {observer} from 'mobx-react';
 import {
   FlatList,
   Modal,
@@ -26,7 +27,7 @@ type SearchResult = {
   isUser: boolean;
 };
 
-export const ChatSearchSheet: React.FC<ChatSearchSheetProps> = ({
+export const ChatSearchSheet: React.FC<ChatSearchSheetProps> = observer(({
   messages,
   isVisible,
   onClose,
@@ -35,20 +36,17 @@ export const ChatSearchSheet: React.FC<ChatSearchSheetProps> = ({
   const isRu = uiStore.language === 'ru';
   const [query, setQuery] = useState('');
   const [expandedId, setExpandedId] = useState<string | null>(null);
-  const results = useMemo<SearchResult[]>(() => {
-    const needle = query.trim().toLocaleLowerCase();
-    if (!needle) {
-      return [];
-    }
-    return messages
-      .map(message => ({
-        id: message.id,
-        text: derivedText(message),
-        isUser: message.author === user.id,
-      }))
-      .filter(item => item.text.toLocaleLowerCase().includes(needle))
-      .slice(0, 100);
-  }, [messages, query]);
+  const needle = query.trim().toLocaleLowerCase();
+  const results: SearchResult[] = needle
+    ? messages
+        .map(message => ({
+          id: message.id,
+          text: derivedText(message),
+          isUser: message.author === user.id,
+        }))
+        .filter(item => item.text.toLocaleLowerCase().includes(needle))
+        .slice(0, 100)
+    : [];
 
   const close = () => {
     setQuery('');
@@ -197,7 +195,7 @@ export const ChatSearchSheet: React.FC<ChatSearchSheetProps> = ({
       </View>
     </Modal>
   );
-};
+});
 
 const styles = StyleSheet.create({
   overlay: {flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(12, 12, 11, 0.34)'},
