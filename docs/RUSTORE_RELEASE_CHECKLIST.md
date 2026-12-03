@@ -15,6 +15,7 @@ This document separates verified repository state from items that require the ow
 ## Release signing — blocking requirement
 
 1. Create a permanent release keystore owned by the publisher. Keep at least two secure backups outside the repository and outside public cloud storage.
+   The signing kit prepared for SoRa is a new key and is suitable only for the first RuStore publication. If `ai.localmind.app` has already been published with another certificate, use that existing keystore instead; a newly generated key cannot sign updates for the existing listing.
 2. Never use `android/app/debug.keystore` for a store release. Never commit a release keystore, passwords, private keys, provider API keys, or signing exports.
 3. Configure these GitHub Actions secrets for `.github/workflows/rustore-release.yml`:
    - `APP_RELEASE_KEYSTORE_BASE64` — Base64-encoded permanent release keystore.
