@@ -1,3 +1,9 @@
+// The URI allowlist is covered independently in chatImageUri.test.ts.
+// This suite focuses on the remote transport's base64 encoding and cache.
+jest.mock('../../utils/chatImageUri', () => ({
+  isAllowedChatImageUri: jest.fn(() => true),
+}));
+
 import {
   __clearRemoteImageCache,
   fetchModels,
