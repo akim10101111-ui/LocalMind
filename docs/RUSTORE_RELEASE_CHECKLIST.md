@@ -16,7 +16,14 @@ This document separates verified repository state from items that require the ow
 
 1. Create a permanent release keystore owned by the publisher. Keep at least two secure backups outside the repository and outside public cloud storage.
 2. Never use `android/app/debug.keystore` for a store release. Never commit a release keystore, passwords, private keys, provider API keys, or signing exports.
-3. Configure the GitHub Actions environment secrets expected by `android/app/build.gradle`:
+3. Configure the GitHub Actions secrets used by `.github/workflows/rustore-release.yml`:
+   - `APP_RELEASE_KEYSTORE_BASE64` — Base64-encoded permanent release keystore.
+   - `APP_RELEASE_STORE_PASSWORD`
+   - `APP_RELEASE_KEY_ALIAS`
+   - `APP_RELEASE_KEY_PASSWORD`
+   The workflow decodes the keystore into the ephemeral runner temp directory, builds `assembleProdRelease`, checks that the APK certificate fingerprint matches the supplied keystore, and uploads a review artifact. It does not publish to RuStore automatically.
+4. Start **SoRa RuStore release APK** manually from the GitHub Actions tab on `main`. Review the uploaded artifact and all release reports before uploading it in RuStore Console.
+5. Never paste signing secrets into chat, commit them to the repository, print them in logs, or upload the keystore as a workflow artifact.
    - `APP_RELEASE_STORE_FILE`
    - `APP_RELEASE_STORE_PASSWORD`
    - `APP_RELEASE_KEY_ALIAS`
