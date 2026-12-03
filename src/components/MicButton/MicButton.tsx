@@ -1,6 +1,7 @@
 import React, {useContext, useState} from 'react';
 import {
-  Keyboard,
+  ActivityIndicator,
+  Platform,
   Pressable,
   type StyleProp,
   type ViewStyle,
@@ -24,12 +25,10 @@ interface MicButtonProps {
 }
 
 /**
- * Mic button in the composer right-controls, next to send.
- *
- * Self-gates: renders `null` when the ASR availability gate is closed. When
- * the gate is open but the in-use tier is not installed, a press opens
- * `MicSetupSheet` in place instead of recording. When ready, a tap starts a
- * capture; the composer then shows `VoiceRecordingBar`.
+ * The Android APK ships the base Whisper model. The first app start copies it
+ * from APK assets to private app storage; while that one-time copy runs, the
+ * control shows a small progress indicator instead of a download sheet.
+ * iOS retains its existing model setup sheet because the APK asset is Android-only.
  */
 export const MicButton: React.FC<MicButtonProps> = observer(
   ({onStart, style, variant = 'default'}) => {
@@ -37,9 +36,7 @@ export const MicButton: React.FC<MicButtonProps> = observer(
     const l10n = useContext(L10nContext);
     const [setupOpen, setSetupOpen] = useState(false);
 
-    // Keep the waveform entry point visible in the composer even before
-    // speech recognition is enabled; tapping it opens the ASR setup sheet.
-    if (!asrStore.asrAvailable && variant !== 'waveform') {
+    if (!asrStore.asrAvailable) {
       return null;
     }
 
@@ -64,33 +61,49 @@ export const MicButton: React.FC<MicButtonProps> = observer(
           }
         : undefined;
 
+    if (asrStore.isSelectedTierReady) {
+      return (
+        <Pressable
+          style={[styles.button, variantStyle, style]}
+          onPress={onStart}
+          disabled={asrStore.captureState === 'requesting_perm'}
+          accessibilityRole="button"
+          accessibilityLabel={l10n.voiceInput.micLabel}
+          testID="mic-button">
+          {icon}
+        </Pressable>
+      );
+    }
+
+    if (Platform.OS === 'android') {
+      return (
+        <Pressable
+          style={[styles.button, variantStyle, style]}
+          disabled
+          accessibilityRole="button"
+          accessibilityLabel={isRuReadyLabel(l10n)}
+          accessibilityState={{disabled: true}}
+          testID="mic-button-installing">
+          <ActivityIndicator size="small" color={theme.colors.primary} />
+        </Pressable>
+      );
+    }
+
     return (
       <>
-        {asrStore.asrAvailable && asrStore.isSelectedTierReady ? (
-          <Pressable
-            style={[styles.button, variantStyle, style]}
-            onPress={onStart}
-            disabled={asrStore.captureState === 'requesting_perm'}
-            accessibilityRole="button"
-            accessibilityLabel={l10n.voiceInput.micLabel}
-            testID="mic-button">
-            {icon}
-          </Pressable>
-        ) : (
-          <Pressable
-            style={[styles.button, variantStyle, style]}
-            onPress={() => {
-              Keyboard.dismiss();
-              setSetupOpen(true);
-            }}
-            accessibilityRole="button"
-            accessibilityLabel={l10n.voiceInput.setupLabel}
-            testID="mic-button-setup">
-            {icon}
-          </Pressable>
-        )}
+        <Pressable
+          style={[styles.button, variantStyle, style]}
+          onPress={() => setSetupOpen(true)}
+          accessibilityRole="button"
+          accessibilityLabel={l10n.voiceInput.setupLabel}
+          testID="mic-button-setup">
+          {icon}
+        </Pressable>
         {setupOpen && <MicSetupSheet onClosed={() => setSetupOpen(false)} />}
       </>
     );
   },
 );
+
+const isRuReadyLabel = (l10n: any) =>
+  l10n.voiceInput?.setupLabel ?? 'Voice input is preparing';

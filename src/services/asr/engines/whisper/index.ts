@@ -5,6 +5,7 @@ import {initWhisper, type WhisperContext} from 'whisper.rn';
 
 import {
   ASR_MODEL_VERSION,
+  ASR_BASE_MODEL_ASSET_PATH,
   ASR_PARENT_SUBDIR,
   ASR_TIERS,
   ASR_VERSION_SENTINEL_FILENAME,
@@ -46,6 +47,7 @@ export class WhisperAsrEngine implements AsrEngine {
   private generation = 0;
   private stopTranscription: (() => Promise<void>) | null = null;
   private inFlight: Promise<unknown> | null = null;
+  private bundledBaseInstall: Promise<void> | null = null;
 
   private getRoot(): string {
     return Platform.OS === 'ios'
@@ -69,8 +71,75 @@ export class WhisperAsrEngine implements AsrEngine {
     return `${this.getTierDir(tier)}/${ASR_VERSION_SENTINEL_FILENAME}`;
   }
 
+  /**
+   * Install the base tier from APK assets on Android. This keeps first-use
+   * dictation offline and avoids opening a model-download sheet in the chat.
+   */
+  private async installBundledBaseModel(): Promise<void> {
+    if (Platform.OS !== 'android') {
+      return;
+    }
+    const modelPath = this.getModelPath('base');
+    if (
+      (await RNFS.exists(modelPath)) &&
+      (await this.isSentinelAtCurrentVersion('base'))
+    ) {
+      return;
+    }
+    if (
+      typeof RNFS.existsAssets !== 'function' ||
+      !(await RNFS.existsAssets(ASR_BASE_MODEL_ASSET_PATH))
+    ) {
+      return;
+    }
+    if (this.bundledBaseInstall) {
+      return this.bundledBaseInstall;
+    }
+
+    this.bundledBaseInstall = (async () => {
+      const parentDir = this.getParentDir();
+      const tierDir = this.getTierDir('base');
+      await RNFS.mkdir(parentDir, {NSURLIsExcludedFromBackupKey: true});
+      if (await RNFS.exists(tierDir)) {
+        await RNFS.unlink(tierDir);
+      }
+      await RNFS.mkdir(tierDir, {NSURLIsExcludedFromBackupKey: true});
+
+      const temporaryPath = `${modelPath}.bundled.tmp`;
+      try {
+        await RNFS.copyFileAssets(ASR_BASE_MODEL_ASSET_PATH, temporaryPath);
+        const copied = await RNFS.stat(temporaryPath);
+        if (Number(copied.size) !== ASR_TIERS.base.estimatedBytes) {
+          throw new Error(
+            `Bundled Whisper model size mismatch: ${copied.size}`,
+          );
+        }
+        await RNFS.moveFile(temporaryPath, modelPath);
+        await RNFS.writeFile(
+          this.getSentinelPath('base'),
+          JSON.stringify({version: ASR_MODEL_VERSION, source: 'apk-asset'}),
+        );
+      } catch (error) {
+        await RNFS.unlink(temporaryPath).catch(() => {});
+        throw error;
+      }
+    })();
+
+    try {
+      await this.bundledBaseInstall;
+    } catch (error) {
+      console.warn('[WhisperAsrEngine] bundled base model install failed:', error);
+      await RNFS.unlink(this.getTierDir('base')).catch(() => {});
+    } finally {
+      this.bundledBaseInstall = null;
+    }
+  }
+
   async isInstalled(tier: AsrTier): Promise<boolean> {
     try {
+      if (tier === 'base' && Platform.OS === 'android') {
+        await this.installBundledBaseModel();
+      }
       if (!(await RNFS.exists(this.getModelPath(tier)))) {
         return false;
       }
