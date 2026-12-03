@@ -10,7 +10,7 @@ import {
   DuplicateIcon,
   EditBoxIcon,
   EditIcon,
-  SettingsIcon,
+  SearchIcon,
   ShareIcon,
   TrashIcon,
 } from '../../assets/icons';
@@ -30,14 +30,13 @@ import {
 } from '../../utils/exportUtils';
 
 import {RenameModal, UsageStats} from '..';
-import {ChatGenerationSettingsSheet} from '..';
+import {ChatSearchSheet} from '../ChatSearchSheet/ChatSearchSheet';
 
 export const HeaderRight: React.FC = observer(() => {
   const theme = useTheme();
   const [menuVisible, setMenuVisible] = React.useState(false);
   const [renameModalVisible, setRenameModalVisible] = React.useState(false);
-  const [chatGenerationSettingsVisible, setChatGenerationSettingsVisible] =
-    React.useState(false);
+  const [searchVisible, setSearchVisible] = React.useState(false);
 
   const openMenu = () => {
     if (Keyboard.isVisible()) {
@@ -51,11 +50,6 @@ export const HeaderRight: React.FC = observer(() => {
   const session = chatSessionStore.sessions.find(
     s => s.id === chatSessionStore.activeSessionId,
   );
-
-  const onPressGenerationSettings = () => {
-    setChatGenerationSettingsVisible(true);
-    closeMenu();
-  };
 
   const onPressDelete = () => {
     if (session?.id) {
@@ -170,9 +164,12 @@ export const HeaderRight: React.FC = observer(() => {
           />
         }>
         <Menu.Item
-          onPress={onPressGenerationSettings}
-          label={l10n.components.headerRight.generationSettings}
-          leadingIcon={() => <SettingsIcon stroke={theme.colors.primary} />}
+          onPress={() => {
+            setSearchVisible(true);
+            closeMenu();
+          }}
+          label={l10n.components.headerRight.findInChat}
+          leadingIcon={() => <SearchIcon stroke={theme.colors.primary} />}
         />
         {session?.id && (
           <>
@@ -234,9 +231,9 @@ export const HeaderRight: React.FC = observer(() => {
           leadingIcon={() => <ShareIcon stroke={theme.colors.primary} />}
         />
       </Menu>
-      <ChatGenerationSettingsSheet
-        isVisible={chatGenerationSettingsVisible}
-        onClose={() => setChatGenerationSettingsVisible(false)}
+      <ChatSearchSheet
+        isVisible={searchVisible}
+        onClose={() => setSearchVisible(false)}
       />
       {session && (
         <RenameModal
