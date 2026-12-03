@@ -9,7 +9,7 @@
 - Conversation history stored locally in the app database and available after the app is closed and reopened.
 - Previous messages from the active conversation are sent as context with each chat request so the assistant can continue the discussion.
 - Search, pin, rename, export and delete conversations from the history drawer.
-- Voice input and spoken responses where the device supports them.
+- On Android, the Whisper base speech-recognition model is bundled in the APK and copied to private app storage on first launch. Dictation is processed on-device; optional text-to-speech remains available where supported.
 - Image and file attachments where supported by the active server and app client.
 - Light and dark themes, Russian-first UI and additional interface languages.
 
