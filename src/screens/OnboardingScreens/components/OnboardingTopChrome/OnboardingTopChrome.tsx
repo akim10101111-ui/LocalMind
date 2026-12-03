@@ -82,7 +82,6 @@ export const chromeStepFromRouteName = (
     STEP_5: string;
     STEP_6: string;
     MODEL_SETUP: string;
-    MODEL_SETUP: string;
   },
 ): OnboardingChromeStep => {
   switch (name) {
@@ -100,8 +99,6 @@ export const chromeStepFromRouteName = (
       return 5;
     case routes.STEP_6:
       return 6;
-    case routes.MODEL_SETUP:
-      return 2;
     case routes.MODEL_SETUP:
       return 2;
     default:
