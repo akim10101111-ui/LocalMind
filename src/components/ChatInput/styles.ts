@@ -15,11 +15,11 @@ export const createStyles = ({
     },
 
     plusButton: {
-      height: 44,
-      width: 44,
+      height: 38,
+      width: 38,
       alignItems: 'center',
       justifyContent: 'center',
-      borderRadius: 22,
+      borderRadius: 19,
       backgroundColor: theme.colors.primary,
       opacity: 1,
     },
@@ -61,7 +61,7 @@ export const createStyles = ({
     inputWrapper: {
       flexDirection: 'row',
       alignItems: 'flex-start',
-      gap: 10,
+      gap: 8,
       flexShrink: 1,
     },
     input: {
@@ -77,7 +77,7 @@ export const createStyles = ({
     inputContainer: {
       flex: 1,
       flexDirection: 'column',
-      borderRadius: 24,
+      borderRadius: 28,
       borderWidth: 1,
       borderColor: theme.colors.border,
       overflow: 'hidden',
@@ -90,18 +90,18 @@ export const createStyles = ({
     },
     textInputArea: {
       flex: 1,
-      paddingHorizontal: 18,
-      paddingTop: 14,
-      paddingBottom: 9,
+      paddingHorizontal: 16,
+      paddingTop: 12,
+      paddingBottom: 5,
       backgroundColor: theme.colors.surface,
     },
     controlBar: {
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'space-between',
-      paddingHorizontal: 14,
-      paddingVertical: 10,
-      minHeight: 52,
+      paddingHorizontal: 12,
+      paddingVertical: 6,
+      minHeight: 44,
       backgroundColor: theme.colors.surface,
     },
     leftControls: {
@@ -141,8 +141,8 @@ export const createStyles = ({
       flex: 1,
       flexDirection: 'row',
       alignItems: 'flex-end',
-      paddingHorizontal: 12,
-      paddingVertical: 10,
+      paddingHorizontal: 10,
+      paddingVertical: 7,
       marginTop: isEditMode ? 28 : 0,
     },
     // Image preview styles
