@@ -42,7 +42,7 @@ export const ChatSearchSheet: React.FC<ChatSearchSheetProps> = observer(({
         .map(message => ({
           id: message.id,
           text: derivedText(message),
-          isUser: message.author === user.id,
+          isUser: message.author.id === user.id,
         }))
         .filter(item => item.text.toLocaleLowerCase().includes(needle))
         .slice(0, 100)
