@@ -16,21 +16,16 @@ This document separates verified repository state from items that require the ow
 
 1. Create a permanent release keystore owned by the publisher. Keep at least two secure backups outside the repository and outside public cloud storage.
 2. Never use `android/app/debug.keystore` for a store release. Never commit a release keystore, passwords, private keys, provider API keys, or signing exports.
-3. Configure the GitHub Actions secrets used by `.github/workflows/rustore-release.yml`:
+3. Configure these GitHub Actions secrets for `.github/workflows/rustore-release.yml`:
    - `APP_RELEASE_KEYSTORE_BASE64` — Base64-encoded permanent release keystore.
    - `APP_RELEASE_STORE_PASSWORD`
    - `APP_RELEASE_KEY_ALIAS`
    - `APP_RELEASE_KEY_PASSWORD`
-   The workflow decodes the keystore into the ephemeral runner temp directory, builds `assembleProdRelease`, checks that the APK certificate fingerprint matches the supplied keystore, and uploads a review artifact. It does not publish to RuStore automatically.
-4. Start **SoRa RuStore release APK** manually from the GitHub Actions tab on `main`. Review the uploaded artifact and all release reports before uploading it in RuStore Console.
-5. Never paste signing secrets into chat, commit them to the repository, print them in logs, or upload the keystore as a workflow artifact.
-   - `APP_RELEASE_STORE_FILE`
-   - `APP_RELEASE_STORE_PASSWORD`
-   - `APP_RELEASE_KEY_ALIAS`
-   - `APP_RELEASE_KEY_PASSWORD`
-4. Add a dedicated release workflow that builds the actual production release variant, signs it with that keystore, verifies the certificate fingerprint, and uploads only the signed release artifact.
-5. Keep the same package ID and signing certificate for all APK updates. Increase `versionCode` for every published update. Confirm the current values against the RuStore Console before the first upload.
-6. If publishing an AAB, follow RuStore's separate upload-key and app-signature registration flow; do not assume the APK signing configuration is sufficient.
+4. The manual **SoRa RuStore release APK** workflow decodes the keystore into the ephemeral runner temp directory, builds `assembleProdRelease`, checks that the APK certificate fingerprint matches the supplied keystore, and uploads a review artifact. It does not publish to RuStore automatically.
+5. Start the workflow only from `main`. Review the signed artifact and its reports before uploading it in RuStore Console.
+6. Never paste signing secrets into chat, commit them to the repository, print them in logs, or upload the keystore as a workflow artifact.
+7. Keep the same package ID and signing certificate for all APK updates. Increase `versionCode` for every published update. Confirm the current values against the RuStore Console before the first upload.
+8. If publishing an AAB, follow RuStore's separate upload-key and app-signing certificate registration flow; do not assume the APK signing configuration is sufficient.
 
 ## Pre-publication engineering checks
 
