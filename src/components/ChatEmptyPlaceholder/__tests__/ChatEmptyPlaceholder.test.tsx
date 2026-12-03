@@ -31,7 +31,7 @@ describe('ChatEmptyPlaceholder', () => {
       <ChatEmptyPlaceholder bottomComponentHeight={0} />,
     );
     expect(getByText('Доброе утро')).toBeTruthy();
-    expect(getByText('Я рядом, чтобы помочь с идеями, задачами и вопросами.')).toBeTruthy();
+    expect(getByText('Начните с вопроса, идеи или файла — я помогу разобраться и довести дело до результата.')).toBeTruthy();
   });
 
   it('shows an afternoon greeting', () => {

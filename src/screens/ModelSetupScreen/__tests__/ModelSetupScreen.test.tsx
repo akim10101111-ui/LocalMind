@@ -1,6 +1,5 @@
 import React from 'react';
 import {fireEvent, render} from '@testing-library/react-native';
-import {View} from 'react-native';
 
 import {ModelSetupScreen} from '../ModelSetupScreen';
 
@@ -28,18 +27,24 @@ jest.mock('../../../store', () => ({
   uiStore: {language: 'ru'},
 }));
 
-jest.mock('../../../assets/icons', () => ({
-  SoRaLogo: () => <View testID="sora-logo" />,
-}));
+jest.mock('../../../assets/icons', () => {
+  const ReactNative = require('react-native');
+  return {
+    SoRaLogo: () => <ReactNative.View testID="sora-logo" />,
+  };
+});
 
-jest.mock('../../OnboardingScreens/components/OnboardingScaffold', () => ({
-  OnboardingScaffold: ({content, bottomBar}: any) => (
-    <View>
-      {content}
-      {bottomBar}
-    </View>
-  ),
-}));
+jest.mock('../../OnboardingScreens/components/OnboardingScaffold', () => {
+  const ReactNative = require('react-native');
+  return {
+    OnboardingScaffold: ({content, bottomBar}: any) => (
+      <ReactNative.View>
+        {content}
+        {bottomBar}
+      </ReactNative.View>
+    ),
+  };
+});
 
 jest.mock('../../OnboardingScreens/components/OnboardingBottomBar', () => ({
   OnboardingBottomBar: ({primaryLabel, onPrimary, onBack}: any) => {

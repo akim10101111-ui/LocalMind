@@ -84,18 +84,15 @@ describe('ASRStore', () => {
     });
 
   describe('availability gate', () => {
-    it.each([
-      ['flagship', true],
-      ['high', true],
-      ['mid', false],
-      ['low', false],
-      [null, false],
-    ] as const)('device tier %s, first run → available %s', (tier, avail) => {
-      modelStore.deviceTier = tier;
-      expect(store.deviceSupported).toBe(avail);
-      expect(store.userASROverride).toBeNull();
-      expect(store.asrAvailable).toBe(avail);
-    });
+    it.each(['flagship', 'high', 'mid', 'low', null] as const)(
+      'device tier %s keeps voice input available by default',
+      tier => {
+        modelStore.deviceTier = tier;
+        expect(store.deviceSupported).toBe(true);
+        expect(store.userASROverride).toBeNull();
+        expect(store.asrAvailable).toBe(true);
+      },
+    );
 
     it('unsupported device, user opts in → available', () => {
       modelStore.deviceTier = 'low';

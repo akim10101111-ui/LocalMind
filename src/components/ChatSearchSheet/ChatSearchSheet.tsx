@@ -171,7 +171,8 @@ export const ChatSearchSheet: React.FC<ChatSearchSheetProps> = observer(({
                     },
                   ]}
                   accessibilityRole="button"
-                  accessibilityState={{expanded}}>
+                  accessibilityState={{expanded}}
+                  testID={`chat-search-result-${item.id}`}>
                   <Text style={[styles.resultAuthor, {color: theme.colors.primary}]}>
                     {item.isUser
                       ? isRu ? 'Вы' : 'You'

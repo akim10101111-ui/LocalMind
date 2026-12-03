@@ -101,9 +101,7 @@ describe('HeaderRight', () => {
       expect(
         await findByText('The launch checklist contains three important tasks.'),
       ).toBeTruthy();
-      fireEvent.press(
-        await findByText('The launch checklist contains three important tasks.'),
-      );
+      fireEvent.press(getByTestId('chat-search-result-message-1'));
       expect(await findByText('Show less')).toBeTruthy();
     });
 
