@@ -25,7 +25,6 @@ import {hasVideoCapability} from '../../utils/pal-capabilities';
 import {
   VideoRecorderIcon,
   PlusIcon,
-  AtomIcon,
 } from '../../assets/icons';
 
 import {useTheme, useVoiceCapture} from '../../hooks';
@@ -141,7 +140,6 @@ export const ChatInput = observer(
     isStopVisible,
     sendButtonVisibilityMode,
     textInputProps,
-    inputBackgroundColor,
     isCameraActive = false,
     onStartCamera,
     promptText,
