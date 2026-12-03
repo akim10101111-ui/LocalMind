@@ -137,11 +137,15 @@ jobs:
             src/services/asr/engines/whisper/index.ts \
             src/api/openai.ts \
             src/api/sseParser.ts \
-            src/api/__tests__/openai.streaming.test.ts \
+            src/api/__tests__/openai.test.ts \
             src/api/__tests__/sseParser.test.ts \
             src/store/__tests__/ServerStore.test.ts \
             src/components/TextMessage/TextMessage.tsx \
             src/components/TextMessage/__tests__/TextMessage.test.tsx \
+            src/components/PendingIndicator/PendingIndicator.tsx \
+            src/components/ChatEmptyPlaceholder/ChatEmptyPlaceholder.tsx \
+            src/components/HeaderLeft/HeaderLeft.tsx \
+            src/components/SendButton/SendButton.tsx \
             src/components/ChatView/styles.ts \
             src/theme/tokens/colors.ts \
             --rule '{"prettier/prettier":"off"}'
@@ -169,10 +173,13 @@ jobs:
             src/components/MicButton/__tests__/MicButton.test.tsx \
             src/services/asr/engines/whisper/__tests__/whisperAsrEngine.test.ts \
             src/screens/ModelSetupScreen/__tests__/ModelSetupScreen.test.tsx \
-            src/api/__tests__/openai.streaming.test.ts \
+            src/api/__tests__/openai.test.ts \
             src/api/__tests__/sseParser.test.ts \
             src/store/__tests__/ServerStore.test.ts \
             src/components/TextMessage/__tests__/TextMessage.test.tsx \
+            src/components/PendingIndicator/__tests__/PendingIndicator.test.tsx \
+            src/components/ChatEmptyPlaceholder/__tests__/ChatEmptyPlaceholder.test.tsx \
+            src/components/HeaderLeft/__tests__/HeaderLeft.test.tsx \
             --runInBand --coverage=false
 
       - name: Validate translations and fonts

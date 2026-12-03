@@ -6,6 +6,7 @@ import {useNavigation} from '@react-navigation/native';
 import {styles} from './styles';
 import {MenuIcon} from '../../assets/icons';
 import {useTheme} from '../../hooks';
+import {uiStore} from '../../store';
 
 export const HeaderLeft: React.FC = () => {
   const theme = useTheme();
@@ -16,7 +17,10 @@ export const HeaderLeft: React.FC = () => {
       style={styles.menuIcon}
       testID="menu-button"
       accessibilityRole="button"
-      accessibilityLabel="Open drawer"
+      accessibilityLabel={
+        uiStore.language === 'ru' ? 'Открыть меню' : 'Open drawer'
+      }
+      hitSlop={8}
       onPress={() => navigation.openDrawer()}>
       <MenuIcon stroke={theme.colors.primary} />
     </TouchableOpacity>

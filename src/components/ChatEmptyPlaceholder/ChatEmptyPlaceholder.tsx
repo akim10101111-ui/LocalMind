@@ -34,11 +34,13 @@ export const ChatEmptyPlaceholder = observer(
     const greeting = getGreeting(new Date().getHours(), isRu);
 
     useEffect(() => {
-      Animated.timing(entrance, {
+      const animation = Animated.timing(entrance, {
         toValue: 1,
         duration: 360,
         useNativeDriver: true,
-      }).start();
+      });
+      animation.start();
+      return () => animation.stop();
     }, [entrance]);
 
     return (
