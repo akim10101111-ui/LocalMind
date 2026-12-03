@@ -511,6 +511,9 @@ describe('streamChatCompletion', () => {
     jest.clearAllMocks();
     __clearRemoteImageCache();
     MockXHR.instances = [];
+    // The local-image fixtures live under TemporaryDirectoryPath and are
+    // valid iOS picker URLs. Tests that cover Android paths opt in explicitly.
+    Platform.OS = 'ios';
     originalXHR = global.XMLHttpRequest;
     (global as any).XMLHttpRequest = MockXHR;
   });

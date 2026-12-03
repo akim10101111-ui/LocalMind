@@ -35,6 +35,7 @@ jest
 // Import the singleton after mocks
 import {serverStore} from '../ServerStore';
 import {routerModelsBody} from '../../../jest/fixtures/remoteModelList';
+import {SORA_API_BASE_URL} from '../../config';
 import type {RemoteModelInfo} from '../../utils/types';
 import type {ServerType} from '../../utils/serverTypes';
 
@@ -68,6 +69,7 @@ describe('ServerStore', () => {
       serverStore.isLoading = false;
       serverStore.error = null;
       serverStore.privacyNoticeAcknowledged = false;
+      serverStore.defaultServerProvisioned = false;
       serverStore.remoteReasoning = {};
       serverStore.remoteCaps = {};
       serverStore.listReads = {};
@@ -288,55 +290,56 @@ describe('ServerStore', () => {
   });
 
   describe('server type normalisation', () => {
-    it('maps a hydrated legacy or free-string type to unknown', async () => {
+    it('normalises the surviving SoRa server to its OpenAI-compatible contract', async () => {
       runInAction(() => {
         serverStore.servers = [
           {
             id: 'srv-1',
             name: 'legacy',
-            url: 'http://localhost:8080',
+            url: SORA_API_BASE_URL,
             serverType: '' as ServerType,
           },
           {
-            id: 'srv-2',
-            name: 'free',
+            id: 'obsolete',
+            name: 'old local server',
             url: 'http://localhost:8081',
             serverType: 'LLAMA.CPP' as ServerType,
           },
-          {id: 'srv-3', name: 'absent', url: 'http://localhost:8082'},
         ];
       });
-      mockedFetchList.mockResolvedValue(listOf([]));
 
       await serverStore.afterHydration();
 
-      expect(serverStore.servers.map(s => s.serverType)).toEqual([
-        'unknown',
-        'unknown',
-        undefined,
-      ]);
+      expect(serverStore.servers).toHaveLength(1);
+      expect(serverStore.servers[0]).toEqual(
+        expect.objectContaining({id: 'srv-1', name: 'SoRa', serverType: 'OpenAI'}),
+      );
     });
 
-    it('normalises a hydrated type before the first model fetch', async () => {
+    it('normalises the persisted type before the first SoRa model fetch', async () => {
       const seen: Array<string | undefined> = [];
       mockedFetchList.mockImplementation(() => {
         seen.push(serverStore.servers[0].serverType);
-        return Promise.resolve(listOf([]));
+        return Promise.resolve(
+          listOf([{id: 'model-alpha', object: 'model', owned_by: 'system'}]),
+        );
       });
       runInAction(() => {
         serverStore.servers = [
           {
             id: 'srv-1',
             name: 'legacy',
-            url: 'http://localhost:8080',
+            url: SORA_API_BASE_URL,
             serverType: '' as ServerType,
           },
         ];
       });
 
       await serverStore.afterHydration();
+      (Keychain.getGenericPassword as jest.Mock).mockResolvedValueOnce(false);
+      await serverStore.fetchModelsForServer('srv-1');
 
-      expect(seen).toEqual(['unknown']);
+      expect(seen).toEqual(['OpenAI']);
     });
 
     it('leaves an absent serverType absent on an unrelated update', () => {
@@ -673,6 +676,7 @@ describe('ServerStore', () => {
       expect(persistedProperties).toEqual([
         'servers',
         'privacyNoticeAcknowledged',
+        'defaultServerProvisioned',
         'userSelectedModels',
         'remoteReasoning',
         'remoteCaps',
