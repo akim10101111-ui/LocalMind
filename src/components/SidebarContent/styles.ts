@@ -6,7 +6,7 @@ export const createStyles = (theme: MD3Theme) =>
   StyleSheet.create({
     sidebarContainer: {
       flex: 1,
-      backgroundColor: theme.dark ? '#111111' : '#F7F5F1',
+      backgroundColor: theme.dark ? theme.colors.background : theme.colors.surfaceContainerLow,
     },
     divider: {
       marginHorizontal: 16,
@@ -20,9 +20,9 @@ export const createStyles = (theme: MD3Theme) =>
       flexDirection: 'column',
     },
     sessionDrawerItem: {
-      height: 46,
-      marginHorizontal: 12,
-      borderRadius: 12,
+      height: 44,
+      marginHorizontal: 10,
+      borderRadius: 14,
     },
     menuDrawerItem: {
       height: 46,
@@ -64,10 +64,10 @@ export const createStyles = (theme: MD3Theme) =>
       gap: 12,
     },
     brandMark: {
-      width: 42,
-      height: 42,
-      borderRadius: 13,
-      backgroundColor: '#000000',
+      width: 44,
+      height: 44,
+      borderRadius: 15,
+      backgroundColor: theme.dark ? '#171715' : '#F0EEE5',
       alignItems: 'center',
       justifyContent: 'center',
       overflow: 'hidden',
@@ -97,7 +97,7 @@ export const createStyles = (theme: MD3Theme) =>
       alignItems: 'center',
       gap: 10,
       borderRadius: 22,
-      backgroundColor: theme.dark ? '#171717' : '#F0EEE8',
+      backgroundColor: theme.colors.searchBarBackground,
       borderWidth: StyleSheet.hairlineWidth,
       borderColor: theme.colors.outlineVariant,
     },
@@ -126,7 +126,7 @@ export const createStyles = (theme: MD3Theme) =>
       justifyContent: 'space-between',
       paddingHorizontal: 14,
       paddingTop: 10,
-      backgroundColor: theme.colors.surface,
+      backgroundColor: theme.dark ? theme.colors.background : theme.colors.surfaceContainerLow,
       borderTopWidth: StyleSheet.hairlineWidth,
       borderTopColor: theme.colors.outlineVariant,
     },
@@ -148,10 +148,10 @@ export const createStyles = (theme: MD3Theme) =>
     },
     newChatButton: {
       flex: 1,
-      minHeight: 48,
+      minHeight: 46,
       marginLeft: 10,
       paddingHorizontal: 16,
-      borderRadius: 24,
+      borderRadius: 23,
       backgroundColor: theme.colors.primary,
       flexDirection: 'row',
       alignItems: 'center',

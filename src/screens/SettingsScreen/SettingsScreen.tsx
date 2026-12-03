@@ -27,10 +27,10 @@ export const SettingsScreen: React.FC = observer(() => {
       StyleSheet.create({
         root: {flex: 1, backgroundColor: theme.colors.background},
         content: {
-          paddingHorizontal: 22,
-          paddingTop: 24,
+          paddingHorizontal: 18,
+          paddingTop: 18,
           paddingBottom: 48,
-          gap: 20,
+          gap: 18,
         },
         header: {gap: 6, paddingBottom: 2},
         heading: {
@@ -57,9 +57,9 @@ export const SettingsScreen: React.FC = observer(() => {
           textTransform: 'uppercase',
         },
         group: {
-          borderRadius: 22,
+          borderRadius: 20,
           paddingHorizontal: 18,
-          backgroundColor: theme.dark ? '#20201E' : '#F6F2EA',
+          backgroundColor: theme.colors.surface,
           borderWidth: StyleSheet.hairlineWidth,
           borderColor: theme.colors.outlineVariant,
           overflow: 'hidden',
@@ -190,7 +190,7 @@ export const SettingsScreen: React.FC = observer(() => {
               <View style={styles.rowCopy}>
                 <Text style={styles.rowTitle}>{isRu ? 'Голосовой ввод' : 'Voice input'}</Text>
                 <Text style={styles.rowDescription}>
-                  {isRu ? 'Преобразовывать речь в текст перед отправкой.' : 'Turn speech into text before sending.'}
+                  {isRu ? 'Модель распознавания уже входит в приложение. Отдельная загрузка не нужна.' : 'Speech recognition is bundled with the app. No separate download is needed.'}
                 </Text>
               </View>
               <Switch

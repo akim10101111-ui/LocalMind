@@ -15,11 +15,11 @@ export const createStyles = ({
     },
 
     plusButton: {
-      height: 38,
-      width: 38,
+      height: 34,
+      width: 34,
       alignItems: 'center',
       justifyContent: 'center',
-      borderRadius: 19,
+      borderRadius: 17,
       backgroundColor: theme.colors.primary,
       opacity: 1,
     },
@@ -55,9 +55,9 @@ export const createStyles = ({
     },
     textInputArea: {
       flex: 1,
-      paddingHorizontal: 16,
-      paddingTop: 12,
-      paddingBottom: 5,
+      paddingHorizontal: 14,
+      paddingTop: 10,
+      paddingBottom: 4,
       backgroundColor: theme.colors.surface,
     },
     controlBar: {
@@ -65,14 +65,14 @@ export const createStyles = ({
       alignItems: 'center',
       justifyContent: 'space-between',
       paddingHorizontal: 12,
-      paddingVertical: 6,
-      minHeight: 44,
+      paddingVertical: 5,
+      minHeight: 42,
       backgroundColor: theme.colors.surface,
     },
     leftControls: {
       flexDirection: 'row',
       alignItems: 'center',
-      gap: 10,
+      gap: 8,
       flex: 1,
     },
     rightControls: {
