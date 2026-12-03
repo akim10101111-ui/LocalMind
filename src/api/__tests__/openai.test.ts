@@ -1,9 +1,3 @@
-// The URI allowlist is covered independently in chatImageUri.test.ts.
-// This suite focuses on the remote transport's base64 encoding and cache.
-jest.mock('../../utils/chatImageUri', () => ({
-  isAllowedChatImageUri: jest.fn(() => true),
-}));
-
 import {
   __clearRemoteImageCache,
   fetchModels,
@@ -21,6 +15,7 @@ import {
 import {cacheReuseTimings} from '../../../jest/fixtures/llamaServerTimings';
 import {runInAction} from 'mobx';
 import {Platform} from 'react-native';
+import * as chatImageUri from '../../utils/chatImageUri';
 import {routerWireText} from '../../../jest/fixtures/routerWire';
 import {isModelNotLoaded} from '../llamaServer/routerWire';
 
@@ -514,12 +509,16 @@ describe('streamChatCompletion', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     __clearRemoteImageCache();
+    jest
+      .spyOn(chatImageUri, 'isAllowedChatImageUri')
+      .mockReturnValue(true);
     MockXHR.instances = [];
     originalXHR = global.XMLHttpRequest;
     (global as any).XMLHttpRequest = MockXHR;
   });
 
   afterEach(() => {
+    jest.restoreAllMocks();
     global.XMLHttpRequest = originalXHR;
     Platform.OS = savedOS;
   });
