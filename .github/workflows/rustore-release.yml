@@ -67,6 +67,39 @@ jobs:
           chmod +x scripts/postinstall.sh
           yarn install --frozen-lockfile --network-timeout 600000
 
+      - name: Disable optional Foojay resolver block safely
+        shell: bash
+        run: |
+          set -euo pipefail
+          FILE="node_modules/@react-native/gradle-plugin/settings.gradle.kts"
+          test -s "$FILE"
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          p = Path("node_modules/@react-native/gradle-plugin/settings.gradle.kts")
+          s = p.read_text()
+          pattern = r'(?ms)^plugins\\s*\\{\\s*id\\("org\\.gradle\\.toolchains\\.foojay-resolver-convention"\\)\\.version\\("1\\.0\\.0"\\)\\s*\\}'
+          if "foojay-resolver-convention" in s:
+              updated, count = re.subn(pattern, "// Foojay resolver disabled: JDK 17 is installed by CI.", s, count=1)
+              if count != 1:
+                  raise SystemExit("Could not safely remove the complete Foojay plugins block.")
+              p.write_text(updated)
+          if "foojay-resolver-convention" in p.read_text():
+              raise SystemExit("Foojay resolver declaration remains.")
+          PY
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("node_modules/@react-native/gradle-plugin/settings.gradle.kts")
+          s = p.read_text()
+          marker = "repositories {"
+          mirror = 'repositories {\\n    maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2/") }'
+          if "maven-central.storage-download.googleapis.com" not in s:
+              if marker not in s:
+                  raise SystemExit("Could not locate pluginManagement repositories block for Maven mirror.")
+              s = s.replace(marker, mirror, 1)
+              p.write_text(s)
+          PY
+
       - name: Prepare React Native native assets
         shell: bash
         run: |
@@ -124,7 +157,6 @@ jobs:
         working-directory: android
         shell: bash
         env:
-          APP_RELEASE_STORE_FILE: ${{ env.APP_RELEASE_STORE_FILE }}
           APP_RELEASE_STORE_PASSWORD: ${{ secrets.APP_RELEASE_STORE_PASSWORD }}
           APP_RELEASE_KEY_ALIAS: ${{ secrets.APP_RELEASE_KEY_ALIAS }}
           APP_RELEASE_KEY_PASSWORD: ${{ secrets.APP_RELEASE_KEY_PASSWORD }}
