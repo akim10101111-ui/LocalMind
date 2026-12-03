@@ -60,6 +60,10 @@ cd android
 
 The production-debug package is for device testing. A store release must use a release keystore and pass package-signature and installation checks.
 
+## Store release
+
+Review the [RuStore release checklist](docs/RUSTORE_RELEASE_CHECKLIST.md) before publishing. The CI `prodDebug` APK is for testing; store distribution requires a separately signed release build.
+
 ## Project layout
 
 ```text
