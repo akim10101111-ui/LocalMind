@@ -23,41 +23,6 @@ export const createStyles = ({
       backgroundColor: theme.colors.primary,
       opacity: 1,
     },
-    thinkingToggle: {
-      height: 28,
-      width: 28,
-      alignItems: 'center',
-      justifyContent: 'center',
-      borderRadius: 100,
-      borderWidth: 1,
-      marginRight: 8,
-    },
-    thinkingToggleLeft: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      justifyContent: 'center',
-      borderRadius: 16,
-      borderWidth: 1,
-      paddingHorizontal: 8,
-      paddingVertical: 4,
-      marginLeft: 8,
-      // Give up width only once the pal name has none left.
-      flexShrink: 0.001,
-      minWidth: 32,
-    },
-    thinkingToggleLeftDisabled: {
-      backgroundColor: 'transparent',
-    },
-    thinkingToggleText: {
-      flexShrink: 1,
-      fontSize: 12,
-      fontWeight: '500',
-      marginLeft: 4,
-    },
-    thinkingToggleTextDisabled: {
-      // Dynamic color will be applied via theme
-    },
-
     inputWrapper: {
       flexDirection: 'row',
       alignItems: 'flex-start',
