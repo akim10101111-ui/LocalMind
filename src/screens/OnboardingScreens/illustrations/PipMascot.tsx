@@ -5,7 +5,7 @@ export type PipMascotProps = {
   width?: number;
 };
 
-/** LocalMind assistant mark used on the final onboarding screen. */
+/** SoRa brand mark, retained as a small reusable illustration component. */
 export const PipMascot: React.FC<PipMascotProps> = ({width = 66}) => (
   <SoRaLogo width={width} height={width} />
 );
