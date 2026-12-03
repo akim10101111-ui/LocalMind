@@ -310,30 +310,6 @@ export const SettingsScreen: React.FC = observer(() => {
           </View>
         </View>
 
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>{isRu ? 'Дополнительно' : 'More'}</Text>
-          <View style={styles.group}>
-            <View style={styles.row}>
-              <View style={styles.rowCopy}>
-                <Text style={styles.rowTitle}>{isRu ? 'Производительность' : 'Performance'}</Text>
-                <Text style={styles.rowDescription}>
-                  {isRu
-                    ? 'Проверить скорость и возможности устройства.'
-                    : 'Check device speed and capabilities.'}
-                </Text>
-              </View>
-              <Button
-                mode="text"
-                compact
-                onPress={() => navigation.navigate(ROUTES.BENCHMARK)}
-                textColor={theme.colors.primary}
-                testID="sora-benchmark-open">
-                {isRu ? 'Открыть' : 'Open'}
-              </Button>
-            </View>
-          </View>
-        </View>
-
         <Text style={styles.footer}>
           {isRu ? 'SoRa · Твои настройки остаются под твоим контролем.' : 'SoRa · Your preferences stay under your control.'}
         </Text>

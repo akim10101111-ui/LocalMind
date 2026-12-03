@@ -21,9 +21,9 @@ const CANVAS_VIEWBOX = '-28 -28 168 168';
 const CANVAS_OFFSET = 28;
 const CANVAS_SIZE = 168;
 
-const BACKGROUND_LIGHT = '#000000';
-const BACKGROUND_DARK = '#000000';
-const TINT_BACKGROUND = '#000000';
+const BACKGROUND_LIGHT = '#080C10';
+const BACKGROUND_DARK = '#080C10';
+const TINT_BACKGROUND = '#080C10';
 const TINT_FOREGROUND = '#FFFFFF';
 
 const VIEWPORT_VIEWBOX = '0 0 112 112';
@@ -36,6 +36,10 @@ const LEGACY_SIZES = {mdpi: 48, hdpi: 72, xhdpi: 96, xxhdpi: 144, xxxhdpi: 192};
 
 const ANDROID_RES = 'android/app/src/main/res';
 const APPICONSET = 'ios/PocketPal/Images.xcassets/AppIcon.appiconset';
+const DUPLICATE_DRAWABLES = [
+  `${ANDROID_RES}/drawable-nodpi/ic_launcher_foreground.png`,
+  `${ANDROID_RES}/drawable-nodpi/ic_launcher_monochrome.png`,
+];
 
 const IOS_ICONS = [
   {filename: 'AppIcon.png'},
@@ -589,6 +593,15 @@ function buildRasterOutputs(trees) {
       ).asPng();
     }
   }
+  // Keep the native iOS launch mark and Play Store metadata icon in sync
+  // with the exact same source artwork as the Android launcher.
+  const markSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 112 112">${trees.foregroundLight.svg.children.map(child => markup(child)).join('')}</svg>`;
+  outputs['ios/PocketPal/Images.xcassets/LocalMindLaunchMark.imageset/LocalMindLaunchMark.png'] =
+    render(Resvg, markSvg, 432).asPng();
+  outputs['fastlane/metadata/android/en-US/images/icon.png'] = render(
+    composition(trees.foregroundLight, {background: BACKGROUND_LIGHT}),
+    512,
+  ).asPng();
   return outputs;
 }
 
@@ -710,6 +723,14 @@ function generate({root = REPO_ROOT, previewDir} = {}) {
   );
   const outputs = {...buildTextOutputs(sources), ...buildRasterOutputs(trees)};
   const previews = previewDir ? buildPreviews(trees) : {};
+  // Old drawable-nodpi PNGs shadowed the generated vector resources and
+  // kept the retired robot logo visible in Android's installer and launcher.
+  for (const relative of DUPLICATE_DRAWABLES) {
+    const duplicate = path.join(root, relative);
+    if (fs.existsSync(duplicate)) {
+      fs.rmSync(duplicate);
+    }
+  }
   for (const file of staleAppIcons(root, outputs)) {
     fs.rmSync(file);
   }

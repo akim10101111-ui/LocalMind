@@ -3,6 +3,7 @@ import {View} from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 
 import {ROUTES} from '../../../utils/navigationConstants';
+import {SoRaLogo} from '../../../assets/icons';
 import {createStyles} from './styles';
 
 /** Logo-free hand-off to the first-run welcome flow. */
@@ -17,5 +18,9 @@ export const SplashScreen: React.FC = () => {
     return () => clearTimeout(task);
   }, [navigation]);
 
-  return <View testID="onboarding-splash" style={styles.root} />;
+  return (
+    <View testID="onboarding-splash" style={styles.root}>
+      <SoRaLogo width={112} height={112} accessibilityLabel="SoRa" accessibilityRole="image" />
+    </View>
+  );
 };
