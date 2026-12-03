@@ -15,7 +15,6 @@ import {
 import {cacheReuseTimings} from '../../../jest/fixtures/llamaServerTimings';
 import {runInAction} from 'mobx';
 import {Platform} from 'react-native';
-import * as chatImageUri from '../../utils/chatImageUri';
 import {routerWireText} from '../../../jest/fixtures/routerWire';
 import {isModelNotLoaded} from '../llamaServer/routerWire';
 
@@ -500,7 +499,9 @@ class MockXHR {
 }
 
 const pickedImage = (n: number) =>
-  `file://${require('@dr.pogodin/react-native-fs').DocumentDirectoryPath}/sora_chat_image_test_${n}.png`;
+  `file://${
+    require('@dr.pogodin/react-native-fs').TemporaryDirectoryPath
+  }00000000-0000-4000-8000-${String(n).padStart(12, '0')}.png`;
 
 describe('streamChatCompletion', () => {
   let originalXHR: typeof XMLHttpRequest;
@@ -509,16 +510,12 @@ describe('streamChatCompletion', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     __clearRemoteImageCache();
-    jest
-      .spyOn(chatImageUri, 'isAllowedChatImageUri')
-      .mockReturnValue(true);
     MockXHR.instances = [];
     originalXHR = global.XMLHttpRequest;
     (global as any).XMLHttpRequest = MockXHR;
   });
 
   afterEach(() => {
-    jest.restoreAllMocks();
     global.XMLHttpRequest = originalXHR;
     Platform.OS = savedOS;
   });
