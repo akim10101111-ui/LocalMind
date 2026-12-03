@@ -13,7 +13,7 @@ import {OnboardingBottomBar} from '../components/OnboardingBottomBar';
 import {ItalicAccentTitle} from '../components/ItalicAccentTitle';
 import {DeviceInfoChip} from '../components/DeviceInfoChip';
 import {ModelRadioGroup, type ModelOption} from '../components/ModelRadioGroup';
-import {PipMascot} from '../illustrations/PipMascot';
+import {SoRaLogo} from '../../../assets/icons';
 import {useOnboardingHandlers} from '../useOnboardingHandlers';
 import {createStyles} from './styles';
 
@@ -95,7 +95,7 @@ export const Onboarding6Screen: React.FC = observer(() => {
       content={
         <>
           <View style={styles.header}>
-            <PipMascot width={66} />
+            <SoRaLogo width={66} height={66} accessibilityLabel="SoRa" accessibilityRole="image" />
             <ItalicAccentTitle title={pal.name} align="center" />
             <Text style={styles.palBody}>{palBody}</Text>
           </View>
