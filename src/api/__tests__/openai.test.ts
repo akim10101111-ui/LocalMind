@@ -499,9 +499,7 @@ class MockXHR {
 }
 
 const pickedImage = (n: number) =>
-  `file://${
-    require('@dr.pogodin/react-native-fs').TemporaryDirectoryPath
-  }00000000-0000-4000-8000-${String(n).padStart(12, '0')}.png`;
+  `file://${require('@dr.pogodin/react-native-fs').DocumentDirectoryPath}/sora_chat_image_test_${n}.png`;
 
 describe('streamChatCompletion', () => {
   let originalXHR: typeof XMLHttpRequest;
@@ -511,9 +509,6 @@ describe('streamChatCompletion', () => {
     jest.clearAllMocks();
     __clearRemoteImageCache();
     MockXHR.instances = [];
-    // The local-image fixtures live under TemporaryDirectoryPath and are
-    // valid iOS picker URLs. Tests that cover Android paths opt in explicitly.
-    Platform.OS = 'ios';
     originalXHR = global.XMLHttpRequest;
     (global as any).XMLHttpRequest = MockXHR;
   });
