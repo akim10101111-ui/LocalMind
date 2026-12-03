@@ -20,10 +20,8 @@ export type OnboardingChromeStep = 'splash' | 1 | 2 | 3 | 4 | 5 | 6 | null;
  *
  * Per-step contract:
  *   - splash / unknown → hidden
- *   - 1..4             → Stepper(current=N) + Skip
- *   - 5                → no Stepper + Skip (matches the topic-pick screens)
- *   - 6                → no Stepper + "Skip for now" (telegraphs that the
- *                        deferred action is downloading, not browsing copy)
+ *   - 1..2             → Stepper(current=N) + Skip (the complete SoRa cloud intro)
+ *   - legacy local-model steps are not mounted by the active app
  */
 export const OnboardingTopChrome: React.FC<{step: OnboardingChromeStep}> =
   observer(({step}) => {
@@ -84,6 +82,7 @@ export const chromeStepFromRouteName = (
     STEP_5: string;
     STEP_6: string;
     MODEL_SETUP: string;
+    MODEL_SETUP: string;
   },
 ): OnboardingChromeStep => {
   switch (name) {
@@ -101,6 +100,8 @@ export const chromeStepFromRouteName = (
       return 5;
     case routes.STEP_6:
       return 6;
+    case routes.MODEL_SETUP:
+      return 2;
     case routes.MODEL_SETUP:
       return 2;
     default:

@@ -1616,10 +1616,10 @@
       "brand": "SoRa"
     },
     "screen1": {
-      "title": "Meet your Assistants.",
-      "titleAccent": "Assistants.",
-      "body": "Smart little friends that live inside your phone.\nLet’s get you set up - it’ll take a minute.",
-      "cta": "Show me Around",
+      "title": "Meet SoRa.",
+      "titleAccent": "SoRa.",
+      "body": "A thoughtful assistant for hard questions, fresh ideas, and everyday tasks. Explore, create, and make sense of things in one conversation.",
+      "cta": "Continue",
       "eyebrow": "Welcome to SoRa"
     },
     "screen2": {
