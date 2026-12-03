@@ -6,7 +6,7 @@ export const createStyles = (theme: MD3Theme) =>
   StyleSheet.create({
     sidebarContainer: {
       flex: 1,
-      backgroundColor: theme.dark ? theme.colors.background : theme.colors.surfaceContainerLow,
+      backgroundColor: theme.dark ? theme.colors.background : theme.colors.surfaceContainer,
     },
     divider: {
       marginHorizontal: 16,
