@@ -1,5 +1,7 @@
 import * as React from 'react';
 import {
+  Animated,
+  Easing,
   GestureResponderEvent,
   Linking,
   Text,
@@ -45,6 +47,8 @@ export interface TextMessageTopLevelProps {
 
 export interface TextMessageProps extends TextMessageTopLevelProps {
   enableAnimation?: boolean;
+  /** True while this assistant text block is receiving streamed tokens. */
+  isStreaming?: boolean;
   /**
    * Either a legacy `Text` row, or an `AssistantTurn` row when paired
    * with a `step`. The component reads `author` / `previewData` /
@@ -68,6 +72,7 @@ const keepTouchOnThumbnail = (event: GestureResponderEvent) =>
 
 export const TextMessage = ({
   enableAnimation,
+  isStreaming = false,
   message,
   messageWidth,
   onPreviewDataFetched,
@@ -87,6 +92,48 @@ export const TextMessage = ({
   const theme = useTheme();
   const user = React.useContext(UserContext);
   const isUserRow = message.author?.id === user?.id;
+  const entrance = React.useRef(
+    enableAnimation ? new Animated.Value(0) : new Animated.Value(1),
+  ).current;
+  const cursorOpacity = React.useRef(new Animated.Value(1)).current;
+
+  React.useEffect(() => {
+    if (!enableAnimation) {
+      entrance.setValue(1);
+      return;
+    }
+    const animation = Animated.timing(entrance, {
+      toValue: 1,
+      duration: 220,
+      easing: Easing.out(Easing.cubic),
+      useNativeDriver: true,
+    });
+    animation.start();
+    return () => animation.stop();
+  }, [enableAnimation, entrance]);
+
+  React.useEffect(() => {
+    if (!isStreaming || isUserRow) {
+      cursorOpacity.setValue(0);
+      return;
+    }
+    const pulse = Animated.loop(
+      Animated.sequence([
+        Animated.timing(cursorOpacity, {
+          toValue: 0.18,
+          duration: 480,
+          useNativeDriver: true,
+        }),
+        Animated.timing(cursorOpacity, {
+          toValue: 1,
+          duration: 480,
+          useNativeDriver: true,
+        }),
+      ]),
+    );
+    pulse.start();
+    return () => pulse.stop();
+  }, [cursorOpacity, isStreaming, isUserRow]);
   const [previewData, setPreviewData] = React.useState(
     'previewData' in message ? message.previewData : undefined,
   );
@@ -245,7 +292,18 @@ export const TextMessage = ({
     REGEX_LINK.test(visibleText.toLowerCase());
 
   return (
-    <>
+    <Animated.View
+      style={{
+        opacity: entrance,
+        transform: [
+          {
+            translateY: entrance.interpolate({
+              inputRange: [0, 1],
+              outputRange: [7, 0],
+            }),
+          },
+        ],
+      }}>
       {linkPreviewEligible ? (
         <LinkPreview
           containerStyle={{
@@ -290,6 +348,19 @@ export const TextMessage = ({
 
       {/* Image preview modal — legacy Text path only. */}
       {!step && renderImagePreview()}
-    </>
+      {isStreaming && !isUserRow && (
+        <Animated.View
+          testID="assistant-typing-cursor"
+          style={{
+            width: 7,
+            height: 7,
+            borderRadius: 4,
+            marginTop: 7,
+            backgroundColor: theme.colors.primary,
+            opacity: cursorOpacity,
+          }}
+        />
+      )}
+    </Animated.View>
   );
 };

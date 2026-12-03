@@ -252,6 +252,7 @@ export const ChatScreen: React.FC = observer(() => {
     <>
       <View style={styles.chat}>
         <ChatView
+          enableAnimation
           renderBubble={renderBubble}
           messages={chatSessionStore.currentSessionMessages}
           activePal={activePal}

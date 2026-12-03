@@ -280,6 +280,7 @@ export const Message = observer(
             <TextMessage
               {...{
                 enableAnimation,
+                isStreaming: isActiveRun,
                 message,
                 messageWidth,
                 onPreviewDataFetched,
@@ -323,11 +324,13 @@ export const Message = observer(
       const wrapTextBlock = (
         keySuffix: string,
         stepFragment: (typeof steps)[number],
+        isStreaming: boolean,
       ) => {
         const showNameForBlock = showName && !nameShown;
         const child = (
           <TextMessage
             enableAnimation={enableAnimation}
+            isStreaming={isStreaming}
             message={turn}
             messageWidth={messageWidth}
             onPreviewDataFetched={onPreviewDataFetched}
@@ -413,7 +416,13 @@ export const Message = observer(
         }
 
         if (hasContent) {
-          blocks.push(wrapTextBlock(`step-${stepIdx}-text`, step));
+          blocks.push(
+            wrapTextBlock(
+              `step-${stepIdx}-text`,
+              step,
+              isActiveRun && stepIdx === steps.length - 1 && step.partial !== false,
+            ),
+          );
           isFirstBlock = false;
         }
 
