@@ -66,7 +66,7 @@ Use the [Z.ai server hardening brief](docs/ZAI_SORA_AI_SERVER_HARDENING_PROMPT.m
 
 ## Store release
 
-Review the [RuStore release checklist](docs/RUSTORE_RELEASE_CHECKLIST.md) before publishing. The CI `prodDebug` APK is for testing; store distribution requires a separately signed release build.
+The standard CI APK is a `prodDebug` test build, not a store-signed artifact. A separate manual workflow, `.github/workflows/rustore-release.yml`, builds the signed `prodRelease` APK after the publisher configures the permanent signing secrets. See the [RuStore release checklist](docs/RUSTORE_RELEASE_CHECKLIST.md) for the exact setup and release gate.
 
 ## Project layout
 
