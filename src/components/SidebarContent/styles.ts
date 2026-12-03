@@ -6,7 +6,7 @@ export const createStyles = (theme: MD3Theme) =>
   StyleSheet.create({
     sidebarContainer: {
       flex: 1,
-      backgroundColor: theme.dark ? theme.colors.background : theme.colors.surfaceContainer,
+      backgroundColor: theme.dark ? theme.colors.background : theme.colors.surfaceVariant,
     },
     divider: {
       marginHorizontal: 16,
@@ -97,7 +97,7 @@ export const createStyles = (theme: MD3Theme) =>
       alignItems: 'center',
       gap: 10,
       borderRadius: 22,
-      backgroundColor: theme.colors.searchBarBackground,
+      backgroundColor: theme.colors.surfaceVariant,
       borderWidth: StyleSheet.hairlineWidth,
       borderColor: theme.colors.outlineVariant,
     },
