@@ -129,6 +129,13 @@ jobs:
             src/components/SidebarContent/styles.ts \
             src/screens/AboutScreen/AboutScreen.tsx \
             src/theme/tokens/colors.ts \
+            src/components/ChatSearchSheet/ChatSearchSheet.tsx \
+            src/components/HeaderRight/HeaderRight.tsx \
+            src/components/MicButton/MicButton.tsx \
+            src/screens/ModelSetupScreen/ModelSetupScreen.tsx \
+            src/screens/OnboardingScreens/components/OnboardingTopChrome/OnboardingTopChrome.tsx \
+            src/services/asr/engines/whisper/index.ts \
+            src/theme/tokens/colors.ts \
             --rule '{"prettier/prettier":"off"}'
 
       - name: Focused UI tests
@@ -150,6 +157,10 @@ jobs:
             src/screens/ChatScreen/ModelNotLoadedMessage/__tests__/ModelNotLoadedMessage.test.tsx \
             src/components/PalsSheets/__tests__/ModelSelector.test.tsx \
             src/screens/OnboardingScreens/__tests__/useOnboardingHandlers.test.ts \
+            src/components/HeaderRight/__tests__/HeaderRight.test.tsx \
+            src/components/MicButton/__tests__/MicButton.test.tsx \
+            src/services/asr/engines/whisper/__tests__/whisperAsrEngine.test.ts \
+            src/screens/ModelSetupScreen/__tests__/ModelSetupScreen.test.tsx \
             --runInBand --coverage=false
 
       - name: Validate translations and fonts

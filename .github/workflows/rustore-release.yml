@@ -142,6 +142,10 @@ jobs:
             src/screens/ChatScreen/ModelNotLoadedMessage/__tests__/ModelNotLoadedMessage.test.tsx \
             src/components/PalsSheets/__tests__/ModelSelector.test.tsx \
             src/screens/OnboardingScreens/__tests__/useOnboardingHandlers.test.ts \
+            src/components/HeaderRight/__tests__/HeaderRight.test.tsx \
+            src/components/MicButton/__tests__/MicButton.test.tsx \
+            src/services/asr/engines/whisper/__tests__/whisperAsrEngine.test.ts \
+            src/screens/ModelSetupScreen/__tests__/ModelSetupScreen.test.tsx \
             --runInBand --coverage=false
 
       - name: Derive ARM64 native variant allowlist
