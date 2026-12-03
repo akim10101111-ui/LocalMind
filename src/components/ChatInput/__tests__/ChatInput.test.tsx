@@ -1,6 +1,6 @@
 import {fireEvent, waitFor} from '@testing-library/react-native';
 import * as React from 'react';
-import {ScrollView, Alert, StyleSheet, TextInput} from 'react-native';
+import {ScrollView, Alert, TextInput} from 'react-native';
 import {launchImageLibrary} from 'react-native-image-picker';
 import {runInAction} from 'mobx';
 
