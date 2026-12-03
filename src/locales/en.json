@@ -829,7 +829,8 @@
       "exportCurrentSessionMarkdown": "Export as Markdown",
       "exportAllSessions": "Export all sessions",
       "exportChatSession": "Export chat session",
-      "importSessions": "Import sessions"
+      "importSessions": "Import sessions",
+      "findInChat": "Find in chat"
     },
     "hfTokenSheet": {
       "title": "Hugging Face Token",
@@ -1551,7 +1552,8 @@
     "errorMicUnavailable": "The microphone isn't responding. Try again, or switch to a smaller chat model.",
     "errorTranscriptPartial": "Part of your dictation couldn't be transcribed.",
     "openSettingsLabel": "Open Settings",
-    "insufficientStorage": "Not enough space — free up {{requiredMb}} MB to install this model ({{freeMb}} MB available)."
+    "insufficientStorage": "Not enough space — free up {{requiredMb}} MB to install this model ({{freeMb}} MB available).",
+    "modelInstallingLabel": "Preparing voice input…"
   },
   "voiceMode": {
     "settingTitle": "Hands-free voice",
