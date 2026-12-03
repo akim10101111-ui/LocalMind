@@ -126,7 +126,7 @@ export const createStyles = (theme: MD3Theme) =>
       justifyContent: 'space-between',
       paddingHorizontal: 14,
       paddingTop: 10,
-      backgroundColor: theme.dark ? theme.colors.background : theme.colors.surfaceContainerLow,
+      backgroundColor: theme.dark ? theme.colors.background : theme.colors.surfaceVariant,
       borderTopWidth: StyleSheet.hairlineWidth,
       borderTopColor: theme.colors.outlineVariant,
     },
