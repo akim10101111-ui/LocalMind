@@ -1,6 +1,18 @@
 name: SoRa source checks
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - "App.tsx"
+      - "src/**"
+      - "scripts/**"
+      - "android/app/src/main/res/**"
+      - "android/app/build.gradle"
+      - "app.json"
+      - "package.json"
+      - "yarn.lock"
+      - ".github/workflows/sora-quality.yml"
   pull_request:
     branches: [main]
     paths:
@@ -18,7 +30,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: sora-quality-${{ github.event.pull_request.number }}
+  group: sora-quality-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -97,6 +109,11 @@ jobs:
             src/screens/ChatScreen/ModelNotLoadedMessage/ModelNotLoadedMessage.tsx \
             src/screens/ChatScreen/ModelNotLoadedMessage/__tests__/ModelNotLoadedMessage.test.tsx \
             src/components/ChatInput/ChatInput.tsx \
+            src/components/ChatInput/styles.ts \
+            src/components/ChatEmptyPlaceholder/ChatEmptyPlaceholder.tsx \
+            src/components/ChatEmptyPlaceholder/styles.ts \
+            src/components/ChatEmptyPlaceholder/__tests__/ChatEmptyPlaceholder.test.tsx \
+            src/screens/OnboardingScreens/Onboarding2Screen.tsx \
             src/components/ChatCameraSheet/ChatCameraSheet.tsx \
             src/components/ChatCameraSheet/__tests__/ChatCameraSheet.test.tsx \
             src/screens/AboutScreen/AboutScreen.tsx \
@@ -118,6 +135,8 @@ jobs:
         run: |
           yarn jest \
             src/components/ChatInput/__tests__/ChatInput.test.tsx \
+            src/components/ChatInput/__tests__/ChatInputThinking.test.tsx \
+            src/components/ChatEmptyPlaceholder/__tests__/ChatEmptyPlaceholder.test.tsx \
             src/components/ChatCameraSheet/__tests__/ChatCameraSheet.test.tsx \
             src/store/__tests__/SearchProviderStore.test.ts \
             src/store/__tests__/UserMemoryStore.test.ts \
