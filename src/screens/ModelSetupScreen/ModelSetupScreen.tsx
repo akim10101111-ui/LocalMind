@@ -1,5 +1,5 @@
 import React, {useEffect, useRef} from 'react';
-import {Animated, StyleSheet, View} from 'react-native';
+import {Animated, Platform, StyleSheet, View} from 'react-native';
 import {Text} from 'react-native-paper';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 
@@ -72,7 +72,15 @@ export const ModelSetupScreen: React.FC = () => {
               body={isRu ? 'Объяснения, учёба, тексты, идеи и программирование.' : 'Explanations, learning, writing, ideas, and coding.'} />
             <FeatureCard theme={theme} icon="microphone-outline"
               title={isRu ? 'Голос уже включён' : 'Voice is ready'}
-              body={isRu ? 'Диктуйте сообщения прямо в чате — отдельная загрузка не понадобится.' : 'Dictate messages in chat — no separate model download.'} />
+              body={
+                Platform.OS === 'android'
+                  ? isRu
+                    ? 'Диктуйте сообщения прямо в чате — модель уже включена в APK.'
+                    : 'Dictate directly in chat — the speech model is included in the APK.'
+                  : isRu
+                    ? 'Голосовой ввод доступен на поддерживаемых устройствах; модель устанавливается один раз.'
+                    : 'Voice input is available on supported devices; the model is installed once.'
+              } />
             <FeatureCard theme={theme} icon="file-document-multiple-outline"
               title={isRu ? 'Работает с вашими файлами' : 'Work with your files'}
               body={isRu ? 'Прикрепляйте документы и возвращайтесь к сохранённым диалогам.' : 'Attach documents and return to your saved conversations.'} />
@@ -81,8 +89,8 @@ export const ModelSetupScreen: React.FC = () => {
             <Icon name="shield-lock-outline" size={18} color={theme.colors.onSurfaceVariant} />
             <Text style={[styles.privacyText, {color: theme.colors.onSurfaceVariant}]}>
               {isRu
-                ? 'Для ответов нужен интернет: текст запроса и выбранные вложения отправляются на сервер SoRa. История чатов хранится на этом устройстве.'
-                : "An internet connection is required for replies. Your prompt and selected attachments are sent to SoRa's server; chat history stays on this device."}
+                ? 'Речь распознаётся на устройстве. Для ответов нужен интернет: текст запроса и выбранные вложения отправляются на сервер SoRa; история чатов хранится на этом устройстве.'
+                : "Speech is transcribed on-device. Replies require internet: your prompt and selected attachments are sent to SoRa's server; chat history stays on this device."}
             </Text>
           </View>
         </Animated.View>
