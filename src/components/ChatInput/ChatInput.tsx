@@ -165,6 +165,15 @@ export const ChatInput = observer(
     // iOS keeps the old height when only `value` is cleared: react/react-native#56291
     const clearNativeText = () => inputRef.current?.clear();
     const editBarHeight = React.useRef(new Animated.Value(0)).current;
+    const plusButtonScale = React.useRef(new Animated.Value(1)).current;
+    const animatePlusButton = (toValue: number) => {
+      Animated.spring(plusButtonScale, {
+        toValue,
+        speed: 28,
+        bounciness: 8,
+        useNativeDriver: true,
+      }).start();
+    };
     const activePalId = chatSessionStore.activePalId;
     const currentActivePal = palStore.pals.find(pal => pal.id === activePalId);
 
@@ -694,7 +703,13 @@ export const ChatInput = observer(
                     anchorPosition="top"
                     anchor={
                       <TouchableOpacity
-                        style={styles.plusButton}
+                        style={[
+                          styles.plusButton,
+                          {transform: [{scale: plusButtonScale}]},
+                        ]}
+                        activeOpacity={0.9}
+                        onPressIn={() => animatePlusButton(0.94)}
+                        onPressOut={() => animatePlusButton(1)}
                         disabled={!isPlusButtonEnabled}
                         onPress={
                           isPlusButtonEnabled ? handlePlusButtonPress : () => {}
