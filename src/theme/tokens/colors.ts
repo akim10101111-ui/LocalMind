@@ -1,7 +1,7 @@
 import {withOpacity, stateLayerOpacity} from '../../utils/colorUtils';
 import {TokenColors} from './types';
 
-const LIGHT_PRIMARY = '#FF7600';
+const LIGHT_PRIMARY = '#FF7A00';
 const LIGHT_BACKGROUND = '#F4F2EC';
 const LIGHT_SURFACE = '#FBFAF6';
 const LIGHT_TEXT = '#292823';
@@ -102,7 +102,7 @@ export const lightColors: TokenColors = {
   },
 };
 
-const DARK_PRIMARY = '#FF7600';
+const DARK_PRIMARY = '#FF7A00';
 const DARK_BACKGROUND = '#000000';
 const DARK_SURFACE = '#111111';
 const DARK_TEXT = '#F0EEE7';
