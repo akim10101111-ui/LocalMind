@@ -66,6 +66,8 @@ jest.mock('../../../assets/icons', () => ({
   AtomIcon: 'AtomIcon',
 }));
 
+jest.mock('../../ChatCameraSheet', () => ({ChatCameraSheet: () => null}));
+
 jest.mock('../../SendButton', () => ({SendButton: 'SendButton'}));
 jest.mock('../../StopButton', () => ({StopButton: 'StopButton'}));
 
