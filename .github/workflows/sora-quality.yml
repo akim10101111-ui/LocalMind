@@ -139,6 +139,7 @@ jobs:
             src/api/sseParser.ts \
             src/api/__tests__/openai.test.ts \
             src/api/__tests__/sseParser.test.ts \
+            src/store/__tests__/ServerStore.test.ts \
             src/components/TextMessage/TextMessage.tsx \
             src/components/TextMessage/__tests__/TextMessage.test.tsx \
             src/components/ChatView/styles.ts \
@@ -170,6 +171,7 @@ jobs:
             src/screens/ModelSetupScreen/__tests__/ModelSetupScreen.test.tsx \
             src/api/__tests__/openai.test.ts \
             src/api/__tests__/sseParser.test.ts \
+            src/store/__tests__/ServerStore.test.ts \
             src/components/TextMessage/__tests__/TextMessage.test.tsx \
             --runInBand --coverage=false
 

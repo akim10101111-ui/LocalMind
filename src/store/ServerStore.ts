@@ -27,13 +27,12 @@ const FETCH_THROTTLE_MS = 60000;
 // First-party LocalMind inference endpoint. The server is keyless unless its
 // owner enables LOCALMIND_API_KEY; never ship a shared secret in the APK.
 const DEFAULT_SORA_SERVER = {
-  id: 'localmind-zai-server',
+  id: 'sora-server',
   name: 'SoRa',
   url: SORA_API_BASE_URL,
   serverType: 'OpenAI' as const,
   requestTimeoutMs: 120000,
 };
-const DEFAULT_SORA_MODEL = 'glm-4-plus';
 
 /**
  * The fields a `RemoteModelCaps` entry answers with — everything except the
@@ -155,10 +154,9 @@ class ServerStore {
         server.serverType = toServerType(server.serverType);
       }
     }
-    // SoRa is intentionally a single-provider client. Keep the existing
-    // server id when the endpoint is already configured so persisted model
-    // references continue to resolve, but remove obsolete provider/model
-    // choices from the active configuration.
+    // SoRa keeps one branded endpoint. Existing server ids remain stable for
+    // saved chat references; model ids are discovered from the endpoint at
+    // runtime instead of being compiled into the application bundle.
     const existing = this.servers.find(
       server =>
         server.url.replace(/\/+$/, '') === DEFAULT_SORA_SERVER.url,
@@ -172,9 +170,7 @@ class ServerStore {
       : {...DEFAULT_SORA_SERVER};
     this.servers = [soraServer];
     this.userSelectedModels = this.userSelectedModels.filter(
-      item =>
-        item.serverId === soraServer.id &&
-        item.remoteModelId === DEFAULT_SORA_MODEL,
+      item => item.serverId === soraServer.id,
     );
     this.defaultServerProvisioned = true;
     // Do not block store hydration or the first screen on network I/O.
@@ -395,13 +391,25 @@ class ServerStore {
           return;
         }
         this.serverModels.set(serverId, models);
-        if (
-          url.replace(/\/+$/, '') === DEFAULT_SORA_SERVER.url &&
-          models.some(model => model.id === DEFAULT_SORA_MODEL)
-        ) {
-          // Make the built-in model visible in Models without asking users to
-          // re-enter the endpoint or manually discover its model ID.
-          this.addUserSelectedModel(serverId, DEFAULT_SORA_MODEL);
+        if (url.replace(/\/+$/, '') === DEFAULT_SORA_SERVER.url) {
+          const availableModelIds = new Set(models.map(model => model.id));
+          this.userSelectedModels = this.userSelectedModels.filter(
+            item =>
+              item.serverId !== serverId ||
+              availableModelIds.has(item.remoteModelId),
+          );
+          // The SoRa endpoint is the app's single default inference backend.
+          // Discover its model name from /v1/models rather than shipping a
+          // vendor/model identifier in the client bundle.
+          const hasSelectedModel = this.userSelectedModels.some(
+            item => item.serverId === serverId,
+          );
+          const firstAvailableModel = models.find(
+            model => typeof model.id === 'string' && model.id.length > 0,
+          );
+          if (!hasSelectedModel && firstAvailableModel) {
+            this.addUserSelectedModel(serverId, firstAvailableModel.id);
+          }
         }
         this.listReads[serverId] = {
           seq,

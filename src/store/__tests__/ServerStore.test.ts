@@ -80,6 +80,29 @@ describe('ServerStore', () => {
       expect(serverStore.servers).toEqual([]);
     });
 
+    it('discovers and selects the SoRa model without a compiled model ID', async () => {
+      mockedFetchList.mockResolvedValue(
+        listOf([
+          {id: 'model-alpha', object: 'model', owned_by: 'system'},
+          {id: 'model-beta', object: 'model', owned_by: 'system'},
+        ]),
+      );
+
+      await serverStore.afterHydration();
+      const server = serverStore.servers[0];
+
+      expect(server.id).toBe('sora-server');
+      expect(server.name).toBe('SoRa');
+      expect(server.serverType).toBe('OpenAI');
+      expect(serverStore.servers).toHaveLength(1);
+
+      await serverStore.fetchModelsForServer(server.id);
+
+      expect(serverStore.getUserSelectedModelsForServer(server.id)).toEqual([
+        {serverId: server.id, remoteModelId: 'model-alpha'},
+      ]);
+    });
+
     it('has isLoading false', () => {
       expect(serverStore.isLoading).toBe(false);
     });
