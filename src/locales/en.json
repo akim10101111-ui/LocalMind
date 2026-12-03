@@ -1623,12 +1623,12 @@
       "eyebrow": "Welcome to SoRa"
     },
     "screen2": {
-      "title": "Anytime,\nAnywhere.",
-      "body": "Your Assistants live inside your phone.\nNo internet, no signal - they work on planes, off-grid, in remote villages.",
-      "highlight": "No internet, no signal",
+      "title": "One chat.\nMany ways to help.",
+      "body": "Ask SoRa to explain a topic, shape an idea, draft text, or work through code. Share photos and files, then keep the conversation going with its context intact.",
+      "highlight": "photos and files",
       "cta": "Next",
-      "eyebrow": "The idea",
-      "titleAccent": "Anytime,"
+      "eyebrow": "What you can do",
+      "titleAccent": "One chat."
     },
     "screen3": {
       "title": "Smaller,\nbut yours.",
