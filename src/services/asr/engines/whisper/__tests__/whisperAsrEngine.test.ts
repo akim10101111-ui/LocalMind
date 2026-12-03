@@ -1,10 +1,14 @@
 import * as RNFS from '@dr.pogodin/react-native-fs';
+import {Platform} from 'react-native';
 import {initWhisper} from 'whisper.rn';
 
-import {ASR_MODEL_VERSION} from '../../../constants';
+import {ASR_MODEL_VERSION, ASR_TIERS, ASR_BASE_MODEL_ASSET_PATH} from '../../../constants';
 import {WhisperAsrEngine} from '../index';
 
 const mockExists = RNFS.exists as jest.Mock;
+const mockExistsAssets = RNFS.existsAssets as jest.Mock;
+const mockCopyFileAssets = RNFS.copyFileAssets as jest.Mock;
+const mockStat = RNFS.stat as jest.Mock;
 const mockReadFile = RNFS.readFile as jest.Mock;
 const mockWriteFile = RNFS.writeFile as jest.Mock;
 const mockUnlink = RNFS.unlink as jest.Mock;
@@ -17,6 +21,46 @@ describe('WhisperAsrEngine', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     engine = new WhisperAsrEngine();
+  });
+
+  describe('bundled Android base model', () => {
+    it('copies the pinned model from APK assets and writes the sentinel last', async () => {
+      const originalPlatform = Platform.OS;
+      Object.defineProperty(Platform, 'OS', {configurable: true, value: 'android'});
+      let copied = false;
+      mockExistsAssets.mockResolvedValue(true);
+      mockExists.mockImplementation((path: string) =>
+        Promise.resolve(
+          copied &&
+            (path.endsWith('ggml-base-q8_0.bin') ||
+              path.endsWith('model-version.json')),
+        ),
+      );
+      mockCopyFileAssets.mockImplementation(async () => {
+        copied = true;
+      });
+      mockStat.mockResolvedValue({size: ASR_TIERS.base.estimatedBytes});
+      mockReadFile.mockResolvedValue(JSON.stringify({version: ASR_MODEL_VERSION}));
+
+      try {
+        await expect(engine.isInstalled('base')).resolves.toBe(true);
+        expect(mockExistsAssets).toHaveBeenCalledWith(ASR_BASE_MODEL_ASSET_PATH);
+        expect(mockCopyFileAssets).toHaveBeenCalledWith(
+          ASR_BASE_MODEL_ASSET_PATH,
+          expect.stringContaining('.bundled.tmp'),
+        );
+        expect(mockStat).toHaveBeenCalled();
+        expect(mockWriteFile).toHaveBeenCalledWith(
+          expect.stringContaining('model-version.json'),
+          expect.stringContaining('apk-asset'),
+        );
+      } finally {
+        Object.defineProperty(Platform, 'OS', {
+          configurable: true,
+          value: originalPlatform,
+        });
+      }
+    });
   });
 
   describe('isInstalled (sentinel gating)', () => {

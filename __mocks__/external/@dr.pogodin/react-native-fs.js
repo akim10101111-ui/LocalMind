@@ -1,12 +1,14 @@
 // Track deleted files for stateful behavior in tests
 const deletedFiles = new Set();
-export const stat = jest.fn().mockResolvedValue({isFile: () => true});
+export const stat = jest.fn().mockResolvedValue({isFile: () => true, size: 81768585});
 export const mkdir = jest.fn();
 export const unlink = jest.fn().mockImplementation(path => {
   deletedFiles.add(path);
   console.log('deleting: ', path);
   return Promise.resolve();
 });
+export const existsAssets = jest.fn().mockResolvedValue(false);
+export const copyFileAssets = jest.fn().mockResolvedValue(undefined);
 export const exists = jest.fn().mockImplementation(path => {
   const fileExists = !deletedFiles.has(path);
   if (fileExists) {
@@ -74,6 +76,8 @@ const RNFS = {
   stat,
   unlink,
   exists,
+  existsAssets,
+  copyFileAssets,
   stopDownload,
   readFile,
   writeFile,
