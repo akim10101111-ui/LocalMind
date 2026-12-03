@@ -379,7 +379,7 @@ describe('input', () => {
     expect(plusButton.props.accessibilityState.disabled).toBe(false);
   });
 
-  it('lets the pal name and Think label shrink to fit beside the mic', async () => {
+  it('keeps reasoning inside the plus menu instead of taking composer row space', async () => {
     const pal = await palStore.createPal({
       type: 'local',
       name: 'A Pal With A Name Too Long For The Composer Row',
@@ -405,7 +405,7 @@ describe('input', () => {
     });
 
     try {
-      const {getByTestId, queryByTestId, getByLabelText} = render(
+      const {getByLabelText, getByText, queryByTestId} = render(
         <UserContext.Provider value={user}>
           <ChatInput
             {...{
@@ -418,13 +418,15 @@ describe('input', () => {
         </UserContext.Provider>,
       );
 
-      const shrinkOf = (testID: string) =>
-        StyleSheet.flatten(getByTestId(testID).props.style).flexShrink;
       expect(getByLabelText(attachmentButtonLabel())).toBeTruthy();
       expect(queryByTestId('pal-selector')).toBeNull();
-      expect(getByTestId('thinking-toggle-label').props.numberOfLines).toBe(1);
-      expect(shrinkOf('thinking-toggle')).toBeGreaterThan(0);
-      expect(shrinkOf('thinking-toggle-label')).toBe(1);
+      expect(queryByTestId('thinking-toggle-label')).toBeNull();
+      fireEvent.press(getByLabelText(attachmentButtonLabel()));
+      await waitFor(() => {
+        expect(
+          getByText(l10n.en.components.chatInput.thinkingToggle.enableThinking),
+        ).toBeTruthy();
+      });
     } finally {
       runInAction(() => {
         modelStore.activeModelId = originalActiveModelId;
