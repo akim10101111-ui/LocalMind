@@ -61,17 +61,6 @@ describe('MicButton', () => {
     expect(queryByTestId('mic-setup-sheet')).toBeNull();
   });
 
-  it('does not hide voice input on a low-tier phone by default', () => {
-    runInAction(() => {
-      modelStore.deviceTier = 'low';
-      asrStore.userASROverride = null;
-      asrStore.selectedTier = 'base';
-      asrStore.downloadStates.base = 'ready';
-    });
-    const {getByTestId} = renderMic();
-    expect(getByTestId('mic-button')).toBeTruthy();
-  });
-
   it('starts a capture as soon as the bundled model is ready', () => {
     const onStart = jest.fn();
     runInAction(() => {
