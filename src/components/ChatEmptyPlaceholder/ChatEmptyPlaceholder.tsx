@@ -1,5 +1,5 @@
-import React from 'react';
-import {View} from 'react-native';
+import React, {useEffect, useRef} from 'react';
+import {Animated} from 'react-native';
 import {observer} from 'mobx-react';
 import {Text} from 'react-native-paper';
 
@@ -25,22 +25,39 @@ const getGreeting = (hour: number, isRu: boolean): string => {
   return isRu ? 'Добрый вечер' : 'Good evening';
 };
 
-/**
- * Branded first-chat state. The greeting follows the device's local time and
- * the helper line gives the user a clear first action without adding clutter.
- */
 export const ChatEmptyPlaceholder = observer(
   ({bottomComponentHeight}: ChatEmptyPlaceholderProps) => {
     const theme = useTheme();
     const isRu = uiStore.language === 'ru';
     const styles = createStyles(theme);
+    const entrance = useRef(new Animated.Value(0)).current;
     const greeting = getGreeting(new Date().getHours(), isRu);
+
+    useEffect(() => {
+      Animated.timing(entrance, {
+        toValue: 1,
+        duration: 360,
+        useNativeDriver: true,
+      }).start();
+    }, [entrance]);
+
     return (
-      <View
+      <Animated.View
         testID="sora-empty-state"
         style={[
           styles.container,
-          {marginBottom: Math.min(bottomComponentHeight, 48)},
+          {
+            marginBottom: Math.min(bottomComponentHeight, 48),
+            opacity: entrance,
+            transform: [
+              {
+                translateY: entrance.interpolate({
+                  inputRange: [0, 1],
+                  outputRange: [8, 0],
+                }),
+              },
+            ],
+          },
         ]}>
         <SoRaLogo
           width={76}
@@ -53,10 +70,10 @@ export const ChatEmptyPlaceholder = observer(
         </Text>
         <Text style={styles.subtitle}>
           {isRu
-            ? 'Я рядом, чтобы помочь с идеями, задачами и вопросами.'
-            : 'Ask, explore, or create — I am ready when you are.'}
+            ? 'Начните с вопроса, идеи или файла — я помогу разобраться и довести дело до результата.'
+            : 'Start with a question, an idea, or a file. I will help you work it through.'}
         </Text>
-      </View>
+      </Animated.View>
     );
   },
 );
