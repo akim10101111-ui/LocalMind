@@ -420,7 +420,7 @@ export const Message = observer(
             wrapTextBlock(
               `step-${stepIdx}-text`,
               step,
-              isActiveRun && stepIdx === steps.length - 1 && step.partial !== false,
+              !!isActiveRun && stepIdx === steps.length - 1 && step.partial !== false,
             ),
           );
           isFirstBlock = false;

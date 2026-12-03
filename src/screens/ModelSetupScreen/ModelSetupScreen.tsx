@@ -5,7 +5,6 @@ import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 
 import {useTheme} from '../../hooks';
 import {uiStore} from '../../store';
-import {uiStore} from '../../store';
 import {SoRaLogo} from '../../assets/icons';
 import {OnboardingScaffold} from '../OnboardingScreens/components/OnboardingScaffold';
 import {OnboardingBottomBar} from '../OnboardingScreens/components/OnboardingBottomBar';
