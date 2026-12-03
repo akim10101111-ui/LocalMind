@@ -739,6 +739,7 @@ export const ChatInput = observer(
                     )}
                   </Menu>
                 )}
+              </View>
 
               {/* Right Controls */}
               <View style={styles.rightControls}>
