@@ -6,7 +6,7 @@ import {ROUTES} from '../../../utils/navigationConstants';
 import {SoRaLogo} from '../../../assets/icons';
 import {createStyles} from './styles';
 
-/** Logo-free hand-off to the first-run welcome flow. */
+/** Branded SoRa launch screen before entering the first-run welcome flow. */
 export const SplashScreen: React.FC = () => {
   const navigation = useNavigation<any>();
   const styles = createStyles();
