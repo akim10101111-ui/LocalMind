@@ -44,7 +44,7 @@ export const OnboardingTopChrome: React.FC<{step: OnboardingChromeStep}> =
       return null;
     }
 
-    const showStepper = step >= 1 && step <= 4;
+    const showStepper = step === 1 || step === 2;
     let topRight: React.ReactNode = null;
     if (step >= 1 && step <= 5) {
       topRight = <OnboardingSkipButton label={t.skip} onPress={onSkip} />;
@@ -58,7 +58,7 @@ export const OnboardingTopChrome: React.FC<{step: OnboardingChromeStep}> =
           {showStepper ? (
             <View pointerEvents="none" style={styles.stepperSlot}>
               <Stepper
-                total={4}
+                total={2}
                 current={step as number}
                 style={styles.stepperOverride}
               />
@@ -83,6 +83,7 @@ export const chromeStepFromRouteName = (
     STEP_4: string;
     STEP_5: string;
     STEP_6: string;
+    MODEL_SETUP: string;
   },
 ): OnboardingChromeStep => {
   switch (name) {
@@ -100,6 +101,8 @@ export const chromeStepFromRouteName = (
       return 5;
     case routes.STEP_6:
       return 6;
+    case routes.MODEL_SETUP:
+      return 2;
     default:
       return null;
   }
