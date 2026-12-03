@@ -1,1 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="-28 -28 168 168"><path d="M58 14 C41 14 29 27 28 44 C27 52 29 59 33 65 C35 69 34 76 37 82 C42 91 52 97 64 97 L67 87 C62 83 60 78 60 73 L70 69 L73 62 L83 58 L77 52 C77 30 69 14 58 14 Z" fill="#FFFFFF"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-28 -28 168 168">
+  <g transform="translate(56 56)">
+    <path fill="#FFFFFF" d="M 0,-43 C 5,-34 7,-25 5,-16 C 3,-9 -3,-9 -5,-16 C -7,-25 -5,-34 0,-43 Z"/>
+    <path fill="#FFFFFF" d="M 0,-43 C 5,-34 7,-25 5,-16 C 3,-9 -3,-9 -5,-16 C -7,-25 -5,-34 0,-43 Z" transform="rotate(45)"/>
+    <path fill="#FFFFFF" d="M 0,-43 C 5,-34 7,-25 5,-16 C 3,-9 -3,-9 -5,-16 C -7,-25 -5,-34 0,-43 Z" transform="rotate(90)"/>
+    <path fill="#FFFFFF" d="M 0,-43 C 5,-34 7,-25 5,-16 C 3,-9 -3,-9 -5,-16 C -7,-25 -5,-34 0,-43 Z" transform="rotate(135)"/>
+    <path fill="#FFFFFF" d="M 0,-43 C 5,-34 7,-25 5,-16 C 3,-9 -3,-9 -5,-16 C -7,-25 -5,-34 0,-43 Z" transform="rotate(180)"/>
+    <path fill="#FFFFFF" d="M 0,-43 C 5,-34 7,-25 5,-16 C 3,-9 -3,-9 -5,-16 C -7,-25 -5,-34 0,-43 Z" transform="rotate(225)"/>
+    <path fill="#FFFFFF" d="M 0,-43 C 5,-34 7,-25 5,-16 C 3,-9 -3,-9 -5,-16 C -7,-25 -5,-34 0,-43 Z" transform="rotate(270)"/>
+    <path fill="#FFFFFF" d="M 0,-43 C 5,-34 7,-25 5,-16 C 3,-9 -3,-9 -5,-16 C -7,-25 -5,-34 0,-43 Z" transform="rotate(315)"/>
+  </g>
+</svg>
