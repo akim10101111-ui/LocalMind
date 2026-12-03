@@ -335,9 +335,9 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: android-apk-latest
-          name: LocalMind Android APK
+          name: SoRa Android APK
           body: |
-            Latest verified ARM64 Android APK. This build excludes incomplete armeabi-v7a native payload.
+            Latest verified SoRa ARM64 Android APK. Includes the bundled offline Whisper base model. This build targets ARM64 devices.
             Built from commit ${{ github.sha }}.
             Workflow run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           prerelease: true
@@ -353,7 +353,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: LocalMind-Android-ARM64
+          name: SoRa-Android-ARM64
           path: |
             android/app/build/outputs/apk/prod/debug/app-prod-debug.apk
             android/android-build.log
@@ -367,7 +367,7 @@ jobs:
         shell: bash
         run: |
           {
-            echo "## LocalMind Android build"
+            echo "## SoRa Android build"
             echo ""
             echo "- Branch: $GITHUB_REF_NAME"
             echo "- Commit: $GITHUB_SHA"
