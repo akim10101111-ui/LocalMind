@@ -10,11 +10,12 @@ import {
 import {Text} from 'react-native-paper';
 
 import {useTheme} from '../../hooks';
-import {chatSessionStore, uiStore} from '../../store';
+import {uiStore} from '../../store';
 import {derivedText, user} from '../../utils/chat';
 import {XIcon, SearchIcon} from '../../assets/icons';
 
 interface ChatSearchSheetProps {
+  messages: import('../../utils/types').MessageType.Any[];
   isVisible: boolean;
   onClose: () => void;
 }
@@ -26,6 +27,7 @@ type SearchResult = {
 };
 
 export const ChatSearchSheet: React.FC<ChatSearchSheetProps> = ({
+  messages,
   isVisible,
   onClose,
 }) => {
@@ -33,8 +35,6 @@ export const ChatSearchSheet: React.FC<ChatSearchSheetProps> = ({
   const isRu = uiStore.language === 'ru';
   const [query, setQuery] = useState('');
   const [expandedId, setExpandedId] = useState<string | null>(null);
-  const messages = chatSessionStore.currentSessionMessages;
-
   const results = useMemo<SearchResult[]>(() => {
     const needle = query.trim().toLocaleLowerCase();
     if (!needle) {

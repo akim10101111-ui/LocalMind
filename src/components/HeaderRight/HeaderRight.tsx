@@ -23,6 +23,7 @@ import {chatSessionStore, uiStore} from '../../store';
 import {L10nContext} from '../../utils';
 import {t} from '../../locales';
 import {importChatSessions} from '../../utils/importUtils';
+import type {MessageType} from '../../utils/types';
 import {
   exportChatSession,
   exportChatSessionAsMarkdown,
@@ -232,6 +233,7 @@ export const HeaderRight: React.FC = observer(() => {
         />
       </Menu>
       <ChatSearchSheet
+        messages={(session?.messages ?? []) as MessageType.Any[]}
         isVisible={searchVisible}
         onClose={() => setSearchVisible(false)}
       />
