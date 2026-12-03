@@ -265,8 +265,7 @@ jobs:
           fi
           APKSIGNER="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
           test -n "$APKSIGNER"
-          # Re-sign with APK Signature Scheme V2/V3. The app minSdk is 24,
-          # so legacy JAR/V1 signing is not required for supported Android versions.
+          # Re-sign with V2 for Android 7+ (minSdk 24). V1 is legacy-only.
           SIGNED_APK="${APK%.apk}-signed.apk"
           "$APKSIGNER" sign \
             --ks android/app/debug.keystore \
@@ -280,7 +279,7 @@ jobs:
           mv "$SIGNED_APK" "$APK"
           SIGNATURE_REPORT="$("$APKSIGNER" verify --verbose --print-certs "$APK" 2>&1)"
           printf '%s\n' "$SIGNATURE_REPORT"
-          echo "$SIGNATURE_REPORT" | grep -q 'Verified using v1 scheme (JAR signing): true' || { echo "::error::APK V1 signature verification failed."; exit 1; }
+          # Android minSdk 24 accepts APK Signature Scheme V2; V1 is not required.
           echo "$SIGNATURE_REPORT" | grep -q 'Verified using v2 scheme (APK Signature Scheme v2): true' || {
             echo "::error::APK V2 signature verification failed."
             exit 1
