@@ -146,6 +146,10 @@ jobs:
             src/components/ChatEmptyPlaceholder/ChatEmptyPlaceholder.tsx \
             src/components/HeaderLeft/HeaderLeft.tsx \
             src/components/SendButton/SendButton.tsx \
+            src/utils/chatImageUri.ts \
+            src/utils/pathGuard.ts \
+            src/utils/__tests__/chatImageUri.test.ts \
+            src/utils/__tests__/pathGuard.test.ts \
             src/components/ChatView/styles.ts \
             src/theme/tokens/colors.ts \
             --rule '{"prettier/prettier":"off"}'
@@ -180,6 +184,8 @@ jobs:
             src/components/PendingIndicator/__tests__/PendingIndicator.test.tsx \
             src/components/ChatEmptyPlaceholder/__tests__/ChatEmptyPlaceholder.test.tsx \
             src/components/HeaderLeft/__tests__/HeaderLeft.test.tsx \
+            src/utils/__tests__/chatImageUri.test.ts \
+            src/utils/__tests__/pathGuard.test.ts \
             --runInBand --coverage=false
 
       - name: Validate translations and fonts
