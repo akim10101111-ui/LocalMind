@@ -131,7 +131,7 @@ export const darkColors: TokenColors = {
   surface: DARK_SURFACE,
   onSurface: DARK_TEXT,
   surfaceVariant: '#3D3D3A',
-  onSurfaceVariant: '#B8B4AA',
+  onSurfaceVariant: '#91908D',
   outline: '#42403D',
   outlineVariant: '#42403D',
   mutedLight: '#3D3D3A',
