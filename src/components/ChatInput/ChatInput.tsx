@@ -537,6 +537,23 @@ export const ChatInput = observer(
         ? effortLevelLabels[reasoningEffort as keyof typeof effortLevelLabels]
         : reasoningEffort;
 
+    const thinkingToggleLabels = l10n.components.chatInput.thinkingToggle;
+    const thinkingMenuLabel =
+      supportsEffort && effortValues.length > 0
+        ? t(thinkingToggleLabels.cycleEffort, {level: localizedEffort ?? ''})
+        : isThinkingEnabled
+          ? thinkingToggleLabels.disableThinking
+          : thinkingToggleLabels.enableThinking;
+
+    const handleThinkingMenuPress = () => {
+      if (supportsEffort && effortValues.length > 0) {
+        onEffortCycle?.();
+      } else {
+        onThinkingToggle?.(!isThinkingEnabled);
+      }
+      setShowImageUploadMenu(false);
+    };
+
     const connectionNotice =
       serverStore.error
         ? uiStore.language === 'ru'
@@ -670,7 +687,7 @@ export const ChatInput = observer(
               {/* Left Controls */}
               <View style={styles.leftControls}>
                 {/* Attachment action remains available from the composer. */}
-                {showImageUpload && !isVideoCapable && (
+                {(showImageUpload || showThinkingToggle) && !isVideoCapable && (
                   <Menu
                     visible={showImageUploadMenu}
                     onDismiss={() => setShowImageUploadMenu(false)}
@@ -691,6 +708,8 @@ export const ChatInput = observer(
                         <PlusIcon width={20} height={20} stroke={plusColor} />
                       </TouchableOpacity>
                     }>
+{showImageUpload && (
+                      <>
                     <Menu.Item
                       label={l10n.camera?.takePhoto || 'Camera'}
                       icon="camera"
@@ -706,67 +725,17 @@ export const ChatInput = observer(
                       icon="file-document"
                       onPress={handleSelectTextFile}
                     />
+                      </>
+                    )}
+                    {showThinkingToggle && (
+                      <Menu.Item
+                        label={thinkingMenuLabel}
+                        icon="atom"
+                        onPress={handleThinkingMenuPress}
+                      />
+                    )}
                   </Menu>
                 )}
-
-                {/* Thinking Toggle Button. Graded models (axis-2) cycle
-                  off -> low -> medium -> high; effortless models toggle
-                  on/off. The label shows the current effort when graded. */}
-                {showThinkingToggle && !isCameraActive && (
-                  <TouchableOpacity
-                    testID="thinking-toggle"
-                    style={[
-                      styles.thinkingToggleLeft,
-                      isThinkingEnabled && {backgroundColor: onSurfaceColor},
-                      {borderColor: onSurfaceColorVariant},
-                    ]}
-                    onPress={() =>
-                      supportsEffort && effortValues.length > 0
-                        ? onEffortCycle?.()
-                        : onThinkingToggle?.(!isThinkingEnabled)
-                    }
-                    accessibilityLabel={
-                      supportsEffort && effortValues.length > 0
-                        ? t(
-                            l10n.components.chatInput.thinkingToggle
-                              .cycleEffort,
-                            {
-                              level: localizedEffort ?? '',
-                            },
-                          )
-                        : isThinkingEnabled
-                          ? l10n.components.chatInput.thinkingToggle
-                              .disableThinking
-                          : l10n.components.chatInput.thinkingToggle
-                              .enableThinking
-                    }
-                    accessibilityRole="button">
-                    <AtomIcon
-                      width={14}
-                      height={14}
-                      stroke={
-                        isThinkingEnabled
-                          ? inputBackgroundColor
-                          : onSurfaceColorVariant
-                      }
-                      strokeWidth={2}
-                    />
-                    <Text
-                      testID="thinking-toggle-label"
-                      numberOfLines={1}
-                      style={[
-                        styles.thinkingToggleText,
-                        isThinkingEnabled
-                          ? {color: inputBackgroundColor}
-                          : {color: onSurfaceColorVariant},
-                      ]}>
-                      {supportsEffort && isThinkingEnabled && reasoningEffort
-                        ? localizedEffort
-                        : l10n.components.chatInput.thinkingToggle.thinkText}
-                    </Text>
-                  </TouchableOpacity>
-                )}
-              </View>
 
               {/* Right Controls */}
               <View style={styles.rightControls}>
