@@ -33,7 +33,8 @@ export const createStyles = ({
       ...theme.fonts.inputTextStyle,
       color: theme.colors.onSurface,
       flex: 1,
-      maxHeight: 150,
+      minHeight: 32,
+      maxHeight: 120,
       paddingVertical: 0,
     },
     marginRight: {
@@ -54,7 +55,10 @@ export const createStyles = ({
       elevation: theme.dark ? 0 : 2,
     },
     textInputArea: {
-      flex: 1,
+      flexGrow: 0,
+      flexShrink: 1,
+      minHeight: 50,
+      maxHeight: 150,
       paddingHorizontal: 14,
       paddingTop: 10,
       paddingBottom: 4,
@@ -65,8 +69,8 @@ export const createStyles = ({
       alignItems: 'center',
       justifyContent: 'space-between',
       paddingHorizontal: 12,
-      paddingVertical: 5,
-      minHeight: 42,
+      paddingVertical: 7,
+      minHeight: 48,
       backgroundColor: theme.colors.surface,
     },
     leftControls: {
@@ -74,11 +78,14 @@ export const createStyles = ({
       alignItems: 'center',
       gap: 8,
       flex: 1,
+      minWidth: 42,
     },
     rightControls: {
       position: 'relative',
       flexDirection: 'row',
       alignItems: 'center',
+      flexShrink: 0,
+      gap: 4,
     },
     editBar: {
       position: 'absolute',
@@ -174,8 +181,8 @@ export const createStyles = ({
     },
 
     micBeforeSend: {
-      marginLeft: 8,
-      marginRight: 0,
+      marginLeft: 0,
+      marginRight: 4,
     },
 
     // Compact Video Button (for right side)

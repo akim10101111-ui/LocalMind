@@ -11,7 +11,6 @@ import DeviceInfo from 'react-native-device-info';
 
 import {
   ASR_DEFAULT_TIER,
-  ASR_DEVICE_TIERS,
   ASR_DISK_HEADROOM_FACTOR,
   ASR_INSUFFICIENT_STORAGE,
   ASR_LEVEL_HISTORY,
@@ -111,10 +110,12 @@ export class ASRStore {
     );
   }
 
-  /** True when the device tier is high enough for voice input by default. */
+  /**
+   * Offer voice input on every device. The selected Whisper base model ships
+   * inside Android; captureMemoryFit() is the per-device safety gate.
+   */
   get deviceSupported(): boolean {
-    const tier = modelStore.deviceTier;
-    return tier !== null && ASR_DEVICE_TIERS.includes(tier);
+    return true;
   }
 
   /** The chat model plus whisper against device memory; an accepted need fits. */
@@ -154,13 +155,7 @@ export class ASRStore {
    * applies (first run / null).
    */
   get asrAvailable(): boolean {
-    if (this.userASROverride === true) {
-      return true;
-    }
-    if (this.userASROverride === false) {
-      return false;
-    }
-    return this.deviceSupported;
+    return this.userASROverride !== false;
   }
 
   /** Download state of the currently selected tier. */
@@ -176,6 +171,29 @@ export class ASRStore {
   /** The tier a setup sheet offers. */
   get setupTier(): AsrTier {
     return this.isSelectedTierReady ? this.selectedTier : ASR_DEFAULT_TIER;
+  }
+
+  /**
+   * Re-check and initialize the model shipped inside the Android APK.
+   * This is a local asset copy only; it never opens a download sheet or
+   * contacts a model host.
+   */
+  async ensureBundledBaseModel(): Promise<boolean> {
+    if (this.isSelectedTierReady) {
+      return true;
+    }
+    const installed = await whisperAsrEngine.isInstalled(ASR_DEFAULT_TIER);
+    runInAction(() => {
+      this.downloadStates[ASR_DEFAULT_TIER] = installed ? 'ready' : 'error';
+      this.downloadProgress[ASR_DEFAULT_TIER] = installed ? 1 : 0;
+      this.downloadError[ASR_DEFAULT_TIER] = installed
+        ? null
+        : 'Bundled voice model is unavailable. Reinstall the latest SoRa APK.';
+      if (installed) {
+        this.setSelectedTier(ASR_DEFAULT_TIER);
+      }
+    });
+    return installed;
   }
 
   /**

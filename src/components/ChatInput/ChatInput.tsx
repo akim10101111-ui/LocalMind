@@ -767,7 +767,7 @@ export const ChatInput = observer(
 
                 {/* Voice input (ASR) mic. Self-gates: returns null when voice
                   input is unavailable. */}
-                {appendTranscript && !value.trim() && !isStopVisible && (
+                {appendTranscript && !isStopVisible && (
                   <MicButton
                     onStart={voiceCapture.start}
                     variant="waveform"

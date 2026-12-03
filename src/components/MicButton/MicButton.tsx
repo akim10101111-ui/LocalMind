@@ -24,17 +24,12 @@ interface MicButtonProps {
   variant?: 'default' | 'waveform';
 }
 
-/**
- * The Android APK ships the base Whisper model. The first app start copies it
- * from APK assets to private app storage; while that one-time copy runs, the
- * control shows a small progress indicator instead of a download sheet.
- * iOS retains its existing model setup sheet because the APK asset is Android-only.
- */
 export const MicButton: React.FC<MicButtonProps> = observer(
   ({onStart, style, variant = 'default'}) => {
     const theme = useTheme();
     const l10n = useContext(L10nContext);
     const [setupOpen, setSetupOpen] = useState(false);
+    const [preparing, setPreparing] = useState(false);
 
     if (!asrStore.asrAvailable) {
       return null;
@@ -42,7 +37,11 @@ export const MicButton: React.FC<MicButtonProps> = observer(
 
     const icon =
       variant === 'waveform' ? (
-        <VoiceWaveformIcon width={22} height={22} color={theme.colors.onSecondary} />
+        <VoiceWaveformIcon
+          width={22}
+          height={22}
+          color={theme.colors.onSecondary}
+        />
       ) : (
         <MicrophoneIcon
           width={18}
@@ -50,6 +49,7 @@ export const MicButton: React.FC<MicButtonProps> = observer(
           color={theme.colors.onSurfaceVariant}
         />
       );
+
     const variantStyle =
       variant === 'waveform'
         ? {
@@ -61,30 +61,61 @@ export const MicButton: React.FC<MicButtonProps> = observer(
           }
         : undefined;
 
-    if (asrStore.isSelectedTierReady) {
-      return (
-        <Pressable
-          style={[styles.button, variantStyle, style]}
-          onPress={onStart}
-          disabled={asrStore.captureState === 'requesting_perm'}
-          accessibilityRole="button"
-          accessibilityLabel={l10n.voiceInput.micLabel}
-          testID="mic-button">
-          {icon}
-        </Pressable>
-      );
-    }
+    const disabled =
+      preparing || asrStore.captureState === 'requesting_perm';
+
+    const handleStart = async () => {
+      if (disabled) {
+        return;
+      }
+      if (Platform.OS === 'android' && !asrStore.isSelectedTierReady) {
+        setPreparing(true);
+        try {
+          const ready = await asrStore.ensureBundledBaseModel();
+          if (ready) {
+            onStart();
+          }
+        } catch (error) {
+          console.warn('[MicButton] bundled voice model setup failed:', error);
+        } finally {
+          setPreparing(false);
+        }
+        return;
+      }
+      if (asrStore.isSelectedTierReady) {
+        onStart();
+      }
+    };
 
     if (Platform.OS === 'android') {
       return (
         <Pressable
           style={[styles.button, variantStyle, style]}
-          disabled
+          onPress={handleStart}
+          disabled={disabled}
           accessibilityRole="button"
-          accessibilityLabel={l10n.voiceInput.modelInstallingLabel}
-          accessibilityState={{disabled: true}}
-          testID="mic-button-installing">
-          <ActivityIndicator size="small" color={theme.colors.primary} />
+          accessibilityLabel={l10n.voiceInput.micLabel}
+          accessibilityState={{busy: preparing, disabled}}
+          testID="mic-button">
+          {preparing ? (
+            <ActivityIndicator size="small" color={theme.colors.onSecondary} />
+          ) : (
+            icon
+          )}
+        </Pressable>
+      );
+    }
+
+    if (asrStore.isSelectedTierReady) {
+      return (
+        <Pressable
+          style={[styles.button, variantStyle, style]}
+          onPress={handleStart}
+          disabled={disabled}
+          accessibilityRole="button"
+          accessibilityLabel={l10n.voiceInput.micLabel}
+          testID="mic-button">
+          {icon}
         </Pressable>
       );
     }
