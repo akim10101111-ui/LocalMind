@@ -1,5 +1,5 @@
 import React from 'react';
-import {Image} from 'react-native';
+import {View} from 'react-native';
 import {observer} from 'mobx-react';
 
 import {OnboardingScaffold} from '../components/OnboardingScaffold';
@@ -9,12 +9,7 @@ import {ItalicAccentTitle} from '../components/ItalicAccentTitle';
 import {HighlightText} from '../components/HighlightText';
 import {useOnboardingHandlers} from '../useOnboardingHandlers';
 import {styles} from './styles';
-
-// Screen 3 "Cards" composition is a flat illustration in Figma
-// (`3699:23649`). The asset was re-exported at 1572×925 (~4× density
-// of the natural 369×217 layout slot).
-
-const cardsImage = require('../../../assets/onboarding/screen-3-cards.png');
+import Screen3Cards from '../../../assets/onboarding/screen-3-cards.svg';
 
 export const Onboarding3Screen: React.FC = observer(() => {
   const {l10n, next, goBack} = useOnboardingHandlers(3);
@@ -23,13 +18,12 @@ export const Onboarding3Screen: React.FC = observer(() => {
     <OnboardingScaffold
       step={3}
       illustration={
-        <Image
-          source={cardsImage}
+        <View
           style={styles.cards}
-          resizeMode="contain"
           accessibilityElementsHidden
-          importantForAccessibility="no"
-        />
+          importantForAccessibility="no">
+          <Screen3Cards width={369} height={217} />
+        </View>
       }
       content={
         <OnboardingContent
