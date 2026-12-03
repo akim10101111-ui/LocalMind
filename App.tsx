@@ -43,7 +43,6 @@ import {
   BenchmarkRunnerScreen,
 } from './src/__automation__';
 import {ChatScreen} from './src/screens/ChatScreen/ChatScreen';
-import {BenchmarkScreen} from './src/screens/BenchmarkScreen/BenchmarkScreen';
 import {SettingsScreen} from './src/screens/SettingsScreen/SettingsScreen';
 import {AboutScreen} from './src/screens/AboutScreen/AboutScreen';
 import {DevToolsScreen} from './src/screens/DevToolsScreen/DevToolsScreen';
@@ -150,15 +149,6 @@ const App = observer(() => {
                           name={ROUTES.CHAT}
                           component={gestureHandlerRootHOC(ChatScreen)}
                           options={{headerShown: false}}
-                        />
-                        <Drawer.Screen
-                          name={ROUTES.BENCHMARK}
-                          component={gestureHandlerRootHOC(BenchmarkScreen)}
-                          options={{
-                            headerStyle: styles.headerWithoutDivider,
-                            title: uiStore.language === 'ru' ? 'Производительность' : 'Performance',
-                            drawerItemStyle: {display: 'none'},
-                          }}
                         />
                         <Drawer.Screen
                           name={ROUTES.SETTINGS}
