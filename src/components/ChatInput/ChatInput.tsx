@@ -526,7 +526,7 @@ export const ChatInput = observer(
     const onSurfaceColor = theme.colors.onSurface;
     const onSurfaceColorVariant = onSurfaceColor + '55'; // for disabled state or placeholder text
     // // Plus button state
-    const isPlusButtonEnabled = !isStreaming;
+    const isPlusButtonEnabled = !isStreaming || showThinkingToggle;
     const plusColor = onSurfaceColor;
 
     // Localize the current graded-effort tier through the same table the
@@ -713,16 +713,19 @@ export const ChatInput = observer(
                     <Menu.Item
                       label={l10n.camera?.takePhoto || 'Camera'}
                       icon="camera"
+                      disabled={isStreaming}
                       onPress={handleTakePhoto}
                     />
                     <Menu.Item
                       label={l10n.common?.gallery || 'Gallery'}
                       icon="image"
+                      disabled={isStreaming}
                       onPress={handleSelectImages}
                     />
                     <Menu.Item
                       label={uiStore.language === 'ru' ? 'Выбрать файл' : 'Choose file'}
                       icon="file-document"
+                      disabled={isStreaming}
                       onPress={handleSelectTextFile}
                     />
                       </>
