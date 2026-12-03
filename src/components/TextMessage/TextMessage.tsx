@@ -351,11 +351,13 @@ export const TextMessage = ({
       {isStreaming && !isUserRow && (
         <Animated.View
           testID="assistant-typing-cursor"
+          accessibilityLabel="SoRa is typing"
           style={{
-            width: 7,
-            height: 7,
-            borderRadius: 4,
-            marginTop: 7,
+            width: 3,
+            height: 15,
+            borderRadius: 2,
+            marginTop: 5,
+            marginLeft: 2,
             backgroundColor: theme.colors.primary,
             opacity: cursorOpacity,
           }}

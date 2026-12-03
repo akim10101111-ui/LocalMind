@@ -84,6 +84,29 @@ describe('text message', () => {
     openUrlMock.mockRestore();
   });
 
+  it('shows a live typing caret only while the assistant is streaming', () => {
+    const {getByTestId, queryByTestId, rerender} = renderWithProviders(
+      <TextMessage
+        message={{...derivedTextMessage, author: assistant, text: 'Writing'}}
+        messageWidth={440}
+        showName={false}
+        usePreviewData={false}
+        isStreaming
+      />,
+    );
+    expect(getByTestId('assistant-typing-cursor')).toBeTruthy();
+
+    rerender(
+      <TextMessage
+        message={{...derivedTextMessage, author: assistant, text: 'Finished'}}
+        messageWidth={440}
+        showName={false}
+        usePreviewData={false}
+      />,
+    );
+    expect(queryByTestId('assistant-typing-cursor')).toBeNull();
+  });
+
   it('renders a step through its visible content, not raw content', () => {
     const echo = '{"name": "web_search", "arguments": {"query": "Firecrawl"}}';
     const call = {

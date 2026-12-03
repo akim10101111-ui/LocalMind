@@ -90,11 +90,11 @@ android {
         applicationId "ai.localmind.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 194
-        versionName "1.24.8"
+        versionCode 195
+        versionName "1.24.9"
         missingDimensionStrategy 'parallelization', 'standard'
         ndk {
-            abiFilters "arm64-v8a"
+            abiFilters "arm64-v8a", "x86_64"
         }
     }
 
@@ -104,7 +104,7 @@ android {
         }
     }
 
-    // Compress large ARM64 native libraries in the downloadable APK.
+    // Compress native libraries for both supported 64-bit ABIs in the downloadable APK.
     // Android extracts them to nativeLibraryDir at install time, preserving
     // normal System.loadLibrary behavior while substantially reducing transfer size.
     packagingOptions {

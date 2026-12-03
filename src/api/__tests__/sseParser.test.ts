@@ -8,6 +8,13 @@ describe('parseSSELine', () => {
     expect(result).toEqual({choices: [{delta: {content: 'hello'}}]});
   });
 
+  it('parses a data field without the optional space after the colon', () => {
+    expect(parseSSELine('data:{"choices":[{"delta":{"content":"hi"}}]}')).toEqual({
+      choices: [{delta: {content: 'hi'}}],
+    });
+    expect(parseSSELine('data:[DONE]')).toBe('done');
+  });
+
   it('returns "done" for [DONE] signal', () => {
     const result = parseSSELine('data: [DONE]');
     expect(result).toBe('done');

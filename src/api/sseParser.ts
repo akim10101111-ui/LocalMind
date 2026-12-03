@@ -2,10 +2,11 @@
  * Parses a single SSE line: "data: {json}" -> object, "data: [DONE]" -> 'done', other -> null
  */
 export function parseSSELine(line: string): object | null | 'done' {
-  if (!line.startsWith('data: ')) {
+  if (!line.startsWith('data:')) {
     return null;
   }
-  const data = line.slice(6).trim();
+  // The SSE grammar permits both "data: value" and "data:value".
+  const data = line.slice(5).replace(/^\\s/, '').trim();
   if (data === '[DONE]') {
     return 'done';
   }

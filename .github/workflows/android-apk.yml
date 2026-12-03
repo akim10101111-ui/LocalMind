@@ -1,4 +1,4 @@
-name: SoRa Android APK (ARM64 verified)
+name: SoRa Android APK (ARM64 + x86_64 verified)
 
 on:
   push:
@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   build-android:
-    name: Build and verify Android phone APK
+    name: Build and verify Android 64-bit APK
     runs-on: ubuntu-24.04
     timeout-minutes: 150
     env:
@@ -73,20 +73,15 @@ jobs:
           app_text = app_gradle.read_text()
           app_text = app_text.replace(
               'abiFilters "arm64-v8a", "armeabi-v7a"',
-              'abiFilters "arm64-v8a"'
+              'abiFilters "arm64-v8a", "x86_64"'
           )
-          app_text = app_text.replace(
-              'abiFilters "arm64-v8a", "x86_64"',
-              'abiFilters "arm64-v8a"'
-          )
-          app_text = app_text.replace(
-              'abiFilters "arm64-v8a"',
-              'abiFilters "arm64-v8a"'
-          )
-          if 'abiFilters "arm64-v8a", "armeabi-v7a"' in app_text or 'abiFilters "arm64-v8a", "x86_64"' in app_text:
-              raise SystemExit("Could not remove unsupported secondary ABIs")
-          if 'abiFilters "arm64-v8a"' not in app_text:
-              raise SystemExit("Could not safely configure ARM64 ABI filter")
+          if 'abiFilters "arm64-v8a", "x86_64"' not in app_text:
+              app_text = app_text.replace(
+                  'abiFilters "arm64-v8a"',
+                  'abiFilters "arm64-v8a", "x86_64"'
+              )
+          if 'abiFilters "arm64-v8a", "x86_64"' not in app_text:
+              raise SystemExit("Could not safely configure both supported 64-bit ABIs")
           app_gradle.write_text(app_text)
 
           gradle_props = Path("android/gradle.properties")
@@ -96,14 +91,13 @@ jobs:
               "org.gradle.jvmargs=-Xmx4096m -XX:MaxMetaspaceSize=1024m -Dfile.encoding=UTF-8"
           )
           props = props.replace("# org.gradle.parallel=true", "org.gradle.parallel=true")
-          props = props.replace(
-              "reactNativeArchitectures=arm64-v8a,x86_64",
-              "reactNativeArchitectures=arm64-v8a"
-          )
-          props = props.replace(
-              "reactNativeArchitectures=arm64-v8a",
-              "reactNativeArchitectures=arm64-v8a"
-          )
+          if "reactNativeArchitectures=arm64-v8a,x86_64" not in props:
+              props = props.replace(
+                  "reactNativeArchitectures=arm64-v8a",
+                  "reactNativeArchitectures=arm64-v8a,x86_64"
+              )
+          if "reactNativeArchitectures=arm64-v8a,x86_64" not in props:
+              raise SystemExit("Could not configure both supported 64-bit React Native ABIs")
           if "org.gradle.caching=true" not in props:
               props += "\n# Reuse Gradle outputs between CI and local builds.\norg.gradle.caching=true\n"
           if "org.gradle.workers.max=" not in props:
@@ -113,7 +107,7 @@ jobs:
           grep -nE 'abiFilters|org.gradle.jvmargs|org.gradle.parallel|org.gradle.caching|reactNativeArchitectures|org.gradle.workers.max' android/app/build.gradle android/gradle.properties
 
       - name: Keep source expansion local to the build
-        run: echo "Expanded source and ARM64 build configuration are applied in this runner; no concurrent push is needed."
+        run: echo "Expanded source and ARM64 + x86_64 build configuration are applied in this runner; no concurrent push is needed."
 
       - name: Free runner disk space
         run: |
@@ -210,7 +204,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: node_modules/llama.rn/android/.cxx
-          key: ${{ runner.os }}-localmind-arm64-cxx-${{ hashFiles('yarn.lock', 'patches/**', 'scripts/android-payload-manifest.json') }}
+          key: ${{ runner.os }}-localmind-64bit-cxx-${{ hashFiles('yarn.lock', 'patches/**', 'scripts/android-payload-manifest.json') }}
           restore-keys: |
             ${{ runner.os }}-localmind-arm64-cxx-
 
@@ -253,14 +247,14 @@ jobs:
           FIREBASE_FUNCTIONS_URL=https://localmind-ci.invalid
           ENV
 
-      - name: Build ARM64 production debug APK
+      - name: Build ARM64 + x86_64 production debug APK
         working-directory: android
         shell: bash
         run: |
           set -o pipefail
           chmod +x ./gradlew
           ./gradlew --no-daemon --stacktrace --build-cache --parallel --console=plain --max-workers=4 \
-            -PreactNativeArchitectures=arm64-v8a \
+            -PreactNativeArchitectures=arm64-v8a,x86_64 \
             assembleProdDebug 2>&1 | tee android-build.log
 
       # Unit tests are run separately on demand; keeping this APK workflow focused
@@ -337,7 +331,7 @@ jobs:
           tag_name: android-apk-latest
           name: SoRa Android APK
           body: |
-            Latest verified SoRa ARM64 Android APK. Includes the bundled offline Whisper base model. This build targets ARM64 devices.
+            Latest verified SoRa 64-bit Android APK. Includes the bundled offline Whisper base model. This build targets ARM64 devices.
             Built from commit ${{ github.sha }}.
             Workflow run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           prerelease: true

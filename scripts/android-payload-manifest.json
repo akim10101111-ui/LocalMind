@@ -1,5 +1,5 @@
 {
-  "$comment": "CPU-first ARM64 payload policy: Hexagon/QNN is optional and intentionally excluded from the LocalMind phone APK. If a future build enables a Qualcomm DSP backend, declare its libraries, exported backend symbols, and DSP assets here so they are verified.",
+  "$comment": "CPU-first 64-bit Android payload policy: ARM64 and x86_64 are supported by llama.rn. 32-bit ARM/x86 are excluded because the local inference engine does not build for them. Hexagon/QNN is optional.",
   "matching": {
     "mustExportRule": "mustExport names must be DEFINED in .dynsym (st_shndx != SHN_UNDEF). An undefined import proves only that something references the symbol, not that it was compiled in.",
     "extraLibsRule": "librnllama* libraries beyond requiredLibs are reported and permitted, not failed: forcing prebuilts (ORG_GRADLE_PROJECT_rnllamaBuildFromSource=false) legitimately produces all seven arm64 variants.",
@@ -98,6 +98,49 @@
         },
         {
           "lib": "librnllama_jni_v8_2_dotprod_i8mm.so",
+          "kind": "patch-marker",
+          "mustExport": [
+            "rnllama_jsi_patch_ownership_v3"
+          ],
+          "why": "The llama.rn patch in patches/ is not in this library: patch-package must apply it at install and llama.rn must be built from source (ORG_GRADLE_PROJECT_rnllamaBuildFromSource=true)."
+        }
+      ]
+    },
+    {
+      "abi": "x86_64",
+      "requiredLibs": [
+        "librnllama.so",
+        "librnllama_jni.so",
+        "librnllama_x86_64.so",
+        "librnllama_jni_x86_64.so"
+      ],
+      "requiredSymbols": [
+        {
+          "lib": "librnllama.so",
+          "kind": "patch-marker",
+          "mustExport": [
+            "rnllama_patch_abort_v3"
+          ],
+          "why": "The llama.rn patch in patches/ is not in this library: patch-package must apply it at install and llama.rn must be built from source (ORG_GRADLE_PROJECT_rnllamaBuildFromSource=true)."
+        },
+        {
+          "lib": "librnllama_jni.so",
+          "kind": "patch-marker",
+          "mustExport": [
+            "rnllama_jsi_patch_ownership_v3"
+          ],
+          "why": "The llama.rn patch in patches/ is not in this library: patch-package must apply it at install and llama.rn must be built from source (ORG_GRADLE_PROJECT_rnllamaBuildFromSource=true)."
+        },
+        {
+          "lib": "librnllama_x86_64.so",
+          "kind": "patch-marker",
+          "mustExport": [
+            "rnllama_patch_abort_v3"
+          ],
+          "why": "The llama.rn patch in patches/ is not in this library: patch-package must apply it at install and llama.rn must be built from source (ORG_GRADLE_PROJECT_rnllamaBuildFromSource=true)."
+        },
+        {
+          "lib": "librnllama_jni_x86_64.so",
           "kind": "patch-marker",
           "mustExport": [
             "rnllama_jsi_patch_ownership_v3"

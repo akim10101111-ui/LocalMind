@@ -571,6 +571,33 @@ describe('streamChatCompletion', () => {
     );
   });
 
+  it('forwards the final SSE chunk when the response closes without a newline', async () => {
+    const onToken = jest.fn();
+    const resultPromise = streamChatCompletion(
+      {
+        samplers: {},
+        messages: [{role: 'user', content: 'Hi'}],
+        model: 'test-model',
+      },
+      endpointFor(),
+      undefined,
+      onToken,
+    );
+
+    const xhr = MockXHR.instances[0];
+    xhr.simulateHeaders(200);
+    xhr.simulateProgress(
+      'data:{"choices":[{"delta":{"content":"final piece"},"finish_reason":null}]}',
+    );
+    xhr.simulateLoad();
+
+    const result = await resultPromise;
+    expect(result.content).toBe('final piece');
+    expect(onToken).toHaveBeenCalledWith(
+      expect.objectContaining({token: 'final piece', content: 'final piece'}),
+    );
+  });
+
   it('sends correct request headers and body', async () => {
     const resultPromise = streamChatCompletion(
       {

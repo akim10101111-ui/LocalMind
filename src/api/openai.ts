@@ -541,38 +541,41 @@ export async function streamChatCompletion(
       return {content, reasoningContent, toolCallsDelta};
     };
 
+    // One callback path for normal progress events and the final parser
+    // flush. The latter matters when the server closes SSE without a trailing
+    // newline: the final chunk still has to reach the live chat UI.
+    const emitAccumulatedChunk = (parsed: any) => {
+      const {content, reasoningContent, toolCallsDelta} =
+        accumulateChunk(parsed);
+      // A tool_calls delta gets a token event of its own so the agent loop
+      // can react to a call beginning to assemble — same shape llama.rn emits.
+      if (
+        onToken &&
+        (content ||
+          reasoningContent ||
+          (toolCallsDelta && toolCallsDelta.length > 0))
+      ) {
+        onToken({
+          token: content || reasoningContent,
+          // Pass accumulated content to match llama.rn's callback behavior
+          // (useChatSession replaces message text, not appends)
+          content: fullContent || undefined,
+          reasoning_content: fullReasoningContent || undefined,
+          tool_calls: toolCallsDelta,
+        });
+      }
+    };
+
     const processEvents = (events: Iterable<SSEEvent>) => {
       for (const event of events) {
         if (event === 'done') {
           return;
         }
-
         if (!isValidChatChunk(event)) {
           continue;
         }
-
         resetIdleTimer();
-
-        const {content, reasoningContent, toolCallsDelta} =
-          accumulateChunk(event);
-
-        // A tool_calls delta gets a token event of its own so the agent loop
-        // can react to a call beginning to assemble — same shape llama.rn emits.
-        if (
-          onToken &&
-          (content ||
-            reasoningContent ||
-            (toolCallsDelta && toolCallsDelta.length > 0))
-        ) {
-          onToken({
-            token: content || reasoningContent,
-            // Pass accumulated content to match llama.rn's callback behavior
-            // (useChatSession replaces message text, not appends)
-            content: fullContent || undefined,
-            reasoning_content: fullReasoningContent || undefined,
-            tool_calls: toolCallsDelta,
-          });
-        }
+        emitAccumulatedChunk(event);
       }
     };
 
@@ -588,7 +591,7 @@ export async function streamChatCompletion(
         if (!isValidChatChunk(event)) {
           continue;
         }
-        accumulateChunk(event);
+        emitAccumulatedChunk(event);
       }
 
       // Mirror llama.rn's shape: undefined when no tool_calls were

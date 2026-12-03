@@ -60,6 +60,8 @@ export const createStyles = ({theme}: {theme: Theme}) =>
       zIndex: 10,
       left: 10,
       right: 10,
+      maxWidth: 860,
+      alignSelf: 'center',
       bottom: 8,
       ...(!theme.dark
         ? {
