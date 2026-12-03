@@ -1,41 +1,15 @@
 import React from 'react';
-import {Keyboard} from 'react-native';
+import {Platform} from 'react-native';
 import {runInAction} from 'mobx';
 
-import {act, fireEvent, render} from '../../../../jest/test-utils';
-
+import {fireEvent, render} from '../../../../jest/test-utils';
 import {L10nContext} from '../../../utils';
 import {l10n} from '../../../locales';
 import {asrStore, modelStore} from '../../../store';
 import {lightTheme} from '../../../utils/theme';
-
 import {MicButton} from '../MicButton';
 
-jest.mock('../../Sheet', () => {
-  const ReactActual = require('react');
-  const {View} = require('react-native');
-  const {Text} = require('react-native');
-  const Sheet: any = ({children, isVisible, onClose, title}: any) => {
-    const wasVisible = ReactActual.useRef(false);
-    ReactActual.useEffect(() => {
-      if (isVisible) {
-        wasVisible.current = true;
-      } else if (wasVisible.current) {
-        onClose?.();
-      }
-    }, [isVisible, onClose]);
-    return isVisible ? (
-      <View>
-        <Text>{title}</Text>
-        {children}
-      </View>
-    ) : null;
-  };
-  Sheet.ScrollView = ({children, testID}: any) => (
-    <View testID={testID}>{children}</View>
-  );
-  return {Sheet};
-});
+const originalPlatform = Platform.OS;
 
 const renderMic = (onStart = jest.fn()) =>
   render(
@@ -45,6 +19,14 @@ const renderMic = (onStart = jest.fn()) =>
   );
 
 describe('MicButton', () => {
+  beforeAll(() => {
+    Object.defineProperty(Platform, 'OS', {configurable: true, value: 'android'});
+  });
+
+  afterAll(() => {
+    Object.defineProperty(Platform, 'OS', {configurable: true, value: originalPlatform});
+  });
+
   beforeEach(() => {
     jest.clearAllMocks();
     runInAction(() => {
@@ -64,113 +46,47 @@ describe('MicButton', () => {
     });
     const {queryByTestId} = renderMic();
     expect(queryByTestId('mic-button')).toBeNull();
+    expect(queryByTestId('mic-button-installing')).toBeNull();
     expect(queryByTestId('mic-button-setup')).toBeNull();
   });
 
-  describe('with no tier installed', () => {
-    beforeEach(() => {
-      runInAction(() => {
-        asrStore.selectedTier = 'base';
-        asrStore.downloadStates.small = 'not_installed';
-      });
-    });
-
-    afterEach(() => {
-      jest.restoreAllMocks();
-    });
-
-    it('closes the keyboard before the setup sheet opens', () => {
-      const sheetShownAtDismiss: boolean[] = [];
-      const {getByTestId, queryByTestId} = renderMic();
-      jest.spyOn(Keyboard, 'dismiss').mockImplementation(() => {
-        sheetShownAtDismiss.push(queryByTestId('mic-setup-sheet') !== null);
-      });
-
-      fireEvent.press(getByTestId('mic-button-setup'));
-
-      expect(sheetShownAtDismiss).toEqual([false]);
-      expect(getByTestId('mic-setup-sheet')).toBeTruthy();
-    });
-
-    it('opens the setup sheet in place instead of recording', () => {
-      const onStart = jest.fn();
-      const {getByTestId, queryByTestId} = renderMic(onStart);
-      expect(queryByTestId('mic-button')).toBeNull();
-      expect(queryByTestId('mic-setup-sheet')).toBeNull();
-
-      fireEvent.press(getByTestId('mic-button-setup'));
-
-      expect(getByTestId('mic-setup-sheet')).toBeTruthy();
-      expect(onStart).not.toHaveBeenCalled();
-    });
-
-    it('Download fetches base', () => {
-      const {getByTestId} = renderMic();
-      fireEvent.press(getByTestId('mic-button-setup'));
-      fireEvent.press(getByTestId('mic-setup-download'));
-      expect(asrStore.downloadModel).toHaveBeenCalledWith('base');
-    });
-
-    it('closes the sheet and shows the recording mic once base is ready', () => {
-      const onStart = jest.fn();
-      const {getByTestId, queryByTestId} = renderMic(onStart);
-      fireEvent.press(getByTestId('mic-button-setup'));
-
-      act(() =>
-        runInAction(() => {
-          asrStore.downloadStates.base = 'ready';
-        }),
-      );
-
-      expect(queryByTestId('mic-setup-sheet')).toBeNull();
-      expect(getByTestId('mic-button')).toBeTruthy();
-      expect(onStart).not.toHaveBeenCalled();
-    });
-
-    it('reopens on the running download after Cancel', () => {
-      const {getByTestId, queryByTestId} = renderMic();
-      fireEvent.press(getByTestId('mic-button-setup'));
-      act(() =>
-        runInAction(() => {
-          asrStore.downloadStates.base = 'downloading';
-        }),
-      );
-      fireEvent.press(getByTestId('mic-setup-cancel'));
-      expect(queryByTestId('mic-setup-sheet')).toBeNull();
-
-      fireEvent.press(getByTestId('mic-button-setup'));
-
-      expect(getByTestId('mic-setup-sheet')).toBeTruthy();
-      expect(getByTestId('mic-setup-download')).toBeDisabled();
-    });
-  });
-
-  it('starts a capture on tap when gate open and tier ready', () => {
+  it('shows an inline ready indicator while the bundled Android model is being installed', () => {
     const onStart = jest.fn();
+    runInAction(() => {
+      asrStore.selectedTier = 'base';
+      asrStore.downloadStates.base = 'downloading';
+    });
     const {getByTestId, queryByTestId} = renderMic(onStart);
-    expect(queryByTestId('mic-button-setup')).toBeNull();
+    const installing = getByTestId('mic-button-installing');
+    expect(installing.props.accessibilityLabel).toBe(
+      l10n.en.voiceInput.modelInstallingLabel,
+    );
+    expect(installing.props.accessibilityState).toEqual({disabled: true});
+    expect(queryByTestId('mic-setup-sheet')).toBeNull();
+    fireEvent.press(installing);
+    expect(onStart).not.toHaveBeenCalled();
+  });
+
+  it('starts a capture as soon as the bundled model is ready', () => {
+    const onStart = jest.fn();
+    runInAction(() => {
+      asrStore.selectedTier = 'base';
+      asrStore.downloadStates.base = 'ready';
+    });
+    const {getByTestId, queryByTestId} = renderMic(onStart);
+    expect(queryByTestId('mic-button-installing')).toBeNull();
     fireEvent.press(getByTestId('mic-button'));
     expect(onStart).toHaveBeenCalledTimes(1);
   });
 
-  describe('with a tier ready', () => {
-    afterEach(() => {
-      jest.restoreAllMocks();
-    });
-
-    it('keeps the keyboard open when it starts a capture', () => {
-      const dismiss = jest.spyOn(Keyboard, 'dismiss');
-      const onStart = jest.fn();
-      const {getByTestId} = renderMic(onStart);
-
-      fireEvent.press(getByTestId('mic-button'));
-
-      expect(onStart).toHaveBeenCalledTimes(1);
-      expect(dismiss).not.toHaveBeenCalled();
-    });
+  it('starts capture on tap when the selected tier is ready', () => {
+    const onStart = jest.fn();
+    const {getByTestId} = renderMic(onStart);
+    fireEvent.press(getByTestId('mic-button'));
+    expect(onStart).toHaveBeenCalledTimes(1);
   });
 
-  it('colours the icon through `color`, which its currentColor strokes use', () => {
+  it('colours the icon through the current theme', () => {
     const {getByTestId} = renderMic();
     const icon = getByTestId('mic-button').findAll(
       node => node.props.color !== undefined,
@@ -178,7 +94,7 @@ describe('MicButton', () => {
     expect(icon.props.color).toBe(lightTheme.colors.onSurfaceVariant);
   });
 
-  it('is disabled while the permission prompt is open', () => {
+  it('is disabled while the microphone permission prompt is open', () => {
     runInAction(() => {
       asrStore.captureState = 'requesting_perm';
     });

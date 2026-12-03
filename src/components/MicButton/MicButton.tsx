@@ -81,7 +81,7 @@ export const MicButton: React.FC<MicButtonProps> = observer(
           style={[styles.button, variantStyle, style]}
           disabled
           accessibilityRole="button"
-          accessibilityLabel={isRuReadyLabel(l10n)}
+          accessibilityLabel={l10n.voiceInput.modelInstallingLabel}
           accessibilityState={{disabled: true}}
           testID="mic-button-installing">
           <ActivityIndicator size="small" color={theme.colors.primary} />
@@ -104,6 +104,3 @@ export const MicButton: React.FC<MicButtonProps> = observer(
     );
   },
 );
-
-const isRuReadyLabel = (l10n: any) =>
-  l10n.voiceInput?.setupLabel ?? 'Voice input is preparing';
