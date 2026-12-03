@@ -211,7 +211,7 @@ jobs:
             exit 1
           fi
           EXPECTED_CERT="$(keytool -exportcert -alias "$KEY_ALIAS" -keystore "$APP_RELEASE_STORE_FILE" -storepass "$STORE_PASSWORD" -file "$RUNNER_TEMP/sora-release-cert.der" >/dev/null 2>&1 && sha256sum "$RUNNER_TEMP/sora-release-cert.der" | cut -d' ' -f1 | tr '[:lower:]' '[:upper:]')"
-          ACTUAL_CERT="$(sed -nE 's/.*certificate SHA-256 digest: ([[:xdigit:]]+).*/\1/p' release-signature-report.txt | head -n 1 | tr '[:lower:]' '[:upper:]')"
+          ACTUAL_CERT="$(sed -nE 's/.*certificate SHA-256 digest: ([[:xdigit:]]+).*/\1/p' release-signature-report.txt | head -n 1 | tr -d ':' | tr '[:lower:]' '[:upper:]')"
           test -n "$EXPECTED_CERT" && test -n "$ACTUAL_CERT"
           if [ "$EXPECTED_CERT" != "$ACTUAL_CERT" ]; then
             echo "::error::APK signer certificate does not match the configured release keystore."
