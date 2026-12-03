@@ -60,6 +60,10 @@ cd android
 
 The production-debug package is for device testing. A store release must use a release keystore and pass package-signature and installation checks.
 
+## AI server hardening
+
+Use the [Z.ai server hardening brief](docs/ZAI_SORA_AI_SERVER_HARDENING_PROMPT.md) to audit and secure the hosted API. The mobile repository cannot independently enable network-layer DDoS mitigation at the hosting edge.
+
 ## Store release
 
 Review the [RuStore release checklist](docs/RUSTORE_RELEASE_CHECKLIST.md) before publishing. The CI `prodDebug` APK is for testing; store distribution requires a separately signed release build.
