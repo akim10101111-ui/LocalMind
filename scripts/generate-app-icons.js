@@ -599,6 +599,7 @@ function buildRasterOutputs(trees) {
   outputs['ios/PocketPal/Images.xcassets/LocalMindLaunchMark.imageset/LocalMindLaunchMark.png'] =
     render(Resvg, markSvg, 432).asPng();
   outputs['fastlane/metadata/android/en-US/images/icon.png'] = render(
+    Resvg,
     composition(trees.foregroundLight, {background: BACKGROUND_LIGHT}),
     512,
   ).asPng();
