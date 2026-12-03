@@ -110,6 +110,19 @@ jobs:
           node scripts/verify-fonts.js
           yarn typecheck
 
+      - name: Bundle offline Whisper base model
+        shell: bash
+        run: |
+          set -euo pipefail
+          ASR_ASSET="android/app/src/main/assets/asr/base/ggml-base-q8_0.bin"
+          mkdir -p "$(dirname "$ASR_ASSET")"
+          curl --fail --location --retry 5 --retry-all-errors --connect-timeout 30 \
+            "https://huggingface.co/ggerganov/whisper.cpp/resolve/0b364b566045a405be7225ee1e415a073e04da77/ggml-base-q8_0.bin" \
+            --output "$ASR_ASSET"
+          echo "c577b9a86e7e048a0b7eada054f4dd79a56bbfa911fbdacf900ac5b567cbb7d9  $ASR_ASSET" | sha256sum --check
+          test "$(wc -c < "$ASR_ASSET")" -eq 81768585
+          ls -lh "$ASR_ASSET"
+
       - name: Run focused SoRa regression tests
         run: |
           yarn jest \
@@ -218,6 +231,11 @@ jobs:
             exit 1
           fi
           node scripts/verify-android-payload.js --apk "$APK" --report release-android-payload-report.txt
+          ASR_ASSET="assets/asr/base/ggml-base-q8_0.bin"
+          ASR_SIZE="$(unzip -l "$APK" "$ASR_ASSET" | awk 'END {print $1}')"
+          test "$ASR_SIZE" = "81768585" || { echo "::error::Bundled Whisper model is missing or has the wrong size."; exit 1; }
+          ASR_SHA="$(unzip -p "$APK" "$ASR_ASSET" | sha256sum | cut -d' ' -f1)"
+          test "$ASR_SHA" = "c577b9a86e7e048a0b7eada054f4dd79a56bbfa911fbdacf900ac5b567cbb7d9" || { echo "::error::Bundled Whisper model SHA-256 mismatch."; exit 1; }
           sha256sum "$APK"
           ls -lh "$APK"
 

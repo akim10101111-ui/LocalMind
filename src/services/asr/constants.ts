@@ -129,7 +129,7 @@ export const ASR_MODEL_VERSION = 1;
 export const ASR_BASE_MODEL_ASSET_PATH = 'asr/base/ggml-base-q8_0.bin';
 
 /** Pinned SHA-256 for the upstream whisper.cpp base-q8_0 model asset. */
-export const ASR_BASE_MODEL_SHA256 = 'c577f3d3a6e2fcbe2d92e2e2e72b8cdbb5bf9bb1bd4c23b3d82b0f2a6a6d2d60';
+export const ASR_BASE_MODEL_SHA256 = 'c577b9a86e7e048a0b7eada054f4dd79a56bbfa911fbdacf900ac5b567cbb7d9';
 
 /** Local sentinel file recording a tier's installed model version. */
 export const ASR_VERSION_SENTINEL_FILENAME = 'model-version.json';
