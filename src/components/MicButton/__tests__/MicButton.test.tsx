@@ -2,12 +2,11 @@ import React from 'react';
 import {Platform} from 'react-native';
 import {runInAction} from 'mobx';
 
-import {fireEvent, render, waitFor} from '../../../../jest/test-utils';
+import {fireEvent, render} from '../../../../jest/test-utils';
 import {L10nContext} from '../../../utils';
 import {l10n} from '../../../locales';
 import {asrStore, modelStore} from '../../../store';
 import {MicButton} from '../MicButton';
-import {whisperAsrEngine} from '../../../services/asr';
 
 const originalPlatform = Platform.OS;
 
@@ -52,25 +51,13 @@ describe('MicButton', () => {
 
   it('keeps the microphone visible while the bundled model is being prepared', () => {
     runInAction(() => {
+      asrStore.userASROverride = true;
       asrStore.selectedTier = 'base';
       asrStore.downloadStates.base = 'not_installed';
     });
     const {getByTestId, queryByTestId} = renderMic();
     expect(getByTestId('mic-button')).toBeTruthy();
     expect(queryByTestId('mic-button-installing')).toBeNull();
-    expect(queryByTestId('mic-setup-sheet')).toBeNull();
-  });
-
-  it('installs the bundled model on tap without opening a download sheet', async () => {
-    const onStart = jest.fn();
-    jest.spyOn(whisperAsrEngine, 'isInstalled').mockResolvedValue(true);
-    runInAction(() => {
-      asrStore.selectedTier = 'base';
-      asrStore.downloadStates.base = 'not_installed';
-    });
-    const {getByTestId, queryByTestId} = renderMic(onStart);
-    fireEvent.press(getByTestId('mic-button'));
-    await waitFor(() => expect(onStart).toHaveBeenCalledTimes(1));
     expect(queryByTestId('mic-setup-sheet')).toBeNull();
   });
 

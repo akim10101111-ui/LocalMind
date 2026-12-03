@@ -16,10 +16,12 @@ jest.mock('../../UsageStats', () => ({
   }),
 }));
 
-const renderWithI18n = (ui: React.ReactElement) =>
-  render(
+const renderWithI18n = (ui: React.ReactElement) => {
+  uiStore.language = 'en';
+  return render(
     <L10nContext.Provider value={l10n.en as any}>{ui}</L10nContext.Provider>,
   );
+};
 
 describe('HeaderRight', () => {
   beforeEach(() => {
