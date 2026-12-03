@@ -71,7 +71,7 @@ jest.mock('../../StopButton', () => ({StopButton: 'StopButton'}));
 
 jest.mock('../../Menu', () => {
   const ReactNative = require('react-native');
-  const MockMenu = ({anchor, children, visible}: any) => (
+  const MockMenu: any = ({anchor, children, visible}: any) => (
     <ReactNative.View>
       {anchor}
       {visible ? children : null}
