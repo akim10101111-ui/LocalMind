@@ -110,6 +110,27 @@ jobs:
           node scripts/verify-fonts.js
           yarn typecheck
 
+      - name: Run focused SoRa regression tests
+        run: |
+          yarn jest \
+            src/components/ChatInput/__tests__/ChatInput.test.tsx \
+            src/components/ChatInput/__tests__/ChatInputThinking.test.tsx \
+            src/components/ChatEmptyPlaceholder/__tests__/ChatEmptyPlaceholder.test.tsx \
+            src/components/ChatCameraSheet/__tests__/ChatCameraSheet.test.tsx \
+            src/store/__tests__/SearchProviderStore.test.ts \
+            src/store/__tests__/UserMemoryStore.test.ts \
+            src/services/talents/__tests__/UserMemoryEngine.test.ts \
+            src/services/search/providers/__tests__/you.test.ts \
+            src/screens/AboutScreen/__tests__/AboutScreen.test.tsx \
+            src/api/__tests__/feedback.test.ts \
+            src/api/servers/__tests__/bodyExtras.test.ts \
+            src/utils/__tests__/chatImageUri.test.ts \
+            src/screens/SettingsScreen/__tests__/SettingsScreen.test.tsx \
+            src/screens/ChatScreen/ModelNotLoadedMessage/__tests__/ModelNotLoadedMessage.test.tsx \
+            src/components/PalsSheets/__tests__/ModelSelector.test.tsx \
+            src/screens/OnboardingScreens/__tests__/useOnboardingHandlers.test.ts \
+            --runInBand --coverage=false
+
       - name: Derive ARM64 native variant allowlist
         shell: bash
         run: |
