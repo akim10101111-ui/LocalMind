@@ -91,13 +91,14 @@ jobs:
               "org.gradle.jvmargs=-Xmx4096m -XX:MaxMetaspaceSize=1024m -Dfile.encoding=UTF-8"
           )
           props = props.replace("# org.gradle.parallel=true", "org.gradle.parallel=true")
+          props = props.replace(
+              "reactNativeArchitectures=arm64-v8a,x86_64",
+              "reactNativeArchitectures=arm64-v8a"
+          )
           if "reactNativeArchitectures=arm64-v8a" not in props:
-              props = props.replace(
-                  "reactNativeArchitectures=arm64-v8a",
-                  "reactNativeArchitectures=arm64-v8a,x86_64"
-              )
-          if "reactNativeArchitectures=arm64-v8a" not in props:
-              raise SystemExit("Could not enforce ARM64-only React Native ABI")
+              props += "\\nreactNativeArchitectures=arm64-v8a\\n"
+          if "reactNativeArchitectures=arm64-v8a,x86_64" in props:
+              raise SystemExit("x86_64 remains enabled in React Native ABI list")
           if "org.gradle.caching=true" not in props:
               props += "\n# Reuse Gradle outputs between CI and local builds.\norg.gradle.caching=true\n"
           if "org.gradle.workers.max=" not in props:
@@ -107,7 +108,7 @@ jobs:
           grep -nE 'abiFilters|org.gradle.jvmargs|org.gradle.parallel|org.gradle.caching|reactNativeArchitectures|org.gradle.workers.max' android/app/build.gradle android/gradle.properties
 
       - name: Keep source expansion local to the build
-        run: echo "Expanded source and ARM64 + x86_64 build configuration are applied in this runner; no concurrent push is needed."
+        run: echo "Expanded source and ARM64-only build configuration are applied in this runner; no concurrent push is needed."
 
       - name: Free runner disk space
         run: |
