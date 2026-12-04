@@ -1,5 +1,5 @@
-import React, {useEffect, useRef} from 'react';
-import {AccessibilityInfo, Animated, useState} from 'react-native';
+import React, {useEffect, useRef, useState} from 'react';
+import {AccessibilityInfo, Animated} from 'react-native';
 import {observer} from 'mobx-react';
 import {Text} from 'react-native-paper';
 
