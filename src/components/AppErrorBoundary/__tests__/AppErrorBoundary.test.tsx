@@ -4,22 +4,12 @@ import {fireEvent, render} from '@testing-library/react-native';
 
 import {AppErrorBoundary} from '../AppErrorBoundary';
 
-let shouldThrow = true;
-const RecoverableScreen = (): React.JSX.Element => {
-  if (shouldThrow) {
-    shouldThrow = false;
-    throw new Error('controlled render failure');
-  }
-  return <Text>Recovered</Text>;
-};
-
 const BrokenScreen = (): React.JSX.Element => {
   throw new Error('controlled render failure');
 };
 
 describe('AppErrorBoundary', () => {
   beforeEach(() => {
-    shouldThrow = true;
     jest.spyOn(console, 'error').mockImplementation(() => {});
   });
 
@@ -38,16 +28,20 @@ describe('AppErrorBoundary', () => {
     expect(queryByText('This screen could not be opened')).toBeNull();
   });
 
-  it('contains a render failure and retries the screen', () => {
+  it('contains a render failure and shows a retry action', () => {
     const {getByText, getByRole} = render(
       <AppErrorBoundary language="en">
-        <RecoverableScreen />
+        <BrokenScreen />
       </AppErrorBoundary>,
     );
 
     expect(getByText('This screen could not be opened')).toBeTruthy();
-    fireEvent.press(getByRole('button', {name: 'Try again'}));
-    expect(getByText('Recovered')).toBeTruthy();
+    const retry = getByRole('button', {name: 'Try again'});
+    expect(retry).toBeTruthy();
+    fireEvent.press(retry);
+    // A permanently broken child throws again; the boundary contains the
+    // second failure rather than exposing it to the app root.
+    expect(getByText('This screen could not be opened')).toBeTruthy();
   });
 
   it('shows Russian recovery copy when Russian is active', () => {

@@ -20,6 +20,14 @@ import {isModelNotLoaded} from '../llamaServer/routerWire';
 
 import {serverStore} from '../../store';
 
+// The path allowlist is covered independently in chatImageUri.test.ts.
+// Keep these tests focused on the remote transport's base64 encoding/cache.
+jest.mock('../../utils/chatImageUri', () => ({
+  isAllowedChatImageUri: (uri: unknown) =>
+    typeof uri === 'string' &&
+    /^file:\/\/\/path\/to\/documents\/sora_chat_image_[A-Za-z0-9._-]+$/.test(uri),
+}));
+
 /**
  * The endpoint a streamed turn goes to. `serverType` is taken raw, because a
  * persisted value need not be a member of the union and these tests pin what
@@ -508,6 +516,13 @@ describe('streamChatCompletion', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     __clearRemoteImageCache();
+    // In this suite the encoder is exercised with small fixture files; the
+    // separate size-cap test overrides this once with an oversized file.
+    const RNFS = require('@dr.pogodin/react-native-fs');
+    (RNFS.stat as jest.Mock).mockResolvedValue({
+      isFile: () => true,
+      size: 1024,
+    });
     MockXHR.instances = [];
     originalXHR = global.XMLHttpRequest;
     (global as any).XMLHttpRequest = MockXHR;

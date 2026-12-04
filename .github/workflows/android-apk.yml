@@ -9,11 +9,13 @@ permissions:
   contents: write
 
 concurrency:
-  group: sora-android-${{ github.ref }}
+  group: sora-android-${{ github.ref }}-${{ contains(github.event.head_commit.message, '[tests-only]') && github.run_id || 'build' }}
   cancel-in-progress: true
 
 jobs:
   build-android:
+    # Unit-test-only commits do not change the APK; keep native builds fast.
+    if: ${{ !contains(github.event.head_commit.message, '[tests-only]') }}
     name: Build and verify Android 64-bit APK
     runs-on: ubuntu-24.04
     timeout-minutes: 150
