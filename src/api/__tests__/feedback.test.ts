@@ -300,7 +300,11 @@ describe('submitContentReport', () => {
       messageId: `  ${'m'.repeat(140)}  `,
     });
 
-    const [, payload] = mockedAxios.post.mock.calls[0];
+    const payload = mockedAxios.post.mock.calls[0]?.[1] as {
+      description: string;
+      reportedContent: string;
+      messageId: string;
+    };
     expect(payload.description).toHaveLength(2000);
     expect(payload.reportedContent).toHaveLength(6000);
     expect(payload.messageId).toHaveLength(128);
