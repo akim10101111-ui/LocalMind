@@ -18,7 +18,7 @@ import {extractTextFromImage, extractTextFromPdf} from '../../services/ocr';
 import {persistChatImage} from '../../utils/chatImageUri';
 
 import {observer} from 'mobx-react';
-import {IconButton, Text} from 'react-native-paper';
+import {Icon, IconButton, Text} from 'react-native-paper';
 
 import {hasVideoCapability} from '../../utils/pal-capabilities';
 
@@ -678,15 +678,29 @@ export const ChatInput = observer(
                       <>
                         <Menu.Item
                           label={l10n.camera?.takePhoto || 'Camera'}
-                          icon="camera"
+                          leadingIcon={() => (
+                            <Icon
+                              source="camera"
+                              size={20}
+                              color={theme.colors.onSurfaceVariant}
+                            />
+                          )}
                           disabled={isStreaming}
                           onPress={handleTakePhoto}
+                          testID="composer-attach-camera"
                         />
                         <Menu.Item
                           label={l10n.common?.gallery || 'Gallery'}
-                          icon="image"
+                          leadingIcon={() => (
+                            <Icon
+                              source="image"
+                              size={20}
+                              color={theme.colors.onSurfaceVariant}
+                            />
+                          )}
                           disabled={isStreaming}
                           onPress={handleSelectImages}
+                          testID="composer-attach-gallery"
                         />
                         <Menu.Item
                           label={
@@ -694,9 +708,16 @@ export const ChatInput = observer(
                               ? 'Выбрать файл'
                               : 'Choose file'
                           }
-                          icon="file-document"
+                          leadingIcon={() => (
+                            <Icon
+                              source="file-document-outline"
+                              size={20}
+                              color={theme.colors.onSurfaceVariant}
+                            />
+                          )}
                           disabled={isStreaming}
                           onPress={handleSelectTextFile}
+                          testID="composer-attach-file"
                         />
                       </>
                     )}
