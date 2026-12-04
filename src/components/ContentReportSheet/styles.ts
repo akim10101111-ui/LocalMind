@@ -25,7 +25,7 @@ export const createStyles = (theme: Theme) =>
       maxHeight: 220,
       overflow: 'hidden',
       backgroundColor: theme.colors.surfaceVariant,
-      borderRadius: 12,
+      borderRadius: 16,
       borderLeftWidth: 3,
       borderLeftColor: theme.colors.primary,
       padding: 12,
