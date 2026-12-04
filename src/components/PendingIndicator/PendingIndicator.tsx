@@ -1,5 +1,5 @@
 import React, {useContext, useEffect, useRef, useState} from 'react';
-import {Animated, Text, View} from 'react-native';
+import {Animated, Easing, Text, View} from 'react-native';
 
 import {useTheme} from '../../hooks';
 import {L10nContext} from '../../utils';
@@ -35,24 +35,47 @@ interface DotProps {
 }
 
 const Dot: React.FC<DotProps> = ({delay, theme}) => {
-  const opacity = useRef(new Animated.Value(0.3)).current;
+  const opacity = useRef(new Animated.Value(0.35)).current;
+  const scale = useRef(new Animated.Value(0.82)).current;
 
   useEffect(() => {
-    const animation = Animated.sequence([
-      Animated.timing(opacity, {
-        toValue: 1,
-        duration: 500,
-        delay,
-        useNativeDriver: true,
-      }),
-      Animated.timing(opacity, {
-        toValue: 0.3,
-        duration: 500,
-        useNativeDriver: true,
-      }),
-    ]);
-    Animated.loop(animation).start();
-  }, [opacity, delay]);
+    const pulse = Animated.loop(
+      Animated.sequence([
+        Animated.parallel([
+          Animated.timing(opacity, {
+            toValue: 1,
+            duration: 430,
+            delay,
+            easing: Easing.inOut(Easing.ease),
+            useNativeDriver: true,
+          }),
+          Animated.timing(scale, {
+            toValue: 1.4,
+            duration: 430,
+            delay,
+            easing: Easing.inOut(Easing.ease),
+            useNativeDriver: true,
+          }),
+        ]),
+        Animated.parallel([
+          Animated.timing(opacity, {
+            toValue: 0.35,
+            duration: 430,
+            easing: Easing.inOut(Easing.ease),
+            useNativeDriver: true,
+          }),
+          Animated.timing(scale, {
+            toValue: 0.82,
+            duration: 430,
+            easing: Easing.inOut(Easing.ease),
+            useNativeDriver: true,
+          }),
+        ]),
+      ]),
+    );
+    pulse.start();
+    return () => pulse.stop();
+  }, [opacity, scale, delay]);
 
   return (
     <Animated.View
@@ -61,6 +84,7 @@ const Dot: React.FC<DotProps> = ({delay, theme}) => {
         {
           backgroundColor: theme.colors.onSurfaceVariant,
           opacity,
+          transform: [{scale}],
         },
       ]}
     />
