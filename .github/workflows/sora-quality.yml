@@ -198,6 +198,12 @@ jobs:
             src/config/__tests__/soraPersona.test.ts \
             --runInBand --coverage=false
 
+      - name: Full repository lint and test for the final SoRa audit
+        if: github.event_name == 'pull_request' && github.head_ref == 'sora/full-project-polish-2026-12-05'
+        run: |
+          yarn lint
+          yarn test --runInBand --coverage=false
+
       - name: Validate translations and fonts
         run: |
           node scripts/validate-l10n.js
