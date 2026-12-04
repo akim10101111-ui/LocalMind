@@ -80,6 +80,26 @@ import {
 const persistentImageUriBySource = new Map<string, string>();
 const MAX_IMAGES_IN_MODEL_CONTEXT = 3;
 
+/**
+ * Resolves an explicit remote thinking intent from the settings that the UI
+ * already displays. Older saved settings may have only enable_thinking, so
+ * treating a missing reasoning object as "no instruction" silently disabled
+ * provider-side reasoning while the composer showed it as enabled.
+ */
+export const resolveRemoteReasoningIntent = (
+  settings: Pick<CompletionParams, 'enable_thinking' | 'reasoning'>,
+  spoken = false,
+): NonNullable<CompletionParams['reasoning']> => {
+  const configured = settings.reasoning;
+  const enabled = spoken
+    ? false
+    : configured?.enabled ?? settings.enable_thinking !== false;
+  return {
+    enabled,
+    ...(enabled && configured?.effort ? {effort: configured.effort} : {}),
+  };
+};
+
 const imageUriToDataUrl = async (uri: string): Promise<string> => {
   if (/^data:image\//i.test(uri) || /^https?:\/\//i.test(uri)) {
     return uri;
@@ -298,10 +318,24 @@ const prepareCompletion = async ({
   // (which sources count) lives in the talents module.
   seedReadUrlAllowlist(messages, currentMessages);
 
+  const activeModel = modelStore.activeModel;
+  const reasoningCapability = resolveReasoningCapability(
+    activeModel,
+    serverStore.remoteReasoning,
+  );
+  const remoteThinkingSupported =
+    activeModel?.origin === ModelOrigin.REMOTE &&
+    reasoningCapability.isReasoning !== 'no';
+
   const completionParamsWithAppProps = {
     ...sessionCompletionSettings,
     // A spoken reply must start talking at once, not after a reasoning pass.
-    ...(spoken ? {enable_thinking: false, reasoning: {enabled: false}} : {}),
+    ...(spoken ? {enable_thinking: false} : {}),
+    // Send an explicit intent to the remote SoRa gateway. Older saved settings
+    // may not contain a reasoning object, so derive it from enable_thinking.
+    ...(remoteThinkingSupported
+      ? {reasoning: resolveRemoteReasoningIntent(sessionCompletionSettings, spoken)}
+      : {}),
     messages,
     stop: stopWords,
   };
@@ -318,10 +352,6 @@ const prepareCompletion = async ({
   // hint — it never strips reasoning the model still returns (rendered by
   // ReasoningBlock); separate from include_thinking_in_context, which only
   // governs what prior <think> we SEND.
-  const reasoningCapability = resolveReasoningCapability(
-    modelStore.activeModel,
-    serverStore.remoteReasoning,
-  );
   const isReasoningCapable = reasoningCapability.isReasoning !== 'no';
   cleanCompletionParams.reasoning_format = 'auto';
   // The enable_thinking:false hint only matters for reasoning-capable models;

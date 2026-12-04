@@ -9,11 +9,47 @@ import {
   modelsList,
 } from '../../../jest/fixtures/models';
 
-import {useChatSession} from '../useChatSession';
+import {
+  resolveRemoteReasoningIntent,
+  useChatSession,
+} from '../useChatSession';
 
 import {chatSessionStore, modelStore, palStore, serverStore} from '../../store';
 
 const mockAssistant = {id: 'assistant-1'};
+
+describe('remote reasoning intent defaults', () => {
+  it('sends an explicit ON intent for older settings with no reasoning object', () => {
+    expect(resolveRemoteReasoningIntent({enable_thinking: true})).toEqual({
+      enabled: true,
+    });
+  });
+
+  it('respects the legacy OFF flag when no explicit intent is stored', () => {
+    expect(resolveRemoteReasoningIntent({enable_thinking: false})).toEqual({
+      enabled: false,
+    });
+  });
+
+  it('prefers the explicit user intent over a stale legacy flag', () => {
+    expect(
+      resolveRemoteReasoningIntent({
+        enable_thinking: false,
+        reasoning: {enabled: true, effort: 'high'},
+      }),
+    ).toEqual({enabled: true, effort: 'high'});
+  });
+
+  it('forces reasoning OFF for spoken replies', () => {
+    expect(
+      resolveRemoteReasoningIntent(
+        {enable_thinking: true, reasoning: {enabled: true, effort: 'high'}},
+        true,
+      ),
+    ).toEqual({enabled: false});
+  });
+});
+
 
 // Capture the params handed to the engine so we can assert the reasoning wire.
 const captureCompletionParams = (): {current: any} => {

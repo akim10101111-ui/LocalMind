@@ -15,11 +15,11 @@ export const createStyles = ({
     },
 
     plusButton: {
-      height: 34,
-      width: 34,
+      height: 38,
+      width: 38,
       alignItems: 'center',
       justifyContent: 'center',
-      borderRadius: 17,
+      borderRadius: 19,
       backgroundColor: theme.colors.primary,
       opacity: 1,
     },

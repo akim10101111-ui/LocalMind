@@ -11,7 +11,7 @@ const firebaseFunctionsBase = FIREBASE_FUNCTIONS_URL?.trim().replace(/\/+$/, '')
 const requireFirebaseFunctionsBase = (): string => {
   if (!firebaseFunctionsBase) {
     throw new Error(
-      'Remote reporting is not configured for this LocalMind build.',
+      'Remote reporting is not configured for this SoRa build.',
     );
   }
   return firebaseFunctionsBase;

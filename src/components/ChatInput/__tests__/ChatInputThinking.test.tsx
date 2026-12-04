@@ -86,6 +86,7 @@ jest.mock('../../Menu', () => {
       <ReactNative.Text>{label}</ReactNative.Text>
     </ReactNative.TouchableOpacity>
   );
+  MockMenu.Separator = () => <ReactNative.View testID="menu-separator" />;
   return {Menu: MockMenu};
 });
 
@@ -112,6 +113,16 @@ describe('ChatInput reasoning menu', () => {
       </UserContext.Provider>,
     );
     expect(queryByText('Enable thinking mode')).toBeNull();
+  });
+
+  it('separates attachments from reasoning in the plus menu', () => {
+    const {getByLabelText, getByTestId} = render(
+      <UserContext.Provider value={mockUser}>
+        <ChatInput {...defaultProps} showImageUpload showThinkingToggle />
+      </UserContext.Provider>,
+    );
+    fireEvent.press(getByLabelText('Add attachment'));
+    expect(getByTestId('menu-separator')).toBeTruthy();
   });
 
   it('places the reasoning action inside the plus menu instead of beside the composer', () => {
