@@ -1,8 +1,8 @@
 //
 //  DeepLinkModule.swift
-//  PocketPal
+//  SoRa
 //
-//  React Native module for handling deep links from Shortcuts
+//  React Native module for handling SoRa deep links
 //
 
 import Foundation

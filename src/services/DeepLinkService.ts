@@ -1,7 +1,7 @@
 /**
  * DeepLinkService
  *
- * Handles deep links from iOS Shortcuts and other sources
+ * Handles SoRa deep links on iOS
  */
 
 import {NativeModules, NativeEventEmitter, Platform} from 'react-native';
@@ -13,8 +13,6 @@ export interface DeepLinkParams {
   scheme: string;
   host: string;
   queryParams?: {
-    palId?: string;
-    palName?: string;
     message?: string;
     [key: string]: string | undefined;
   };

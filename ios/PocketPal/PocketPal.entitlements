@@ -9,15 +9,6 @@
 	</array>
 
 	<!--
-		Siri: Required for App Intents and Shortcuts integration
-
-		This entitlement allows the app to provide App Intents that can be invoked
-		through Siri voice commands and the Shortcuts app.
-	-->
-	<key>com.apple.developer.siri</key>
-	<true/>
-
-	<!--
 		Increased Memory Limit: Required for loading large language models
 
 		This entitlement raises the per-process jetsam threshold, allowing the app

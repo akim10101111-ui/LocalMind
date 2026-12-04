@@ -5,5 +5,3 @@
 #import <React/RCTBridgeModule.h>
 #import <React/RCTEventEmitter.h>
 
-// Import our Objective-C wrapper for llama.rn (avoids C++ in bridging header)
-#import "LlamaContextWrapper.h"

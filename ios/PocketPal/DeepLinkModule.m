@@ -1,8 +1,8 @@
 //
 //  DeepLinkModule.m
-//  PocketPal
+//  SoRa
 //
-//  Objective-C bridge for DeepLinkModule
+//  Objective-C bridge for SoRa deep links
 //
 
 #import <React/RCTBridgeModule.h>

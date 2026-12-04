@@ -56,15 +56,15 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     }
   }
 
-  // MARK: - Deep Linking Support
+  // MARK: - SoRa Deep Linking
 
   func application(
     _ app: UIApplication,
     open url: URL,
     options: [UIApplication.OpenURLOptionsKey : Any] = [:]
   ) -> Bool {
-    // Handle deep links from Shortcuts
-    if url.scheme == "pocketpal" {
+    // Forward SoRa deep links to the React Native module
+    if url.scheme == "sora" {
       NotificationCenter.default.post(
         name: NSNotification.Name("RCTOpenURLNotification"),
         object: nil,

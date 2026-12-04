@@ -56,8 +56,6 @@
 	<string>SoRa never requests or collects your location. A bundled camera library references the system location API to offer optional photo geotagging, which SoRa leaves turned off.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>SoRa accesses your photo library so you can attach images to a conversation. Attached images may be sent to the SoRa API for AI analysis.</string>
-	<key>NSSiriUsageDescription</key>
-	<string>SoRa uses Siri to let you start voice conversations with your AI assistant.</string>
 	<key>RCTNewArchEnabled</key>
 	<true/>
 	<key>UIAppFonts</key>
