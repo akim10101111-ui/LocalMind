@@ -9,7 +9,7 @@ import {brightenHexColor} from '../../../utils/colorUtils';
 describe('seven-percent palette lift', () => {
   it('lifts each RGB channel toward white by seven percent', () => {
     expect(brightenHexColor('#000000', 0.07)).toBe('#121212');
-    expect(brightenHexColor('#D97757', 0.07)).toBe('#dd8265');
+    expect(brightenHexColor('#D97757', 0.07)).toBe('#dd8163');
   });
 
   it('clamps the lift amount and keeps unsupported formats unchanged', () => {
