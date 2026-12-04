@@ -146,8 +146,17 @@ export const HeaderRight: React.FC = observer(() => {
       {uiStore.displayMemUsage && <UsageStats width={40} height={20} />}
       <IconButton
         icon={() => <EditBoxIcon stroke={theme.colors.onSurfaceVariant} />}
+        size={22}
         testID="reset-button"
-        style={styles.chatBtn}
+        accessibilityRole="button"
+        accessibilityLabel={uiStore.language === 'ru' ? 'Новый чат' : 'New chat'}
+        style={[
+          styles.chatBtn,
+          {
+            backgroundColor: theme.colors.surfaceVariant,
+            borderColor: theme.colors.outlineVariant,
+          },
+        ]}
         onPress={() => {
           chatSessionStore.resetActiveSession();
         }}
@@ -159,7 +168,16 @@ export const HeaderRight: React.FC = observer(() => {
         anchor={
           <IconButton
             icon={() => <DotsVerticalIcon fill={theme.colors.onSurfaceVariant} />}
-            style={styles.menuBtn}
+            size={22}
+            accessibilityRole="button"
+            accessibilityLabel={uiStore.language === 'ru' ? 'Дополнительные действия' : 'More actions'}
+            style={[
+              styles.menuBtn,
+              {
+                backgroundColor: theme.colors.surfaceVariant,
+                borderColor: theme.colors.outlineVariant,
+              },
+            ]}
             onPress={openMenu}
             testID="menu-button"
           />
