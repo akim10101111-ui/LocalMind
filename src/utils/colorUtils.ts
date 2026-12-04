@@ -77,6 +77,25 @@ export const getContrastColor = (backgroundColor: string): string => {
   return isLightColor(backgroundColor) ? '#000000' : '#FFFFFF';
 };
 
+
+/**
+ * Lift an opaque six-digit hex color toward white by a relative amount.
+ * Intended for decorative/surface/accent tokens only; foreground text colors
+ * should stay paired with their existing contrast-tested background tokens.
+ */
+export const brightenHexColor = (color: string, amount: number = 0.07): string => {
+  if (!/^#?[0-9a-fA-F]{6}$/.test(color)) {
+    return color;
+  }
+  const normalizedAmount = Math.max(0, Math.min(1, amount));
+  const hex = color.replace('#', '');
+  const channels = [0, 2, 4].map(offset => parseInt(hex.slice(offset, offset + 2), 16));
+  const lifted = channels.map(channel =>
+    Math.round(channel + (255 - channel) * normalizedAmount),
+  );
+  return `#${lifted.map(channel => channel.toString(16).padStart(2, '0')).join('')}`;
+};
+
 /**
  * MD3 state layer opacity values
  */
