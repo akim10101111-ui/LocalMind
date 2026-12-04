@@ -1,4 +1,8 @@
-import {brightenHexColor, withOpacity, stateLayerOpacity} from '../../utils/colorUtils';
+import {
+  brightenHexColor,
+  withOpacity,
+  stateLayerOpacity,
+} from '../../utils/colorUtils';
 import {TokenColors} from './types';
 
 const LIGHT_PRIMARY = brightenHexColor('#D97757', 0.07);
@@ -64,7 +68,7 @@ export const lightColors: TokenColors = {
   focusStateOpacity: stateLayerOpacity.focus,
   menuBackground: LIGHT_SURFACE,
   menuBackgroundDimmed: withOpacity(LIGHT_SURFACE, 0.92),
-  menuBackgroundActive: withOpacity(LIGHT_PRIMARY, 0.10),
+  menuBackgroundActive: withOpacity(LIGHT_PRIMARY, 0.1),
   menuSeparator: brightenHexColor('#E5E2D9', 0.07),
   menuGroupSeparator: withOpacity('#292823', 0.08),
   menuText: LIGHT_TEXT,
