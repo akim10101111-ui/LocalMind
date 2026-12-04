@@ -278,6 +278,34 @@ describe('submitContentReport', () => {
     expect(result).toEqual(mockResponse.data);
   });
 
+  it('rejects unsupported report categories before making a network request', async () => {
+    await expect(
+      submitContentReport({...mockReportData, category: 'unknown-category'}),
+    ).rejects.toThrow('A valid category and assistant message are required.');
+    expect(mockedAxios.post).not.toHaveBeenCalled();
+  });
+
+  it('rejects an empty assistant message before making a network request', async () => {
+    await expect(
+      submitContentReport({...mockReportData, reportedContent: '   '}),
+    ).rejects.toThrow('A valid category and assistant message are required.');
+    expect(mockedAxios.post).not.toHaveBeenCalled();
+  });
+
+  it('trims and bounds report fields before sending them to the server', async () => {
+    await submitContentReport({
+      ...mockReportData,
+      description: `  ${'d'.repeat(2200)}  `,
+      reportedContent: `  ${'c'.repeat(6200)}  `,
+      messageId: `  ${'m'.repeat(140)}  `,
+    });
+
+    const [, payload] = mockedAxios.post.mock.calls[0];
+    expect(payload.description).toHaveLength(2000);
+    expect(payload.reportedContent).toHaveLength(6000);
+    expect(payload.messageId).toHaveLength(128);
+  });
+
   it('does not send a report when the device is offline', async () => {
     mockedUtils.checkConnectivity.mockResolvedValue(false);
     await expect(submitContentReport(mockReportData)).rejects.toThrow(
