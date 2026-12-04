@@ -1,5 +1,5 @@
 import {View, Alert} from 'react-native';
-import React, {useContext, useState} from 'react';
+import React, {useContext, useRef, useState} from 'react';
 
 import {Text, Button, ActivityIndicator} from 'react-native-paper';
 
@@ -47,10 +47,11 @@ export const ContentReportSheet: React.FC<ContentReportSheetProps> = ({
     useState<ReportCategory | null>(null);
   const [description, setDescription] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const isSubmittingRef = useRef(false);
   const [categoryMenuVisible, setCategoryMenuVisible] = useState(false);
 
   const handleClose = () => {
-    if (isSubmitting) {
+    if (isSubmittingRef.current || isSubmitting) {
       return;
     }
     setSelectedCategory(null);
@@ -60,6 +61,9 @@ export const ContentReportSheet: React.FC<ContentReportSheetProps> = ({
   };
 
   const handleSubmit = async () => {
+    if (isSubmittingRef.current) {
+      return;
+    }
     if (!selectedCategory) {
       Alert.alert(
         l10n.components.contentReportSheet.validation.title,
@@ -78,6 +82,7 @@ export const ContentReportSheet: React.FC<ContentReportSheetProps> = ({
       return;
     }
 
+    isSubmittingRef.current = true;
     setIsSubmitting(true);
     try {
       await submitContentReport({
@@ -100,6 +105,7 @@ export const ContentReportSheet: React.FC<ContentReportSheetProps> = ({
         [{text: l10n.common.ok}],
       );
     } finally {
+      isSubmittingRef.current = false;
       setIsSubmitting(false);
     }
   };
@@ -142,6 +148,7 @@ export const ContentReportSheet: React.FC<ContentReportSheetProps> = ({
               <Button
                 mode="outlined"
                 onPress={() => setCategoryMenuVisible(true)}
+                disabled={isSubmitting}
                 style={styles.categoryButton}
                 contentStyle={styles.categoryButtonContent}
                 icon={ChevronDownButtonIcon}>
@@ -170,11 +177,13 @@ export const ContentReportSheet: React.FC<ContentReportSheetProps> = ({
           <TextInput
             multiline
             numberOfLines={4}
-            defaultValue={description}
+            maxLength={2000}
+            value={description}
             onChangeText={setDescription}
             placeholder={
               l10n.components.contentReportSheet.descriptionPlaceholder
             }
+            accessibilityLabel={l10n.components.contentReportSheet.descriptionLabel}
             style={styles.textInput}
           />
         </View>
@@ -192,10 +201,11 @@ export const ContentReportSheet: React.FC<ContentReportSheetProps> = ({
           <Button
             mode="contained"
             onPress={handleSubmit}
-            disabled={isSubmitting || !reportedContent.trim()}
+            disabled={isSubmitting || !selectedCategory || !reportedContent.trim()}
+            testID="content-report-submit"
             style={styles.button}>
             {isSubmitting ? (
-              <ActivityIndicator size="small" />
+              <ActivityIndicator size="small" color={theme.colors.onPrimary} />
             ) : (
               l10n.components.contentReportSheet.submit
             )}
