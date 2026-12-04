@@ -255,12 +255,12 @@ describe('MarkdownView', () => {
       expect(style.h1.color).toBe(colors.text);
       expect(style.link).toEqual({color: colors.secondary, underline: true});
       expect(style.code.color).toBe(colors.onSurface);
-      expect(style.code.backgroundColor).toBe(colors.surface);
+      expect(style.code.backgroundColor).toBe(colors.surfaceContainerHigh);
       expect(style.table.headerBackgroundColor).toBe(
         colors.surfaceContainerHigh,
       );
-      expect(style.table.borderColor).toBe(colors.outline);
-      expect(style.table.rowEvenBackgroundColor).toBe('transparent');
+      expect(style.table.borderColor).toBe(colors.outlineVariant);
+      expect(style.table.rowEvenBackgroundColor).toBe(colors.surfaceContainerLow);
       expect(Object.keys(style.codeBlock).sort()).toEqual([
         'marginBottom',
         'marginTop',
@@ -272,9 +272,9 @@ describe('MarkdownView', () => {
       render(<MarkdownView markdownText="a" maxMessageWidth={300} />);
 
       const style = lastProps().markdownStyle;
-      const gap = {marginTop: 0, marginBottom: 8};
+      const gap = {marginTop: 0, marginBottom: 10};
       expect(style.paragraph).toEqual(
-        expect.objectContaining({fontSize: 16, lineHeight: 22, ...gap}),
+        expect.objectContaining({fontSize: 16, lineHeight: 24, ...gap}),
       );
       expect(
         ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'].map(h => [
@@ -282,49 +282,49 @@ describe('MarkdownView', () => {
           style[h].lineHeight,
         ]),
       ).toEqual([
-        [22, 28],
-        [20, 26],
-        [18, 24],
-        [17, 22],
-        [16, 22],
-        [16, 22],
+        [24, 31],
+        [21, 28],
+        [19, 26],
+        [17, 24],
+        [16, 23],
+        [15, 22],
       ]);
       for (const h of ['h1', 'h2', 'h3', 'h4', 'h5', 'h6']) {
         expect(style[h]).toEqual(
           expect.objectContaining({
-            fontWeight: 'bold',
-            marginTop: 4,
-            marginBottom: 4,
+            fontWeight: '700',
+            marginTop: 10,
+            marginBottom: 5,
           }),
         );
       }
       expect(style.list).toEqual(
         expect.objectContaining({
           ...gap,
-          marginLeft: 16,
-          gapWidth: 6,
-          itemSpacing: 0,
+          marginLeft: 18,
+          gapWidth: 8,
+          itemSpacing: 3,
         }),
       );
       expect(style.blockquote).toEqual(
         expect.objectContaining({
           ...gap,
-          borderWidth: 2,
-          gapWidth: 8,
-          padding: 4,
+          borderWidth: 3,
+          gapWidth: 9,
+          padding: 8,
         }),
       );
       expect(style.thematicBreak).toEqual(
-        expect.objectContaining({height: 1, marginTop: 12, marginBottom: 12}),
+        expect.objectContaining({height: 1, marginTop: 14, marginBottom: 14}),
       );
       expect(style.table).toEqual(
         expect.objectContaining({
           ...gap,
-          cellPaddingHorizontal: 8,
-          cellPaddingVertical: 6,
+          cellPaddingHorizontal: 10,
+          cellPaddingVertical: 8,
         }),
       );
-      expect(style.codeBlock).toEqual({...gap, padding: 8});
+      expect(style.codeBlock).toEqual({...gap, padding: 12});
     });
 
     it('draws quotes, list markers, strikethrough and task items in the body colour', () => {
@@ -332,10 +332,10 @@ describe('MarkdownView', () => {
 
       const style = lastProps().markdownStyle;
       expect(style.blockquote.color).toBe(colors.text);
-      expect(style.list.bulletColor).toBe(colors.text);
-      expect(style.list.markerColor).toBe(colors.text);
+      expect(style.list.bulletColor).toBe(colors.primary);
+      expect(style.list.markerColor).toBe(colors.primary);
       expect(style.strikethrough.color).toBe(colors.text);
-      expect(style.taskList.borderColor).toBe(colors.text);
+      expect(style.taskList.borderColor).toBe(colors.primary);
       expect(style.taskList.checkedTextColor).toBe(colors.text);
     });
 
