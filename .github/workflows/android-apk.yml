@@ -75,7 +75,7 @@ jobs:
           # This release is deliberately ARM64-only for phones. Remove stale
           # x86_64 and 32-bit ABI entries instead of accidentally packaging them.
           app_text, count = re.subn(
-              r'abiFilters\\s+[^\\n]+',
+              r'abiFilters\s+[^\n]+',
               'abiFilters "arm64-v8a"',
               app_text,
               count=1
