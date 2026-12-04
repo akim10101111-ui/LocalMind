@@ -18,7 +18,7 @@ export const HeaderLeft: React.FC = () => {
       accessibilityRole="button"
       accessibilityLabel="Open drawer"
       onPress={() => navigation.openDrawer()}>
-      <MenuIcon stroke={theme.colors.primary} />
+      <MenuIcon stroke={theme.colors.onSurfaceVariant} />
     </TouchableOpacity>
   );
 };

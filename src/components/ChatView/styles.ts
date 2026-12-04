@@ -56,11 +56,11 @@ export const createStyles = ({theme}: {theme: Theme}) =>
       borderRadius: theme.borders.inputBorderRadius,
       position: 'absolute',
       zIndex: 10,
-      left: 12,
-      right: 12,
+      left: 14,
+      right: 14,
       maxWidth: 820,
       alignSelf: 'center',
-      bottom: 10,
+      bottom: 12,
       overflow: 'visible',
       ...(!theme.dark
         ? {

@@ -534,7 +534,7 @@ export const ChatInput = observer(
     const onSurfaceColorVariant = onSurfaceColor + '55'; // for disabled state or placeholder text
     // // Plus button state
     const isPlusButtonEnabled = !isStreaming || showThinkingToggle;
-    const plusColor = theme.colors.onPrimary;
+    const plusColor = theme.colors.onSurfaceVariant;
 
     // Localize the current graded-effort tier through the same table the
     // model-settings chips use; fall back to the raw token for an unlisted one.
@@ -807,7 +807,7 @@ export const ChatInput = observer(
                       style={{opacity: sendButtonOpacity}}
                       pointerEvents="box-none">
                       <SendButton
-                        color={onSurfaceColor}
+                        color={theme.colors.onPrimary}
                         onPress={handleSend}
                         touchableOpacityProps={{
                           disabled: isStopping,

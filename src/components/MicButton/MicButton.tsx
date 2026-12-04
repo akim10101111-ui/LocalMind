@@ -40,7 +40,7 @@ export const MicButton: React.FC<MicButtonProps> = observer(
         <VoiceWaveformIcon
           width={22}
           height={22}
-          color={theme.colors.onSecondary}
+          color={theme.colors.onSurfaceVariant}
         />
       ) : (
         <MicrophoneIcon
@@ -57,7 +57,7 @@ export const MicButton: React.FC<MicButtonProps> = observer(
             height: 40,
             borderRadius: 20,
             marginLeft: 0,
-            backgroundColor: theme.colors.secondary,
+            backgroundColor: theme.colors.surfaceVariant,
           }
         : undefined;
 
@@ -98,7 +98,7 @@ export const MicButton: React.FC<MicButtonProps> = observer(
           accessibilityState={{busy: preparing, disabled}}
           testID="mic-button">
           {preparing ? (
-            <ActivityIndicator size="small" color={theme.colors.onSecondary} />
+            <ActivityIndicator size="small" color={theme.colors.onSurfaceVariant} />
           ) : (
             icon
           )}
