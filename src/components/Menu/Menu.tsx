@@ -58,6 +58,7 @@ export const Menu: React.FC<MenuProps> & {
     <PaperMenu
       {...menuProps}
       visible={effectiveVisible}
+      animationDuration={190}
       style={[
         styles.menu,
         hasActiveSubmenu && styles.menuWithSubmenu,
