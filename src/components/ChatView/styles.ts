@@ -60,13 +60,9 @@ export const createStyles = ({theme}: {theme: Theme}) =>
       right: 14,
       maxWidth: 820,
       alignSelf: 'center',
-      bottom: 12,
+      bottom: 10,
       overflow: 'visible',
-      ...(!theme.dark
-        ? {
-            boxShadow: `0px -3px 14px ${theme.colors.shadow}20`,
-          }
-        : {}),
+      backgroundColor: 'transparent',
     },
     chatContainer: {
       flex: 1,
