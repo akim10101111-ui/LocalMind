@@ -2,7 +2,10 @@ import {makeAutoObservable} from 'mobx';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {v4 as uuidv4} from 'uuid';
 
-const FEEDBACK_ID_STORAGE_KEY = '@pocketpal_ai/app_feedback_id';
+const FEEDBACK_ID_STORAGE_KEY = '@sora/app_feedback_id';
+// Migrate the installation ID in-place so existing users keep their report
+// throttling identity after the SoRa namespace cleanup.
+const LEGACY_FEEDBACK_ID_STORAGE_KEY = '@pocketpal_ai/app_feedback_id';
 
 /**
  * Manages a persistent ID for feedback submissions to:
@@ -18,9 +21,8 @@ class FeedbackStore {
   }
 
   /**
-   * Initializes the feedback ID by:
-   * 1. Checking if an ID already exists in storage
-   * 2. If not, generating a new UUID and storing it
+   * Prefer the current SoRa key, migrate the previous installation ID when
+   * present, and only create a new ID when neither key can be read.
    */
   private async initializeFeedbackId() {
     try {
@@ -30,13 +32,29 @@ class FeedbackStore {
         return;
       }
 
+      const legacyId = await AsyncStorage.getItem(
+        LEGACY_FEEDBACK_ID_STORAGE_KEY,
+      );
+      if (legacyId) {
+        this._feedbackId = legacyId;
+        try {
+          await AsyncStorage.setItem(FEEDBACK_ID_STORAGE_KEY, legacyId);
+          await AsyncStorage.removeItem(LEGACY_FEEDBACK_ID_STORAGE_KEY);
+        } catch (error) {
+          // Keep the migrated ID in memory even if storage migration fails.
+          console.warn('Could not migrate feedback installation ID:', error);
+        }
+        return;
+      }
+
       const newId = uuidv4();
-      await AsyncStorage.setItem(FEEDBACK_ID_STORAGE_KEY, newId);
       this._feedbackId = newId;
+      await AsyncStorage.setItem(FEEDBACK_ID_STORAGE_KEY, newId);
     } catch (error) {
       console.error('Error initializing feedback ID:', error);
-      // Generate a new ID if storage fails
-      this._feedbackId = uuidv4();
+      if (!this._feedbackId) {
+        this._feedbackId = uuidv4();
+      }
     }
   }
 
@@ -47,7 +65,6 @@ class FeedbackStore {
    */
   get feedbackId(): string {
     if (!this._feedbackId) {
-      // If for some reason we don't have an ID, generate a new one
       this._feedbackId = uuidv4();
     }
     return this._feedbackId;
