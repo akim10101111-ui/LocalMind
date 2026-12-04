@@ -1,5 +1,5 @@
-import React, {useEffect, useRef} from 'react';
-import {Animated} from 'react-native';
+import React, {useEffect, useRef, useState} from 'react';
+import {AccessibilityInfo, Animated} from 'react-native';
 import {observer} from 'mobx-react';
 import {Text} from 'react-native-paper';
 
@@ -32,9 +32,33 @@ export const ChatEmptyPlaceholder = observer(
     const styles = createStyles(theme);
     const entrance = useRef(new Animated.Value(0)).current;
     const logoPulse = useRef(new Animated.Value(1)).current;
+    const [reduceMotion, setReduceMotion] = useState(false);
+
+    useEffect(() => {
+      let mounted = true;
+      AccessibilityInfo.isReduceMotionEnabled()
+        .then(enabled => {
+          if (mounted) {
+            setReduceMotion(enabled);
+          }
+        })
+        .catch(() => undefined);
+      const subscription = AccessibilityInfo.addEventListener(
+        'reduceMotionChanged',
+        setReduceMotion,
+      );
+      return () => {
+        mounted = false;
+        subscription.remove();
+      };
+    }, []);
     const greeting = getGreeting(new Date().getHours(), isRu);
 
     useEffect(() => {
+      if (reduceMotion) {
+        logoPulse.setValue(1);
+        return;
+      }
       const pulse = Animated.loop(
         Animated.sequence([
           Animated.timing(logoPulse, {
@@ -51,15 +75,19 @@ export const ChatEmptyPlaceholder = observer(
       );
       pulse.start();
       return () => pulse.stop();
-    }, [logoPulse]);
+    }, [logoPulse, reduceMotion]);
 
     useEffect(() => {
+      if (reduceMotion) {
+        entrance.setValue(1);
+        return;
+      }
       Animated.timing(entrance, {
         toValue: 1,
-        duration: 360,
+        duration: 280,
         useNativeDriver: true,
       }).start();
-    }, [entrance]);
+    }, [entrance, reduceMotion]);
 
     return (
       <Animated.View

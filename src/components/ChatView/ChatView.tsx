@@ -1185,7 +1185,6 @@ export const ChatView = observer(
               style={[
                 styles.inputContainer,
                 inputContainerAnimatedStyle,
-                {backgroundColor: inputBackgroundColor},
               ]}>
               <BannerRow
                 messages={messages}

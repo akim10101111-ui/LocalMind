@@ -16,6 +16,9 @@ export const createStyles = (theme: Theme) =>
       paddingHorizontal: theme.spacing.ml,
       paddingVertical: theme.spacing.m,
       position: 'relative',
+      width: '100%',
+      maxWidth: 600,
+      alignSelf: 'center',
     },
     bodyCentered: {
       alignItems: 'center',

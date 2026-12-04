@@ -630,70 +630,23 @@ export const ChatInput = observer(
             </View>
           )}
 
-          {/* Text Input Area (Top Row) */}
-          <View
-            style={[
-              styles.textInputArea,
-              {
-                paddingTop: isEditMode
-                  ? selectedImages.length > 0
-                    ? 8 // Reduced padding when images present in edit mode
-                    : 48 // Edit bar height (28px) + normal padding (20px)
-                  : selectedImages.length > 0
-                    ? 0
-                    : 12,
-              },
-            ]}>
-            {/* Subtle Prompt Label for Video Pals */}
-            {isVideoCapable && (
-              <Text
-                variant="labelSmall"
-                style={[styles.promptLabel, {color: onSurfaceColorVariant}]}>
-                {l10n.assistantPrompt.prompt}:
-              </Text>
-            )}
-            <TextInput
-              ref={inputRef}
-              multiline
-              placeholder={
-                isVideoCapable
-                  ? l10n.video.promptPlaceholder
-                  : l10n.components.chatInput.inputPlaceholder
-              }
-              placeholderTextColor={onSurfaceColorVariant}
-              underlineColorAndroid="transparent"
-              {...textInputProps}
-              style={[
-                styles.input,
-                textInputProps?.style,
-                {
-                  color: onSurfaceColor,
-                },
-                isVideoCapable && styles.inputWithLabel,
-              ]}
-              onChangeText={handleChangeText}
-              value={value}
-              editable={
-                isVideoCapable
-                  ? !isStreaming && !isCameraActive
-                  : textInputProps?.editable !== false
-              }
-              testID="chat-input"
-              accessibilityLabel="Message input"
-            />
-          </View>
-
-          {/* Control Bar (Bottom Row) */}
+          {/* Compact single-surface composer row */}
           {isVoiceCaptureActive ? (
-            <VoiceRecordingBar
-              onCancel={voiceCapture.cancel}
-              onStop={voiceCapture.stop}
-            />
+            <View style={styles.voiceRecordingWrapper}>
+              <VoiceRecordingBar
+                onCancel={voiceCapture.cancel}
+                onStop={voiceCapture.stop}
+              />
+            </View>
           ) : (
-            <View style={styles.controlBar}>
-              {/* Left Controls */}
+            <View
+              testID="composer-row"
+              style={[
+                styles.composerRow,
+                isEditMode && styles.composerRowEditing,
+              ]}>
+              {/* Attachments and reasoning stay in the plus menu. */}
               <View style={styles.leftControls}>
-                {/* Attachment action remains available from the composer. */}
                 {(showImageUpload || showThinkingToggle) && !isVideoCapable && (
                   <Menu
                     visible={showImageUploadMenu}
@@ -721,26 +674,30 @@ export const ChatInput = observer(
                         <PlusIcon width={20} height={20} stroke={plusColor} />
                       </TouchableOpacity>
                     }>
-{showImageUpload && (
+                    {showImageUpload && (
                       <>
-                    <Menu.Item
-                      label={l10n.camera?.takePhoto || 'Camera'}
-                      icon="camera"
-                      disabled={isStreaming}
-                      onPress={handleTakePhoto}
-                    />
-                    <Menu.Item
-                      label={l10n.common?.gallery || 'Gallery'}
-                      icon="image"
-                      disabled={isStreaming}
-                      onPress={handleSelectImages}
-                    />
-                    <Menu.Item
-                      label={uiStore.language === 'ru' ? 'Выбрать файл' : 'Choose file'}
-                      icon="file-document"
-                      disabled={isStreaming}
-                      onPress={handleSelectTextFile}
-                    />
+                        <Menu.Item
+                          label={l10n.camera?.takePhoto || 'Camera'}
+                          icon="camera"
+                          disabled={isStreaming}
+                          onPress={handleTakePhoto}
+                        />
+                        <Menu.Item
+                          label={l10n.common?.gallery || 'Gallery'}
+                          icon="image"
+                          disabled={isStreaming}
+                          onPress={handleSelectImages}
+                        />
+                        <Menu.Item
+                          label={
+                            uiStore.language === 'ru'
+                              ? 'Выбрать файл'
+                              : 'Choose file'
+                          }
+                          icon="file-document"
+                          disabled={isStreaming}
+                          onPress={handleSelectTextFile}
+                        />
                       </>
                     )}
                     {showImageUpload && showThinkingToggle && <Menu.Separator />}
@@ -755,9 +712,46 @@ export const ChatInput = observer(
                 )}
               </View>
 
-              {/* Right Controls */}
+              {/* Message field expands vertically only when the user types. */}
+              <View style={styles.textInputArea}>
+                {isVideoCapable && (
+                  <Text
+                    variant="labelSmall"
+                    style={[styles.promptLabel, {color: onSurfaceColorVariant}]}>
+                    {l10n.assistantPrompt.prompt}:
+                  </Text>
+                )}
+                <TextInput
+                  ref={inputRef}
+                  multiline
+                  placeholder={
+                    isVideoCapable
+                      ? l10n.video.promptPlaceholder
+                      : l10n.components.chatInput.inputPlaceholder
+                  }
+                  placeholderTextColor={onSurfaceColorVariant}
+                  underlineColorAndroid="transparent"
+                  {...textInputProps}
+                  style={[
+                    styles.input,
+                    textInputProps?.style,
+                    {color: onSurfaceColor},
+                    isVideoCapable && styles.inputWithLabel,
+                  ]}
+                  onChangeText={handleChangeText}
+                  value={value}
+                  editable={
+                    isVideoCapable
+                      ? !isStreaming && !isCameraActive
+                      : textInputProps?.editable !== false
+                  }
+                  testID="chat-input"
+                  accessibilityLabel="Message input"
+                />
+              </View>
+
+              {/* Voice input and Send / Stop actions */}
               <View style={styles.rightControls}>
-                {/* Helper text for model not loaded */}
                 {showModelWarning && !hasActiveModel && (
                   <View style={styles.helperTextContainer}>
                     <Text variant="bodySmall" style={styles.helperText}>
@@ -765,9 +759,6 @@ export const ChatInput = observer(
                     </Text>
                   </View>
                 )}
-
-                {/* Voice input (ASR) mic. Self-gates: returns null when voice
-                  input is unavailable. */}
                 {appendTranscript && !isStopVisible && (
                   <MicButton
                     onStart={voiceCapture.start}
@@ -775,18 +766,13 @@ export const ChatInput = observer(
                     style={styles.micBeforeSend}
                   />
                 )}
-
-                {/* Send/Stop Button */}
                 {isStopVisible ? (
                   <StopButton color={onSurfaceColor} onPress={onStopPress} />
                 ) : isVideoCapable && !isCameraActive ? (
-                  /* Compact Start Video Button for Video Pals */
                   <TouchableOpacity
                     style={[
                       styles.compactVideoButton,
-                      {
-                        backgroundColor: onSurfaceColor,
-                      },
+                      {backgroundColor: onSurfaceColor},
                     ]}
                     onPress={onStartCamera}
                     accessibilityLabel="Start video analysis"

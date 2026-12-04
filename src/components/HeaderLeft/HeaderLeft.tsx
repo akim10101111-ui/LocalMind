@@ -13,7 +13,14 @@ export const HeaderLeft: React.FC = () => {
 
   return (
     <TouchableOpacity
-      style={styles.menuIcon}
+      style={[
+        styles.menuIcon,
+        {
+          backgroundColor: theme.colors.surfaceVariant,
+          borderColor: theme.colors.outlineVariant,
+        },
+      ]}
+      activeOpacity={0.72}
       testID="menu-button"
       accessibilityRole="button"
       accessibilityLabel="Open drawer"

@@ -15,16 +15,16 @@ export const createStyles = ({
     container: {
       height: headerHeight,
       paddingTop: insets.top,
-      paddingHorizontal: 18,
+      paddingHorizontal: 16,
       flexDirection: 'row',
       justifyContent: 'space-between',
       alignItems: 'center',
-      gap: 14,
+      gap: 10,
     },
     leftSection: {
       flexDirection: 'row',
       alignItems: 'center',
-      gap: 10,
+      gap: 8,
       flexShrink: 1,
     },
     menuIcon: {
