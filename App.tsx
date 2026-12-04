@@ -27,6 +27,7 @@ import {useNavigationBarAppearance} from './src/hooks/useNavigationBarAppearance
 import {Theme} from './src/utils/types';
 
 import {l10n, initLocale} from './src/locales';
+import {AppErrorBoundary} from './src/components/AppErrorBoundary';
 import {L10nContext} from './src/utils';
 import {ROUTES} from './src/utils/navigationConstants';
 
@@ -118,7 +119,8 @@ const App = observer(() => {
   }, []);
 
   return (
-    <GestureHandlerRootView style={styles.root}>
+    <AppErrorBoundary language={uiStore.language}>
+      <GestureHandlerRootView style={styles.root}>
       <StatusBar barStyle={theme.dark ? 'light-content' : 'dark-content'} />
       {__E2E__ ? <AutomationBridge /> : null}
       <SafeAreaProvider>
@@ -202,7 +204,8 @@ const App = observer(() => {
           </PaperProvider>
         </KeyboardProvider>
       </SafeAreaProvider>
-    </GestureHandlerRootView>
+      </GestureHandlerRootView>
+    </AppErrorBoundary>
   );
 });
 

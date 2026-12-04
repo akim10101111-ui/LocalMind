@@ -310,19 +310,19 @@ describe('ServerStore', () => {
 
       await serverStore.afterHydration();
 
-      expect(serverStore.servers.map(s => s.serverType)).toEqual([
-        'unknown',
-        'unknown',
-        undefined,
-      ]);
+      // SoRa owns one endpoint. Hydration migrates old user-added server
+      // entries out of the active configuration and provisions the branded API.
+      expect(serverStore.servers).toHaveLength(1);
+      expect(serverStore.servers[0]).toEqual(
+        expect.objectContaining({
+          id: 'sora-server',
+          name: 'SoRa',
+          serverType: 'OpenAI',
+        }),
+      );
     });
 
-    it('normalises a hydrated type before the first model fetch', async () => {
-      const seen: Array<string | undefined> = [];
-      mockedFetchList.mockImplementation(() => {
-        seen.push(serverStore.servers[0].serverType);
-        return Promise.resolve(listOf([]));
-      });
+    it('provisions the SoRa endpoint before background model discovery', async () => {
       runInAction(() => {
         serverStore.servers = [
           {
@@ -336,7 +336,16 @@ describe('ServerStore', () => {
 
       await serverStore.afterHydration();
 
-      expect(seen).toEqual(['unknown']);
+      expect(serverStore.servers).toHaveLength(1);
+      expect(serverStore.servers[0]).toEqual(
+        expect.objectContaining({
+          id: 'sora-server',
+          name: 'SoRa',
+          serverType: 'OpenAI',
+        }),
+      );
+      // Network discovery is deliberately deferred until the app has rendered.
+      expect(mockedFetchList).not.toHaveBeenCalled();
     });
 
     it('leaves an absent serverType absent on an unrelated update', () => {
@@ -673,6 +682,7 @@ describe('ServerStore', () => {
       expect(persistedProperties).toEqual([
         'servers',
         'privacyNoticeAcknowledged',
+        'defaultServerProvisioned',
         'userSelectedModels',
         'remoteReasoning',
         'remoteCaps',

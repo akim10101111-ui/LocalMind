@@ -108,6 +108,13 @@ jobs:
             src/utils/__tests__/androidPermission.test.ts \
             src/screens/ChatScreen/ModelNotLoadedMessage/ModelNotLoadedMessage.tsx \
             src/screens/ChatScreen/ModelNotLoadedMessage/__tests__/ModelNotLoadedMessage.test.tsx \
+            src/components/AppErrorBoundary/AppErrorBoundary.tsx \
+            src/components/AppErrorBoundary/__tests__/AppErrorBoundary.test.tsx \
+            src/components/Menu/styles.ts \
+            src/components/Menu/MenuItem/styles.ts \
+            src/hooks/__tests__/useChatSession.reasoning.test.ts \
+            src/services/hubRunLink.ts \
+            src/services/__tests__/hubRunLink.test.ts \
             src/components/ChatInput/ChatInput.tsx \
             src/components/ChatInput/styles.ts \
             src/components/ChatEmptyPlaceholder/ChatEmptyPlaceholder.tsx \
@@ -137,6 +144,8 @@ jobs:
             src/services/asr/engines/whisper/index.ts \
             src/api/openai.ts \
             src/api/sseParser.ts \
+            src/hooks/__tests__/useChatSession.reasoning.test.ts \
+            src/services/__tests__/hubRunLink.test.ts \
             src/api/__tests__/openai.test.ts \
             src/api/__tests__/sseParser.test.ts \
             src/store/__tests__/ServerStore.test.ts \
@@ -151,6 +160,7 @@ jobs:
           yarn jest \
             src/components/ChatInput/__tests__/ChatInput.test.tsx \
             src/components/ChatInput/__tests__/ChatInputThinking.test.tsx \
+            src/components/AppErrorBoundary/__tests__/AppErrorBoundary.test.tsx \
             src/components/ChatEmptyPlaceholder/__tests__/ChatEmptyPlaceholder.test.tsx \
             src/components/ChatCameraSheet/__tests__/ChatCameraSheet.test.tsx \
             src/store/__tests__/SearchProviderStore.test.ts \
