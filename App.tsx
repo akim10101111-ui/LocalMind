@@ -139,7 +139,7 @@ const App = observer(() => {
                             width: 64,
                             justifyContent: 'center',
                             alignItems: 'center',
-                            paddingLeft: 8,
+                            paddingLeft: 0,
                           },
                           drawerType: 'front',
                           overlayColor: theme.dark
