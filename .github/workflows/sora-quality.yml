@@ -9,6 +9,7 @@ on:
       - "scripts/**"
       - "android/app/src/main/res/**"
       - "android/app/build.gradle"
+      - "ios/**"
       - "app.json"
       - "package.json"
       - "yarn.lock"
@@ -21,6 +22,7 @@ on:
       - "scripts/**"
       - "android/app/src/main/res/**"
       - "android/app/build.gradle"
+      - "ios/**"
       - "app.json"
       - "package.json"
       - "yarn.lock"
@@ -192,6 +194,45 @@ jobs:
 
       - name: Verify SoRa launcher icon sources
         run: node scripts/generate-app-icons.js --preview /tmp/sora-app-icons
+
+      - name: Validate native SoRa identity and retired Siri integration
+        run: |
+          ruby -c ios/Podfile
+          python3 - <<'PY'
+          import json
+          import plistlib
+          from pathlib import Path
+
+          root = Path(".")
+          app = json.loads((root / "app.json").read_text())
+          assert app["name"] == "SoRa" and app["displayName"] == "SoRa"
+
+          android = (root / "android/app/src/main/java/com/pocketpalai/MainActivity.kt").read_text()
+          ios = (root / "ios/PocketPal/AppDelegate.swift").read_text()
+          assert 'getMainComponentName(): String = "SoRa"' in android
+          assert 'withModuleName: "SoRa"' in ios
+          assert 'withModuleName: "LocalMind"' not in ios
+          assert 'url.scheme == "sora"' in ios
+
+          info = plistlib.loads((root / "ios/PocketPal/Info.plist").read_bytes())
+          entitlements = plistlib.loads((root / "ios/PocketPal/PocketPal.entitlements").read_bytes())
+          assert "NSSiriUsageDescription" not in info
+          assert "com.apple.developer.siri" not in entitlements
+
+          project = (root / "ios/PocketPal.xcodeproj/project.pbxproj").read_text()
+          for legacy in ("LlamaContextWrapper", "AskPalIntent", "OpenPalChatIntent",
+                         "LlamaInferenceEngine", "PocketPalShortcuts", "MustacheRenderer"):
+              assert legacy not in project, f"legacy Xcode reference remains: {legacy}"
+
+          podfile = (root / "ios/Podfile").read_text()
+          lockfile = (root / "ios/Podfile.lock").read_text()
+          bridge = (root / "ios/PocketPal-Bridging-Header.h").read_text()
+          assert "add_llama_rn_headers_to_wrapper" not in podfile
+          assert "GRMustache.swift" not in podfile + lockfile
+          assert "LlamaContextWrapper" not in bridge
+          assert not (root / "ios/PocketPal/AppIntents").exists()
+          print("Native identity and retired Siri integration checks passed.")
+          PY
 
       - name: Confirm no model selector or legacy installer remains in active app entry points
         run: |
