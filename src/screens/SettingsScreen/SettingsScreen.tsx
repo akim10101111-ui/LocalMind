@@ -27,18 +27,22 @@ export const SettingsScreen: React.FC = observer(() => {
       StyleSheet.create({
         root: {flex: 1, backgroundColor: theme.colors.background},
         content: {
-          paddingHorizontal: 18,
-          paddingTop: 18,
-          paddingBottom: 48,
-          gap: 18,
+          paddingHorizontal: 20,
+          paddingTop: 22,
+          paddingBottom: 40,
+          gap: 20,
+          width: '100%',
+          maxWidth: 680,
+          alignSelf: 'center',
         },
         header: {gap: 6, paddingBottom: 2},
         heading: {
           color: theme.colors.onBackground,
-          fontSize: 32,
-          lineHeight: 38,
-          fontWeight: '700',
-          letterSpacing: -1,
+          fontFamily: 'Inter-Medium',
+          fontSize: 30,
+          lineHeight: 36,
+          fontWeight: '500',
+          letterSpacing: -0.8,
         },
         intro: {
           color: theme.colors.onSurfaceVariant,
@@ -57,7 +61,7 @@ export const SettingsScreen: React.FC = observer(() => {
           textTransform: 'uppercase',
         },
         group: {
-          borderRadius: 20,
+          borderRadius: 22,
           paddingHorizontal: 18,
           backgroundColor: theme.colors.surface,
           borderWidth: StyleSheet.hairlineWidth,
@@ -65,7 +69,7 @@ export const SettingsScreen: React.FC = observer(() => {
           overflow: 'hidden',
         },
         row: {
-          minHeight: 62,
+          minHeight: 64,
           flexDirection: 'row',
           alignItems: 'center',
           justifyContent: 'space-between',
@@ -75,14 +79,15 @@ export const SettingsScreen: React.FC = observer(() => {
         rowCopy: {flex: 1, gap: 3, minWidth: 0},
         rowTitle: {
           color: theme.colors.onSurface,
+          fontFamily: 'Inter-Medium',
           fontSize: 15,
-          lineHeight: 20,
-          fontWeight: '600',
+          lineHeight: 21,
+          fontWeight: '500',
         },
         rowDescription: {
           color: theme.colors.onSurfaceVariant,
-          fontSize: 12,
-          lineHeight: 17,
+          fontSize: 13,
+          lineHeight: 18,
         },
         divider: {backgroundColor: theme.colors.outlineVariant},
         value: {
@@ -154,6 +159,7 @@ export const SettingsScreen: React.FC = observer(() => {
                 </Text>
               </View>
               <Switch
+                accessibilityLabel={isRu ? 'Тёмная тема' : 'Dark theme'}
                 testID="sora-dark-mode"
                 value={uiStore.colorScheme === 'dark'}
                 onValueChange={value => uiStore.setColorScheme(value ? 'dark' : 'light')}
@@ -180,6 +186,7 @@ export const SettingsScreen: React.FC = observer(() => {
                 </Text>
               </View>
               <Switch
+                accessibilityLabel={isRu ? 'Озвучивание ответов' : 'Read replies aloud'}
                 testID="sora-tts-enabled"
                 value={ttsStore.userTTSOverride ?? ttsStore.deviceMeetsMemory}
                 onValueChange={value => ttsStore.setUserTTSOverride(value)}
@@ -194,6 +201,7 @@ export const SettingsScreen: React.FC = observer(() => {
                 </Text>
               </View>
               <Switch
+                accessibilityLabel={isRu ? 'Голосовой ввод' : 'Voice input'}
                 testID="sora-asr-enabled"
                 value={asrStore.userASROverride ?? asrStore.deviceSupported}
                 onValueChange={value => asrStore.setUserASROverride(value)}
@@ -227,6 +235,7 @@ export const SettingsScreen: React.FC = observer(() => {
                 </Text>
               </View>
               <Switch
+                accessibilityLabel={isRu ? 'Помнить между чатами' : 'Remember across chats'}
                 testID="sora-memory-enabled"
                 value={userMemoryStore.enabled}
                 onValueChange={value => userMemoryStore.setEnabled(value)}
@@ -275,6 +284,7 @@ export const SettingsScreen: React.FC = observer(() => {
                 </Text>
               </View>
               <Switch
+                accessibilityLabel={isRu ? 'Актуальная информация' : 'Current information'}
                 testID="sora-web-search-enabled"
                 value={searchProviderStore.canSearch}
                 onValueChange={value => {
