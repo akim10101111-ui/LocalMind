@@ -31,7 +31,27 @@ export const ChatEmptyPlaceholder = observer(
     const isRu = uiStore.language === 'ru';
     const styles = createStyles(theme);
     const entrance = useRef(new Animated.Value(0)).current;
+    const logoPulse = useRef(new Animated.Value(1)).current;
     const greeting = getGreeting(new Date().getHours(), isRu);
+
+    useEffect(() => {
+      const pulse = Animated.loop(
+        Animated.sequence([
+          Animated.timing(logoPulse, {
+            toValue: 1.035,
+            duration: 1450,
+            useNativeDriver: true,
+          }),
+          Animated.timing(logoPulse, {
+            toValue: 1,
+            duration: 1450,
+            useNativeDriver: true,
+          }),
+        ]),
+      );
+      pulse.start();
+      return () => pulse.stop();
+    }, [logoPulse]);
 
     useEffect(() => {
       Animated.timing(entrance, {
@@ -59,12 +79,14 @@ export const ChatEmptyPlaceholder = observer(
             ],
           },
         ]}>
-        <SoRaLogo
-          width={76}
-          height={76}
-          accessibilityLabel="SoRa"
-          accessibilityRole="image"
-        />
+        <Animated.View style={{transform: [{scale: logoPulse}]}}>
+          <SoRaLogo
+            width={76}
+            height={76}
+            accessibilityLabel="SoRa"
+            accessibilityRole="image"
+          />
+        </Animated.View>
         <Text accessibilityRole="header" style={styles.greeting}>
           {greeting}
         </Text>
