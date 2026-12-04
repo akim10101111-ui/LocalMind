@@ -4,11 +4,20 @@ export const styles = StyleSheet.create({
   headerRightContainer: {
     flexDirection: 'row',
     alignItems: 'center',
+    gap: 8,
   },
   menuBtn: {
-    marginLeft: 0,
+    margin: 0,
+    width: 44,
+    height: 44,
+    borderRadius: 16,
+    borderWidth: StyleSheet.hairlineWidth,
   },
   chatBtn: {
-    marginRight: 0,
+    margin: 0,
+    width: 44,
+    height: 44,
+    borderRadius: 16,
+    borderWidth: StyleSheet.hairlineWidth,
   },
 });
