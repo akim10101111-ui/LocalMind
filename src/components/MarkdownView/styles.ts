@@ -4,15 +4,15 @@ import {Theme} from '../../utils/types';
 
 export type MarkdownVariant = 'body' | 'reasoning';
 
-const BLOCK_GAP = 10;
+const BLOCK_GAP = 12;
 const blockSpacing = {marginTop: 0, marginBottom: BLOCK_GAP};
 
 const heading = (fontSize: number, lineHeight: number) => ({
   fontSize,
   lineHeight,
   fontWeight: '700' as const,
-  marginTop: 10,
-  marginBottom: 5,
+  marginTop: 13,
+  marginBottom: 6,
 });
 
 export const createMarkdownStyle = (
@@ -23,34 +23,34 @@ export const createMarkdownStyle = (
   const isReasoning = variant === 'reasoning';
   const text = isReasoning ? colors.thinkingBubbleText : colors.text;
   const textBlock = isReasoning
-    ? {color: text, fontSize: 14, lineHeight: 21, ...blockSpacing}
-    : {color: text, fontSize: 16, lineHeight: 24, ...blockSpacing};
+    ? {color: text, fontSize: 14, lineHeight: 22, ...blockSpacing}
+    : {color: text, fontSize: 16, lineHeight: 25, ...blockSpacing};
 
   return {
     paragraph: textBlock,
-    h1: {...heading(24, 31), color: text},
-    h2: {...heading(21, 28), color: text},
-    h3: {...heading(19, 26), color: text},
-    h4: {...heading(17, 24), color: text},
-    h5: {...heading(16, 23), color: text},
-    h6: {...heading(15, 22), color: text},
+    h1: {...heading(25, 33), color: text},
+    h2: {...heading(22, 30), color: text},
+    h3: {...heading(19, 27), color: text},
+    h4: {...heading(17, 25), color: text},
+    h5: {...heading(16, 24), color: text},
+    h6: {...heading(15, 23), color: text},
     list: {
       ...textBlock,
-      marginLeft: 18,
-      gapWidth: 8,
-      itemSpacing: 3,
+      marginLeft: 20,
+      gapWidth: 9,
+      itemSpacing: 5,
       bulletColor: colors.primary,
       markerColor: colors.primary,
     },
     blockquote: {
       ...textBlock,
       borderWidth: 3,
-      gapWidth: 9,
-      padding: 8,
+      gapWidth: 10,
+      padding: 11,
       borderColor: colors.primary,
       backgroundColor: colors.surfaceContainerHigh,
     },
-    codeBlock: {...blockSpacing, padding: 12},
+    codeBlock: {...blockSpacing, padding: 14},
     link: {color: colors.secondary, underline: true},
     code: {
       color: colors.onSurface,
@@ -62,8 +62,8 @@ export const createMarkdownStyle = (
     thematicBreak: {
       color: colors.outlineVariant,
       height: 1,
-      marginTop: 14,
-      marginBottom: 14,
+      marginTop: 16,
+      marginBottom: 16,
     },
     table: {
       ...blockSpacing,
@@ -73,8 +73,8 @@ export const createMarkdownStyle = (
       rowEvenBackgroundColor: colors.surfaceContainerLow,
       rowOddBackgroundColor: 'transparent',
       borderColor: colors.outlineVariant,
-      cellPaddingHorizontal: 10,
-      cellPaddingVertical: 8,
+      cellPaddingHorizontal: 12,
+      cellPaddingVertical: 10,
     },
     taskList: {
       borderColor: colors.primary,
