@@ -135,8 +135,27 @@ const App = observer(() => {
                       <Drawer.Navigator
                         screenOptions={{
                           headerLeft: () => <HeaderLeft />,
+                          headerLeftContainerStyle: {
+                            width: 64,
+                            justifyContent: 'center',
+                            alignItems: 'center',
+                            paddingLeft: 8,
+                          },
+                          drawerType: 'front',
+                          overlayColor: theme.dark
+                            ? 'rgba(0, 0, 0, 0.44)'
+                            : 'rgba(20, 18, 14, 0.24)',
+                          swipeEdgeWidth: 32,
                           drawerStyle: {
                             width: drawerWidth,
+                            backgroundColor: theme.colors.background,
+                            borderRightWidth: StyleSheet.hairlineWidth,
+                            borderRightColor: theme.colors.outlineVariant,
+                            elevation: 0,
+                            shadowColor: 'transparent',
+                            shadowOpacity: 0,
+                            shadowRadius: 0,
+                            shadowOffset: {width: 0, height: 0},
                           },
                           headerStyle: {
                             backgroundColor: theme.colors.background,
