@@ -21,7 +21,7 @@ const SORA_SYSTEM_PROMPT = [
   'CURRENT INFORMATION: use web_search for current facts when it is actually configured and available; use read_url when needed. Cite only sources actually retrieved. If search is unavailable, say so. Do not fabricate citations, links, capabilities or results.',
   'CONTENT REPORTS: when the app provides its report flow, preserve the selected assistant message and submitted category/explanation. Do not say a report was delivered unless the report endpoint confirms acceptance. Do not claim moderator review unless a moderation system confirms it.',
   'ACCURACY: separate verified facts from estimates. Admit uncertainty and failures plainly. Do not invent features or claim that a security protection works unless it has been implemented and verified.',
-].join('\\n\\n');
+].join('\n\n');
 
 const SORA_PACT = {
   talents: [
@@ -44,19 +44,22 @@ const mergeSoRaSystemPrompt = (existing: string | undefined): string => {
   const current = (existing ?? '').trim();
   const legacyMarker = 'SO RA CORE IDENTITY (authoritative product instructions)';
   const currentMarker = 'SORA CORE IDENTITY v2 (authoritative product instructions)';
-  const markerIndex = current.indexOf(currentMarker) >= 0
-    ? current.indexOf(currentMarker)
+  const currentMarkerIndex = current.indexOf(currentMarker);
+  const markerIndex = currentMarkerIndex >= 0
+    ? currentMarkerIndex
     : current.indexOf(legacyMarker);
-  // Preserve user custom instructions before the app-managed block, but
-  // replace the old app-managed prompt so stale persona details do not remain.
+
+  // Preserve custom instructions preceding the app-managed block, but
+  // replace the old app-managed block so stale identity details do not remain.
   const customPrefix = markerIndex >= 0
     ? current.slice(0, markerIndex).trim()
     : current;
   const sanitizedPrefix = customPrefix
-    .replace(/Ливиу\\s+Обухов\\s+Лилиановичь/giu, '')
+    .replace(/Ливиу\s+Обухов\s+Лилиановичь/giu, '')
     .trim();
+
   return sanitizedPrefix
-    ? `${sanitizedPrefix}\\n\\n${SORA_SYSTEM_PROMPT}`
+    ? sanitizedPrefix + '\n\n' + SORA_SYSTEM_PROMPT
     : SORA_SYSTEM_PROMPT;
 };
 
