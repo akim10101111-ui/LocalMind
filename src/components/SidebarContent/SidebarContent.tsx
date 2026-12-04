@@ -646,7 +646,7 @@ export const SidebarContent: React.FC<DrawerContentComponentProps> = observer(
                 accessibilityRole="button"
                 accessibilityLabel={l10n.chat.contextNewChat}
                 testID="sidebar-new-chat">
-                <PlusIcon width={19} height={19} stroke={theme.colors.onPrimary} />
+                <PlusIcon width={19} height={19} stroke={theme.colors.onPrimaryContainer} />
                 <Text variant="titleSmall" style={styles.newChatLabel}>
                   {l10n.chat.contextNewChat}
                 </Text>
