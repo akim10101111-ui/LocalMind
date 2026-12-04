@@ -4,10 +4,12 @@ import {Theme} from '../../../utils/types';
 export const createStyles = (theme: Theme) =>
   StyleSheet.create({
     container: {
-      height: 50,
+      minHeight: 50,
       backgroundColor: 'transparent',
-      paddingRight: 16,
-      paddingLeft: 16,
+      paddingRight: 14,
+      paddingLeft: 14,
+      marginHorizontal: 6,
+      borderRadius: 14,
       maxWidth: 'auto',
     },
     leadingContainer: {
@@ -19,8 +21,8 @@ export const createStyles = (theme: Theme) =>
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'flex-start',
-      marginLeft: 10,
-      marginRight: 10,
+      marginLeft: 8,
+      marginRight: 8,
       maxWidth: 'auto',
       flexGrow: 1,
     },
