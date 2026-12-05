@@ -47,6 +47,7 @@ import {
   BenchmarkRunnerScreen,
 } from './src/__automation__';
 import {ChatScreen} from './src/screens/ChatScreen/ChatScreen';
+import {AppLockOverlay} from './src/components/AppLockOverlay';
 import {SettingsScreen} from './src/screens/SettingsScreen/SettingsScreen';
 import {AboutScreen} from './src/screens/AboutScreen/AboutScreen';
 import {DevToolsScreen} from './src/screens/DevToolsScreen/DevToolsScreen';
@@ -250,6 +251,7 @@ const App = observer(() => {
                 </BottomSheetModalProvider>
               </NavigationContainer>
             </L10nContext.Provider>
+            <AppLockOverlay />
           </PaperProvider>
         </KeyboardProvider>
       </SafeAreaProvider>

@@ -13,3 +13,4 @@ export * from './ASRStore';
 export * from './SearchProviderStore';
 export * from './LocalApiServerStore';
 export * from './UserMemoryStore';
+export * from './AppLockStore';
