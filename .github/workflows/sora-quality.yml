@@ -156,7 +156,19 @@ jobs:
             src/components/ChatView/styles.ts \
             src/theme/tokens/colors.ts \
             src/utils/colorUtils.ts \
+            src/theme/tokens/__tests__/invariants.test.ts \
+            src/theme/tokens/__tests__/motion.test.ts \
             src/theme/tokens/__tests__/colors.test.ts \
+            src/components/Message/Message.tsx \
+            src/components/Message/styles.ts \
+            src/components/TextMessage/styles.ts \
+            src/components/FileMessage/FileMessage.tsx \
+            src/components/FileMessage/styles.ts \
+            src/components/MarkdownView/styles.ts \
+            src/theme/tokens/index.ts \
+            src/theme/tokens/motion.ts \
+            src/theme/tokens/__tests__/invariants.test.ts \
+            src/theme/tokens/__tests__/motion.test.ts \
             src/components/MessageMenuButton/MessageMenuButton.tsx \
             src/components/MessageMenuButton/styles.ts \
             src/components/ContentReportSheet/styles.ts \
