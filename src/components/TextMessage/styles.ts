@@ -14,13 +14,13 @@ export const styles = ({
 }) =>
   StyleSheet.create({
     descriptionText: {
-      ...(user?.id === message.author.id
-        ? theme.fonts.sentMessageLinkDescriptionTextStyle
-        : theme.fonts.receivedMessageLinkDescriptionTextStyle),
-      marginTop: 4,
+      ...theme.typography.bodyS,
+      color: theme.colors.onSurfaceVariant,
+      marginTop: theme.spacing.xs,
     },
     headerText: {
-      ...theme.fonts.userNameTextStyle,
+      ...theme.typography.uiS,
+      fontWeight: '700',
       color: getUserAvatarNameColor(
         message.author,
         theme.colors.userAvatarNameColors,
@@ -28,14 +28,14 @@ export const styles = ({
       marginBottom: 6,
     },
     titleText: {
-      ...(user?.id === message.author.id
-        ? theme.fonts.sentMessageLinkTitleTextStyle
-        : theme.fonts.receivedMessageLinkTitleTextStyle),
+      ...theme.typography.titleS,
+      color: theme.colors.onSurface,
+      fontWeight: '700',
     },
     text: {
-      ...(user?.id === message.author.id
-        ? theme.fonts.sentMessageBodyTextStyle
-        : theme.fonts.receivedMessageBodyTextStyle),
+      ...theme.typography.bodyM,
+      color: theme.colors.onSurface,
+      fontWeight: '500',
     },
     textContainer: {
       marginHorizontal:
@@ -53,7 +53,7 @@ export const styles = ({
     imageThumbnail: {
       width: 80,
       height: 80,
-      borderRadius: 8,
+      borderRadius: theme.radius.s,
       overflow: 'hidden',
       backgroundColor: theme.colors.surfaceVariant,
     },
