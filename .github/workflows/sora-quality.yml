@@ -206,6 +206,8 @@ jobs:
             src/api/__tests__/sseParser.test.ts \
             src/store/__tests__/ServerStore.test.ts \
             src/components/TextMessage/__tests__/TextMessage.test.tsx \
+            src/theme/tokens/__tests__/invariants.test.ts \
+            src/theme/tokens/__tests__/motion.test.ts \
             src/theme/tokens/__tests__/colors.test.ts \
             src/config/__tests__/soraPersona.test.ts \
             src/components/SidebarContent/__tests__/SidebarContent.test.tsx \
