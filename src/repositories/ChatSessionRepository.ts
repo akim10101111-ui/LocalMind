@@ -176,13 +176,54 @@ class ChatSessionRepository {
     return sessions as unknown as ChatSession[];
   }
 
-  /** Search persisted user and assistant content without loading every chat. */
+  /**
+   * Search persisted user and assistant content without loading every chat.
+   * SQLite's default LIKE is only case-insensitive for ASCII. For non-ASCII
+   * queries (including Russian), walk the table in bounded pages and compare
+   * normalized visible text in JS so Cyrillic case-insensitive search works.
+   */
   async searchMessagesAcrossSessions(query: string, limit = 120): Promise<Message[]> {
     const trimmed = query.trim();
     if (trimmed.length < 2) return [];
-    const pattern = `%${Q.sanitizeLikeString(trimmed)}%`;
     const boundedLimit = Math.min(Math.max(Math.floor(limit), 40), 500);
-    const matches = await database.collections.get('messages').query(
+    const collection = database.collections.get('messages');
+
+    if (/[^\\x00-\\x7F]/.test(trimmed)) {
+      const needle = trimmed.normalize('NFKC').toLocaleLowerCase();
+      const pageSize = 200;
+      const matches: Message[] = [];
+      let offset = 0;
+
+      while (matches.length < boundedLimit) {
+        const page = await collection.query(
+          Q.sortBy('created_at', Q.desc),
+          Q.skip(offset),
+          Q.take(pageSize),
+        ).fetch() as Message[];
+
+        if (page.length === 0) break;
+
+        for (const record of page) {
+          const message = record.toMessageObject();
+          const haystack = message.type === 'text'
+            ? message.text
+            : message.type === 'assistant_turn'
+              ? message.steps.map(step => step.content ?? '').join('\\n')
+              : '';
+          if (haystack.normalize('NFKC').toLocaleLowerCase().includes(needle)) {
+            matches.push(record);
+            if (matches.length >= boundedLimit) break;
+          }
+        }
+
+        offset += page.length;
+        if (page.length < pageSize) break;
+      }
+      return matches;
+    }
+
+    const pattern = `%${Q.sanitizeLikeString(trimmed)}%`;
+    const matches = await collection.query(
       Q.or(
         Q.where('text', Q.like(pattern)),
         Q.where('metadata', Q.like(pattern)),

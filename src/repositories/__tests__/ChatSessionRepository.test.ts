@@ -35,6 +35,7 @@ describe('ChatSessionRepository', () => {
     expect(chatSessionRepository).toBeDefined();
     expect(typeof chatSessionRepository.getAllSessions).toBe('function');
     expect(typeof chatSessionRepository.getSessionById).toBe('function');
+    expect(typeof chatSessionRepository.searchMessagesAcrossSessions).toBe('function');
     expect(typeof chatSessionRepository.createSession).toBe('function');
     expect(typeof chatSessionRepository.deleteSession).toBe('function');
     expect(typeof chatSessionRepository.addMessageToSession).toBe('function');
@@ -134,5 +135,19 @@ describe('ChatSessionRepository', () => {
         ).resolves.not.toThrow();
       });
     });
+  });
+});
+
+
+describe('ChatSessionRepository history search', () => {
+  it('returns no matches for a one-character query without touching storage', async () => {
+    await expect(chatSessionRepository.searchMessagesAcrossSessions('я')).resolves.toEqual([]);
+  });
+
+  it('scans paginated records for case-insensitive Cyrillic matches', async () => {
+    const {Q} = require('@nozbe/watermelondb');
+    await expect(chatSessionRepository.searchMessagesAcrossSessions('Привет')).resolves.toEqual([]);
+    expect(Q.skip).toHaveBeenCalledWith(0);
+    expect(Q.take).toHaveBeenCalledWith(200);
   });
 });
