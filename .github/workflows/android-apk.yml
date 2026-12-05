@@ -342,6 +342,8 @@ jobs:
           name: SoRa Android APK
           body: |
             Latest verified SoRa 64-bit Android APK. Includes the bundled offline Whisper base model. This build targets ARM64 devices.
+            Version: ${{ github.event.head_commit.message }}
+            Changes: update.json in the main branch.
             Built from commit ${{ github.sha }}.
             Workflow run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           prerelease: true
