@@ -111,6 +111,12 @@ describe('design-token grep invariants', () => {
       'utils/types.ts',
       'hooks/useTheme.ts',
       'components/ui',
+      // Chat message surfaces now consume the canonical typography, spacing
+      // and radius tokens as part of the incremental SoRa polish.
+      'components/Message',
+      'components/TextMessage',
+      'components/MarkdownView',
+      'components/FileMessage',
       // First feature surface consuming the new token axes. Future
       // screens land alongside; do not relax this allow-list without a
       // matching architecture-doc note.
