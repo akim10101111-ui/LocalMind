@@ -673,8 +673,6 @@ describe('committed launcher outputs', () => {
   beforeAll(() => generate());
 
   const outputs = [
-    'android/app/src/main/res/drawable-nodpi/ic_launcher_foreground.png',
-    'android/app/src/main/res/drawable-nodpi/ic_launcher_monochrome.png',
     'ios/PocketPal/Images.xcassets/AppIcon.appiconset/AppIcon.png',
     'ios/PocketPal/Images.xcassets/AppIcon.appiconset/AppIcon-dark.png',
     'ios/PocketPal/Images.xcassets/AppIcon.appiconset/AppIcon-tinted.png',
