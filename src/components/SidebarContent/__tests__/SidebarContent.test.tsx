@@ -54,10 +54,10 @@ const DrawerStatusNavigator = () => (
 );
 
 describe('SidebarContent Component', () => {
-  it('shows LocalMind navigation without retired Pals and Plus sections', () => {
+  it('shows SoRa navigation without retired Pals and Plus sections', () => {
     const {getByText, getByTestId, queryByText, queryByTestId} = render(<TestNavigator />);
 
-    expect(getByText('LocalMind')).toBeTruthy();
+    expect(getByText('SoRa')).toBeTruthy();
     expect(getByTestId('sidebar-new-chat')).toBeTruthy();
     expect(getByTestId('sidebar-search-input')).toBeTruthy();
     expect(getByTestId('sidebar-settings')).toBeTruthy();
