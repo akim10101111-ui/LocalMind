@@ -5,9 +5,11 @@ import {Theme} from '../../utils/types';
 export const createStyles = ({
   theme,
   isEditMode,
+  maxInputHeight,
 }: {
   theme: Theme;
   isEditMode: boolean;
+  maxInputHeight: number;
 }) =>
   StyleSheet.create({
     container: {
@@ -36,7 +38,7 @@ export const createStyles = ({
       flex: 1,
       minWidth: 0,
       minHeight: 40,
-      maxHeight: 124,
+      maxHeight: maxInputHeight,
       paddingVertical: 8,
       paddingHorizontal: 0,
       lineHeight: 22,
@@ -74,7 +76,7 @@ export const createStyles = ({
       flexShrink: 1,
       minWidth: 0,
       minHeight: 42,
-      maxHeight: 132,
+      maxHeight: maxInputHeight + 18,
       justifyContent: 'center',
       paddingHorizontal: 2,
       backgroundColor: theme.colors.surface,
