@@ -13,10 +13,20 @@ export const AppLockOverlay: React.FC = observer(() => {
   useEffect(() => {
     appLockStore.initialize();
     const subscription = AppState.addEventListener('change', state => {
-      if (state === 'inactive' || state === 'background') appLockStore.lock();
+      if (state === 'background') appLockStore.markBackgrounded();
+      if (state === 'active') appLockStore.resumeFromBackground();
     });
     return () => subscription.remove();
   }, []);
+
+  // Trigger the native biometric prompt as soon as the lock overlay becomes
+  // active. The button remains as a retry affordance after a failed/cancelled
+  // prompt, but is no longer required for the first attempt.
+  useEffect(() => {
+    if (appLockStore.initialized && appLockStore.locked && !appLockStore.unlocking) {
+      appLockStore.unlock();
+    }
+  }, [appLockStore.initialized, appLockStore.locked]);
 
   if (!appLockStore.initialized || !appLockStore.locked) return null;
 
