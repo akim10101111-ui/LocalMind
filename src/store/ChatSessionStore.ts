@@ -768,12 +768,30 @@ class ChatSessionStore {
     sessionId: string,
     update: MessageUpdate,
   ): void {
-    this.pendingStreamingUpdate = {
-      kind: 'text',
-      id,
-      sessionId,
-      update: update as Partial<MessageType.Text>,
-    };
+    const pending = this.pendingStreamingUpdate;
+    const nextUpdate = update as Partial<MessageType.Text>;
+
+    if (pending?.kind === 'text' && pending.id === id && pending.sessionId === sessionId) {
+      // Preserve separately arriving text/metadata fields within one throttle window.
+      const mergedUpdate: Partial<MessageType.Text> = {
+        ...pending.update,
+        ...nextUpdate,
+      };
+      if (pending.update.metadata || nextUpdate.metadata) {
+        mergedUpdate.metadata = {
+          ...(pending.update.metadata || {}),
+          ...(nextUpdate.metadata || {}),
+        };
+      }
+      pending.update = mergedUpdate;
+    } else {
+      this.pendingStreamingUpdate = {
+        kind: 'text',
+        id,
+        sessionId,
+        update: nextUpdate,
+      };
+    }
     this.scheduleStreamingUpdate();
   }
 
