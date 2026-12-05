@@ -53,6 +53,16 @@ export const createStyles = (theme: MD3Theme) =>
     mainContent: {
       flex: 1,
     },
+    // Keep brand/search fixed while only the chat history scrolls.
+    historyListArea: {
+      flex: 1,
+      minHeight: 0,
+      flexDirection: 'column',
+    },
+    historyList: {
+      flex: 1,
+      minHeight: 0,
+    },
     menu: {
       width: 170,
     },

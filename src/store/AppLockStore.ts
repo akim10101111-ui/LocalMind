@@ -21,6 +21,8 @@ export class AppLockStore {
   unlocking = false;
   error: string | null = null;
   private initializationPromise: Promise<void> | null = null;
+  private backgroundedAt = 0;
+  private readonly backgroundGraceMs = 30_000;
 
   constructor() {
     makeAutoObservable(this, {initializationPromise: false} as any);
@@ -112,6 +114,20 @@ export class AppLockStore {
       this.locked = false;
       this.error = null;
     });
+  }
+
+  markBackgrounded(): void {
+    this.backgroundedAt = Date.now();
+  }
+
+  resumeFromBackground(): void {
+    const elapsed = this.backgroundedAt ? Date.now() - this.backgroundedAt : 0;
+    this.backgroundedAt = 0;
+    // Avoid repeatedly interrupting brief app switches (e.g. checking a
+    // notification or switching to another app for a moment).
+    if (elapsed >= this.backgroundGraceMs) {
+      this.lock();
+    }
   }
 
   lock(): void {
