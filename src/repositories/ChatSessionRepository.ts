@@ -188,7 +188,7 @@ class ChatSessionRepository {
     const boundedLimit = Math.min(Math.max(Math.floor(limit), 40), 500);
     const collection = database.collections.get('messages');
 
-    if (/[^\\x00-\\x7F]/.test(trimmed)) {
+    if (Array.from(trimmed).some(character => character.codePointAt(0)! > 0x7f)) {
       const needle = trimmed.normalize('NFKC').toLocaleLowerCase();
       const pageSize = 200;
       const matches: Message[] = [];
@@ -208,7 +208,7 @@ class ChatSessionRepository {
           const haystack = message.type === 'text'
             ? message.text
             : message.type === 'assistant_turn'
-              ? message.steps.map(step => step.content ?? '').join('\\n')
+              ? message.steps.map(step => step.content ?? '').join('\n')
               : '';
           if (haystack.normalize('NFKC').toLocaleLowerCase().includes(needle)) {
             matches.push(record);
