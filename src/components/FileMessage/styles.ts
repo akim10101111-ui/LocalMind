@@ -1,16 +1,8 @@
 import {StyleSheet} from 'react-native';
 
-import {MessageType, Theme, User} from '../../utils/types';
+import {Theme} from '../../utils/types';
 
-export const styles = ({
-  message,
-  theme,
-  user,
-}: {
-  message: MessageType.DerivedFile;
-  theme: Theme;
-  user?: User;
-}) =>
+export const styles = ({theme}: {theme: Theme}) =>
   StyleSheet.create({
     container: {
       alignItems: 'center',
