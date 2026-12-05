@@ -49,7 +49,7 @@ describe('AppLockStore', () => {
     keychain.getSupportedBiometryType.mockResolvedValue(null);
     const store = new AppLockStore();
     await store.initialize();
-    await expect(store.enable()).rejects.toThrow(/biometric/i);
+    await expect(store.enable()).rejects.toThrow(/biometric|биометри/i);
     expect(keychain.setGenericPassword).not.toHaveBeenCalled();
     expect(store.enabled).toBe(false);
   });

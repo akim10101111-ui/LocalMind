@@ -171,8 +171,8 @@ describe('SSEParser', () => {
 describe('SSEParser safety and frame boundaries', () => {
   it('supports CRLF frames split across chunks', () => {
     const parser = new SSEParser();
-    expect([...parser.feed('data: {"value":1}\\r')]).toEqual([]);
-    expect([...parser.feed('\\n\\r\\n')]).toEqual([{value: 1}]);
+    expect([...parser.feed('data: {"value":1}\r')]).toEqual([]);
+    expect([...parser.feed('\n\r\n')]).toEqual([{value: 1}]);
   });
 
   it('rejects an oversized unfinished frame and clears its buffer', () => {
