@@ -48,6 +48,7 @@ import {
 } from './src/__automation__';
 import {ChatScreen} from './src/screens/ChatScreen/ChatScreen';
 import {AppLockOverlay} from './src/components/AppLockOverlay';
+import {AppUpdatePrompt} from './src/components/AppUpdatePrompt';
 import {SettingsScreen} from './src/screens/SettingsScreen/SettingsScreen';
 import {AboutScreen} from './src/screens/AboutScreen/AboutScreen';
 import {DevToolsScreen} from './src/screens/DevToolsScreen/DevToolsScreen';
@@ -252,6 +253,7 @@ const App = observer(() => {
               </NavigationContainer>
             </L10nContext.Provider>
             <AppLockOverlay />
+            <AppUpdatePrompt />
           </PaperProvider>
         </KeyboardProvider>
       </SafeAreaProvider>
