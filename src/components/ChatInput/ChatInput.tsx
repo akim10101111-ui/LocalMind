@@ -9,6 +9,7 @@ import {
   Alert,
   ScrollView,
   Image,
+  useWindowDimensions,
 } from 'react-native';
 import {launchImageLibrary} from 'react-native-image-picker';
 import ReactNativeHapticFeedback from 'react-native-haptic-feedback';
@@ -158,6 +159,10 @@ export const ChatInput = observer(
   }: ChatInputProps) => {
     const l10n = React.useContext(L10nContext);
     const theme = useTheme();
+    const {height: windowHeight} = useWindowDimensions();
+    const maxInputHeight = Math.round(
+      Math.max(168, Math.min(320, windowHeight * 0.42)),
+    );
     const user = React.useContext(UserContext);
     const inputRef = React.useRef<TextInputInstance>(null);
     // iOS keeps the old height when only `value` is cleared: react/react-native#56291
@@ -184,8 +189,14 @@ export const ChatInput = observer(
 
     const hasActiveModel = !!modelStore.activeModelId;
 
-    // Use `defaultValue` if provided
+    // Use `defaultValue` if provided. Track content height so multiline
+    // drafts expand naturally rather than remaining a fixed one-line field.
     const [text, setText] = React.useState(textInputProps?.defaultValue ?? '');
+    const [inputContentHeight, setInputContentHeight] = React.useState(40);
+    const measuredInputHeight = Math.max(
+      40,
+      Math.min(maxInputHeight, inputContentHeight),
+    );
     // State for selected images - use external control when provided
     const [internalSelectedImages, setInternalSelectedImages] = React.useState<
       string[]
@@ -201,7 +212,7 @@ export const ChatInput = observer(
     const isEditMode = chatSessionStore.isEditMode;
     const isStopping = chatSessionStore.isStopping;
 
-    const styles = createStyles({theme, isEditMode});
+    const styles = createStyles({theme, isEditMode, maxInputHeight});
 
     React.useEffect(() => {
       if (!showCameraSheet) {
@@ -291,6 +302,7 @@ export const ChatInput = observer(
           imageUris: selectedImages.length > 0 ? selectedImages : undefined,
         });
         setText('');
+        setInputContentHeight(40);
         // Clear selected images after sending
         setSelectedImages([]);
       }
@@ -512,6 +524,7 @@ export const ChatInput = observer(
     const handleCancel = () => {
       clearNativeText();
       setText('');
+      setInputContentHeight(40);
       onCancelEdit?.();
     };
 
@@ -758,8 +771,23 @@ export const ChatInput = observer(
                     textInputProps?.style,
                     {color: onSurfaceColor},
                     isVideoCapable && styles.inputWithLabel,
+                    {height: measuredInputHeight},
                   ]}
                   onChangeText={handleChangeText}
+                  onContentSizeChange={event => {
+                    const nextHeight = Math.max(
+                      40,
+                      Math.min(
+                        maxInputHeight,
+                        Math.ceil(event.nativeEvent.contentSize.height),
+                      ),
+                    );
+                    setInputContentHeight(current =>
+                      Math.abs(current - nextHeight) > 1 ? nextHeight : current,
+                    );
+                    textInputProps?.onContentSizeChange?.(event);
+                  }}
+                  scrollEnabled={inputContentHeight >= maxInputHeight}
                   value={value}
                   editable={
                     isVideoCapable
