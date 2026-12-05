@@ -11,7 +11,7 @@ export const AppLockOverlay: React.FC = observer(() => {
   const isRu = uiStore.language === 'ru';
 
   useEffect(() => {
-    void appLockStore.initialize();
+    appLockStore.initialize();
     const subscription = AppState.addEventListener('change', state => {
       if (state === 'inactive' || state === 'background') appLockStore.lock();
     });
@@ -34,9 +34,9 @@ export const AppLockOverlay: React.FC = observer(() => {
       </Text>
       {appLockStore.error ? <Text style={[styles.error, {color: theme.colors.error}]}>{appLockStore.error}</Text> : null}
       <Pressable
-        onPress={() => void appLockStore.unlock()}
+        onPress={() => appLockStore.unlock()}
         disabled={appLockStore.unlocking}
-        style={[styles.unlockButton, {backgroundColor: theme.colors.primary, opacity: appLockStore.unlocking ? 0.65 : 1}]}
+        style={[styles.unlockButton, {backgroundColor: theme.colors.primary, opacity: appLockStore.unlocking ? styles.unlocking.opacity : 1}]}
         accessibilityRole="button"
         accessibilityLabel={isRu ? 'Разблокировать SoRa' : 'Unlock SoRa'}
         testID="sora-app-lock-unlock">
@@ -57,5 +57,6 @@ const styles = StyleSheet.create({
   description: {marginTop: 8, fontSize: 14, lineHeight: 21, textAlign: 'center', maxWidth: 300},
   error: {marginTop: 12, textAlign: 'center', fontSize: 13, lineHeight: 18},
   unlockButton: {minHeight: 50, paddingHorizontal: 24, borderRadius: 18, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, marginTop: 28, minWidth: 190},
+  unlocking: {opacity: 0.65},
   unlockText: {fontSize: 15, lineHeight: 20, fontWeight: '700'},
 });

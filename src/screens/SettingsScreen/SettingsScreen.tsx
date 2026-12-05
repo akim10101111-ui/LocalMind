@@ -1,5 +1,5 @@
 import React, {useMemo} from 'react';
-import {Alert, ScrollView, StyleSheet, View} from 'react-native';
+import {Alert, Platform, ScrollView, StyleSheet, View} from 'react-native';
 import {observer} from 'mobx-react';
 import {useNavigation} from '@react-navigation/native';
 import {Button, Divider, Switch, Text} from 'react-native-paper';
@@ -281,11 +281,19 @@ export const SettingsScreen: React.FC = observer(() => {
                 <Text style={styles.rowDescription}>
                   {appLockStore.available
                     ? isRu
-                      ? 'Запрашивать отпечаток пальца или системное подтверждение при возвращении в приложение.'
-                      : 'Require fingerprint or device authentication when returning to the app.'
+                      ? Platform.OS === 'android'
+                        ? 'Запрашивать отпечаток пальца при возвращении в приложение.'
+                        : 'Запрашивать Face ID или Touch ID при возвращении в приложение.'
+                      : Platform.OS === 'android'
+                        ? 'Require fingerprint authentication when returning to the app.'
+                        : 'Require Face ID or Touch ID when returning to the app.'
                     : isRu
-                      ? 'Для включения настрой отпечаток пальца или Face ID в параметрах устройства.'
-                      : 'Set up fingerprint or Face ID in device settings to enable app lock.'}
+                      ? Platform.OS === 'android'
+                        ? 'Для включения настрой отпечаток пальца в параметрах устройства.'
+                        : 'Для включения настрой Face ID или Touch ID в параметрах устройства.'
+                      : Platform.OS === 'android'
+                        ? 'Set up fingerprint authentication in device settings to enable app lock.'
+                        : 'Set up Face ID or Touch ID in device settings to enable app lock.'}
                 </Text>
               </View>
               <Switch

@@ -1150,6 +1150,7 @@ export const ChatView = observer(
         insets.bottom,
         scrollToBottom,
         theme.colors.onPrimary,
+        isFollowingLatest,
       ],
     );
 

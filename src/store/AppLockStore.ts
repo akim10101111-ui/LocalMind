@@ -149,4 +149,4 @@ export class AppLockStore {
 }
 
 export const appLockStore = new AppLockStore();
-void appLockStore.initialize();
+appLockStore.initialize();
