@@ -668,7 +668,6 @@ export const ChatInput = observer(
               <View style={styles.leftControls}>
                 {(showImageUpload || showThinkingToggle) && !isVideoCapable && (
                   <Menu
-                    animationDuration={120}
                     visible={showImageUploadMenu}
                     onDismiss={() => setShowImageUploadMenu(false)}
                     anchorPosition="top"
