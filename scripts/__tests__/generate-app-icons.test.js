@@ -637,7 +637,7 @@ const readCommittedSource = key =>
   );
 
 const pathGeometry = source =>
-  [...source.matchAll(/<path\\b[^>]*d="([^"]+)"[^>]*>/g)].map(
+  [...source.matchAll(/<path\b[^>]*d="([^"]+)"[^>]*>/g)].map(
     ([, d]) => d,
   );
 
