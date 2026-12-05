@@ -27,12 +27,14 @@ export const createMarkdownStyle = (
   const textBlock = isReasoning
     ? {
         ...theme.typography.bodyS,
+        fontWeight: '400',
         color: text,
         lineHeight: 22,
         ...blockSpacing(theme),
       }
     : {
         ...theme.typography.bodyM,
+        fontWeight: '400',
         color: text,
         ...blockSpacing(theme),
       };
