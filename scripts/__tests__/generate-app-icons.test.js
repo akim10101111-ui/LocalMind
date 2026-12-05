@@ -670,6 +670,8 @@ describe('committed SoRa launcher icon sources', () => {
 });
 
 describe('committed launcher outputs', () => {
+  beforeAll(() => generate());
+
   const outputs = [
     'android/app/src/main/res/drawable-nodpi/ic_launcher_foreground.png',
     'android/app/src/main/res/drawable-nodpi/ic_launcher_monochrome.png',
