@@ -50,6 +50,7 @@ import {
 import {t} from '../../locales';
 import {getModelMemoryRequirement} from '../../utils/memoryEstimator';
 import {CONTEXT_LADDER} from '../../utils/bannerVariantResolver';
+import {motion} from '../../theme/tokens';
 
 import {
   NEW_CHAT_DRAFT_KEY,
@@ -514,8 +515,12 @@ export const ChatView = observer(
 
     // Animated style for scroll-to-bottom button visibility
     const scrollToBottomAnimatedStyle = useAnimatedStyle(() => ({
-      opacity: withTiming(hasHiddenContent.value, {duration: 160}),
-      transform: [{translateY: withTiming(hasHiddenContent.value ? 0 : 8)}],
+      opacity: withTiming(hasHiddenContent.value, {duration: motion.duration.fast}),
+      transform: [{
+        translateY: withTiming(hasHiddenContent.value ? 0 : 8, {
+          duration: motion.duration.fast,
+        }),
+      }],
     }));
 
     // Scroll to bottom handler
