@@ -221,6 +221,7 @@ jobs:
             src/store/__tests__/AppLockStore.test.ts \
             src/repositories/__tests__/ChatSessionRepository.test.ts \
             src/components/ChatView/__tests__/scrollPolicy.test.ts \
+            src/store/__tests__/ChatSessionStore.assistantTurn.test.ts \
             src/components/SidebarContent/__tests__/SidebarContent.test.tsx \
             src/components/SidebarContent/__tests__/SidebarContent.pinned.test.tsx \
             src/components/MessageMenuButton/__tests__/MessageMenuButton.test.tsx \

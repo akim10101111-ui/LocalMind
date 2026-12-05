@@ -6,6 +6,7 @@ import {AgentStep, AgentToolOutcome, MessageType} from '../../utils/types';
 import {initialAgentUiState} from '../../services/agent';
 
 jest.spyOn(chatSessionRepository, 'updateMessage');
+jest.spyOn(chatSessionRepository, 'searchMessagesAcrossSessions');
 jest.spyOn(chatSessionRepository, 'updateSessionTitle');
 
 const author = {id: 'assistant'};
@@ -660,6 +661,54 @@ describe('ChatSessionStore — AssistantTurn extensions', () => {
       await chatSessionStore.updateSessionTitle(session);
       expect(chatSessionRepository.updateSessionTitle).not.toHaveBeenCalled();
       expect(session.title).toBe('New Session');
+    });
+  });
+
+  
+  describe('searchAllMessages', () => {
+    it('returns matching user and assistant text together with the source chat', async () => {
+      chatSessionStore.sessions = [
+        {
+          id: 'session1',
+          title: 'Saved conversation',
+          date: '',
+          messages: [],
+          completionSettings: defaultCompletionSettings,
+          settingsSource: 'pal',
+        },
+      ];
+      (chatSessionRepository.searchMessagesAcrossSessions as jest.Mock).mockResolvedValue([
+        {
+          sessionId: 'session1',
+          toMessageObject: () => ({
+            id: 'message-1',
+            type: 'text',
+            author: {id: 'user'},
+            text: 'Please keep this important phrase',
+            createdAt: 1700000000000,
+          }),
+        },
+      ]);
+
+      await expect(chatSessionStore.searchAllMessages('IMPORTANT PHRASE')).resolves.toEqual([
+        {
+          id: 'message-1',
+          sessionId: 'session1',
+          sessionTitle: 'Saved conversation',
+          text: 'Please keep this important phrase',
+          authorId: 'user',
+          createdAt: 1700000000000,
+        },
+      ]);
+      expect(chatSessionRepository.searchMessagesAcrossSessions).toHaveBeenCalledWith(
+        'IMPORTANT PHRASE',
+        240,
+      );
+    });
+
+    it('does not query persisted history for fewer than two characters', async () => {
+      await expect(chatSessionStore.searchAllMessages('x')).resolves.toEqual([]);
+      expect(chatSessionRepository.searchMessagesAcrossSessions).not.toHaveBeenCalled();
     });
   });
 });
