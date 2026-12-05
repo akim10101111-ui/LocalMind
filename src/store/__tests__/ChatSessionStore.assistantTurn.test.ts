@@ -447,6 +447,33 @@ describe('ChatSessionStore — AssistantTurn extensions', () => {
       expect(updated.steps[1].partial).toBe(true);
     });
 
+    it('merges independent fields queued for the same active step', () => {
+      const turn = makeAssistantTurn([{content: '', partial: true}]);
+      chatSessionStore.sessions = [
+        {
+          id: 'session1',
+          title: '',
+          date: '',
+          messages: [turn],
+          completionSettings: defaultCompletionSettings,
+          settingsSource: 'pal',
+        },
+      ];
+      chatSessionStore.activeSessionId = 'session1';
+
+      chatSessionStore.updateActiveStepStreaming(turn.id, 'session1', {
+        content: 'partial answer',
+      });
+      chatSessionStore.updateActiveStepStreaming(turn.id, 'session1', {
+        reasoningContent: 'working through the steps',
+      });
+
+      expect((chatSessionStore as any).pendingStreamingUpdate.partial).toEqual({
+        content: 'partial answer',
+        reasoningContent: 'working through the steps',
+      });
+    });
+
     it('#7 reuses the same throttle slot as updateMessageStreaming (per-token writes coalesce, not stack)', () => {
       const turn = makeAssistantTurn([{content: '', partial: true}]);
       chatSessionStore.sessions = [

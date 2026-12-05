@@ -788,7 +788,14 @@ class ChatSessionStore {
     sessionId: string,
     partial: Partial<AgentStep>,
   ): void {
-    this.pendingStreamingUpdate = {kind: 'step', id, sessionId, partial};
+    const pending = this.pendingStreamingUpdate;
+    if (pending?.kind === 'step' && pending.id === id && pending.sessionId === sessionId) {
+      // Keep the latest value of each field while still coalescing tokens into
+      // one render. A reasoning update must not erase text queued in the same frame.
+      pending.partial = {...pending.partial, ...partial};
+    } else {
+      this.pendingStreamingUpdate = {kind: 'step', id, sessionId, partial};
+    }
     this.scheduleStreamingUpdate();
   }
 
