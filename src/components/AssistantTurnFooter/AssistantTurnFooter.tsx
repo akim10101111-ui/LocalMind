@@ -117,6 +117,10 @@ export const AssistantTurnFooter: React.FC<AssistantTurnFooterProps> = observer(
         })
       : '';
 
+    const canShowCopy =
+      !isActiveRun &&
+      (message.type === 'text' || message.type === 'assistant_turn');
+
     const copyToClipboard = () => {
       if (message.type !== 'text' && message.type !== 'assistant_turn') {
         return;
@@ -128,7 +132,7 @@ export const AssistantTurnFooter: React.FC<AssistantTurnFooterProps> = observer(
     return (
       <View style={componentStyles.container} testID="assistant-turn-footer">
         {showPlay && <PlayButton message={message} />}
-        {copyable && (
+        {canShowCopy && (
           <TouchableOpacity
             onPress={copyToClipboard}
             testID="footer-copy"
