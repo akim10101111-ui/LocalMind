@@ -618,18 +618,6 @@ const outsideIds = text => [
 
 
 const REPO_ROOT = path.resolve(__dirname, '..', '..');
-const REQUIRED_MARK_IDS = [
-  'orbit-a',
-  'orbit-b',
-  'link-left',
-  'link-right',
-  'link-bottom',
-  'node-left',
-  'node-right',
-  'node-bottom',
-  'core',
-];
-
 const readCommittedSource = key =>
   fs.readFileSync(
     path.join(REPO_ROOT, SOURCE_DIR, SOURCE_FILES[key]),
@@ -688,6 +676,7 @@ describe('committed launcher outputs', () => {
     'ios/PocketPal/Images.xcassets/AppIcon.appiconset/AppIcon.png',
     'ios/PocketPal/Images.xcassets/AppIcon.appiconset/AppIcon-dark.png',
     'ios/PocketPal/Images.xcassets/AppIcon.appiconset/AppIcon-tinted.png',
+    'ios/PocketPal/Images.xcassets/SoRaLaunchMark.imageset/SoRaLaunchMark.png',
   ];
 
   it.each(outputs)('%s is generated and is a valid PNG', relative => {
