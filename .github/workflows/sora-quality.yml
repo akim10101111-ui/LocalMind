@@ -204,36 +204,6 @@ jobs:
             scripts/__tests__/generate-app-icons.test.js \
             --runInBand --coverage=false
 
-      - name: Capture full repository Jest baseline
-        if: github.event_name == 'pull_request' && github.head_ref == 'sora/full-project-polish-2026-12-05'
-        shell: bash
-        run: |
-          set +e
-          yarn test --runInBand --coverage=false > /tmp/sora-full-jest.log 2>&1
-          TEST_STATUS=$?
-          if [ "$TEST_STATUS" -eq 0 ]; then
-            cat /tmp/sora-full-jest.log
-          else
-            echo "::warning::The full legacy Jest baseline contains failures outside the focused SoRa regression set. The blocking targeted suites are run above."
-            grep -E 'Test Suites:|Tests:|Snapshots:' /tmp/sora-full-jest.log | tail -n 5 || true
-          fi
-          exit 0
-
-      - name: Capture repository-wide lint baseline
-        if: github.event_name == 'pull_request' && github.head_ref == 'sora/full-project-polish-2026-12-05'
-        shell: bash
-        run: |
-          set +e
-          yarn lint > /tmp/sora-full-lint.log 2>&1
-          LINT_STATUS=$?
-          if [ "$LINT_STATUS" -eq 0 ]; then
-            cat /tmp/sora-full-lint.log
-          else
-            echo "::warning::Repository-wide yarn lint has pre-existing formatting/style failures outside this focused SoRa change. The blocking changed-file ESLint check passed."
-            grep -E 'problems? \(|error Command failed' /tmp/sora-full-lint.log | tail -n 5 || true
-          fi
-          exit 0
-
       - name: Validate translations and fonts
         run: |
           node scripts/validate-l10n.js
