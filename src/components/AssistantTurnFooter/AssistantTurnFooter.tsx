@@ -118,8 +118,8 @@ export const AssistantTurnFooter: React.FC<AssistantTurnFooterProps> = observer(
       : '';
 
     const canShowCopy =
-      !isActiveRun &&
-      (message.type === 'text' || message.type === 'assistant_turn');
+      (message.type === 'text' || message.type === 'assistant_turn') &&
+      (copyable === true || !isActiveRun);
 
     const copyToClipboard = () => {
       if (message.type !== 'text' && message.type !== 'assistant_turn') {
