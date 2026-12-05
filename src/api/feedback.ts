@@ -80,7 +80,9 @@ export async function submitContentReport(
   const messageId = reportData.messageId?.trim().slice(0, 128);
 
   if (!allowedCategories.has(category) || !reportedContent) {
-    throw new ServerError('A valid category and assistant message are required.');
+    throw new ServerError(
+      'A valid category and assistant message are required.',
+    );
   }
 
   const isConnected = await checkConnectivity();
