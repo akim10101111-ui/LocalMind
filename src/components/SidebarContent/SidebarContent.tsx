@@ -104,7 +104,6 @@ const SessionItem = React.memo<SessionItemProps>(
             active={isActive}
             label={session.title}
             style={styles.sessionDrawerItem}
-            labelStyle={styles.sessionLabel}
             right={
               isPinned
                 ? () => (
