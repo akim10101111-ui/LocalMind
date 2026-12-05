@@ -20,7 +20,7 @@ type UpdateManifest = {
 };
 
 const MANIFEST_URL =
-  'https://raw.githubusercontent.com/akim10101111-ui/LocalMind/main/update.json';
+  'https://github.com/akim10101111-ui/LocalMind/releases/download/android-apk-latest/update.json';
 
 const compareVersions = (left: string, right: string) => {
   const a = left.split('.').map(Number);
