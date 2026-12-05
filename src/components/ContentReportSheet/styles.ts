@@ -19,13 +19,13 @@ export const createStyles = (theme: Theme) =>
       lineHeight: 20,
       backgroundColor: theme.colors.surfaceVariant,
       padding: 12,
-      borderRadius: 12,
+      borderRadius: 16,
     },
     reportedContent: {
-      maxHeight: 180,
+      maxHeight: 220,
       overflow: 'hidden',
       backgroundColor: theme.colors.surfaceVariant,
-      borderRadius: 12,
+      borderRadius: 16,
       borderLeftWidth: 3,
       borderLeftColor: theme.colors.primary,
       padding: 12,
@@ -44,12 +44,17 @@ export const createStyles = (theme: Theme) =>
     textInput: {
       backgroundColor: theme.colors.surface,
     },
-    button: {},
+    button: {
+      minHeight: 46,
+      borderRadius: 16,
+      justifyContent: 'center',
+    },
     actionsContainer: {
       flexDirection: 'row',
       justifyContent: 'space-between',
       alignItems: 'center',
       width: '100%',
       paddingHorizontal: 16,
+      paddingBottom: 8,
     },
   });

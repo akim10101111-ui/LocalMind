@@ -6,7 +6,9 @@ export const createStyles = (theme: MD3Theme) =>
   StyleSheet.create({
     sidebarContainer: {
       flex: 1,
-      backgroundColor: theme.dark ? theme.colors.background : theme.colors.surfaceVariant,
+      backgroundColor: theme.dark
+        ? theme.colors.background
+        : theme.colors.surfaceVariant,
     },
     divider: {
       marginHorizontal: 16,
@@ -20,14 +22,14 @@ export const createStyles = (theme: MD3Theme) =>
       flexDirection: 'column',
     },
     sessionDrawerItem: {
-      height: 48,
+      height: 50,
       marginHorizontal: 10,
-      borderRadius: 15,
+      borderRadius: 16,
     },
     menuDrawerItem: {
-      height: 46,
+      height: 48,
       marginHorizontal: 12,
-      borderRadius: 12,
+      borderRadius: 14,
     },
     versionText: {
       color: theme.colors.onSurfaceVariant,
@@ -53,21 +55,21 @@ export const createStyles = (theme: MD3Theme) =>
       width: 170,
     },
     menuHeader: {
-      paddingTop: 14,
-      paddingBottom: 6,
+      paddingTop: 16,
+      paddingBottom: 8,
     },
     brandRow: {
       flexDirection: 'row',
       alignItems: 'center',
       paddingHorizontal: 18,
-      paddingTop: 4,
-      paddingBottom: 16,
+      paddingTop: 6,
+      paddingBottom: 18,
       gap: 12,
     },
     brandMark: {
-      width: 42,
-      height: 42,
-      borderRadius: 14,
+      width: 44,
+      height: 44,
+      borderRadius: 15,
       backgroundColor: theme.dark ? '#171715' : '#F0EEE5',
       alignItems: 'center',
       justifyContent: 'center',
@@ -90,14 +92,14 @@ export const createStyles = (theme: MD3Theme) =>
       marginTop: 2,
     },
     searchContainer: {
-      minHeight: 48,
+      minHeight: 50,
       marginHorizontal: 16,
       marginBottom: 16,
       paddingHorizontal: 15,
       flexDirection: 'row',
       alignItems: 'center',
       gap: 10,
-      borderRadius: 17,
+      borderRadius: 18,
       backgroundColor: theme.colors.surface,
       borderWidth: StyleSheet.hairlineWidth,
       borderColor: theme.colors.outlineVariant,
@@ -125,9 +127,11 @@ export const createStyles = (theme: MD3Theme) =>
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'space-between',
-      paddingHorizontal: 14,
-      paddingTop: 10,
-      backgroundColor: theme.dark ? theme.colors.background : theme.colors.surfaceVariant,
+      paddingHorizontal: 16,
+      paddingTop: 12,
+      backgroundColor: theme.dark
+        ? theme.colors.background
+        : theme.colors.surfaceVariant,
       borderTopWidth: StyleSheet.hairlineWidth,
       borderTopColor: theme.colors.outlineVariant,
     },
@@ -152,7 +156,7 @@ export const createStyles = (theme: MD3Theme) =>
       minHeight: 50,
       marginLeft: 10,
       paddingHorizontal: 18,
-      borderRadius: 17,
+      borderRadius: 18,
       backgroundColor: theme.colors.primaryContainer,
       borderWidth: StyleSheet.hairlineWidth,
       borderColor: theme.colors.outlineVariant,

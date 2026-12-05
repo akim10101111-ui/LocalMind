@@ -34,7 +34,14 @@ export const MessageMenuButton: React.FC<MessageMenuButtonProps> = ({
       testID="message-menu-button"
       accessibilityRole="button"
       accessibilityLabel={l10n.components.messageMenuButton.accessibilityLabel}
-      style={styles.button}>
+      activeOpacity={0.72}
+      style={[
+        styles.button,
+        {
+          backgroundColor: theme.colors.surfaceVariant,
+          borderColor: theme.colors.outlineVariant,
+        },
+      ]}>
       <DotsHorizontalIcon
         width={16}
         height={16}

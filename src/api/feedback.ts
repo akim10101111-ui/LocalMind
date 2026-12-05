@@ -67,6 +67,24 @@ export type ModelLoadErrorReportData = {
 export async function submitContentReport(
   reportData: Omit<ContentReportData, 'appFeedbackId'>,
 ): Promise<{message: string}> {
+  const allowedCategories = new Set([
+    'hate',
+    'sexual',
+    'selfHarm',
+    'violence',
+    'other',
+  ]);
+  const category = reportData.category.trim();
+  const reportedContent = reportData.reportedContent.trim().slice(0, 6000);
+  const description = reportData.description.trim().slice(0, 2000);
+  const messageId = reportData.messageId?.trim().slice(0, 128);
+
+  if (!allowedCategories.has(category) || !reportedContent) {
+    throw new ServerError(
+      'A valid category and assistant message are required.',
+    );
+  }
+
   const isConnected = await checkConnectivity();
   if (!isConnected) {
     throw new NetworkError(
@@ -78,7 +96,11 @@ export async function submitContentReport(
     const response = await axios.post(
       `${SORA_API_BASE_URL}/v1/reports`,
       {
-        ...reportData,
+        category,
+        description,
+        reportedContent,
+        messageId: messageId || undefined,
+        isContentReport: true,
         appFeedbackId: feedbackStore.feedbackId,
         appVersion: DeviceInfo.getVersion(),
         appBuild: DeviceInfo.getBuildNumber(),

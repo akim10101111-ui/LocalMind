@@ -99,6 +99,7 @@ const SessionItem = React.memo<SessionItemProps>(
         <TouchableOpacity
           onPress={handlePress}
           onLongPress={handleLongPress}
+          activeOpacity={0.76}
           style={styles.sessionTouchable}>
           <Drawer.Item
             active={isActive}
@@ -632,6 +633,7 @@ export const SidebarContent: React.FC<DrawerContentComponentProps> = observer(
             <View style={[styles.bottomBar, {paddingBottom: Math.max(insets.bottom, 12)}]}>
               <TouchableOpacity
                 onPress={() => navigateTo(ROUTES.SETTINGS)}
+                activeOpacity={0.76}
                 style={styles.avatarButton}
                 accessibilityRole="button"
                 accessibilityLabel={l10n.components.sidebarContent.menuItems.settings}
@@ -642,6 +644,7 @@ export const SidebarContent: React.FC<DrawerContentComponentProps> = observer(
               </TouchableOpacity>
               <TouchableOpacity
                 onPress={handleNewChat}
+                activeOpacity={0.76}
                 style={styles.newChatButton}
                 accessibilityRole="button"
                 accessibilityLabel={l10n.chat.contextNewChat}

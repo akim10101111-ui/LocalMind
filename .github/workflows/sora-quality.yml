@@ -155,6 +155,15 @@ jobs:
             src/components/TextMessage/__tests__/TextMessage.test.tsx \
             src/components/ChatView/styles.ts \
             src/theme/tokens/colors.ts \
+            src/utils/colorUtils.ts \
+            src/theme/tokens/__tests__/colors.test.ts \
+            src/components/MessageMenuButton/MessageMenuButton.tsx \
+            src/components/MessageMenuButton/styles.ts \
+            src/components/ContentReportSheet/styles.ts \
+            src/store/FeedbackStore.ts \
+            src/components/Menu/Menu.tsx \
+            src/config/soraPersona.ts \
+            src/services/soRa.ts \
             --rule '{"prettier/prettier":"off"}'
 
       - name: Focused UI tests
@@ -185,6 +194,14 @@ jobs:
             src/api/__tests__/sseParser.test.ts \
             src/store/__tests__/ServerStore.test.ts \
             src/components/TextMessage/__tests__/TextMessage.test.tsx \
+            src/theme/tokens/__tests__/colors.test.ts \
+            src/config/__tests__/soraPersona.test.ts \
+            src/components/SidebarContent/__tests__/SidebarContent.test.tsx \
+            src/components/SidebarContent/__tests__/SidebarContent.pinned.test.tsx \
+            src/components/MessageMenuButton/__tests__/MessageMenuButton.test.tsx \
+            src/components/HeaderLeft/__tests__/HeaderLeft.test.tsx \
+            src/utils/__tests__/theme.test.ts \
+            scripts/__tests__/generate-app-icons.test.js \
             --runInBand --coverage=false
 
       - name: Validate translations and fonts
@@ -193,7 +210,7 @@ jobs:
           node scripts/verify-fonts.js
 
       - name: Verify SoRa launcher icon sources
-        run: node scripts/generate-app-icons.js --preview /tmp/sora-app-icons
+        run: node scripts/generate-app-icons.js
 
       - name: Validate native SoRa identity and retired Siri integration
         run: |
@@ -206,6 +223,13 @@ jobs:
           root = Path(".")
           app = json.loads((root / "app.json").read_text())
           assert app["name"] == "SoRa" and app["displayName"] == "SoRa"
+
+          launch_screen = (root / "ios/PocketPal/LaunchScreen.storyboard").read_text()
+          launch_generator = (root / "scripts/generate-app-icons.js").read_text()
+          launch_asset = root / "ios/PocketPal/Images.xcassets/SoRaLaunchMark.imageset/SoRaLaunchMark.png"
+          assert 'image="SoRaLaunchMark"' in launch_screen
+          assert "LocalMindLaunchMark" not in launch_screen + launch_generator
+          assert launch_asset.is_file(), "SoRa launch artwork was not generated"
 
           android = (root / "android/app/src/main/java/com/pocketpalai/MainActivity.kt").read_text()
           ios = (root / "ios/PocketPal/AppDelegate.swift").read_text()

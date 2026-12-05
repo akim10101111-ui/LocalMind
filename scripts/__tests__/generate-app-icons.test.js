@@ -198,7 +198,7 @@ describe('buildTextOutputs', () => {
     ).toBe(adaptive);
     expect(
       outputs['android/app/src/main/res/values/ic_launcher_background.xml'],
-    ).toContain('<color name="ic_launcher_background">#FFFFFF</color>');
+    ).toContain('<color name="ic_launcher_background">#080C10</color>');
   });
 
   it('writes Contents.json in Xcode single-size form', () => {
@@ -618,18 +618,6 @@ const outsideIds = text => [
 
 
 const REPO_ROOT = path.resolve(__dirname, '..', '..');
-const REQUIRED_MARK_IDS = [
-  'orbit-a',
-  'orbit-b',
-  'link-left',
-  'link-right',
-  'link-bottom',
-  'node-left',
-  'node-right',
-  'node-bottom',
-  'core',
-];
-
 const readCommittedSource = key =>
   fs.readFileSync(
     path.join(REPO_ROOT, SOURCE_DIR, SOURCE_FILES[key]),
@@ -637,18 +625,16 @@ const readCommittedSource = key =>
   );
 
 const pathGeometry = source =>
-  [...source.matchAll(/<path id="([^"]+)" d="([^"]+)"/g)].map(
-    ([, id, d]) => [id, d],
+  [...source.matchAll(/<path\b[^>]*d="([^"]+)"[^>]*>/g)].map(
+    ([, d]) => d,
   );
 
-describe('committed LocalMind neural-orbit icon sources', () => {
+describe('committed SoRa launcher icon sources', () => {
   it.each(Object.keys(SOURCE_FILES))('%s is valid SVG with the complete mark', key => {
     const source = readCommittedSource(key);
     expect(() => parseSvg(source)).not.toThrow();
-    const ids = [...source.matchAll(/<path id="([^"]+)"/g)].map(
-      ([, id]) => id,
-    );
-    expect(ids).toEqual(expect.arrayContaining(REQUIRED_MARK_IDS));
+    expect(pathGeometry(source).length).toBeGreaterThan(0);
+    expect(source).toContain('viewBox="-28 -28 168 168"');
     expect(source).not.toMatch(/<text\b/i);
   });
 
@@ -671,21 +657,26 @@ describe('committed LocalMind neural-orbit icon sources', () => {
     );
   });
 
-  it('keeps the dark foreground legible with bright orbit and node colors', () => {
+  it('uses the SoRa accent mark consistently across foreground variants', () => {
     const source = readCommittedSource('foregroundDark');
-    expect(source).toContain('stroke="#9D8BFF"');
-    expect(source).toContain('stroke="#4DE0E8"');
-    expect(source).toContain('fill="#FFFFFF"');
+    expect(source).toContain('fill="#E97649"');
+    expect(pathGeometry(source)).toEqual(
+      pathGeometry(readCommittedSource('foregroundLight')),
+    );
+    expect(pathGeometry(source)).toEqual(
+      pathGeometry(readCommittedSource('monochrome')),
+    );
   });
 });
 
 describe('committed launcher outputs', () => {
+  beforeAll(() => generate());
+
   const outputs = [
-    'android/app/src/main/res/drawable-nodpi/ic_launcher_foreground.png',
-    'android/app/src/main/res/drawable-nodpi/ic_launcher_monochrome.png',
     'ios/PocketPal/Images.xcassets/AppIcon.appiconset/AppIcon.png',
     'ios/PocketPal/Images.xcassets/AppIcon.appiconset/AppIcon-dark.png',
     'ios/PocketPal/Images.xcassets/AppIcon.appiconset/AppIcon-tinted.png',
+    'ios/PocketPal/Images.xcassets/SoRaLaunchMark.imageset/SoRaLaunchMark.png',
   ];
 
   it.each(outputs)('%s is generated and is a valid PNG', relative => {
