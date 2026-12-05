@@ -9,6 +9,9 @@ import {appLockStore, uiStore} from '../store';
 export const AppLockOverlay: React.FC = observer(() => {
   const theme = useTheme();
   const isRu = uiStore.language === 'ru';
+  const lockInitialized = appLockStore.initialized;
+  const lockActive = appLockStore.locked;
+  const unlockInProgress = appLockStore.unlocking;
 
   useEffect(() => {
     appLockStore.initialize();
@@ -23,10 +26,10 @@ export const AppLockOverlay: React.FC = observer(() => {
   // active. The button remains as a retry affordance after a failed/cancelled
   // prompt, but is no longer required for the first attempt.
   useEffect(() => {
-    if (appLockStore.initialized && appLockStore.locked && !appLockStore.unlocking) {
+    if (lockInitialized && lockActive && !unlockInProgress) {
       appLockStore.unlock();
     }
-  }, [appLockStore.initialized, appLockStore.locked]);
+  }, [lockInitialized, lockActive, unlockInProgress]);
 
   if (!appLockStore.initialized || !appLockStore.locked) return null;
 
