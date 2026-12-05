@@ -1,4 +1,5 @@
 import {makeAutoObservable, runInAction} from 'mobx';
+import {Platform} from 'react-native';
 import * as Keychain from 'react-native-keychain';
 import {uiStore} from './UIStore';
 
@@ -40,7 +41,9 @@ export class AppLockStore {
         ]);
         runInAction(() => {
           this.enabled = exists === true;
-          this.available = !!biometryType;
+          this.available = Platform.OS === 'android'
+            ? biometryType === Keychain.BIOMETRY_TYPE.FINGERPRINT
+            : !!biometryType;
           this.biometryType = biometryType || null;
           this.locked = this.enabled;
           this.initialized = true;
@@ -63,7 +66,10 @@ export class AppLockStore {
   async enable(): Promise<void> {
     await this.initialize();
     const biometryType = await Keychain.getSupportedBiometryType();
-    if (!biometryType) {
+    const supported = Platform.OS === 'android'
+      ? biometryType === Keychain.BIOMETRY_TYPE.FINGERPRINT
+      : !!biometryType;
+    if (!supported) {
       throw new Error(
         uiStore.language === 'ru'
           ? 'На устройстве не настроена поддерживаемая биометрия.'
@@ -74,7 +80,6 @@ export class AppLockStore {
       service: SERVICE,
       accessControl: Keychain.ACCESS_CONTROL.BIOMETRY_ANY_OR_DEVICE_PASSCODE,
       accessible: Keychain.ACCESSIBLE.WHEN_UNLOCKED_THIS_DEVICE_ONLY,
-      authenticationType: Keychain.AUTHENTICATION_TYPE.DEVICE_PASSCODE_OR_BIOMETRICS,
       authenticationPrompt: authenticationPrompt(),
     });
     if (!saved) {

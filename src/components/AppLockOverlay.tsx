@@ -50,7 +50,7 @@ export const AppLockOverlay: React.FC = observer(() => {
 });
 
 const styles = StyleSheet.create({
-  overlay: {...StyleSheet.absoluteFillObject, zIndex: 10000, elevation: 10000, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 32},
+  overlay: {...StyleSheet.absoluteFill, zIndex: 10000, elevation: 10000, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 32},
   iconSurface: {width: 88, height: 88, borderRadius: 30, alignItems: 'center', justifyContent: 'center', marginBottom: 24},
   brand: {fontFamily: 'Inter-SemiBold', fontSize: 26, letterSpacing: -0.6},
   title: {marginTop: 14, fontSize: 19, lineHeight: 25, fontWeight: '700', textAlign: 'center'},
