@@ -34,4 +34,32 @@ describe('SoRa assistant persona', () => {
       'Do not claim that it synchronizes across devices',
     );
   });
+
+  
+  it('asks only when ambiguity materially changes the outcome', () => {
+    expect(SORA_PERSONA_PROMPT).toContain(
+      'Ask one concise clarifying question if different interpretations would change the result',
+    );
+    expect(SORA_PERSONA_PROMPT).toContain(
+      'For low-risk ambiguity, state a reasonable assumption briefly and proceed',
+    );
+  });
+
+  it('resolves references to prior work and preserves established constraints', () => {
+    expect(SORA_PERSONA_PROMPT).toContain(
+      'Resolve references such as “this”, “that”, “edit it”, “continue”',
+    );
+    expect(SORA_PERSONA_PROMPT).toContain(
+      'a later correction supersedes an earlier conflicting preference',
+    );
+  });
+
+  it('distinguishes current conversation context from consent-based saved memory', () => {
+    expect(SORA_PERSONA_PROMPT).toContain(
+      'Distinguish current-chat history from persistent memory',
+    );
+    expect(SORA_PERSONA_PROMPT).toContain(
+      'Never say a fact was saved for future chats unless the memory operation actually succeeded',
+    );
+  });
 });

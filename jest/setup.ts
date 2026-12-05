@@ -32,6 +32,8 @@ jest.mock('react-native-reanimated', () => {
   Reanimated.useSharedValue = jest.fn(() => ({value: 0}));
   Reanimated.useAnimatedStyle = jest.fn(() => ({}));
   Reanimated.useAnimatedScrollHandler = jest.fn(() => ({}));
+  Reanimated.useAnimatedReaction = jest.fn();
+  Reanimated.runOnJS = jest.fn(callback => callback);
   Reanimated.useAnimatedProps = jest.fn(() => ({}));
   Reanimated.useAnimatedGestureHandler = jest.fn(() => ({}));
   Reanimated.withTiming = jest.fn(() => ({}));

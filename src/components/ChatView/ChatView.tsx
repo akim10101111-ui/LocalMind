@@ -26,6 +26,8 @@ import Reanimated, {
   withTiming,
   useAnimatedScrollHandler,
   useDerivedValue,
+  useAnimatedReaction,
+  runOnJS,
 } from 'react-native-reanimated';
 
 import {useComponentSize} from '../KeyboardAccessoryView/hooks';
@@ -51,6 +53,7 @@ import {t} from '../../locales';
 import {getModelMemoryRequirement} from '../../utils/memoryEstimator';
 import {CONTEXT_LADDER} from '../../utils/bannerVariantResolver';
 import {motion} from '../../theme/tokens';
+import {getStreamingScrollPolicy} from './scrollPolicy';
 
 import {
   NEW_CHAT_DRAFT_KEY,
@@ -477,6 +480,21 @@ export const ChatView = observer(
     // Shared values for tracking scroll position and content overflow
     const underflow = useSharedValue(true);
     const atLatest = useSharedValue(true);
+    const [isFollowingLatest, setIsFollowingLatest] = React.useState(true);
+    const syncFollowingLatest = React.useCallback(
+      (following: boolean) => setIsFollowingLatest(following),
+      [],
+    );
+
+    useAnimatedReaction(
+      () => atLatest.value,
+      (current, previous) => {
+        if (previous !== null && current !== previous) {
+          runOnJS(syncFollowingLatest)(current);
+        }
+      },
+      [syncFollowingLatest],
+    );
 
     const STICK = 24;
     const LEAVE = 40;
@@ -1080,14 +1098,10 @@ export const ChatView = observer(
               onEndReached={handleEndReached}
               ref={list}
               renderItem={renderMessage}
-              maintainVisibleContentPosition={
-                isStreaming // || hasHiddenContentState
-                  ? {
-                      autoscrollToTopThreshold: 20,
-                      minIndexForVisible: 1, //isStreaming ? 1 : 0,
-                    }
-                  : undefined
-              }
+              maintainVisibleContentPosition={getStreamingScrollPolicy(
+                isStreaming,
+                isFollowingLatest,
+              )}
             />
           </Reanimated.View>
           <Reanimated.View

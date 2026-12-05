@@ -166,3 +166,32 @@ describe('SSEParser', () => {
     });
   });
 });
+
+
+describe('SSEParser safety and frame boundaries', () => {
+  it('supports CRLF frames split across chunks', () => {
+    const parser = new SSEParser();
+    expect([...parser.feed('data: {"value":1}\\r')]).toEqual([]);
+    expect([...parser.feed('\\n\\r\\n')]).toEqual([{value: 1}]);
+  });
+
+  it('rejects an oversized unfinished frame and clears its buffer', () => {
+    const parser = new SSEParser(12);
+    expect(() => [...parser.feed('data: 123456789')]).toThrow(
+      /frame exceeded the configured size limit/i,
+    );
+    expect([...parser.flush()]).toEqual([]);
+  });
+
+  it('rejects oversized complete frames', () => {
+    const parser = new SSEParser(10);
+    expect(() => [...parser.feed('data: {"value":123}\\n')]).toThrow(
+      /frame exceeded the configured size limit/i,
+    );
+  });
+
+  it('rejects invalid size limits', () => {
+    expect(() => new SSEParser(0)).toThrow(/positive finite number/i);
+    expect(() => new SSEParser(Number.NaN)).toThrow(/positive finite number/i);
+  });
+});
