@@ -84,12 +84,12 @@ export const getContrastColor = (backgroundColor: string): string => {
  */
 export const brightenHexColor = (
   color: string,
-  amount: number = 0.07,
+  amount: number = 0.12,
 ): string => {
   if (!/^#?[0-9a-fA-F]{6}$/.test(color)) {
     return color;
   }
-  const safeAmount = Number.isFinite(amount) ? amount : 0.07;
+  const safeAmount = Number.isFinite(amount) ? amount : 0.12;
   const normalizedAmount = Math.max(0, Math.min(1, safeAmount));
   const hex = color.replace('#', '');
   const channels = [0, 2, 4].map(offset =>
