@@ -66,6 +66,21 @@ import {mockSearchProviderStore} from '../__mocks__/stores/searchProviderStore';
 import {mockLocalApiServerStore} from '../__mocks__/stores/localApiServerStore';
 import {mockUserMemoryStore} from '../__mocks__/stores/userMemoryStore';
 
+const mockAppLockStore = {
+  enabled: false,
+  locked: false,
+  available: false,
+  biometryType: null,
+  initialized: true,
+  unlocking: false,
+  error: null,
+  initialize: jest.fn().mockResolvedValue(undefined),
+  enable: jest.fn().mockResolvedValue(undefined),
+  disable: jest.fn().mockResolvedValue(undefined),
+  lock: jest.fn(),
+  unlock: jest.fn().mockResolvedValue(true),
+};
+
 jest.mock('@react-native-clipboard/clipboard', () => mockClipboard);
 
 jest.mock('react-native/Libraries/EventEmitter/NativeEventEmitter');
@@ -140,6 +155,7 @@ jest.mock('../src/store', () => {
     asrStore: mockASRStore,
     searchProviderStore: mockSearchProviderStore,
     userMemoryStore: mockUserMemoryStore,
+    appLockStore: mockAppLockStore,
     localApiServerStore: mockLocalApiServerStore,
     isValidLocalApiPort,
     defaultCompletionSettings: mockDefaultCompletionSettings,
