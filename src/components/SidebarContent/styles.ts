@@ -26,12 +26,6 @@ export const createStyles = (theme: MD3Theme) =>
       marginHorizontal: 8,
       borderRadius: 15,
     },
-    sessionLabel: {
-      color: theme.colors.onSurface,
-      fontSize: 15,
-      fontWeight: '500',
-      letterSpacing: -0.1,
-    },
     menuDrawerItem: {
       height: 48,
       marginHorizontal: 12,
