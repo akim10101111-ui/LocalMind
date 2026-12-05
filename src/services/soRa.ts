@@ -4,7 +4,6 @@ import {ModelOrigin, type Model} from '../utils/types';
 import {SORA_API_BASE_URL} from '../config';
 import {userMemoryStore} from '../store/UserMemoryStore';
 
-
 const SORA_SERVER_URL = SORA_API_BASE_URL;
 const SORA_MODEL_ID = 'glm-4-plus';
 const SORA_SYSTEM_PROMPT = [
@@ -42,18 +41,22 @@ const SORA_CAPABILITIES = {
 
 const mergeSoRaSystemPrompt = (existing: string | undefined): string => {
   const current = (existing ?? '').trim();
-  const legacyMarker = 'SO RA CORE IDENTITY (authoritative product instructions)';
-  const currentMarker = 'SORA CORE IDENTITY v2 (authoritative product instructions)';
+  const legacyMarker =
+    'SO RA CORE IDENTITY (authoritative product instructions)';
+  const currentMarker =
+    'SORA CORE IDENTITY v2 (authoritative product instructions)';
   const currentMarkerIndex = current.indexOf(currentMarker);
-  const markerIndex = currentMarkerIndex >= 0
-    ? currentMarkerIndex
-    : current.indexOf(legacyMarker);
+  const markerIndex =
+    currentMarkerIndex >= 0
+      ? currentMarkerIndex
+      : current.indexOf(legacyMarker);
 
   // Preserve custom instructions preceding the app-managed block, but
   // replace the old app-managed block so stale identity details do not remain.
-  const customPrefix = markerIndex >= 0
-    ? current.slice(0, markerIndex).trim()
-    : current;
+  const customPrefix =
+    markerIndex >= 0
+      ? current.slice(0, markerIndex).trim()
+      : current;
   const sanitizedPrefix = customPrefix
     .replace(/Ливиу\s+Обухов\s+Лилиановичь/giu, '')
     .trim();
@@ -85,9 +88,7 @@ const removeBundledDeepSeek = async (): Promise<void> => {
 
 const resolveSoRaModel = (serverId: string): Model | undefined =>
   modelStore.remoteModels.find(
-    model =>
-      model.serverId === serverId &&
-      model.remoteModelId === SORA_MODEL_ID,
+    model => model.serverId === serverId && model.remoteModelId === SORA_MODEL_ID,
   );
 
 /**
@@ -132,21 +133,22 @@ export async function initializeSoRa(): Promise<void> {
     palStore.pals.find(
       item => item.source === 'local' && item.name === 'SoRa',
     ) ??
-    palStore.pals.find(
-      item => item.source === 'local' && item.name === 'Pip',
-    );
+    palStore.pals.find(item => item.source === 'local' && item.name === 'Pip');
 
   if (assistant) {
     await palStore.updatePal(assistant.id, {
       name: 'SoRa',
       description: 'AI assistant in the SoRa application.',
       systemPrompt: mergeSoRaSystemPrompt(assistant.systemPrompt),
-      originalSystemPrompt: mergeSoRaSystemPrompt(assistant.originalSystemPrompt),
+      originalSystemPrompt: mergeSoRaSystemPrompt(
+        assistant.originalSystemPrompt,
+      ),
       defaultModel: model,
       capabilities: {...assistant.capabilities, ...SORA_CAPABILITIES},
       pact: SORA_PACT,
     });
-    assistant = palStore.pals.find(item => item.id === assistant!.id) ?? assistant;
+    assistant =
+      palStore.pals.find(item => item.id === assistant!.id) ?? assistant;
   } else {
     assistant = await palStore.createPal({
       type: 'local',
