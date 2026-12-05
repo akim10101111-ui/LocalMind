@@ -331,6 +331,7 @@ jobs:
           test -s "$APK"
           mkdir -p release
           zip -j -q release/SoRa-Android-APK.zip "$APK"
+          cp update.json release/update.json
           unzip -t release/SoRa-Android-APK.zip
           ls -lh release/SoRa-Android-APK.zip
 
@@ -352,6 +353,7 @@ jobs:
           files: |
             android/app/build/outputs/apk/prod/debug/app-prod-debug.apk
             release/SoRa-Android-APK.zip
+            release/update.json
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
