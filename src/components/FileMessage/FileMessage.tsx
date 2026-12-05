@@ -37,7 +37,9 @@ export const FileMessage = ({message}: FileMessageProps) => {
         )}
       </View>
       <View style={textContainer}>
-        <Text style={name}>{message.name}</Text>
+        <Text style={name} numberOfLines={2}>
+          {message.name}
+        </Text>
         <Text style={size}>{formatBytes(message.size)}</Text>
       </View>
     </View>
