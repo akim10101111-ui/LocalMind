@@ -31,6 +31,7 @@ import {
 import {useTheme, useVoiceCapture} from '../../hooks';
 
 import {createStyles} from './styles';
+import {motion} from '../../theme/tokens';
 import {ChatCameraSheet} from '../ChatCameraSheet';
 
 import {
@@ -172,8 +173,8 @@ export const ChatInput = observer(
     const animatePlusButton = (toValue: number) => {
       Animated.spring(plusButtonScale, {
         toValue,
-        speed: 28,
-        bounciness: 8,
+        friction: motion.press.friction,
+        tension: motion.press.tension,
         useNativeDriver: true,
       }).start();
     };
