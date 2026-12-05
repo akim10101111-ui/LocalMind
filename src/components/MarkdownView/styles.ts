@@ -4,8 +4,10 @@ import {Theme} from '../../utils/types';
 
 export type MarkdownVariant = 'body' | 'reasoning';
 
-const BLOCK_GAP = 12;
-const blockSpacing = {marginTop: 0, marginBottom: BLOCK_GAP};
+const blockSpacing = (theme: Theme) => ({
+  marginTop: 0,
+  marginBottom: theme.spacing.sm,
+});
 
 const heading = (fontSize: number, lineHeight: number) => ({
   fontSize,
@@ -23,17 +25,50 @@ export const createMarkdownStyle = (
   const isReasoning = variant === 'reasoning';
   const text = isReasoning ? colors.thinkingBubbleText : colors.text;
   const textBlock = isReasoning
-    ? {color: text, fontSize: 14, lineHeight: 22, ...blockSpacing}
-    : {color: text, fontSize: 16, lineHeight: 25, ...blockSpacing};
+    ? {
+        ...theme.typography.bodyS,
+        color: text,
+        lineHeight: 22,
+        ...blockSpacing(theme),
+      }
+    : {
+        ...theme.typography.bodyM,
+        color: text,
+        ...blockSpacing(theme),
+      };
 
   return {
     paragraph: textBlock,
-    h1: {...heading(25, 33), color: text},
-    h2: {...heading(22, 30), color: text},
-    h3: {...heading(19, 27), color: text},
-    h4: {...heading(17, 25), color: text},
-    h5: {...heading(16, 24), color: text},
-    h6: {...heading(15, 23), color: text},
+    h1: {
+      ...heading(25, 33),
+      fontFamily: theme.typography.titleL.fontFamily,
+      color: text,
+    },
+    h2: {
+      ...heading(22, 30),
+      fontFamily: theme.typography.titleL.fontFamily,
+      color: text,
+    },
+    h3: {
+      ...heading(19, 27),
+      fontFamily: theme.typography.titleM.fontFamily,
+      color: text,
+    },
+    h4: {
+      ...heading(17, 25),
+      fontFamily: theme.typography.titleM.fontFamily,
+      color: text,
+    },
+    h5: {
+      ...heading(16, 24),
+      fontFamily: theme.typography.titleS.fontFamily,
+      color: text,
+    },
+    h6: {
+      ...heading(15, 23),
+      fontFamily: theme.typography.titleS.fontFamily,
+      color: text,
+    },
     list: {
       ...textBlock,
       marginLeft: 20,
@@ -50,9 +85,10 @@ export const createMarkdownStyle = (
       borderColor: colors.primary,
       backgroundColor: colors.surfaceContainerHigh,
     },
-    codeBlock: {...blockSpacing, padding: 14},
+    codeBlock: {...blockSpacing(theme), padding: theme.spacing.sm},
     link: {color: colors.secondary, underline: true},
     code: {
+      ...theme.typography.codeM,
       color: colors.onSurface,
       backgroundColor: colors.surfaceContainerHigh,
       borderColor: colors.outlineVariant,
@@ -66,7 +102,7 @@ export const createMarkdownStyle = (
       marginBottom: 16,
     },
     table: {
-      ...blockSpacing,
+      ...blockSpacing(theme),
       color: text,
       headerBackgroundColor: colors.surfaceContainerHigh,
       headerTextColor: text,
