@@ -13,6 +13,7 @@ import {radius} from './radius';
 import {spacing} from './spacing';
 import {stroke} from './stroke';
 import {typography} from './typography';
+import {motion} from './motion';
 
 import type {Mode, Tokens} from './types';
 
@@ -22,6 +23,7 @@ export const lightTokens: Tokens = {
   spacing,
   radius,
   stroke,
+  motion,
 };
 
 export const darkTokens: Tokens = {
@@ -63,3 +65,5 @@ export {lightColors, darkColors} from './colors';
 export {spacing} from './spacing';
 export {radius} from './radius';
 export {stroke} from './stroke';
+export {motion} from './motion';
+export type {MotionTokens} from './motion';
