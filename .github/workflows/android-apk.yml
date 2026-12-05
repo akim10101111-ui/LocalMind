@@ -275,7 +275,12 @@ jobs:
           fi
           APKSIGNER="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
           test -n "$APKSIGNER"
-          # Re-sign with V2 for Android 7+ (minSdk 24). V1 is legacy-only.
+          # Android 15/16 devices may use 16 KB memory pages. Align native libraries
+          # to 16 KB BEFORE signing; zipalign changes invalidate an APK signature.
+          ZIPALIGN="$(find "$ANDROID_HOME/build-tools" -type f -name zipalign | sort -V | tail -n 1)"
+          test -n "$ZIPALIGN"
+          ALIGNED_APK="${APK%.apk}-aligned.apk"
+          "$ZIPALIGN" -P 16 -f -v 4 "$APK" "$ALIGNED_APK"
           SIGNED_APK="${APK%.apk}-signed.apk"
           "$APKSIGNER" sign \
             --ks android/app/debug.keystore \
@@ -284,19 +289,21 @@ jobs:
             --key-pass pass:android \
             --v1-signing-enabled true \
             --v2-signing-enabled true \
-            --v3-signing-enabled false \
-            --out "$SIGNED_APK" "$APK"
+            --v3-signing-enabled true \
+            --out "$SIGNED_APK" "$ALIGNED_APK"
           mv "$SIGNED_APK" "$APK"
+          rm -f "$ALIGNED_APK"
           SIGNATURE_REPORT="$("$APKSIGNER" verify --verbose --print-certs "$APK" 2>&1)"
-          printf '%s\n' "$SIGNATURE_REPORT"
-          # Android minSdk 24 accepts APK Signature Scheme V2; V1 is not required.
+          printf '%s\\n' "$SIGNATURE_REPORT"
           echo "$SIGNATURE_REPORT" | grep -q 'Verified using v2 scheme (APK Signature Scheme v2): true' || {
             echo "::error::APK V2 signature verification failed."
             exit 1
           }
-          ZIPALIGN="$(find "$ANDROID_HOME/build-tools" -type f -name zipalign | sort -V | tail -n 1)"
-          test -n "$ZIPALIGN"
-          "$ZIPALIGN" -c -v 4 "$APK"
+          echo "$SIGNATURE_REPORT" | grep -q 'Verified using v3 scheme (APK Signature Scheme v3): true' || {
+            echo "::error::APK V3 signature verification failed."
+            exit 1
+          }
+          "$ZIPALIGN" -c -P 16 -v 4 "$APK"
           AAPT="$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort -V | tail -n 1)"
           test -n "$AAPT"
           BADGING="$("$AAPT" dump badging "$APK")"
