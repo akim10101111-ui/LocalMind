@@ -252,6 +252,11 @@ export const ChatInput = observer(
     }, [isEditMode, editBarHeight, onCancelEdit]);
 
     const handleChangeText = (newText: string) => {
+      // Shrink the composer immediately when the draft is cleared; otherwise
+      // RN can retain the previous multiline contentSize until the next layout.
+      if (newText.length === 0) {
+        setInputContentHeight(40);
+      }
       if (isVideoCapable && onPromptTextChange) {
         onPromptTextChange(newText);
       } else {
