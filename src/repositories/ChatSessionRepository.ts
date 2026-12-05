@@ -176,6 +176,23 @@ class ChatSessionRepository {
     return sessions as unknown as ChatSession[];
   }
 
+  /** Search persisted user and assistant content without loading every chat. */
+  async searchMessagesAcrossSessions(query: string, limit = 120): Promise<Message[]> {
+    const trimmed = query.trim();
+    if (trimmed.length < 2) return [];
+    const pattern = `%${Q.sanitizeLikeString(trimmed)}%`;
+    const boundedLimit = Math.min(Math.max(Math.floor(limit), 40), 500);
+    const matches = await database.collections.get('messages').query(
+      Q.or(
+        Q.where('text', Q.like(pattern)),
+        Q.where('metadata', Q.like(pattern)),
+      ),
+      Q.sortBy('created_at', Q.desc),
+      Q.take(boundedLimit),
+    ).fetch();
+    return matches as unknown as Message[];
+  }
+
   // Get a single session with its messages and settings
   async getSessionById(id: string): Promise<{
     session: ChatSession;

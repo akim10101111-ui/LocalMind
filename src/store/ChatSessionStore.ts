@@ -48,6 +48,15 @@ export interface SessionMetaData {
   messagesLoaded?: boolean; // Track if messages are loaded for lazy loading
 }
 
+export interface ChatHistorySearchResult {
+  id: string;
+  sessionId: string;
+  sessionTitle: string;
+  text: string;
+  authorId: string;
+  createdAt: number;
+}
+
 interface SessionGroup {
   [key: string]: SessionMetaData[];
 }
@@ -416,6 +425,36 @@ class ChatSessionStore {
       // app-lifetime, per-(pal,n_ctx,talents) one-shot suppressor, so it must
       // survive session switches. Only resetActiveSession clears it.
     });
+  }
+
+  /** Search persisted message contents across every saved conversation. */
+  async searchAllMessages(query: string, limit = 60): Promise<ChatHistorySearchResult[]> {
+    const needle = query.trim().toLocaleLowerCase();
+    if (needle.length < 2) return [];
+    try {
+      if (this.sessions.length === 0) await this.loadSessionList();
+      const records = await chatSessionRepository.searchMessagesAcrossSessions(
+        query, Math.min(Math.max(limit * 4, 120), 500),
+      );
+      const sessionsById = new Map(this.sessions.map(session => [session.id, session]));
+      const results: ChatHistorySearchResult[] = [];
+      for (const record of records) {
+        const session = sessionsById.get(record.sessionId);
+        if (!session) continue;
+        const message = record.toMessageObject();
+        const text = derivedText(message).trim();
+        if (!text || !text.toLocaleLowerCase().includes(needle)) continue;
+        results.push({
+          id: message.id, sessionId: record.sessionId, sessionTitle: session.title,
+          text, authorId: message.author.id, createdAt: Number(message.createdAt) || 0,
+        });
+        if (results.length >= limit) break;
+      }
+      return results;
+    } catch (error) {
+      console.warn('Failed to search saved messages:', error);
+      return [];
+    }
   }
 
   // Read the newest assistant turn's persisted snapshot so the banner

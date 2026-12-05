@@ -23,6 +23,7 @@ import {L10nContext} from '../../utils';
 import {t} from '../../locales';
 import {ROUTES} from '../../utils/navigationConstants';
 import {exportChatSession} from '../../utils/exportUtils';
+import {HistorySearchSheet} from '../HistorySearchSheet/HistorySearchSheet';
 
 // Session item props interface
 interface SessionItemProps {
@@ -303,6 +304,7 @@ export const SidebarContent: React.FC<DrawerContentComponentProps> = observer(
       useState<SessionMetaData | null>(null);
     const [searchQuery, setSearchQuery] = useState('');
     const [isSearchOpen, setIsSearchOpen] = useState(false);
+    const [isHistorySearchVisible, setIsHistorySearchVisible] = useState(false);
 
     const theme = useTheme();
     const styles = React.useMemo(() => createStyles(theme), [theme]);
@@ -363,6 +365,14 @@ export const SidebarContent: React.FC<DrawerContentComponentProps> = observer(
         openMenu(sessionId, event);
       },
       [openMenu],
+    );
+
+    const handleHistorySearchSelect = React.useCallback(
+      async (sessionId: string) => {
+        await chatSessionStore.setActiveSession(sessionId);
+        navigateTo(ROUTES.CHAT);
+      },
+      [navigateTo],
     );
 
     const handlePressRename = React.useCallback(
@@ -568,6 +578,15 @@ export const SidebarContent: React.FC<DrawerContentComponentProps> = observer(
                 testID="sidebar-search-input"
               />
               <TouchableOpacity
+                onPress={() => setIsHistorySearchVisible(true)}
+                activeOpacity={0.7}
+                style={styles.searchCloseButton}
+                accessibilityRole="button"
+                accessibilityLabel={uiStore.language === 'ru' ? 'Поиск по сообщениям во всех чатах' : 'Search messages across all chats'}
+                testID="sidebar-search-history">
+                <Icon source="message-search" size={18} color={theme.colors.primary} />
+              </TouchableOpacity>
+              <TouchableOpacity
                 onPress={() => {
                   setSearchQuery('');
                   setIsSearchOpen(false);
@@ -683,6 +702,12 @@ export const SidebarContent: React.FC<DrawerContentComponentProps> = observer(
           visible={sessionToRename !== null}
           onClose={() => setSessionToRename(null)}
           session={sessionToRename}
+        />
+        <HistorySearchSheet
+          isVisible={isHistorySearchVisible}
+          initialQuery={searchQuery}
+          onClose={() => setIsHistorySearchVisible(false)}
+          onSelect={handleHistorySearchSelect}
         />
       </GestureHandlerRootView>
     );
