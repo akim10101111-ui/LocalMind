@@ -660,15 +660,18 @@ export const SidebarContent: React.FC<DrawerContentComponentProps> = observer(
               />
             </>
           ) : (
-            <SectionList
-              sections={sections}
-              keyExtractor={keyExtractor}
-              renderItem={renderItem}
-              renderSectionHeader={renderSectionHeader}
-              ListHeaderComponent={ListHeaderComponent}
-              stickySectionHeadersEnabled={false}
-              contentContainerStyle={styles.scrollViewContent}
-            />
+            <View style={styles.historyListArea}>
+              {ListHeaderComponent}
+              <SectionList
+                style={styles.historyList}
+                sections={sections}
+                keyExtractor={keyExtractor}
+                renderItem={renderItem}
+                renderSectionHeader={renderSectionHeader}
+                stickySectionHeadersEnabled={false}
+                contentContainerStyle={styles.scrollViewContent}
+              />
+            </View>
           )}
           {!chatSessionStore.isSelectionMode && (
             <View style={[styles.bottomBar, {paddingBottom: Math.max(insets.bottom, 12)}]}>
