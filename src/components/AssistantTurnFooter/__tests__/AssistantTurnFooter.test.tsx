@@ -52,7 +52,7 @@ describe('AssistantTurnFooter', () => {
       );
       expect(getByTestId('assistant-turn-footer')).toBeTruthy();
       expect(getByTestId('message-menu-button')).toBeTruthy();
-      expect(queryByTestId('footer-copy')).toBeNull();
+      expect(queryByTestId('footer-copy')).toBeTruthy();
     });
 
     it('renders on a system row without copyable', () => {
@@ -151,13 +151,15 @@ describe('AssistantTurnFooter', () => {
         l10n.en.components.chatView.menuItems.copy,
       );
       expect(style).toMatchObject({
-        minWidth: 44,
-        minHeight: 44,
-        marginVertical: -14,
+        minWidth: 36,
+        minHeight: 36,
+        marginVertical: -8,
+        borderRadius: 10,
+        borderWidth: 1,
         flexShrink: 0,
       });
-      expect(style.marginTop ?? style.marginVertical).toBe(-14);
-      expect(style.marginBottom ?? style.marginVertical).toBe(-14);
+      expect(style.marginTop ?? style.marginVertical).toBe(-8);
+      expect(style.marginBottom ?? style.marginVertical).toBe(-8);
       expect(style.marginStart).toBe(-14);
       for (const key of [
         'margin',
