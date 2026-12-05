@@ -185,7 +185,7 @@ describe('SSEParser safety and frame boundaries', () => {
 
   it('rejects oversized complete frames', () => {
     const parser = new SSEParser(10);
-    expect(() => [...parser.feed('data: {"value":123}\\n')]).toThrow(
+    expect(() => [...parser.feed('data: {"value":123}\n')]).toThrow(
       /frame exceeded the configured size limit/i,
     );
   });
