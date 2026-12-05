@@ -1,0 +1,147 @@
+import {makeAutoObservable, runInAction} from 'mobx';
+import * as Keychain from 'react-native-keychain';
+import {uiStore} from './UIStore';
+
+const SERVICE = 'ai.sora.app-lock';
+const USERNAME = 'sora-device-owner';
+const SECRET = 'sora-biometric-lock-confirmation-v1';
+
+const authenticationPrompt = () =>
+  uiStore.language === 'ru'
+    ? {title: 'Разблокировать SoRa', subtitle: 'Подтверди личность, чтобы открыть приложение', cancel: 'Отмена'}
+    : {title: 'Unlock SoRa', subtitle: 'Authenticate to open the app', cancel: 'Cancel'};
+
+export class AppLockStore {
+  enabled = false;
+  locked = false;
+  available = false;
+  biometryType: string | null = null;
+  initialized = false;
+  unlocking = false;
+  error: string | null = null;
+  private initializationPromise: Promise<void> | null = null;
+
+  constructor() {
+    makeAutoObservable(this, {initializationPromise: false} as any);
+  }
+
+  private getAuthenticationOptions() {
+    return {service: SERVICE, authenticationPrompt: authenticationPrompt()};
+  }
+
+  async initialize(): Promise<void> {
+    if (this.initialized) return;
+    if (this.initializationPromise) return this.initializationPromise;
+    this.initializationPromise = (async () => {
+      try {
+        const [exists, biometryType] = await Promise.all([
+          Keychain.hasGenericPassword({service: SERVICE}),
+          Keychain.getSupportedBiometryType(),
+        ]);
+        runInAction(() => {
+          this.enabled = exists === true;
+          this.available = !!biometryType;
+          this.biometryType = biometryType || null;
+          this.locked = this.enabled;
+          this.initialized = true;
+        });
+      } catch {
+        runInAction(() => {
+          this.available = false;
+          this.biometryType = null;
+          this.enabled = false;
+          this.locked = false;
+          this.initialized = true;
+        });
+      } finally {
+        this.initializationPromise = null;
+      }
+    })();
+    return this.initializationPromise;
+  }
+
+  async enable(): Promise<void> {
+    await this.initialize();
+    const biometryType = await Keychain.getSupportedBiometryType();
+    if (!biometryType) {
+      throw new Error(
+        uiStore.language === 'ru'
+          ? 'На устройстве не настроена поддерживаемая биометрия.'
+          : 'No supported biometric method is enrolled on this device.',
+      );
+    }
+    const saved = await Keychain.setGenericPassword(USERNAME, SECRET, {
+      service: SERVICE,
+      accessControl: Keychain.ACCESS_CONTROL.BIOMETRY_ANY_OR_DEVICE_PASSCODE,
+      accessible: Keychain.ACCESSIBLE.WHEN_UNLOCKED_THIS_DEVICE_ONLY,
+      authenticationType: Keychain.AUTHENTICATION_TYPE.DEVICE_PASSCODE_OR_BIOMETRICS,
+      authenticationPrompt: authenticationPrompt(),
+    });
+    if (!saved) {
+      throw new Error(uiStore.language === 'ru' ? 'Не удалось сохранить защищённый ключ.' : 'Could not save the protected key.');
+    }
+    runInAction(() => {
+      this.available = true;
+      this.biometryType = biometryType;
+      this.enabled = true;
+      this.locked = false;
+      this.error = null;
+    });
+  }
+
+  async disable(): Promise<void> {
+    const credentials = await Keychain.getGenericPassword(this.getAuthenticationOptions());
+    if (!credentials || credentials.password !== SECRET) {
+      throw new Error(
+        uiStore.language === 'ru'
+          ? 'Подтверждение не выполнено. Защита оставлена включённой.'
+          : 'Authentication was not completed. App lock remains enabled.',
+      );
+    }
+    const removed = await Keychain.resetGenericPassword({service: SERVICE});
+    if (removed === false) {
+      throw new Error(uiStore.language === 'ru' ? 'Не удалось отключить защиту.' : 'Could not disable app lock.');
+    }
+    runInAction(() => {
+      this.enabled = false;
+      this.locked = false;
+      this.error = null;
+    });
+  }
+
+  lock(): void {
+    if (this.enabled) {
+      this.locked = true;
+      this.error = null;
+    }
+  }
+
+  async unlock(): Promise<boolean> {
+    if (!this.enabled) {
+      runInAction(() => { this.locked = false; this.error = null; });
+      return true;
+    }
+    runInAction(() => { this.unlocking = true; this.error = null; });
+    try {
+      const credentials = await Keychain.getGenericPassword(this.getAuthenticationOptions());
+      if (!credentials || credentials.password !== SECRET) {
+        throw new Error('Authentication was not completed.');
+      }
+      runInAction(() => { this.locked = false; this.error = null; });
+      return true;
+    } catch {
+      runInAction(() => {
+        this.locked = true;
+        this.error = uiStore.language === 'ru'
+          ? 'Не удалось подтвердить личность. Попробуй ещё раз.'
+          : 'Authentication failed. Please try again.';
+      });
+      return false;
+    } finally {
+      runInAction(() => { this.unlocking = false; });
+    }
+  }
+}
+
+export const appLockStore = new AppLockStore();
+void appLockStore.initialize();
