@@ -156,7 +156,27 @@ jobs:
             src/components/ChatView/styles.ts \
             src/theme/tokens/colors.ts \
             src/utils/colorUtils.ts \
+            src/theme/tokens/__tests__/invariants.test.ts \
+            src/theme/tokens/__tests__/motion.test.ts \
             src/theme/tokens/__tests__/colors.test.ts \
+            src/components/Message/Message.tsx \
+            src/components/Message/styles.ts \
+            src/components/TextMessage/styles.ts \
+            src/components/FileMessage/FileMessage.tsx \
+            src/components/FileMessage/styles.ts \
+            src/components/MarkdownView/styles.ts \
+            src/theme/tokens/index.ts \
+            src/theme/tokens/motion.ts \
+            src/theme/tokens/__tests__/invariants.test.ts \
+            src/theme/tokens/__tests__/motion.test.ts \
+            src/store/AppLockStore.ts \
+            src/store/ChatSessionStore.ts \
+            src/store/index.ts \
+            src/repositories/ChatSessionRepository.ts \
+            src/components/AppLockOverlay.tsx \
+            src/components/HistorySearchSheet/HistorySearchSheet.tsx \
+            src/components/ChatView/scrollPolicy.ts \
+            src/screens/SettingsScreen/SettingsScreen.tsx \
             src/components/MessageMenuButton/MessageMenuButton.tsx \
             src/components/MessageMenuButton/styles.ts \
             src/components/ContentReportSheet/styles.ts \
@@ -194,8 +214,14 @@ jobs:
             src/api/__tests__/sseParser.test.ts \
             src/store/__tests__/ServerStore.test.ts \
             src/components/TextMessage/__tests__/TextMessage.test.tsx \
+            src/theme/tokens/__tests__/invariants.test.ts \
+            src/theme/tokens/__tests__/motion.test.ts \
             src/theme/tokens/__tests__/colors.test.ts \
             src/config/__tests__/soraPersona.test.ts \
+            src/store/__tests__/AppLockStore.test.ts \
+            src/repositories/__tests__/ChatSessionRepository.test.ts \
+            src/components/ChatView/__tests__/scrollPolicy.test.ts \
+            src/store/__tests__/ChatSessionStore.assistantTurn.test.ts \
             src/components/SidebarContent/__tests__/SidebarContent.test.tsx \
             src/components/SidebarContent/__tests__/SidebarContent.pinned.test.tsx \
             src/components/MessageMenuButton/__tests__/MessageMenuButton.test.tsx \

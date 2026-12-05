@@ -27,8 +27,9 @@ const styles = ({
       justifyContent: !currentUserIsAuthor ? 'flex-end' : 'flex-start',
       flex: 1,
       flexDirection: 'row',
-      marginBottom: message.type === 'dateHeader' ? 0 : 4 + message.offset,
-      marginLeft: 16,
+      marginBottom:
+        message.type === 'dateHeader' ? 0 : theme.spacing.xs + message.offset,
+      marginLeft: theme.spacing.m,
     },
     contentContainer: {
       backgroundColor:

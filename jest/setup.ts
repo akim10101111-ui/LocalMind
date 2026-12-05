@@ -32,6 +32,8 @@ jest.mock('react-native-reanimated', () => {
   Reanimated.useSharedValue = jest.fn(() => ({value: 0}));
   Reanimated.useAnimatedStyle = jest.fn(() => ({}));
   Reanimated.useAnimatedScrollHandler = jest.fn(() => ({}));
+  Reanimated.useAnimatedReaction = jest.fn();
+  Reanimated.runOnJS = jest.fn(callback => callback);
   Reanimated.useAnimatedProps = jest.fn(() => ({}));
   Reanimated.useAnimatedGestureHandler = jest.fn(() => ({}));
   Reanimated.withTiming = jest.fn(() => ({}));
@@ -65,6 +67,21 @@ import {mockASRStore} from '../__mocks__/stores/asrStore';
 import {mockSearchProviderStore} from '../__mocks__/stores/searchProviderStore';
 import {mockLocalApiServerStore} from '../__mocks__/stores/localApiServerStore';
 import {mockUserMemoryStore} from '../__mocks__/stores/userMemoryStore';
+
+const mockAppLockStore = {
+  enabled: false,
+  locked: false,
+  available: false,
+  biometryType: null,
+  initialized: true,
+  unlocking: false,
+  error: null,
+  initialize: jest.fn().mockResolvedValue(undefined),
+  enable: jest.fn().mockResolvedValue(undefined),
+  disable: jest.fn().mockResolvedValue(undefined),
+  lock: jest.fn(),
+  unlock: jest.fn().mockResolvedValue(true),
+};
 
 jest.mock('@react-native-clipboard/clipboard', () => mockClipboard);
 
@@ -140,6 +157,7 @@ jest.mock('../src/store', () => {
     asrStore: mockASRStore,
     searchProviderStore: mockSearchProviderStore,
     userMemoryStore: mockUserMemoryStore,
+    appLockStore: mockAppLockStore,
     localApiServerStore: mockLocalApiServerStore,
     isValidLocalApiPort,
     defaultCompletionSettings: mockDefaultCompletionSettings,

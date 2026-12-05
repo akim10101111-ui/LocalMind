@@ -59,7 +59,8 @@ describe('SidebarContent Component', () => {
 
     expect(getByText('SoRa')).toBeTruthy();
     expect(getByTestId('sidebar-new-chat')).toBeTruthy();
-    expect(getByTestId('sidebar-search-input')).toBeTruthy();
+    expect(getByTestId('sidebar-search-toggle')).toBeTruthy();
+    expect(queryByTestId('sidebar-search-input')).toBeNull();
     expect(getByTestId('sidebar-settings')).toBeTruthy();
     expect(queryByTestId('drawer-item-chat')).toBeNull();
     expect(queryByText('Pals')).toBeNull();
@@ -98,10 +99,22 @@ describe('SidebarContent Component', () => {
   it('filters recent chats from the sidebar search field', () => {
     const {getByTestId, getByText, queryByText} = render(<TestNavigator />);
 
+    fireEvent.press(getByTestId('sidebar-search-toggle'));
     fireEvent.changeText(getByTestId('sidebar-search-input'), 'Session 1');
 
     expect(getByText('Session 1')).toBeTruthy();
     expect(queryByText('Session 2')).toBeNull();
+  });
+
+  it('closes the compact search field and clears its query', () => {
+    const {getByTestId, queryByTestId} = render(<TestNavigator />);
+
+    fireEvent.press(getByTestId('sidebar-search-toggle'));
+    expect(getByTestId('sidebar-search-input')).toBeTruthy();
+    fireEvent.press(getByTestId('sidebar-search-close'));
+
+    expect(queryByTestId('sidebar-search-input')).toBeNull();
+    expect(getByTestId('sidebar-search-toggle')).toBeTruthy();
   });
 
   describe('closes the drawer when the target is already focused', () => {

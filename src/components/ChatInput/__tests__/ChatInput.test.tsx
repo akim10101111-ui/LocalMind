@@ -1,6 +1,6 @@
 import {fireEvent, waitFor} from '@testing-library/react-native';
 import * as React from 'react';
-import {ScrollView, Alert, TextInput} from 'react-native';
+import {ScrollView, Alert, TextInput, StyleSheet} from 'react-native';
 import {launchImageLibrary} from 'react-native-image-picker';
 import {runInAction} from 'mobx';
 
@@ -78,6 +78,27 @@ describe('input', () => {
     fireEvent.press(button);
     expect(onSendPress).toHaveBeenCalledWith({text: 'text', type: 'text'});
     expect(textInput.props).toHaveProperty('value', 'text');
+  });
+
+  it('expands multiline input and scrolls only after reaching its height limit', () => {
+    const {getByTestId} = render(
+      <UserContext.Provider value={user}>
+        <ChatInput onSendPress={jest.fn()} sendButtonVisibilityMode="editing" />
+      </UserContext.Provider>,
+    );
+    const textInput = getByTestId('chat-input');
+
+    fireEvent(textInput, 'contentSizeChange', {
+      nativeEvent: {contentSize: {height: 196, width: 280}},
+    });
+    expect(StyleSheet.flatten(textInput.props.style).height).toBe(196);
+    expect(textInput.props.scrollEnabled).toBe(false);
+
+    fireEvent(textInput, 'contentSizeChange', {
+      nativeEvent: {contentSize: {height: 900, width: 280}},
+    });
+    expect(StyleSheet.flatten(textInput.props.style).height).toBeGreaterThan(124);
+    expect(textInput.props.scrollEnabled).toBe(true);
   });
 
   it('sends a text message', () => {

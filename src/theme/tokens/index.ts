@@ -63,3 +63,5 @@ export {lightColors, darkColors} from './colors';
 export {spacing} from './spacing';
 export {radius} from './radius';
 export {stroke} from './stroke';
+export {motion} from './motion';
+export type {MotionTokens} from './motion';

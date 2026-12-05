@@ -35,6 +35,7 @@ describe('ChatSessionRepository', () => {
     expect(chatSessionRepository).toBeDefined();
     expect(typeof chatSessionRepository.getAllSessions).toBe('function');
     expect(typeof chatSessionRepository.getSessionById).toBe('function');
+    expect(typeof chatSessionRepository.searchMessagesAcrossSessions).toBe('function');
     expect(typeof chatSessionRepository.createSession).toBe('function');
     expect(typeof chatSessionRepository.deleteSession).toBe('function');
     expect(typeof chatSessionRepository.addMessageToSession).toBe('function');

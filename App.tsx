@@ -4,6 +4,8 @@ import {
   StatusBar,
   StyleSheet,
   View,
+  Animated,
+  Easing,
 } from 'react-native';
 
 import {observer} from 'mobx-react';
@@ -25,6 +27,7 @@ import {useTheme} from './src/hooks';
 import {useDeepLinking} from './src/hooks/useDeepLinking';
 import {useNavigationBarAppearance} from './src/hooks/useNavigationBarAppearance';
 import {Theme} from './src/utils/types';
+import {motion} from './src/theme/tokens';
 
 import {l10n, initLocale} from './src/locales';
 import {AppErrorBoundary} from './src/components/AppErrorBoundary';
@@ -44,6 +47,7 @@ import {
   BenchmarkRunnerScreen,
 } from './src/__automation__';
 import {ChatScreen} from './src/screens/ChatScreen/ChatScreen';
+import {AppLockOverlay} from './src/components/AppLockOverlay';
 import {SettingsScreen} from './src/screens/SettingsScreen/SettingsScreen';
 import {AboutScreen} from './src/screens/AboutScreen/AboutScreen';
 import {DevToolsScreen} from './src/screens/DevToolsScreen/DevToolsScreen';
@@ -98,6 +102,25 @@ const App = observer(() => {
   const theme = useTheme();
   const {width: screenWidth} = useWindowDimensions();
   const drawerWidth = Math.max(240, Math.min(360, Math.round(screenWidth * 0.82)));
+  const themeTransitionOpacity = React.useRef(new Animated.Value(1)).current;
+  const previousThemeMode = React.useRef(theme.dark);
+
+  React.useEffect(() => {
+    if (previousThemeMode.current === theme.dark) {
+      return;
+    }
+    previousThemeMode.current = theme.dark;
+    themeTransitionOpacity.setValue(motion.entrance.fromOpacity);
+    const transition = Animated.timing(themeTransitionOpacity, {
+      toValue: motion.entrance.toOpacity,
+      duration: motion.duration.standard,
+      easing: Easing.out(Easing.cubic),
+      useNativeDriver: true,
+    });
+    transition.start();
+    return () => transition.stop();
+  }, [theme.dark, themeTransitionOpacity]);
+
   useNavigationBarAppearance();
   const styles = createStyles(theme);
   const currentL10n = l10n[uiStore.language];
@@ -121,6 +144,14 @@ const App = observer(() => {
   return (
     <AppErrorBoundary language={uiStore.language}>
       <GestureHandlerRootView style={styles.root}>
+      <Animated.View
+        style={[
+          styles.appTransitionSurface,
+          {
+            opacity: themeTransitionOpacity,
+            backgroundColor: theme.colors.background,
+          },
+        ]}>
       <StatusBar barStyle={theme.dark ? 'light-content' : 'dark-content'} />
       {__E2E__ ? <AutomationBridge /> : null}
       <SafeAreaProvider>
@@ -220,9 +251,11 @@ const App = observer(() => {
                 </BottomSheetModalProvider>
               </NavigationContainer>
             </L10nContext.Provider>
+            <AppLockOverlay />
           </PaperProvider>
         </KeyboardProvider>
       </SafeAreaProvider>
+      </Animated.View>
       </GestureHandlerRootView>
     </AppErrorBoundary>
   );
@@ -231,6 +264,9 @@ const App = observer(() => {
 const createStyles = (theme: Theme) =>
   StyleSheet.create({
     root: {
+      flex: 1,
+    },
+    appTransitionSurface: {
       flex: 1,
     },
     headerWithoutDivider: {

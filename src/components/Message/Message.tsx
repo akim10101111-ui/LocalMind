@@ -37,6 +37,7 @@ import {
 import {markdownToPlainText} from '../MarkdownView/markdownToPlainText';
 import {openAtPressPoint} from '../../utils/pressPoint';
 import {visibleStepContent} from '../../utils/chat';
+import {motion} from '../../theme/tokens';
 
 const hapticOptions = {
   enableVibrateFallback: true,
@@ -161,13 +162,16 @@ export const Message = observer(
       (toValue: number) =>
         Animated.spring(scale, {
           toValue,
-          friction: 8,
-          tension: 100,
+          friction: motion.press.friction,
+          tension: motion.press.tension,
           useNativeDriver: true,
         }).start(),
       [scale],
     );
-    const pressIn = React.useCallback(() => springScale(1.01), [springScale]);
+    const pressIn = React.useCallback(
+      () => springScale(motion.press.scale),
+      [springScale],
+    );
     const pressOut = React.useCallback(() => springScale(1), [springScale]);
     const userRowTouches = useTouchLongPress({
       onLongPress: openUserMenu,

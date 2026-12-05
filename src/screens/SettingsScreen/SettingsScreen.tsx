@@ -1,5 +1,5 @@
 import React, {useMemo} from 'react';
-import {Alert, ScrollView, StyleSheet, View} from 'react-native';
+import {Alert, Platform, ScrollView, StyleSheet, View} from 'react-native';
 import {observer} from 'mobx-react';
 import {useNavigation} from '@react-navigation/native';
 import {Button, Divider, Switch, Text} from 'react-native-paper';
@@ -14,6 +14,7 @@ import {
   uiStore,
   searchProviderStore,
   userMemoryStore,
+  appLockStore,
 } from '../../store';
 import {ROUTES} from '../../utils/navigationConstants';
 
@@ -269,6 +270,51 @@ export const SettingsScreen: React.FC = observer(() => {
               ? 'Для ответа сервис получает только необходимый контекст текущего диалога. Полная история остаётся на устройстве.'
               : 'Only the context needed to answer is sent for processing. The full conversation history stays on this device.'}
           </Text>
+        </View>
+
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>{isRu ? 'Безопасность' : 'Security'}</Text>
+          <View style={styles.group}>
+            <View style={styles.row}>
+              <View style={styles.rowCopy}>
+                <Text style={styles.rowTitle}>{isRu ? 'Блокировка SoRa' : 'App lock'}</Text>
+                <Text style={styles.rowDescription}>
+                  {appLockStore.available
+                    ? isRu
+                      ? Platform.OS === 'android'
+                        ? 'Запрашивать отпечаток пальца при возвращении в приложение.'
+                        : 'Запрашивать Face ID или Touch ID при возвращении в приложение.'
+                      : Platform.OS === 'android'
+                        ? 'Require fingerprint authentication when returning to the app.'
+                        : 'Require Face ID or Touch ID when returning to the app.'
+                    : isRu
+                      ? Platform.OS === 'android'
+                        ? 'Для включения настрой отпечаток пальца в параметрах устройства.'
+                        : 'Для включения настрой Face ID или Touch ID в параметрах устройства.'
+                      : Platform.OS === 'android'
+                        ? 'Set up fingerprint authentication in device settings to enable app lock.'
+                        : 'Set up Face ID or Touch ID in device settings to enable app lock.'}
+                </Text>
+              </View>
+              <Switch
+                accessibilityLabel={isRu ? 'Блокировка SoRa' : 'App lock'}
+                testID="sora-app-lock-enabled"
+                value={appLockStore.enabled}
+                disabled={!appLockStore.available && !appLockStore.enabled}
+                onValueChange={async value => {
+                  try {
+                    if (value) await appLockStore.enable();
+                    else await appLockStore.disable();
+                  } catch (error) {
+                    Alert.alert(
+                      isRu ? 'Не удалось изменить защиту' : 'Could not change app lock',
+                      error instanceof Error ? error.message : (isRu ? 'Попробуй ещё раз.' : 'Please try again.'),
+                    );
+                  }
+                }}
+              />
+            </View>
+          </View>
         </View>
 
         <View style={styles.section}>

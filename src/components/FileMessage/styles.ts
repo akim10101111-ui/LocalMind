@@ -30,24 +30,26 @@ export const styles = ({
         user?.id === message.author.id
           ? `${String(theme.colors.sentMessageDocumentIcon)}33`
           : `${String(theme.colors.receivedMessageDocumentIcon)}33`,
-      borderRadius: 21,
+      borderRadius: theme.radius.l,
       height: 42,
       justifyContent: 'center',
       width: 42,
     },
     name: {
-      ...(user?.id === message.author.id
-        ? theme.fonts.sentMessageBodyTextStyle
-        : theme.fonts.receivedMessageBodyTextStyle),
+      ...theme.typography.bodyM,
+      color: theme.colors.onSurface,
+      fontWeight: '500',
+      flexShrink: 1,
     },
     size: {
-      ...(user?.id === message.author.id
-        ? theme.fonts.sentMessageCaptionTextStyle
-        : theme.fonts.receivedMessageCaptionTextStyle),
-      marginTop: 4,
+      ...theme.typography.captionM,
+      color: theme.colors.onSurfaceVariant,
+      marginTop: theme.spacing.xxs,
     },
     textContainer: {
+      flex: 1,
       flexShrink: 1,
-      marginLeft: 16,
+      minWidth: 0,
+      marginLeft: theme.spacing.m,
     },
   });

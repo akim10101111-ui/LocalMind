@@ -1,7 +1,7 @@
 import React, {useContext, useEffect, useState} from 'react';
 import {TouchableOpacity, View, Alert, SectionList, TextInput} from 'react-native';
 import {observer} from 'mobx-react';
-import {Divider, Drawer, Text} from 'react-native-paper';
+import {Divider, Drawer, Icon, Text} from 'react-native-paper';
 import {GestureHandlerRootView} from 'react-native-gesture-handler';
 import {DrawerContentComponentProps} from '@react-navigation/drawer';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
@@ -18,12 +18,12 @@ import {
   StarIcon,
   TrashIcon,
   SearchIcon,
-  SoRaLogo,
 } from '../../assets/icons';
 import {L10nContext} from '../../utils';
 import {t} from '../../locales';
 import {ROUTES} from '../../utils/navigationConstants';
 import {exportChatSession} from '../../utils/exportUtils';
+import {HistorySearchSheet} from '../HistorySearchSheet/HistorySearchSheet';
 
 // Session item props interface
 interface SessionItemProps {
@@ -303,6 +303,8 @@ export const SidebarContent: React.FC<DrawerContentComponentProps> = observer(
     const [sessionToRename, setSessionToRename] =
       useState<SessionMetaData | null>(null);
     const [searchQuery, setSearchQuery] = useState('');
+    const [isSearchOpen, setIsSearchOpen] = useState(false);
+    const [isHistorySearchVisible, setIsHistorySearchVisible] = useState(false);
 
     const theme = useTheme();
     const styles = React.useMemo(() => createStyles(theme), [theme]);
@@ -363,6 +365,14 @@ export const SidebarContent: React.FC<DrawerContentComponentProps> = observer(
         openMenu(sessionId, event);
       },
       [openMenu],
+    );
+
+    const handleHistorySearchSelect = React.useCallback(
+      async (sessionId: string) => {
+        await chatSessionStore.setActiveSession(sessionId);
+        navigateTo(ROUTES.CHAT);
+      },
+      [navigateTo],
     );
 
     const handlePressRename = React.useCallback(
@@ -553,31 +563,62 @@ export const SidebarContent: React.FC<DrawerContentComponentProps> = observer(
     const ListHeaderComponent = React.useMemo(
       () => (
         <View style={styles.menuHeader}>
-          <View style={styles.brandRow}>
-            <View style={styles.brandMark}>
-              <SoRaLogo width={40} height={40} />
+          {isSearchOpen ? (
+            <View style={styles.searchContainer}>
+              <SearchIcon width={19} height={19} stroke={theme.colors.onSurface} />
+              <TextInput
+                autoFocus
+                value={searchQuery}
+                onChangeText={setSearchQuery}
+                placeholder={uiStore.language === 'ru' ? 'Поиск по чатам' : 'Search chats'}
+                placeholderTextColor={theme.colors.onSurfaceVariant}
+                style={styles.searchInput}
+                returnKeyType="search"
+                accessibilityLabel={uiStore.language === 'ru' ? 'Поиск по чатам' : 'Search chats'}
+                testID="sidebar-search-input"
+              />
+              <TouchableOpacity
+                onPress={() => setIsHistorySearchVisible(true)}
+                activeOpacity={0.7}
+                style={styles.searchCloseButton}
+                accessibilityRole="button"
+                accessibilityLabel={uiStore.language === 'ru' ? 'Поиск по сообщениям во всех чатах' : 'Search messages across all chats'}
+                testID="sidebar-search-history">
+                <Icon source="message-search" size={18} color={theme.colors.primary} />
+              </TouchableOpacity>
+              <TouchableOpacity
+                onPress={() => {
+                  setSearchQuery('');
+                  setIsSearchOpen(false);
+                }}
+                activeOpacity={0.7}
+                style={styles.searchCloseButton}
+                accessibilityRole="button"
+                accessibilityLabel={uiStore.language === 'ru' ? 'Закрыть поиск' : 'Close search'}
+                testID="sidebar-search-close">
+                <Icon source="close" size={18} color={theme.colors.onSurfaceVariant} />
+              </TouchableOpacity>
             </View>
-            <Text style={styles.brandTitle}>SoRa</Text>
-          </View>
-          <View style={styles.searchContainer}>
-            <SearchIcon width={21} height={21} stroke={theme.colors.onSurface} />
-            <TextInput
-              value={searchQuery}
-              onChangeText={setSearchQuery}
-              placeholder={uiStore.language === 'ru' ? 'Поиск по чатам' : 'Search chats'}
-              placeholderTextColor={theme.colors.onSurfaceVariant}
-              style={styles.searchInput}
-              returnKeyType="search"
-              accessibilityLabel={uiStore.language === 'ru' ? 'Поиск по чатам' : 'Search chats'}
-              testID="sidebar-search-input"
-            />
-          </View>
+          ) : (
+            <View style={styles.headerRow}>
+              <Text style={styles.brandTitle}>SoRa</Text>
+              <TouchableOpacity
+                onPress={() => setIsSearchOpen(true)}
+                activeOpacity={0.72}
+                style={styles.searchButton}
+                accessibilityRole="button"
+                accessibilityLabel={uiStore.language === 'ru' ? 'Поиск по чатам' : 'Search chats'}
+                testID="sidebar-search-toggle">
+                <SearchIcon width={20} height={20} stroke={theme.colors.onSurface} />
+              </TouchableOpacity>
+            </View>
+          )}
           <Text variant="labelSmall" style={styles.menuSectionTitle}>
             {l10n.components.sidebarContent.historyLabel}
           </Text>
         </View>
       ),
-      [l10n, theme, styles, searchQuery],
+      [l10n, theme, styles, searchQuery, isSearchOpen],
     );
 
     return (
@@ -632,6 +673,18 @@ export const SidebarContent: React.FC<DrawerContentComponentProps> = observer(
           {!chatSessionStore.isSelectionMode && (
             <View style={[styles.bottomBar, {paddingBottom: Math.max(insets.bottom, 12)}]}>
               <TouchableOpacity
+                onPress={handleNewChat}
+                activeOpacity={0.76}
+                style={styles.newChatButton}
+                accessibilityRole="button"
+                accessibilityLabel={l10n.chat.contextNewChat}
+                testID="sidebar-new-chat">
+                <PlusIcon width={19} height={19} stroke={theme.colors.primary} />
+                <Text variant="titleSmall" style={styles.newChatLabel}>
+                  {l10n.chat.contextNewChat}
+                </Text>
+              </TouchableOpacity>
+              <TouchableOpacity
                 onPress={() => navigateTo(ROUTES.SETTINGS)}
                 activeOpacity={0.76}
                 style={styles.avatarButton}
@@ -642,18 +695,6 @@ export const SidebarContent: React.FC<DrawerContentComponentProps> = observer(
                   <SettingsIcon width={22} height={22} stroke={theme.colors.onSurfaceVariant} />
                 </View>
               </TouchableOpacity>
-              <TouchableOpacity
-                onPress={handleNewChat}
-                activeOpacity={0.76}
-                style={styles.newChatButton}
-                accessibilityRole="button"
-                accessibilityLabel={l10n.chat.contextNewChat}
-                testID="sidebar-new-chat">
-                <PlusIcon width={19} height={19} stroke={theme.colors.onPrimaryContainer} />
-                <Text variant="titleSmall" style={styles.newChatLabel}>
-                  {l10n.chat.contextNewChat}
-                </Text>
-              </TouchableOpacity>
             </View>
           )}
         </View>
@@ -661,6 +702,12 @@ export const SidebarContent: React.FC<DrawerContentComponentProps> = observer(
           visible={sessionToRename !== null}
           onClose={() => setSessionToRename(null)}
           session={sessionToRename}
+        />
+        <HistorySearchSheet
+          isVisible={isHistorySearchVisible}
+          initialQuery={searchQuery}
+          onClose={() => setIsHistorySearchVisible(false)}
+          onSelect={handleHistorySearchSelect}
         />
       </GestureHandlerRootView>
     );

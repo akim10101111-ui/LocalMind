@@ -34,6 +34,11 @@ class ChatSessionRepository {
     };
   }
 
+  // Search saved message content across sessions.
+  async searchMessagesAcrossSessions(query) {
+    return [];
+  }
+
   // Get session metadata with settings but without messages (for lazy loading)
   async getSessionMetadataWithSettings(id) {
     return {

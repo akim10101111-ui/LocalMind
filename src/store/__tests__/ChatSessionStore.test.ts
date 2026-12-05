@@ -1390,6 +1390,30 @@ describe('chatSessionStore', () => {
       ).toBe('One two three');
     });
 
+    it('should merge text and metadata patches queued in the same frame', () => {
+      chatSessionStore.updateMessageStreaming(testMessage.id, 'session1', {
+        text: 'Streaming answer',
+      });
+      chatSessionStore.updateMessageStreaming(testMessage.id, 'session1', {
+        metadata: {thinking: 'Reasoning trace'},
+      });
+
+      expect(
+        (chatSessionStore as any).pendingStreamingUpdate.update,
+      ).toEqual({
+        text: 'Streaming answer',
+        metadata: {thinking: 'Reasoning trace'},
+      });
+
+      jest.advanceTimersByTime(0);
+      expect(
+        (chatSessionStore.sessions[0].messages[0] as MessageType.Text).text,
+      ).toBe('Streaming answer');
+      expect(
+        (chatSessionStore.sessions[0].messages[0] as MessageType.Text).metadata?.thinking,
+      ).toBe('Reasoning trace');
+    });
+
     it('should apply the next token a full throttle interval after the last apply', () => {
       chatSessionStore.updateMessageStreaming(testMessage.id, 'session1', {
         text: 'One',

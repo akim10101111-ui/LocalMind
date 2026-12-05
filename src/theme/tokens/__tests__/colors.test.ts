@@ -6,17 +6,17 @@
 import {lightColors, darkColors} from '../colors';
 import {brightenHexColor} from '../../../utils/colorUtils';
 
-describe('seven-percent palette lift', () => {
-  it('lifts each RGB channel toward white by seven percent', () => {
-    expect(brightenHexColor('#000000', 0.07)).toBe('#121212');
-    expect(brightenHexColor('#D97757', 0.07)).toBe('#dc8163');
+describe('twelve-percent palette lift', () => {
+  it('lifts each RGB channel toward white by twelve percent', () => {
+    expect(brightenHexColor('#000000', 0.12)).toBe('#1f1f1f');
+    expect(brightenHexColor('#D97757', 0.12)).toBe('#de876b');
   });
 
   it('clamps the lift amount and keeps unsupported formats unchanged', () => {
     expect(brightenHexColor('#000000', 4)).toBe('#ffffff');
     expect(brightenHexColor('#123456', -1)).toBe('#123456');
     expect(brightenHexColor('rgba(1, 2, 3, 1)', 0.07)).toBe('rgba(1, 2, 3, 1)');
-    expect(brightenHexColor('#000000', Number.NaN)).toBe('#121212');
+    expect(brightenHexColor('#000000', Number.NaN)).toBe('#1f1f1f');
   });
 });
 
