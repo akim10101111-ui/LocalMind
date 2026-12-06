@@ -873,7 +873,7 @@ export const ChatInput = observer(
                 <Text
                   testID="chat-input-measurement"
                   accessible={false}
-                  importantForAccessibility="no-hide-descendants"
+                  importantForAccessibility="no"
                   pointerEvents="none"
                   onTextLayout={handleMeasuredTextLayout}
                   style={[
