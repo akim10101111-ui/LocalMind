@@ -11,9 +11,9 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     flexShrink: 0,
-    marginLeft: 6,
+    marginLeft: 0,
     marginTop: 0,
-    marginRight: 4,
+    marginRight: 0,
     marginBottom: 0,
   },
 });
