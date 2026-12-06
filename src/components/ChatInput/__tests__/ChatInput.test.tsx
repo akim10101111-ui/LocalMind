@@ -101,30 +101,45 @@ describe('input', () => {
     expect(textInput.props.scrollEnabled).toBe(true);
   });
 
-  it('expands for automatically wrapped text even without explicit newlines', () => {
+  it('measures automatic wrapping, caps height, scrolls at the limit and shrinks again', () => {
     const {getByTestId} = render(
       <UserContext.Provider value={user}>
         <ChatInput onSendPress={jest.fn()} sendButtonVisibilityMode="editing" />
       </UserContext.Provider>,
     );
     const textInput = getByTestId('chat-input');
+    const measurement = getByTestId('chat-input-measurement');
+    const emitLines = (count: number) => {
+      fireEvent(measurement, 'textLayout', {
+        nativeEvent: {
+          lines: Array.from({length: count}, (_, index) => ({
+            y: index * 22,
+            height: 22,
+            width: 280,
+            text: 'wrapped line',
+          })),
+        },
+      });
+    };
+
+    // No explicit newlines: line wrapping alone grows the composer.
     fireEvent.changeText(textInput, 'A'.repeat(600));
+    emitLines(6);
+    expect(StyleSheet.flatten(textInput.props.style).height).toBe(148);
+    expect(textInput.props.scrollEnabled).toBe(false);
 
-    // The hidden native Text mirror reports actual line wrapping at the
-    // available composer width, including text that contains no newline.
-    fireEvent(getByTestId('chat-input-measurement'), 'textLayout', {
-      nativeEvent: {
-        lines: Array.from({length: 6}, (_, index) => ({
-          y: index * 22,
-          height: 22,
-          width: 280,
-          text: 'wrapped line',
-        })),
-      },
-    });
+    // Long pasted content is bounded by the viewport-aware maximum.
+    emitLines(30);
+    const maximumHeight = StyleSheet.flatten(textInput.props.style).height;
+    expect(maximumHeight).toBeLessThanOrEqual(320);
+    expect(maximumHeight).toBeGreaterThan(148);
+    expect(textInput.props.scrollEnabled).toBe(true);
 
-    expect(StyleSheet.flatten(getByTestId('chat-input').props.style).height).toBe(148);
-    expect(getByTestId('chat-input').props.scrollEnabled).toBe(false);
+    // Deleting most of the text remeasures the remaining one/two lines.
+    fireEvent.changeText(textInput, 'short draft');
+    emitLines(2);
+    expect(StyleSheet.flatten(textInput.props.style).height).toBe(60);
+    expect(textInput.props.scrollEnabled).toBe(false);
   });
 
   it('sizes an initially multiline controlled draft and collapses after it is cleared externally', async () => {
