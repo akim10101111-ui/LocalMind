@@ -6,7 +6,6 @@ import {
   View,
   Animated,
   Easing,
-  TouchableOpacity,
   Alert,
   ScrollView,
   Image,
@@ -32,6 +31,7 @@ import {
 import {useTheme, useVoiceCapture} from '../../hooks';
 
 import {createStyles} from './styles';
+import {MotionTouchableOpacity as TouchableOpacity} from '../ui/primitives/MotionTouchableOpacity';
 import {motion} from '../../theme/tokens';
 import {ChatCameraSheet} from '../ChatCameraSheet';
 
@@ -168,19 +168,6 @@ export const ChatInput = observer(
     // iOS keeps the old height when only `value` is cleared: react/react-native#56291
     const clearNativeText = () => inputRef.current?.clear();
     const editBarHeight = React.useRef(new Animated.Value(0)).current;
-    const plusButtonScale = React.useRef(new Animated.Value(1)).current;
-    const plusMenuOpeningRef = React.useRef(false);
-    const animatePlusButton = React.useCallback(
-      (toValue: number) => {
-        Animated.spring(plusButtonScale, {
-          toValue,
-          friction: motion.press.friction,
-          tension: motion.press.tension,
-          useNativeDriver: true,
-        }).start();
-      },
-      [plusButtonScale],
-    );
     const activePalId = chatSessionStore.activePalId;
     const currentActivePal = palStore.pals.find(pal => pal.id === activePalId);
 
@@ -228,36 +215,6 @@ export const ChatInput = observer(
 
     const styles = createStyles({theme, isEditMode, maxInputHeight});
 
-    // Keep the attachment control's press feedback in sync with the portal
-    // menu. The menu measures its anchor before its entrance animation starts,
-    // so restoring the button scale in onPressOut makes the button finish
-    // animating before the menu is visible.
-    React.useEffect(() => {
-      if (!showImageUploadMenu) {
-        plusMenuOpeningRef.current = false;
-        animatePlusButton(1);
-        return;
-      }
-
-      plusMenuOpeningRef.current = true;
-      const menuEntrance = Animated.sequence([
-        Animated.delay(motion.duration.fast),
-        Animated.timing(plusButtonScale, {
-          toValue: 1,
-          duration: motion.duration.standard,
-          easing: Easing.out(Easing.cubic),
-          useNativeDriver: true,
-        }),
-      ]);
-      menuEntrance.start(({finished}) => {
-        if (finished) {
-          plusMenuOpeningRef.current = false;
-        }
-      });
-
-      return () => menuEntrance.stop();
-    }, [showImageUploadMenu, plusButtonScale, animatePlusButton]);
-
     React.useEffect(() => {
       if (!showCameraSheet) {
         return;
@@ -299,19 +256,21 @@ export const ChatInput = observer(
 
     React.useEffect(() => {
       if (isEditMode) {
-        // Animate edit bar height
-        Animated.spring(editBarHeight, {
+        // Use the same entrance curve as menus and sheets.
+        Animated.timing(editBarHeight, {
           toValue: 28,
+          duration: motion.surface.enter,
+          easing: Easing.out(Easing.cubic),
           useNativeDriver: false,
-          friction: 8,
         }).start();
         // Focus input
         inputRef.current?.focus();
       } else {
-        Animated.spring(editBarHeight, {
+        Animated.timing(editBarHeight, {
           toValue: 0,
+          duration: motion.surface.exit,
+          easing: Easing.in(Easing.cubic),
           useNativeDriver: false,
-          friction: 8,
         }).start();
         onCancelEdit?.();
       }
@@ -416,7 +375,6 @@ export const ChatInput = observer(
 
     // Handle plus button press to show image upload menu
     const handlePlusButtonPress = () => {
-      plusMenuOpeningRef.current = true;
       setShowImageUploadMenu(true);
     };
 
@@ -774,22 +732,7 @@ export const ChatInput = observer(
                     anchorPosition="top"
                     anchor={
                       <TouchableOpacity
-                        style={[
-                          styles.plusButton,
-                          {transform: [{scale: plusButtonScale}]},
-                        ]}
-                        activeOpacity={0.9}
-                        onPressIn={() => animatePlusButton(0.94)}
-                        onPressOut={() =>
-                          requestAnimationFrame(() => {
-                            // A completed tap opens the menu. Hold the
-                            // feedback until its entrance animation catches
-                            // up; cancelled gestures return immediately.
-                            if (!plusMenuOpeningRef.current) {
-                              animatePlusButton(1);
-                            }
-                          })
-                        }
+                        style={styles.plusButton}
                         disabled={!isPlusButtonEnabled}
                         onPress={
                           isPlusButtonEnabled ? handlePlusButtonPress : () => {}
