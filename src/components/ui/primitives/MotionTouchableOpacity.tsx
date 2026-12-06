@@ -6,7 +6,7 @@ import {
   type TouchableOpacityProps,
 } from 'react-native';
 
-import {useSynchronizedPress} from '../../../hooks';
+import {useSynchronizedPress} from '../../../hooks/useSynchronizedPress';
 
 /**
  * Native touchable with the shared SoRa press/release timing contract.
