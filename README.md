@@ -67,13 +67,13 @@ The production-debug package is for device testing. A store release must use a s
 
 ## Composer and chat UI
 
-The chat composer measures both explicit line breaks and automatically wrapped text. Its height grows with the draft up to a viewport-based maximum; after that, the text area scrolls internally. Clearing or sending a draft resets the composer to its compact height. Android's native content-size callback is supplemented by a matching text-layout measurement so late native measurements do not clip long pasted text.
+The chat composer measures both explicit line breaks and automatically wrapped text. Its height grows with the draft up to a viewport-based maximum; after that, the text area scrolls internally. Clearing or sending a draft resets the composer to its compact height. Android's native content-size callback is supplemented by a matching text-layout measurement so late native measurements do not clip long pasted text. Regression tests cover automatic wrapping without newline characters, max-height scrolling, shrinking after deletion, clear/reset behavior and stale Android content-size events.
 
 Assistant response controls use consistent touch targets. Timing metadata can wrap on narrow screens instead of pushing the Copy and message-menu controls out of alignment.
 
 ## Source archive
 
-The Android CI workflow publishes `SoRa-Full-Improved-Source.zip` alongside a successful APK build. The source archive includes the tracked project, Android wrapper, dependencies lockfile, tests, documentation and assets. It excludes APK/AAB files, signing keystores, local environment files, generated build outputs, caches and installed dependencies. Verify the archive before distributing it; it is a reproducible source snapshot, not a prebuilt development environment.
+The Android CI workflow publishes `SoRa-Full-Improved-Source.zip` alongside a successful APK build. The source archive includes the tracked project, Android wrapper, dependencies lockfile, tests, documentation and assets, plus `SOURCE_COMMIT.txt` identifying the exact source revision. It excludes APK/AAB files, debug/release signing keys, local environment files, Firebase config, generated build outputs, caches and installed dependencies. After extraction, run `bash scripts/generate-debug-keystore.sh` before a local Android debug build. The archive is verified for ZIP integrity and forbidden file types in CI; it is a reproducible source snapshot, not a prebuilt development environment.
 
 ## AI server hardening
 
