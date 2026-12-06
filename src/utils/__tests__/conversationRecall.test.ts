@@ -40,6 +40,8 @@ describe('conversationRecall', () => {
     expect(isConversationRecallRequest('Привет, как дела?')).toBe(false);
     expect(isConversationRecallRequest('Помнишь, что мы обсуждали про LocalMind?')).toBe(true);
     expect(isConversationRecallRequest('What did we discuss in the previous chat?')).toBe(true);
+    expect(isConversationRecallRequest('Do you remember our last chat about SoRa?')).toBe(true);
+    expect(isConversationRecallRequest('What did we cover in our previous conversation?')).toBe(true);
     expect(extractConversationRecallTerms('What did we discuss in the previous chat?')).toEqual([]);
     expect(isConversationRecallRequest('Продолжим проект SoRa?')).toBe(true);
     expect(isConversationRecallRequest('Продолжим работу над SoRa?')).toBe(true);
@@ -197,6 +199,34 @@ describe('conversationRecall', () => {
     expect(context).toContain('We agreed to keep SoRa as one cloud assistant.');
     expect(context).toContain('fix cross-chat memory and the composer');
     expect(context).not.toContain('current-session');
+  });
+
+  it('filters a credential-bearing message from the broad previous-chat fallback', async () => {
+    (repository.getAllSessions as jest.Mock).mockResolvedValue([
+      {id: 'current-session', createdAt: 100, updatedAt: 300},
+      {id: 'old-session', createdAt: 50, updatedAt: 200},
+    ]);
+    (repository.getSessionById as jest.Mock).mockResolvedValue({
+      session: {id: 'old-session', title: 'Recent chat'},
+      messages: [
+        record('private-token', 'old-session', {
+          id: 'private-token',
+          type: 'text',
+          text: 'We configured SoRa with Authorization: Bearer abcdefghijklmnopqrstuvwxyz1234567890',
+          author: {id: 'user'},
+          createdAt: 200,
+        }),
+      ],
+    });
+
+    const context = await buildConversationRecallContext(
+      'Помнишь прошлый чат?',
+      'current-session',
+      'assistant',
+    );
+
+    expect(context).toBe('');
+    expect(repository.getSessionMetadataWithSettings).not.toHaveBeenCalled();
   });
 
   it('does not add obvious credential-bearing history excerpts to context', async () => {
