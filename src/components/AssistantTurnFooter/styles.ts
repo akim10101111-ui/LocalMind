@@ -7,8 +7,10 @@ export const styles = ({theme}: {theme: Theme}) =>
     container: {
       flexDirection: 'row',
       alignItems: 'center',
-      paddingBottom: 12,
-      gap: 5,
+      minHeight: 36,
+      paddingHorizontal: 4,
+      paddingBottom: 10,
+      gap: 8,
     },
     copyButton: {
       minWidth: 36,
@@ -24,7 +26,7 @@ export const styles = ({theme}: {theme: Theme}) =>
       flexShrink: 0,
     },
     copyLeading: {
-      marginStart: -14,
+      marginStart: 0,
     },
     textGroup: {
       flexShrink: 1,
