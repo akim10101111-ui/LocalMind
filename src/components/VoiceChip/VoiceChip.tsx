@@ -1,5 +1,6 @@
 import React, {useContext, useEffect, useRef} from 'react';
-import {Animated, Pressable, View} from 'react-native';
+import {Animated, View} from 'react-native';
+import {Pressable} from '../ui/primitives/Pressable/Pressable';
 import {observer} from 'mobx-react';
 
 import {useTheme} from '../../hooks';
