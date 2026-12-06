@@ -16,17 +16,14 @@ import ReactNativeHapticFeedback from 'react-native-haptic-feedback';
 import {useTheme, useTouchLongPress} from '../../hooks';
 
 import styles, {turnBlockStyles} from './styles';
-import {
-  AssistantTurnFooter,
-  Avatar,
-  StatusIcon,
-  FileMessage,
-  ImageMessage,
-  ReasoningBlock,
-  TalentSurface,
-  TextMessage,
-  TextMessageTopLevelProps,
-} from '..';
+import {AssistantTurnFooter} from '../AssistantTurnFooter/AssistantTurnFooter';
+import {Avatar} from '../Avatar/Avatar';
+import {StatusIcon} from '../StatusIcon/StatusIcon';
+import {FileMessage} from '../FileMessage/FileMessage';
+import {ImageMessage} from '../ImageMessage/ImageMessage';
+import {ReasoningBlock} from '../ReasoningBlock/ReasoningBlock';
+import {TalentSurface} from '../TalentSurface/TalentSurface';
+import {TextMessage, type TextMessageTopLevelProps} from '../TextMessage/TextMessage';
 
 import {MessageType, PressPointEvent} from '../../utils/types';
 import {
