@@ -553,13 +553,28 @@ export const ChatView = observer(
 
     // ============ MESSAGE PROCESSING & CALCULATIONS ============
     // Calculate chat messages with date headers and user names
-    const {chatMessages, gallery} = calculateChatMessages(messages, user, {
-      customDateHeaderText,
-      dateFormat,
-      showUserNames,
-      timeFormat,
-      showDateHeaders,
-    });
+    // Derived rows are expensive for large histories. Keep their references
+    // stable across unrelated observer/state updates; individual message rows
+    // subscribe to their own streaming content changes.
+    const {chatMessages, gallery} = React.useMemo(
+      () =>
+        calculateChatMessages(messages, user, {
+          customDateHeaderText,
+          dateFormat,
+          showUserNames,
+          timeFormat,
+          showDateHeaders,
+        }),
+      [
+        messages,
+        user,
+        customDateHeaderText,
+        dateFormat,
+        showUserNames,
+        timeFormat,
+        showDateHeaders,
+      ],
+    );
 
     const previousChatMessages = usePrevious(chatMessages);
 
