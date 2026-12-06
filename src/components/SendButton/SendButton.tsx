@@ -57,9 +57,9 @@ const styles = StyleSheet.create({
   sendButton: {
     marginLeft: 2,
     // Minimum 44pt touch target for comfortable one-handed use.
-    width: 42,
-    height: 42,
-    borderRadius: 21,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
     justifyContent: 'center',
     alignItems: 'center',
   },
