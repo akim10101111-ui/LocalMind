@@ -335,6 +335,82 @@ jobs:
           unzip -t release/SoRa-Android-APK.zip
           ls -lh release/SoRa-Android-APK.zip
 
+      - name: Package complete SoRa source project without secrets or APK
+        if: success()
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p release
+          python3 - <<'PY'
+          import os
+          import stat
+          import subprocess
+          import zipfile
+          from pathlib import Path
+
+          prefix = "SoRa-Full-Improved-Source/"
+          output = Path("release/SoRa-Full-Improved-Source.zip")
+          tracked = subprocess.check_output(["git", "ls-files", "-z"]).split(b"\\0")
+          excluded_dirs = {
+              ".git", "node_modules", ".gradle", "build", "dist",
+              "Pods", "DerivedData", ".cxx", ".expo", ".turbo",
+          }
+          excluded_suffixes = {
+              ".apk", ".aab", ".keystore", ".jks", ".p12", ".pfx",
+              ".pem", ".key",
+          }
+          excluded_names = {".env", "google-services.json"}
+
+          with zipfile.ZipFile(output, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
+              for raw in tracked:
+                  if not raw:
+                      continue
+                  relative = Path(os.fsdecode(raw))
+                  if any(part in excluded_dirs for part in relative.parts):
+                      continue
+                  if relative.name in excluded_names:
+                      continue
+                  if relative.suffix.lower() in excluded_suffixes:
+                      continue
+                  source = Path(relative)
+                  if not source.is_file():
+                      continue
+                  info = zipfile.ZipInfo(prefix + relative.as_posix())
+                  info.create_system = 3
+                  mode = stat.S_IMODE(source.stat().st_mode)
+                  info.external_attr = (mode & 0xFFFF) << 16
+                  archive.writestr(info, source.read_bytes())
+
+          with zipfile.ZipFile(output) as archive:
+              names = archive.namelist()
+              required = [
+                  prefix + "README.md",
+                  prefix + "package.json",
+                  prefix + "yarn.lock",
+                  prefix + "android/gradlew",
+                  prefix + "android/app/src/main/AndroidManifest.xml",
+                  prefix + "src/components/ChatInput/ChatInput.tsx",
+              ]
+              missing = [name for name in required if name not in names]
+              if missing:
+                  raise SystemExit("Source ZIP is incomplete; missing: " + ", ".join(missing))
+              forbidden = [
+                  name for name in names
+                  if name.lower().endswith((".apk", ".aab", ".keystore", ".jks", ".p12", ".pfx", ".pem", ".key"))
+                  or "/node_modules/" in name
+                  or "/.gradle/" in name
+                  or "/.git/" in name
+              ]
+              if forbidden:
+                  raise SystemExit("Forbidden content in source ZIP: " + ", ".join(forbidden[:10]))
+              bad = archive.testzip()
+              if bad:
+                  raise SystemExit("Corrupt ZIP member: " + bad)
+              print(f"Source archive contains {len(names)} files")
+          PY
+          unzip -t release/SoRa-Full-Improved-Source.zip
+          ls -lh release/SoRa-Full-Improved-Source.zip
+
       - name: Publish direct APK download
         if: success()
         uses: softprops/action-gh-release@v2
@@ -353,6 +429,7 @@ jobs:
           files: |
             android/app/build/outputs/apk/prod/debug/app-prod-debug.apk
             release/SoRa-Android-APK.zip
+            release/SoRa-Full-Improved-Source.zip
             release/update.json
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -368,6 +445,16 @@ jobs:
             android-payload-report.txt
           if-no-files-found: warn
           retention-days: 3
+          compression-level: 0
+
+      - name: Upload full source project ZIP
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: SoRa-Full-Improved-Source
+          path: release/SoRa-Full-Improved-Source.zip
+          if-no-files-found: error
+          retention-days: 7
           compression-level: 0
 
       - name: Write build summary
