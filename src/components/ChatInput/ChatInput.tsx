@@ -170,14 +170,17 @@ export const ChatInput = observer(
     const editBarHeight = React.useRef(new Animated.Value(0)).current;
     const plusButtonScale = React.useRef(new Animated.Value(1)).current;
     const plusMenuOpeningRef = React.useRef(false);
-    const animatePlusButton = (toValue: number) => {
-      Animated.spring(plusButtonScale, {
-        toValue,
-        friction: motion.press.friction,
-        tension: motion.press.tension,
-        useNativeDriver: true,
-      }).start();
-    };
+    const animatePlusButton = React.useCallback(
+      (toValue: number) => {
+        Animated.spring(plusButtonScale, {
+          toValue,
+          friction: motion.press.friction,
+          tension: motion.press.tension,
+          useNativeDriver: true,
+        }).start();
+      },
+      [plusButtonScale],
+    );
     const activePalId = chatSessionStore.activePalId;
     const currentActivePal = palStore.pals.find(pal => pal.id === activePalId);
 
@@ -253,7 +256,7 @@ export const ChatInput = observer(
       });
 
       return () => menuEntrance.stop();
-    }, [showImageUploadMenu, plusButtonScale]);
+    }, [showImageUploadMenu, plusButtonScale, animatePlusButton]);
 
     React.useEffect(() => {
       if (!showCameraSheet) {
