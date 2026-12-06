@@ -1,5 +1,5 @@
 import React from 'react';
-import {Text} from 'react-native';
+import {Animated, Text} from 'react-native';
 import {fireEvent} from '@testing-library/react-native';
 
 import {render} from '../../../../../jest/test-utils';
@@ -39,7 +39,7 @@ describe('MotionTouchableOpacity', () => {
   });
 
   it('accepts existing style transforms without replacing layout styles', () => {
-    const {getByTestId} = render(
+    const {getByTestId, UNSAFE_getByType} = render(
       <MotionTouchableOpacity
         testID="motion-touch"
         style={{width: 64, height: 48, transform: [{rotate: '4deg'}]}}>
@@ -47,10 +47,12 @@ describe('MotionTouchableOpacity', () => {
       </MotionTouchableOpacity>,
     );
 
-    const style = getByTestId('motion-touch').props.style;
-    expect(style.width).toBe(64);
-    expect(style.height).toBe(48);
-    expect(style.transform[0]).toEqual({rotate: '4deg'});
-    expect(style.transform[1]).toHaveProperty('scale');
+    const touchableStyle = getByTestId('motion-touch').props.style;
+    expect(touchableStyle.width).toBe(64);
+    expect(touchableStyle.height).toBe(48);
+    expect(touchableStyle.transform).toEqual([{rotate: '4deg'}]);
+
+    const animationStyle = UNSAFE_getByType(Animated.View).props.style;
+    expect(animationStyle.transform[0]).toHaveProperty('scale');
   });
 });
