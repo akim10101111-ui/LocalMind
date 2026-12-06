@@ -8,7 +8,8 @@ import {AppLockOverlay} from '../AppLockOverlay';
 describe('AppLockOverlay', () => {
   let unlock: jest.SpyInstance;
 
-  beforeEach(() => {
+  beforeEach(async () => {
+    await appLockStore.initialize();
     jest.clearAllMocks();
     runInAction(() => {
       appLockStore.initialized = true;
