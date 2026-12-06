@@ -1,0 +1,128 @@
+import {chatSessionRepository} from '../../repositories/ChatSessionRepository';
+import {
+  buildConversationRecallContext,
+  extractConversationRecallTerms,
+  isConversationRecallRequest,
+} from '../conversationRecall';
+
+jest.mock('../../repositories/ChatSessionRepository', () => ({
+  chatSessionRepository: {
+    searchMessagesAcrossSessions: jest.fn(),
+    getSessionMetadataWithSettings: jest.fn(),
+  },
+}));
+
+const repository = chatSessionRepository as jest.Mocked<
+  typeof chatSessionRepository
+>;
+
+const record = (
+  id: string,
+  sessionId: string,
+  message: any,
+  createdAt = 100,
+) =>
+  ({
+    id,
+    sessionId,
+    createdAt,
+    toMessageObject: () => message,
+  }) as any;
+
+describe('conversationRecall', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
+  it('only activates for an explicit previous-chat recall request', () => {
+    expect(isConversationRecallRequest('Привет, как дела?')).toBe(false);
+    expect(isConversationRecallRequest('Помнишь, что мы обсуждали про LocalMind?')).toBe(true);
+    expect(isConversationRecallRequest('What did we discuss in the previous chat?')).toBe(true);
+  });
+
+  it('extracts distinctive terms instead of generic recall words', () => {
+    expect(
+      extractConversationRecallTerms(
+        'Помнишь, что мы обсуждали про LocalMind и Android?',
+      ),
+    ).toEqual(['localmind', 'android']);
+  });
+
+  it('does not search the archive for ordinary chat messages', async () => {
+    const context = await buildConversationRecallContext(
+      'Помоги исправить кнопку копирования',
+      'current-session',
+      'assistant',
+    );
+
+    expect(context).toBe('');
+    expect(repository.searchMessagesAcrossSessions).not.toHaveBeenCalled();
+  });
+
+  it('retrieves matching excerpts from older chats and excludes the active chat', async () => {
+    (repository.searchMessagesAcrossSessions as jest.Mock).mockResolvedValue([
+      record('current-message', 'current-session', {
+        id: 'current-message',
+        type: 'text',
+        text: 'LocalMind is being changed right now',
+        author: {id: 'user'},
+        createdAt: 200,
+      }),
+      record('old-user-message', 'old-session', {
+        id: 'old-user-message',
+        type: 'text',
+        text: 'We chose LocalMind as the Android app project and planned the cloud chat.',
+        author: {id: 'user'},
+        createdAt: 100,
+      }),
+      record('old-assistant-message', 'old-session', {
+        id: 'old-assistant-message',
+        type: 'assistant_turn',
+        steps: [{content: 'The next step was to keep one cloud model and remove unused local model screens.'}],
+        author: {id: 'assistant'},
+        createdAt: 110,
+      }),
+    ]);
+    (repository.getSessionMetadataWithSettings as jest.Mock).mockResolvedValue({
+      session: {title: 'LocalMind refactor'},
+    });
+
+    const context = await buildConversationRecallContext(
+      'Помнишь, что мы обсуждали про LocalMind в прошлом чате?',
+      'current-session',
+      'assistant',
+    );
+
+    expect(repository.searchMessagesAcrossSessions).toHaveBeenCalledTimes(1);
+    expect(repository.searchMessagesAcrossSessions).toHaveBeenCalledWith(
+      'localmind',
+      12,
+    );
+    expect(context).toContain('LocalMind refactor');
+    expect(context).toContain('We chose LocalMind as the Android app project');
+    expect(context).toContain('The next step was to keep one cloud model');
+    expect(context).toContain('PREVIOUS-CHAT RECALL');
+    expect(context).not.toContain('being changed right now');
+  });
+
+  it('does not add obvious credential-bearing history excerpts to context', async () => {
+    (repository.searchMessagesAcrossSessions as jest.Mock).mockResolvedValue([
+      record('secret-message', 'old-session', {
+        id: 'secret-message',
+        type: 'text',
+        text: 'My password is hunter2 and this is the LocalMind login',
+        author: {id: 'user'},
+        createdAt: 100,
+      }),
+    ]);
+
+    const context = await buildConversationRecallContext(
+      'Помнишь, что мы обсуждали про LocalMind?',
+      'current-session',
+      'assistant',
+    );
+
+    expect(context).toBe('');
+    expect(repository.getSessionMetadataWithSettings).not.toHaveBeenCalled();
+  });
+});
