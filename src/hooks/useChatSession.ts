@@ -3,6 +3,7 @@ import {AccessibilityInfo} from 'react-native';
 import * as RNFS from '@dr.pogodin/react-native-fs';
 import {isAllowedChatImageUri, persistChatImage} from '../utils/chatImageUri';
 import {SORA_PERSONA_PROMPT} from '../config/soraPersona';
+import {buildConversationRecallContext} from '../utils/conversationRecall';
 
 import {toJS} from 'mobx';
 import type {JinjaFormattedChatResult} from 'llama.rn';
@@ -300,6 +301,16 @@ const prepareCompletion = async ({
   await userMemoryStore.ready.catch(error => {
     console.warn('[SoRa] Continuing without persistent memory:', error);
   });
+  // Search other saved chats only when the user explicitly asks to recall them.
+  // This keeps ordinary requests private and avoids sending the whole archive.
+  const previousChatRecall = await buildConversationRecallContext(
+    message.text,
+    chatSessionStore.activeSessionId,
+    assistant.id,
+  ).catch(error => {
+    console.warn('[SoRa] Previous-chat recall is unavailable:', error);
+    return '';
+  });
   const systemPromptFragments = [
     SORA_PERSONA_PROMPT,
     ...collectSystemPromptFragments(sessionToolNames, {
@@ -307,6 +318,7 @@ const prepareCompletion = async ({
       maxToolTurns: DEFAULT_MAX_TURNS,
     }),
     userMemoryStore.promptFragment,
+    previousChatRecall,
   ].filter(fragment => !!fragment && fragment.trim().length > 0);
 
   const messages = assembleMessages(systemMessages, systemPromptFragments, [
