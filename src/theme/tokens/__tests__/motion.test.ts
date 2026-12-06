@@ -10,8 +10,12 @@ describe('SoRa motion tokens', () => {
   it('keeps touch feedback subtle and reversible', () => {
     expect(motion.press.scale).toBeGreaterThan(0.95);
     expect(motion.press.scale).toBeLessThan(1);
-    expect(motion.press.friction).toBeGreaterThan(0);
-    expect(motion.press.tension).toBeGreaterThan(0);
+    expect(motion.press.downDuration).toBeLessThan(motion.press.upDuration);
+    expect(motion.press.upDuration).toBe(motion.surface.enter);
+    expect(motion.surface.exit).toBe(motion.navigation.close);
+    expect(motion.navigation.open).toBe(motion.surface.enter);
+    expect(motion.paperAnimationScale).toBeGreaterThan(0);
+    expect(motion.paperAnimationScale).toBeLessThanOrEqual(1.2);
   });
 
   it('uses a restrained opacity transition for appearance changes', () => {
