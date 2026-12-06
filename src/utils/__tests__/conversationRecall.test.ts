@@ -118,6 +118,10 @@ describe('conversationRecall', () => {
   it.each([
     ['email', 'Contact me at private.person@example.com about LocalMind'],
     ['phone', 'My phone number is +49 170 12345678 and this is about LocalMind'],
+    ['bearer token', 'LocalMind server Authorization: Bearer abcdefghijklmnopqrstuvwxyz1234567890'],
+    ['GitHub token', 'LocalMind integration uses ghp_abcdefghijklmnopqrstuvwxyz1234567890'],
+    ['JWT', 'LocalMind session eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTYifQ.abcdefghi123456'],
+    ['private key', 'LocalMind credential -----BEGIN PRIVATE KEY----- secret material'],
   ])('does not include %s-bearing history excerpts in previous-chat context', async (_label, text) => {
     (repository.searchMessagesAcrossSessions as jest.Mock).mockResolvedValue([
       record('private-message', 'old-session', {
