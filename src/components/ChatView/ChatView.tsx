@@ -296,8 +296,10 @@ export const ChatView = observer(
     const [isReportSheetVisible, setIsReportSheetVisible] =
       React.useState(false);
 
-    // Pagination state
+    // Pagination state. The ref prevents duplicate requests before React
+    // commits the state update triggered by the first onEndReached event.
     const [isNextPageLoading, setNextPageLoading] = React.useState(false);
+    const nextPageInFlightRef = React.useRef(false);
 
     // Increase-context sheet visibility. The sheet owns the chosen target.
     const [increaseSheetOpen, setIncreaseSheetOpen] = React.useState(false);
@@ -667,6 +669,7 @@ export const ChatView = observer(
           error => {
             console.warn('[ChatView] Failed to load older messages:', error);
           },
+          nextPageInFlightRef,
         );
       },
       [isLastPage, isNextPageLoading, messages.length, onEndReached],
