@@ -2,7 +2,7 @@ import {chatSessionRepository} from '../repositories/ChatSessionRepository';
 import type {MessageType} from './types';
 
 const RECALL_INTENT =
-  /(помнишь|что мы (?:обсуждали|говорили)|мы (?:же )?(?:уже )?(?:обсуждали|говорили)|как мы (?:обсуждали|говорили)|о чем (?:мы|я с тобой) (?:говорили|общались)|о чём (?:мы|я с тобой) (?:говорили|общались)|в (?:прошлом|предыдущем|старом) (?:чате|диалоге|разговоре)|из (?:прошлого|предыдущего) чата|раньше (?:мы )?(?:обсуждали|говорили)|продолжи(?:м)?(?: (?:наш|тот|предыдущий|прошлый|работу|проект))?|вернемся к|вернёмся к|в прошлый раз|в прошлой переписке|из прошлой переписки|previous chat|past conversation|earlier conversation|what did we (?:discuss|talk about)|remember (?:when|what)|we discussed|continue (?:our|the) (?:previous|last)|let's continue|lets continue)/i;
+  /(помнишь|что мы (?:обсуждали|говорили)|мы (?:же )?(?:уже )?(?:обсуждали|говорили)|как мы (?:обсуждали|говорили)|о чем (?:мы|я с тобой) (?:говорили|общались)|о чём (?:мы|я с тобой) (?:говорили|общались)|в (?:прошлом|предыдущем|старом) (?:чате|диалоге|разговоре)|из (?:прошлого|предыдущего) чата|раньше (?:мы )?(?:обсуждали|говорили)|продолжи(?:м)?(?: (?:наш|тот|предыдущий|прошлый|работу|проект))?|вернемся к|вернёмся к|в прошлый раз|в прошлой переписке|из прошлой переписки|previous chat|past conversation|earlier conversation|remember (?:our|the) (?:last|previous|earlier) (?:chat|conversation)|what (?:did we (?:discuss|talk about|cover)|was discussed) in (?:our|the) (?:last|previous|earlier) (?:chat|conversation)|remember (?:when|what)|we discussed|continue (?:our|the) (?:previous|last)|let's continue|lets continue)/i;
 
 const STOP_WORDS = new Set([
   'помнишь', 'помню', 'продолжим', 'продолжи', 'прошлый', 'прошлом',
