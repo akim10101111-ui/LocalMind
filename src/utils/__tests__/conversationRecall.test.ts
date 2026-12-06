@@ -38,6 +38,8 @@ describe('conversationRecall', () => {
     expect(isConversationRecallRequest('Привет, как дела?')).toBe(false);
     expect(isConversationRecallRequest('Помнишь, что мы обсуждали про LocalMind?')).toBe(true);
     expect(isConversationRecallRequest('What did we discuss in the previous chat?')).toBe(true);
+    expect(isConversationRecallRequest('Продолжим работу над SoRa?')).toBe(true);
+    expect(isConversationRecallRequest('Давай вернёмся к прошлой переписке')).toBe(true);
   });
 
   it('extracts distinctive terms instead of generic recall words', () => {
@@ -103,6 +105,30 @@ describe('conversationRecall', () => {
     expect(context).toContain('The next step was to keep one cloud model');
     expect(context).toContain('PREVIOUS-CHAT RECALL');
     expect(context).not.toContain('being changed right now');
+  });
+
+  it.each([
+    ['email', 'Contact me at private.person@example.com about LocalMind'],
+    ['phone', 'My phone number is +49 170 12345678 and this is about LocalMind'],
+  ])('does not include %s-bearing history excerpts in previous-chat context', async (_label, text) => {
+    (repository.searchMessagesAcrossSessions as jest.Mock).mockResolvedValue([
+      record('private-message', 'old-session', {
+        id: 'private-message',
+        type: 'text',
+        text,
+        author: {id: 'user'},
+        createdAt: 100,
+      }),
+    ]);
+
+    const context = await buildConversationRecallContext(
+      'Помнишь, что мы обсуждали про LocalMind?',
+      'current-session',
+      'assistant',
+    );
+
+    expect(context).toBe('');
+    expect(repository.getSessionMetadataWithSettings).not.toHaveBeenCalled();
   });
 
   it('does not add obvious credential-bearing history excerpts to context', async () => {
