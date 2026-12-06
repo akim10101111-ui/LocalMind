@@ -8,6 +8,7 @@
 - OpenAI-compatible chat completions with token-by-token Server-Sent Events streaming.
 - Conversation history stored locally in the app database and available after the app is closed and reopened.
 - Previous messages from the active conversation are sent as context with each chat request so the assistant can continue the discussion.
+- When explicitly asked, SoRa can search other saved chats and attach a short, relevant excerpt to continue earlier work without sending the full archive.
 - Search, pin, rename, export and delete conversations from the history drawer.
 - On Android, the Whisper base speech-recognition model is bundled in the APK and copied to private app storage on first launch. Dictation is processed on-device; optional text-to-speech remains available where supported.
 - Image and file attachments where supported by the active server and app client.
