@@ -193,11 +193,21 @@ export const ChatInput = observer(
     // Use `defaultValue` if provided. Track content height so multiline
     // drafts expand naturally rather than remaining a fixed one-line field.
     const [text, setText] = React.useState(textInputProps?.defaultValue ?? '');
-    const [inputContentHeight, setInputContentHeight] = React.useState(40);
+    const initialComposerText = textInputProps?.value ?? textInputProps?.defaultValue ?? '';
+    const initialComposerLines = initialComposerText.split('\n').length;
+    const [inputContentHeight, setInputContentHeight] = React.useState(
+      initialComposerText.length > 0 && initialComposerLines > 1
+        ? Math.min(maxInputHeight, initialComposerLines * 22 + 16)
+        : 40,
+    );
     const measuredInputHeight = Math.max(
       40,
       Math.min(maxInputHeight, inputContentHeight),
     );
+    // Track which exact draft the hidden text mirror has measured. Invalidate
+    // it after every edit so the initial empty layout cannot disable native
+    // content-size updates for every later draft.
+    const measuredTextValueRef = React.useRef<string | null>(null);
     // State for selected images - use external control when provided
     const [internalSelectedImages, setInternalSelectedImages] = React.useState<
       string[]
@@ -230,6 +240,27 @@ export const ChatInput = observer(
       isVideoCapable && promptText !== undefined
         ? promptText
         : (textInputProps?.value ?? text);
+    const previousValueRef = React.useRef(value);
+
+    // Parent-controlled drafts can be cleared without firing TextInput's
+    // onChangeText callback. Reset the measured height on that transition so
+    // an old multi-line draft does not leave a permanently tall composer.
+    React.useEffect(() => {
+      const previousValue = previousValueRef.current;
+      if (previousValue !== value) {
+        measuredTextValueRef.current = null;
+      }
+      if (value.length === 0) {
+        setInputContentHeight(40);
+      } else if (previousValue.length === 0 && value.includes('\n')) {
+        const lineEstimate = Math.min(
+          maxInputHeight,
+          value.split('\n').length * 22 + 16,
+        );
+        setInputContentHeight(current => Math.max(current, lineEstimate));
+      }
+      previousValueRef.current = value;
+    }, [value, maxInputHeight]);
 
     React.useEffect(() => {
       if (isEditMode) {
@@ -251,11 +282,43 @@ export const ChatInput = observer(
       }
     }, [isEditMode, editBarHeight, onCancelEdit]);
 
+    const handleMeasuredTextLayout = (event: {
+      nativeEvent: {lines?: Array<{y: number; height: number}>};
+    }) => {
+      const lines = event.nativeEvent.lines ?? [];
+      if (lines.length === 0) {
+        return;
+      }
+      measuredTextValueRef.current = value;
+
+      // TextInput's Android contentSize callback can lag behind the current
+      // controlled value (especially while typing or pasting). A matching
+      // invisible Text layout gives us the actual wrapped line count at the
+      // same available width, so ordinary word wrapping is measured too.
+      const lastLine = lines[lines.length - 1];
+      const measuredHeight = Math.ceil(lastLine.y + lastLine.height + 16);
+      const nextHeight = Math.max(
+        40,
+        Math.min(maxInputHeight, measuredHeight),
+      );
+      setInputContentHeight(current =>
+        Math.abs(current - nextHeight) > 1 ? nextHeight : current,
+      );
+    };
+
     const handleChangeText = (newText: string) => {
-      // Shrink the composer immediately when the draft is cleared; otherwise
-      // RN can retain the previous multiline contentSize until the next layout.
+      measuredTextValueRef.current = null;
+      // Shrink immediately on clear. For explicit newlines, provide a safe
+      // floor while the native Text and TextInput layout callbacks catch up.
       if (newText.length === 0) {
         setInputContentHeight(40);
+      } else if (newText.includes('\n')) {
+        const explicitLines = newText.split('\n').length;
+        const explicitHeight = Math.min(
+          maxInputHeight,
+          explicitLines * 22 + 16,
+        );
+        setInputContentHeight(current => Math.max(current, explicitHeight));
       }
       if (isVideoCapable && onPromptTextChange) {
         onPromptTextChange(newText);
@@ -325,7 +388,7 @@ export const ChatInput = observer(
         for (let index = 0; index < uris.length; index += 1) {
           const recognized = (await extractTextFromImage(uris[index])).trim();
           if (recognized) {
-            extracted.push(`Фото ${index + 1}:\\n${recognized}`);
+            extracted.push(`Фото ${index + 1}:\n${recognized}`);
           }
         }
       } catch (error) {
@@ -350,7 +413,7 @@ export const ChatInput = observer(
       }
 
       appendToComposer(
-        `[Текст с изображений]\\n${extracted.join('\\n\\n')}\\n[/Текст с изображений]`,
+        `[Текст с изображений]\n${extracted.join('\n\n')}\n[/Текст с изображений]`,
       );
     };
 
@@ -781,19 +844,35 @@ export const ChatInput = observer(
                   ]}
                   onChangeText={handleChangeText}
                   onContentSizeChange={event => {
-                    const nextHeight = Math.max(
-                      40,
-                      Math.min(
-                        maxInputHeight,
-                        Math.ceil(event.nativeEvent.contentSize.height),
-                      ),
-                    );
-                    setInputContentHeight(current =>
-                      Math.abs(current - nextHeight) > 1 ? nextHeight : current,
-                    );
+                    if (measuredTextValueRef.current !== value) {
+                      // Use the native event as an initial fallback only.
+                      // Once the mirror has measured current wrapping, late
+                      // Android contentSize events must not shrink or jump it.
+                      const nativeHeight = Math.ceil(
+                        event.nativeEvent.contentSize.height + 16,
+                      );
+                      const explicitLineHeight = value.includes('\n')
+                        ? Math.min(
+                            maxInputHeight,
+                            value.split('\n').length * 22 + 16,
+                          )
+                        : 40;
+                      const nextHeight = Math.max(
+                        40,
+                        Math.min(
+                          maxInputHeight,
+                          Math.max(nativeHeight, explicitLineHeight),
+                        ),
+                      );
+                      setInputContentHeight(current =>
+                        Math.abs(current - nextHeight) > 1
+                          ? nextHeight
+                          : current,
+                      );
+                    }
                     textInputProps?.onContentSizeChange?.(event);
                   }}
-                  scrollEnabled={inputContentHeight >= maxInputHeight}
+                  scrollEnabled={measuredInputHeight >= maxInputHeight}
                   value={value}
                   editable={
                     isVideoCapable
@@ -803,6 +882,33 @@ export const ChatInput = observer(
                   testID="chat-input"
                   accessibilityLabel="Message input"
                 />
+                {/* Mirrors React Native text wrapping to avoid stale Android
+                    contentSize values clipping long, automatically wrapped text. */}
+                <Text
+                  testID="chat-input-measurement"
+                  accessible={false}
+                  importantForAccessibility="no"
+                  pointerEvents="none"
+                  onTextLayout={handleMeasuredTextLayout}
+                  style={[
+                    styles.input,
+                    textInputProps?.style,
+                    {
+                      position: 'absolute',
+                      left: 0,
+                      right: 0,
+                      top: isVideoCapable ? 22 : 0,
+                      height: undefined,
+                      minHeight: undefined,
+                      maxHeight: undefined,
+                      flex: undefined,
+                      opacity: 0,
+                      color: 'transparent',
+                      zIndex: -1,
+                    },
+                  ]}>
+                  {value.length > 0 ? value : ' '}
+                </Text>
               </View>
 
               {/* Voice input and Send / Stop actions */}

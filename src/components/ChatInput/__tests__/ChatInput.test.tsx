@@ -91,7 +91,7 @@ describe('input', () => {
     fireEvent(textInput, 'contentSizeChange', {
       nativeEvent: {contentSize: {height: 196, width: 280}},
     });
-    expect(StyleSheet.flatten(textInput.props.style).height).toBe(196);
+    expect(StyleSheet.flatten(textInput.props.style).height).toBe(212);
     expect(textInput.props.scrollEnabled).toBe(false);
 
     fireEvent(textInput, 'contentSizeChange', {
@@ -99,6 +99,121 @@ describe('input', () => {
     });
     expect(StyleSheet.flatten(textInput.props.style).height).toBeGreaterThan(124);
     expect(textInput.props.scrollEnabled).toBe(true);
+  });
+
+  it('re-enables Android content-size measurement after the empty composer was laid out', () => {
+    const {getByTestId} = render(
+      <UserContext.Provider value={user}>
+        <ChatInput onSendPress={jest.fn()} sendButtonVisibilityMode="editing" />
+      </UserContext.Provider>,
+    );
+    const textInput = getByTestId('chat-input');
+    const measurement = getByTestId('chat-input-measurement');
+
+    // The initial placeholder measurement must not permanently suppress
+    // later TextInput content-size events.
+    fireEvent(measurement, 'textLayout', {
+      nativeEvent: {lines: [{y: 0, height: 22, width: 280, text: ' '}]},
+    });
+    fireEvent.changeText(textInput, 'A'.repeat(600));
+    fireEvent(textInput, 'contentSizeChange', {
+      nativeEvent: {contentSize: {height: 196, width: 280}},
+    });
+
+    expect(StyleSheet.flatten(textInput.props.style).height).toBe(212);
+    expect(textInput.props.scrollEnabled).toBe(false);
+  });
+
+  it('keeps the complete pasted draft available to the text measurement mirror', () => {
+    const {getByTestId} = render(
+      <UserContext.Provider value={user}>
+        <ChatInput onSendPress={jest.fn()} sendButtonVisibilityMode="editing" />
+      </UserContext.Provider>,
+    );
+    const textInput = getByTestId('chat-input');
+    const draft = 'P'.repeat(6000);
+
+    fireEvent.changeText(textInput, draft);
+
+    expect(getByTestId('chat-input-measurement').props.children).toBe(draft);
+  });
+
+  it('measures automatic wrapping, caps height, scrolls at the limit and shrinks again', () => {
+    const {getByTestId} = render(
+      <UserContext.Provider value={user}>
+        <ChatInput onSendPress={jest.fn()} sendButtonVisibilityMode="editing" />
+      </UserContext.Provider>,
+    );
+    const textInput = getByTestId('chat-input');
+    const measurement = getByTestId('chat-input-measurement');
+    const emitLines = (count: number) => {
+      fireEvent(measurement, 'textLayout', {
+        nativeEvent: {
+          lines: Array.from({length: count}, (_, index) => ({
+            y: index * 22,
+            height: 22,
+            width: 280,
+            text: 'wrapped line',
+          })),
+        },
+      });
+    };
+
+    // No explicit newlines: line wrapping alone grows the composer.
+    fireEvent.changeText(textInput, 'A'.repeat(600));
+    emitLines(6);
+    expect(StyleSheet.flatten(textInput.props.style).height).toBe(148);
+    expect(textInput.props.scrollEnabled).toBe(false);
+
+    // A late Android measurement from an older one-line layout cannot shrink
+    // the composer after the mirrored Text has measured the current draft.
+    fireEvent(textInput, 'contentSizeChange', {
+      nativeEvent: {contentSize: {height: 20, width: 280}},
+    });
+    expect(StyleSheet.flatten(textInput.props.style).height).toBe(148);
+
+    // Long pasted content is bounded by the viewport-aware maximum.
+    emitLines(30);
+    const maximumHeight = StyleSheet.flatten(textInput.props.style).height;
+    expect(maximumHeight).toBeLessThanOrEqual(320);
+    expect(maximumHeight).toBeGreaterThan(148);
+    expect(textInput.props.scrollEnabled).toBe(true);
+
+    // Deleting most of the text remeasures the remaining one/two lines.
+    fireEvent.changeText(textInput, 'short draft');
+    emitLines(2);
+    expect(StyleSheet.flatten(textInput.props.style).height).toBe(60);
+    expect(textInput.props.scrollEnabled).toBe(false);
+  });
+
+  it('sizes an initially multiline controlled draft and collapses after it is cleared externally', async () => {
+    const makeInput = (value: string) => (
+      <UserContext.Provider value={user}>
+        <ChatInput
+          onSendPress={jest.fn()}
+          sendButtonVisibilityMode="editing"
+          textInputProps={{value, onChangeText: jest.fn()}}
+        />
+      </UserContext.Provider>
+    );
+    const {getByTestId, rerender} = render(
+      makeInput('first line\nsecond line\nthird line'),
+    );
+    const textInput = getByTestId('chat-input');
+
+    expect(StyleSheet.flatten(textInput.props.style).height).toBe(82);
+
+    // Android may report a stale native height after the first controlled
+    // render; explicit line breaks must keep the composer from shrinking.
+    fireEvent(textInput, 'contentSizeChange', {
+      nativeEvent: {contentSize: {height: 52, width: 280}},
+    });
+    expect(StyleSheet.flatten(textInput.props.style).height).toBe(82);
+
+    rerender(makeInput(''));
+    await waitFor(() => {
+      expect(StyleSheet.flatten(getByTestId('chat-input').props.style).height).toBe(40);
+    });
   });
 
   it('sends a text message', () => {
