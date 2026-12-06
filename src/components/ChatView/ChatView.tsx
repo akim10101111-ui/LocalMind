@@ -6,7 +6,6 @@ import {
   Keyboard,
   StatusBar,
   View,
-  TouchableOpacity,
 } from 'react-native';
 
 import dayjs from 'dayjs';
@@ -43,6 +42,7 @@ import ImageView from './ImageView';
 import {BannerRow} from './BannerRow';
 import {RouterLoadStatus, boundRouterLoad} from '../RouterLoadStatus';
 import {createStyles} from './styles';
+import {MotionTouchableOpacity as TouchableOpacity} from '../ui/primitives/MotionTouchableOpacity';
 
 import {IncreaseContextSheet} from '../IncreaseContextSheet';
 import {
