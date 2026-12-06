@@ -1,6 +1,7 @@
 import React, {useState} from 'react';
-import {View} from 'react-native';
-import {createStackNavigator} from '@react-navigation/stack';
+import {Easing, View} from 'react-native';
+import {CardStyleInterpolators, createStackNavigator} from '@react-navigation/stack';
+import {motion} from '../../theme/tokens';
 
 import {ROUTES} from '../../utils/navigationConstants';
 import {Onboarding1Screen} from './Onboarding1Screen';
@@ -19,7 +20,27 @@ export const OnboardingStack: React.FC = () => {
   return (
     <View style={{flex: 1}}>
       <Stack.Navigator
-        screenOptions={{headerShown: false, gestureEnabled: false}}
+        screenOptions={{
+          headerShown: false,
+          gestureEnabled: false,
+          cardStyleInterpolator: CardStyleInterpolators.forHorizontalIOS,
+          transitionSpec: {
+            open: {
+              animation: 'timing',
+              config: {
+                duration: motion.navigation.open,
+                easing: Easing.out(Easing.cubic),
+              },
+            },
+            close: {
+              animation: 'timing',
+              config: {
+                duration: motion.navigation.close,
+                easing: Easing.in(Easing.cubic),
+              },
+            },
+          },
+        }}
         initialRouteName={ROUTES.ONBOARDING.STEP_1}
         screenListeners={{
           state: e => {
