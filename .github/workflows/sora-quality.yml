@@ -192,6 +192,7 @@ jobs:
           yarn jest \
             src/components/ChatInput/__tests__/ChatInput.test.tsx \
             src/components/ChatInput/__tests__/ChatInputThinking.test.tsx \
+            src/components/Sheet/__tests__/Sheet.test.tsx \
             src/components/AppErrorBoundary/__tests__/AppErrorBoundary.test.tsx \
             src/components/ChatEmptyPlaceholder/__tests__/ChatEmptyPlaceholder.test.tsx \
             src/components/ChatCameraSheet/__tests__/ChatCameraSheet.test.tsx \
