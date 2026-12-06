@@ -31,6 +31,7 @@ import {
   UserContext,
 } from '../../utils';
 import {visibleStepContent} from '../../utils/chat';
+import {motion} from '../../theme/tokens';
 
 export interface TextMessageTopLevelProps {
   /** @see {@link LinkPreviewProps.onPreviewDataFetched} */
@@ -104,7 +105,7 @@ export const TextMessage = ({
     }
     const animation = Animated.timing(entrance, {
       toValue: 1,
-      duration: 220,
+      duration: motion.surface.enter,
       easing: Easing.out(Easing.cubic),
       useNativeDriver: true,
     });
