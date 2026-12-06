@@ -350,7 +350,7 @@ jobs:
 
           prefix = "SoRa-Full-Improved-Source/"
           output = Path("release/SoRa-Full-Improved-Source.zip")
-          tracked = subprocess.check_output(["git", "ls-files", "-z"]).split(b"\\0")
+          tracked = subprocess.check_output(["git", "ls-files", "-z"]).split(b"\0")
           excluded_dirs = {
               ".git", "node_modules", ".gradle", "build", "dist",
               "Pods", "DerivedData", ".cxx", ".expo", ".turbo",
@@ -379,7 +379,12 @@ jobs:
                   info.create_system = 3
                   mode = stat.S_IMODE(source.stat().st_mode)
                   info.external_attr = (mode & 0xFFFF) << 16
-                  archive.writestr(info, source.read_bytes())
+                  archive.writestr(
+                      info,
+                      source.read_bytes(),
+                      compress_type=zipfile.ZIP_DEFLATED,
+                      compresslevel=9,
+                  )
 
           with zipfile.ZipFile(output) as archive:
               names = archive.namelist()
