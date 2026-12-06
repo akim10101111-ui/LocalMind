@@ -19,6 +19,7 @@ interface HistorySearchSheetProps {
 export const HistorySearchSheet: React.FC<HistorySearchSheetProps> = ({isVisible, initialQuery = '', onClose, onSelect}) => {
   const theme = useTheme();
   const isRu = uiStore.language === 'ru';
+  const dateLocale = uiStore.language.replace('_', '-');
   const [query, setQuery] = useState(initialQuery);
   const [results, setResults] = useState<ChatHistorySearchResult[]>([]);
   const [loading, setLoading] = useState(false);
@@ -58,7 +59,7 @@ export const HistorySearchSheet: React.FC<HistorySearchSheetProps> = ({isVisible
       <View style={styles.resultTopRow}>
         <Text style={[styles.sessionTitle, {color: theme.colors.onSurface}]} numberOfLines={1}>{item.sessionTitle}</Text>
         <Text style={[styles.date, {color: theme.colors.onSurfaceVariant}]}>
-          {item.createdAt ? new Date(item.createdAt).toLocaleDateString(uiStore.language) : ''}
+          {item.createdAt ? new Date(item.createdAt).toLocaleDateString(dateLocale) : ''}
         </Text>
       </View>
       <Text style={[styles.author, {color: theme.colors.primary}]}>
