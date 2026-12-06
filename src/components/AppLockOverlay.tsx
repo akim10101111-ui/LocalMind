@@ -1,5 +1,6 @@
 import React, {useEffect} from 'react';
-import {AppState, Pressable, StyleSheet, View} from 'react-native';
+import {AppState, StyleSheet, View} from 'react-native';
+import {Pressable} from './ui/primitives/Pressable/Pressable';
 import {observer} from 'mobx-react';
 import {Text} from 'react-native-paper';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
