@@ -91,7 +91,7 @@ describe('input', () => {
     fireEvent(textInput, 'contentSizeChange', {
       nativeEvent: {contentSize: {height: 196, width: 280}},
     });
-    expect(StyleSheet.flatten(textInput.props.style).height).toBe(202);
+    expect(StyleSheet.flatten(textInput.props.style).height).toBe(212);
     expect(textInput.props.scrollEnabled).toBe(false);
 
     fireEvent(textInput, 'contentSizeChange', {
@@ -99,6 +99,32 @@ describe('input', () => {
     });
     expect(StyleSheet.flatten(textInput.props.style).height).toBeGreaterThan(124);
     expect(textInput.props.scrollEnabled).toBe(true);
+  });
+
+  it('expands for automatically wrapped text even without explicit newlines', () => {
+    const {getByTestId} = render(
+      <UserContext.Provider value={user}>
+        <ChatInput onSendPress={jest.fn()} sendButtonVisibilityMode="editing" />
+      </UserContext.Provider>,
+    );
+    const textInput = getByTestId('chat-input');
+    fireEvent.changeText(textInput, 'A'.repeat(600));
+
+    // The hidden native Text mirror reports actual line wrapping at the
+    // available composer width, including text that contains no newline.
+    fireEvent(getByTestId('chat-input-measurement'), 'textLayout', {
+      nativeEvent: {
+        lines: Array.from({length: 6}, (_, index) => ({
+          y: index * 22,
+          height: 22,
+          width: 280,
+          text: 'wrapped line',
+        })),
+      },
+    });
+
+    expect(StyleSheet.flatten(getByTestId('chat-input').props.style).height).toBe(148);
+    expect(getByTestId('chat-input').props.scrollEnabled).toBe(false);
   });
 
   it('sizes an initially multiline controlled draft and collapses after it is cleared externally', async () => {
