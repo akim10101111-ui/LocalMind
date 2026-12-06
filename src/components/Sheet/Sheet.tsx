@@ -3,7 +3,8 @@ import {
   BottomSheetModalProps,
   BottomSheetView,
 } from '@gorhom/bottom-sheet';
-import React, {forwardRef, useLayoutEffect, useMemo, useRef} from 'react';
+import React, {forwardRef, useCallback, useLayoutEffect, useMemo, useRef} from 'react';
+import {Easing} from 'react-native';
 import {
   useSafeAreaFrame,
   useSafeAreaInsets,
@@ -12,6 +13,7 @@ import {BottomSheetModalMethods} from '@gorhom/bottom-sheet/lib/typescript/types
 import {Text} from 'react-native-paper';
 import {CloseIcon} from '../../assets/icons';
 import {useTheme} from '../../hooks';
+import {motion} from '../../theme/tokens';
 import {styles} from './styles';
 import {TouchableOpacity, View} from 'react-native';
 import {CustomBackdrop} from './CustomBackdrop';
@@ -59,25 +61,41 @@ export const Sheet = forwardRef(
     const insets = useSafeAreaInsets();
     const innerRef = useRef<BottomSheetModalMethods>(null);
 
-    const activeRef = useMemo(() => {
-      if (ref && 'current' in ref && ref.current) {
-        return ref;
-      }
-      return innerRef;
-    }, [ref, innerRef]);
+    // Keep an internal ref for all lifecycle work while forwarding either
+    // callback or object refs to callers. The previous current-value check
+    // silently ignored object refs on the first render (when current is null).
+    const setSheetRef = useCallback(
+      (instance: BottomSheetModalMethods | null) => {
+        innerRef.current = instance;
+        if (typeof ref === 'function') {
+          ref(instance);
+        } else if (ref) {
+          (ref as React.MutableRefObject<BottomSheetModalMethods | null>).current =
+            instance;
+        }
+      },
+      [ref],
+    );
 
     const theme = useTheme();
+    const animationConfigs = useMemo(
+      () => ({
+        duration: motion.surface.enter,
+        easing: Easing.out(Easing.cubic),
+      }),
+      [],
+    );
 
     // Start/close the native sheet in the layout phase. Waiting for a
     // passive effect leaves a painted frame where the trigger has already
     // reacted but the sheet has not begun opening.
     useLayoutEffect(() => {
       if (isVisible) {
-        activeRef?.current?.present();
+        innerRef.current?.present();
       } else {
-        activeRef?.current?.close();
+        innerRef.current?.close();
       }
-    }, [isVisible, activeRef]);
+    }, [isVisible]);
 
     // Gorhom invokes onDismiss after the close animation. Do not call close()
     // again or notify the parent early from here: doing so dispatches the
@@ -87,7 +105,7 @@ export const Sheet = forwardRef(
     };
 
     const handleRequestClose = () => {
-      activeRef?.current?.close();
+      innerRef.current?.close();
     };
 
     const {height: containerHeight} = useSafeAreaFrame();
@@ -104,7 +122,7 @@ export const Sheet = forwardRef(
 
     return (
       <BottomSheetModal
-        ref={activeRef}
+        ref={setSheetRef}
         maxDynamicContentSize={fullHeightSnapPoint(containerHeight, insets.top)}
         topInset={insets.top}
         enableDynamicSizing={!snapPoints}
@@ -120,6 +138,7 @@ export const Sheet = forwardRef(
         }}
         snapPoints={snapPoints}
         onDismiss={handleModalDismiss}
+        animationConfigs={props.animationConfigs ?? animationConfigs}
         // Disable accessible to allow Appium/e2e tests to access child elements on iOS
         // See: https://github.com/gorhom/react-native-bottom-sheet/issues/1141
         accessible={false}
