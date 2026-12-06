@@ -168,7 +168,7 @@ export const ChatInput = observer(
     // iOS keeps the old height when only `value` is cleared: react/react-native#56291
     const clearNativeText = () => inputRef.current?.clear();
     const editBarHeight = React.useRef(new Animated.Value(0)).current;
-    const previousEditModeRef = React.useRef(isEditMode);
+    const previousEditModeRef = React.useRef(chatSessionStore.isEditMode);
     const sendLockTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
     const modelWarningTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
 
