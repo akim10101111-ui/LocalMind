@@ -24,7 +24,7 @@ export const createStyles = (theme: MD3Theme) =>
     sessionDrawerItem: {
       height: 54,
       marginHorizontal: 8,
-      borderRadius: 15,
+      borderRadius: 18,
     },
     menuDrawerItem: {
       height: 48,
@@ -89,7 +89,7 @@ export const createStyles = (theme: MD3Theme) =>
     searchButton: {
       width: 44,
       height: 44,
-      borderRadius: 21,
+      borderRadius: 22,
       alignItems: 'center',
       justifyContent: 'center',
       backgroundColor: theme.colors.surfaceVariant,
