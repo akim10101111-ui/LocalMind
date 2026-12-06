@@ -20,7 +20,7 @@ export const createStyles = (theme: Theme) =>
     circleButton: {
       width: 44,
       height: 44,
-      borderRadius: 18,
+      borderRadius: 22,
       alignItems: 'center',
       justifyContent: 'center',
       backgroundColor: theme.colors.surfaceVariant,
