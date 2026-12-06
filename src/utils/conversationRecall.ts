@@ -17,6 +17,14 @@ const STOP_WORDS = new Set([
 const PRIVATE_CONTENT =
   /(password|passcode|парол[ья]|api[_ -]?key|access token|refresh token|private key|seed phrase|recovery phrase|cvv|cvc|номер карты|паспорт|passport)/i;
 
+type RecallCandidate = {
+  sessionId: string;
+  message: MessageType.Any;
+  text: string;
+  matchedTerms: Set<string>;
+  createdAt: number;
+};
+
 export const isConversationRecallRequest = (query: string): boolean =>
   RECALL_INTENT.test(query);
 
@@ -64,16 +72,7 @@ export async function buildConversationRecallContext(
     return '';
   }
 
-  const candidates = new Map<
-    string,
-    {
-      sessionId: string;
-      message: MessageType.Any;
-      text: string;
-      matchedTerms: Set<string>;
-      createdAt: number;
-    }
-  >();
+  const candidates = new Map<string, RecallCandidate>();
 
   // Search sequentially and stop once enough prior-chat evidence is found.
   // This avoids scanning the local SQLite message table for every query word.
@@ -130,7 +129,7 @@ export async function buildConversationRecallContext(
     return '';
   }
 
-  const bySession = new Map<string, typeof candidates extends Map<string, infer V> ? V[] : never>();
+  const bySession = new Map<string, RecallCandidate[]>();
   for (const candidate of candidates.values()) {
     const group = bySession.get(candidate.sessionId) ?? [];
     group.push(candidate);
