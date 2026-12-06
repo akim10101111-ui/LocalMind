@@ -978,6 +978,20 @@ describe('input', () => {
   describe('Edit Mode Functionality', () => {
     beforeEach(() => {
       jest.clearAllMocks();
+      runInAction(() => {
+        chatSessionStore.isEditMode = false;
+      });
+    });
+
+    it('does not clear a normal draft when the composer first mounts', () => {
+      const onCancelEdit = jest.fn();
+      render(
+        <UserContext.Provider value={user}>
+          <ChatInput onSendPress={jest.fn()} onCancelEdit={onCancelEdit} />
+        </UserContext.Provider>,
+      );
+
+      expect(onCancelEdit).not.toHaveBeenCalled();
     });
 
     it('shows edit bar when in edit mode', () => {
@@ -1004,7 +1018,11 @@ describe('input', () => {
 
     it('calls onCancelEdit when cancel button is pressed', () => {
       const onSendPress = jest.fn();
-      const onCancelEdit = jest.fn();
+      const onCancelEdit = jest.fn(() => {
+        runInAction(() => {
+          chatSessionStore.isEditMode = false;
+        });
+      });
 
       // Start with edit mode enabled
       runInAction(() => {
