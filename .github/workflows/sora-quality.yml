@@ -219,6 +219,16 @@ jobs:
             src/components/ChatInput/ChatInput.tsx \
             src/components/Sheet/Sheet.tsx \
             src/utils/theme.ts \
+            src/components/AppLockOverlay.tsx \
+            src/components/AppUpdatePrompt.tsx \
+            src/components/ChatGenerationSettingsSheet/ChatGenerationSettingsSheet.tsx \
+            src/components/Menu/MenuItem/MenuItem.tsx \
+            src/screens/OnboardingScreens/Onboarding1Screen.tsx \
+            src/components/ChatEmptyPlaceholder/ChatEmptyPlaceholder.tsx \
+            src/components/SidebarContent/styles.ts \
+            src/components/ChatView/styles.ts \
+            src/components/MicButton/styles.ts \
+            src/components/VoiceRecordingBar/styles.ts \
             --rule '{"prettier/prettier":"off"}'
 
       - name: Focused UI tests
@@ -268,6 +278,7 @@ jobs:
             src/utils/__tests__/calculateChatMessages.test.ts \
             src/components/ui/primitives/__tests__/MotionTouchableOpacity.test.tsx \
             src/components/ui/primitives/__tests__/MotionModal.test.tsx \
+            src/components/ChatGenerationSettingsSheet/__tests__/ChatGenerationSettingsSheet.test.tsx \
             --runInBand --coverage=false
 
       - name: Validate translations and fonts
