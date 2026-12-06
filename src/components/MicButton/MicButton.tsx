@@ -53,9 +53,9 @@ export const MicButton: React.FC<MicButtonProps> = observer(
     const variantStyle =
       variant === 'waveform'
         ? {
-            width: 40,
-            height: 40,
-            borderRadius: 20,
+            width: 44,
+            height: 44,
+            borderRadius: 22,
             marginLeft: 0,
             backgroundColor: theme.colors.surfaceVariant,
           }
