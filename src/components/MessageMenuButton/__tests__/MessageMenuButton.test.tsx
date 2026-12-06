@@ -7,8 +7,6 @@ import {l10n} from '../../../locales';
 import {MessageMenuButton} from '../MessageMenuButton';
 
 const MIN_TARGET = 44;
-const FOOTPRINT_WIDTH = 25;
-const FOOTPRINT_HEIGHT = 16;
 
 describe('MessageMenuButton', () => {
   it('is an accessible button with a localized label', () => {
@@ -21,7 +19,7 @@ describe('MessageMenuButton', () => {
     );
   });
 
-  it('is a 44 dp layout box that keeps the 25 x 16 dp footprint', () => {
+  it('keeps a full 44 dp touch target without negative layout margins', () => {
     const {getByTestId} = render(<MessageMenuButton />);
     const button = getByTestId('message-menu-button');
     const style = StyleSheet.flatten(button.props.style) ?? {};
@@ -29,17 +27,11 @@ describe('MessageMenuButton', () => {
     expect(style.minWidth).toBe(MIN_TARGET);
     expect(style.minHeight).toBe(MIN_TARGET);
     expect(style.flexShrink).toBe(0);
-    expect(
-      MIN_TARGET + Number(style.marginLeft) + Number(style.marginRight),
-    ).toBe(FOOTPRINT_WIDTH);
-    expect(
-      MIN_TARGET + Number(style.marginTop) + Number(style.marginBottom),
-    ).toBe(FOOTPRINT_HEIGHT);
     expect(style).toMatchObject({
-      marginLeft: -5,
-      marginTop: -14,
-      marginRight: -14,
-      marginBottom: -14,
+      marginLeft: 0,
+      marginTop: 0,
+      marginRight: 0,
+      marginBottom: 0,
     });
     expect(button.props.hitSlop).toBeUndefined();
   });
