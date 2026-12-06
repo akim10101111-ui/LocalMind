@@ -101,7 +101,7 @@ export const calculateChatMessages = (
   // Build in reverse display order and reverse once at the end. Repeated
   // array spreads in this loop made long histories quadratic to process.
   const reversedChatMessages: MessageType.DerivedAny[] = [];
-  let gallery: PreviewImage[] = [];
+  const gallery: PreviewImage[] = [];
 
   let shouldShowName = false;
 
@@ -169,20 +169,18 @@ export const calculateChatMessages = (
       reversedChatMessages.push({id: text, text, type: 'dateHeader'});
     }
 
-    reversedChatMessages.push(
-      {
-        ...message,
-        nextMessageInGroup,
-        // TODO: Check this
-        offset: !nextMessageInGroup ? 12 : 0,
-        showName:
-          notMyMessage &&
-          showUserNames &&
-          showName &&
-          !!getUserName(message.author),
-        showStatus: true,
-      },
-    );
+    reversedChatMessages.push({
+      ...message,
+      nextMessageInGroup,
+      // TODO: Check this
+      offset: !nextMessageInGroup ? 12 : 0,
+      showName:
+        notMyMessage &&
+        showUserNames &&
+        showName &&
+        !!getUserName(message.author),
+      showStatus: true,
+    });
 
     if (
       (nextMessageDifferentDay || nextMessageDateThreshold) &&
