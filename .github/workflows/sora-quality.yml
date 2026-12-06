@@ -185,6 +185,40 @@ jobs:
             src/components/Sheet/Sheet.tsx \
             src/utils/index.ts \
             src/utils/__tests__/calculateChatMessages.test.ts \
+            src/theme/tokens/motion.ts \
+            src/theme/tokens/__tests__/motion.test.ts \
+            src/hooks/useSynchronizedPress.ts \
+            src/components/ui/primitives/Pressable/Pressable.tsx \
+            src/components/ui/primitives/MotionTouchableOpacity.tsx \
+            src/components/ui/primitives/MotionModal.tsx \
+            src/components/ui/Modal/Modal.tsx \
+            src/components/ui/Sheet/Sheet.tsx \
+            src/components/Message/Message.tsx \
+            src/components/TextMessage/TextMessage.tsx \
+            src/components/SendButton/SendButton.tsx \
+            src/components/StopButton/StopButton.tsx \
+            src/components/AttachmentButton/AttachmentButton.tsx \
+            src/components/MessageMenuButton/MessageMenuButton.tsx \
+            src/components/HeaderLeft/HeaderLeft.tsx \
+            src/components/MicButton/MicButton.tsx \
+            src/components/SidebarContent/SidebarContent.tsx \
+            src/screens/AboutScreen/AboutScreen.tsx \
+            src/components/ChatSearchSheet/ChatSearchSheet.tsx \
+            src/components/HistorySearchSheet/HistorySearchSheet.tsx \
+            src/screens/OnboardingScreens/OnboardingStack.tsx \
+            src/screens/OnboardingScreens/components/OnboardingBackButton/OnboardingBackButton.tsx \
+            src/screens/OnboardingScreens/components/OnboardingSkipButton/OnboardingSkipButton.tsx \
+            src/screens/OnboardingScreens/components/OnboardingBottomBar/OnboardingBottomBar.tsx \
+            src/components/RenameModal/RenameModal.tsx \
+            src/components/EnhancedSearchBar/EnhancedSearchBar.tsx \
+            src/components/SuggestedPromptsRow/SuggestedPromptsRow.tsx \
+            src/components/VoiceRecordingBar/VoiceRecordingBar.tsx \
+            src/components/IncreaseContextSheet/IncreaseContextSheet.tsx \
+            src/components/VoiceChip/VoiceChip.tsx \
+            src/components/WebSearchResultCard/WebSearchResultsSheet.tsx \
+            src/components/ChatInput/ChatInput.tsx \
+            src/components/Sheet/Sheet.tsx \
+            src/utils/theme.ts \
             --rule '{"prettier/prettier":"off"}'
 
       - name: Focused UI tests
@@ -232,6 +266,8 @@ jobs:
             src/utils/__tests__/theme.test.ts \
             scripts/__tests__/generate-app-icons.test.js \
             src/utils/__tests__/calculateChatMessages.test.ts \
+            src/components/ui/primitives/__tests__/MotionTouchableOpacity.test.tsx \
+            src/components/ui/primitives/__tests__/MotionModal.test.tsx \
             --runInBand --coverage=false
 
       - name: Validate translations and fonts
