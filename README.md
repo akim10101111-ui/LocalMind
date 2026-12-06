@@ -20,6 +20,7 @@ SoRa does not offer a local GGUF model catalogue or model download screen. The A
 - Chat sessions are persisted in the app's local database.
 - Closing or reopening the app does not intentionally clear saved conversations.
 - The server receives the message list included in each request; it cannot access other local app data.
+- When the user explicitly asks SoRa to recall an earlier chat, the app searches the local conversation archive and sends only a small, relevant excerpt with that request. It does not send the entire archive.
 - Do not place a private provider key in the APK. Any server-side provider credentials belong in the server's environment secrets.
 - Review the deployed server's privacy policy and retention configuration before public release.
 
