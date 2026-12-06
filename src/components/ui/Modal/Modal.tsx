@@ -1,4 +1,5 @@
 import React, {useEffect, useRef, useState} from 'react';
+import {useReducedMotion} from 'react-native-reanimated';
 import {Animated, Easing, View} from 'react-native';
 import {Portal} from 'react-native-paper';
 
@@ -47,12 +48,26 @@ const ModalBase: React.FC<ModalProps> = ({
   const styles = createStyles(theme);
   const [isMounted, setIsMounted] = useState(isVisible);
   const progress = useRef(new Animated.Value(isVisible ? 1 : 0)).current;
+  const reduceMotion = useReducedMotion();
+  const onDismissRef = useRef(onDismiss);
+
+  useEffect(() => {
+    onDismissRef.current = onDismiss;
+  }, [onDismiss]);
 
   useEffect(() => {
     progress.stopAnimation();
+
     if (isVisible) {
-      setIsMounted(true);
-      progress.setValue(0);
+      if (!isMounted) {
+        setIsMounted(true);
+        progress.setValue(reduceMotion ? 1 : 0);
+        return undefined;
+      }
+      if (reduceMotion) {
+        progress.setValue(1);
+        return undefined;
+      }
       const frame = requestAnimationFrame(() => {
         Animated.timing(progress, {
           toValue: 1,
@@ -67,6 +82,12 @@ const ModalBase: React.FC<ModalProps> = ({
     if (!isMounted) {
       return undefined;
     }
+    if (reduceMotion) {
+      progress.setValue(0);
+      setIsMounted(false);
+      onDismissRef.current?.();
+      return undefined;
+    }
 
     Animated.timing(progress, {
       toValue: 0,
@@ -76,11 +97,11 @@ const ModalBase: React.FC<ModalProps> = ({
     }).start(({finished}) => {
       if (finished) {
         setIsMounted(false);
-        onDismiss?.();
+        onDismissRef.current?.();
       }
     });
     return undefined;
-  }, [isVisible, isMounted, onDismiss, progress]);
+  }, [isVisible, isMounted, progress, reduceMotion]);
 
   if (!isMounted) {
     return null;
