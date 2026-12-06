@@ -66,7 +66,15 @@ const SheetBase: React.FC<SheetProps> = ({
     [],
   );
 
+  const hasAppliedVisibilityRef = useRef(false);
   useLayoutEffect(() => {
+    if (!hasAppliedVisibilityRef.current) {
+      hasAppliedVisibilityRef.current = true;
+      if (isVisible) {
+        ref.current?.present();
+      }
+      return;
+    }
     if (isVisible) {
       ref.current?.present();
     } else {
