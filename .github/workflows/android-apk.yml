@@ -2,7 +2,7 @@ name: SoRa Android APK (ARM64-only verified)
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'refactor/cloud-only-cleanup']
   workflow_dispatch:
 
 permissions:
