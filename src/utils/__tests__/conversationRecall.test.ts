@@ -38,6 +38,7 @@ describe('conversationRecall', () => {
     expect(isConversationRecallRequest('Привет, как дела?')).toBe(false);
     expect(isConversationRecallRequest('Помнишь, что мы обсуждали про LocalMind?')).toBe(true);
     expect(isConversationRecallRequest('What did we discuss in the previous chat?')).toBe(true);
+    expect(isConversationRecallRequest('Продолжим проект SoRa?')).toBe(true);
     expect(isConversationRecallRequest('Продолжим работу над SoRa?')).toBe(true);
     expect(isConversationRecallRequest('Давай вернёмся к прошлой переписке')).toBe(true);
   });
@@ -48,6 +49,10 @@ describe('conversationRecall', () => {
         'Помнишь, что мы обсуждали про LocalMind и Android?',
       ),
     ).toEqual(['localmind', 'android']);
+  });
+
+  it('prioritizes concrete project names over generic continuation words', () => {
+    expect(extractConversationRecallTerms('Продолжим проект SoRa?')).toEqual(['sora']);
   });
 
   it('does not search the archive for ordinary chat messages', async () => {
