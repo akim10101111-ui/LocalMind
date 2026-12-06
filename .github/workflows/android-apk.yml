@@ -400,7 +400,7 @@ jobs:
 
               archive.writestr(
                   prefix + "SOURCE_COMMIT.txt",
-                  source_commit + "\\n",
+                  source_commit + "\n",
                   compress_type=zipfile.ZIP_DEFLATED,
                   compresslevel=9,
               )
