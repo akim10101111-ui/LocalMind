@@ -5,6 +5,7 @@ import {
   TextInputProps,
   View,
   Animated,
+  Easing,
   TouchableOpacity,
   Alert,
   ScrollView,
@@ -168,6 +169,7 @@ export const ChatInput = observer(
     const clearNativeText = () => inputRef.current?.clear();
     const editBarHeight = React.useRef(new Animated.Value(0)).current;
     const plusButtonScale = React.useRef(new Animated.Value(1)).current;
+    const plusMenuOpeningRef = React.useRef(false);
     const animatePlusButton = (toValue: number) => {
       Animated.spring(plusButtonScale, {
         toValue,
@@ -222,6 +224,36 @@ export const ChatInput = observer(
     const isStopping = chatSessionStore.isStopping;
 
     const styles = createStyles({theme, isEditMode, maxInputHeight});
+
+    // Keep the attachment control's press feedback in sync with the portal
+    // menu. The menu measures its anchor before its entrance animation starts,
+    // so restoring the button scale in onPressOut makes the button finish
+    // animating before the menu is visible.
+    React.useEffect(() => {
+      if (!showImageUploadMenu) {
+        plusMenuOpeningRef.current = false;
+        animatePlusButton(1);
+        return;
+      }
+
+      plusMenuOpeningRef.current = true;
+      const menuEntrance = Animated.sequence([
+        Animated.delay(motion.duration.fast),
+        Animated.timing(plusButtonScale, {
+          toValue: 1,
+          duration: motion.duration.standard,
+          easing: Easing.out(Easing.cubic),
+          useNativeDriver: true,
+        }),
+      ]);
+      menuEntrance.start(({finished}) => {
+        if (finished) {
+          plusMenuOpeningRef.current = false;
+        }
+      });
+
+      return () => menuEntrance.stop();
+    }, [showImageUploadMenu, plusButtonScale]);
 
     React.useEffect(() => {
       if (!showCameraSheet) {
@@ -381,6 +413,7 @@ export const ChatInput = observer(
 
     // Handle plus button press to show image upload menu
     const handlePlusButtonPress = () => {
+      plusMenuOpeningRef.current = true;
       setShowImageUploadMenu(true);
     };
 
@@ -744,7 +777,16 @@ export const ChatInput = observer(
                         ]}
                         activeOpacity={0.9}
                         onPressIn={() => animatePlusButton(0.94)}
-                        onPressOut={() => animatePlusButton(1)}
+                        onPressOut={() =>
+                          requestAnimationFrame(() => {
+                            // A completed tap opens the menu. Hold the
+                            // feedback until its entrance animation catches
+                            // up; cancelled gestures return immediately.
+                            if (!plusMenuOpeningRef.current) {
+                              animatePlusButton(1);
+                            }
+                          })
+                        }
                         disabled={!isPlusButtonEnabled}
                         onPress={
                           isPlusButtonEnabled ? handlePlusButtonPress : () => {}
