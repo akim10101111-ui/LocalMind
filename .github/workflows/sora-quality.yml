@@ -118,8 +118,6 @@ jobs:
             src/components/Menu/styles.ts \
             src/components/Menu/MenuItem/styles.ts \
             src/hooks/__tests__/useChatSession.reasoning.test.ts \
-            src/services/hubRunLink.ts \
-            src/services/__tests__/hubRunLink.test.ts \
             src/components/ChatInput/ChatInput.tsx \
             src/components/ChatInput/styles.ts \
             src/components/ChatEmptyPlaceholder/ChatEmptyPlaceholder.tsx \
@@ -150,7 +148,6 @@ jobs:
             src/api/openai.ts \
             src/api/sseParser.ts \
             src/hooks/__tests__/useChatSession.reasoning.test.ts \
-            src/services/__tests__/hubRunLink.test.ts \
             src/api/__tests__/openai.test.ts \
             src/api/__tests__/sseParser.test.ts \
             src/store/__tests__/ServerStore.test.ts \
