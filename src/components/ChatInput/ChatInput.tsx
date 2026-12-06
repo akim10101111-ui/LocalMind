@@ -47,13 +47,11 @@ import {MessageType, ModelOrigin} from '../../utils/types';
 import {L10nContext, UserContext} from '../../utils';
 import {t} from '../../locales';
 
-import {
-  SendButton,
-  StopButton,
-  Menu,
-  MicButton,
-  VoiceRecordingBar,
-} from '..';
+import {SendButton} from '../SendButton/SendButton';
+import {StopButton} from '../StopButton/StopButton';
+import {Menu} from '../Menu/Menu';
+import {MicButton} from '../MicButton/MicButton';
+import {VoiceRecordingBar} from '../VoiceRecordingBar/VoiceRecordingBar';
 
 export interface ChatInputTopLevelProps {
   /** Whether the AI is currently streaming tokens */
