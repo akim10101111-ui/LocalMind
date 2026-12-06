@@ -14,6 +14,7 @@ import {SubMenu} from '../SubMenu/SubMenu';
 import {useTheme} from '../../../hooks';
 
 import {createStyles} from './styles';
+import {motion} from '../../../theme/tokens';
 
 export interface MenuItemProps
   extends Omit<PaperMenuItemProps, 'title' | 'titleStyle'> {
@@ -58,7 +59,7 @@ export const MenuItem: React.FC<MenuItemProps> = ({
   useEffect(() => {
     Animated.timing(fadeAnim, {
       toValue: isSubmenuOpen ? 0.6 : 1,
-      duration: 200,
+      duration: motion.surface.enter,
       useNativeDriver: true,
     }).start();
   }, [fadeAnim, isSubmenuOpen]);
