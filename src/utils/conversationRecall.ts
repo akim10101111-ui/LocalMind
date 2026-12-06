@@ -2,16 +2,18 @@ import {chatSessionRepository} from '../repositories/ChatSessionRepository';
 import type {MessageType} from './types';
 
 const RECALL_INTENT =
-  /(помнишь|что мы (?:обсуждали|говорили)|о чем (?:мы|я с тобой) (?:говорили|общались)|о чём (?:мы|я с тобой) (?:говорили|общались)|в (?:прошлом|предыдущем|старом) (?:чате|диалоге|разговоре)|из (?:прошлого|предыдущего) чата|раньше (?:мы )?(?:обсуждали|говорили)|продолжи(?:м)? (?:наш|тот|предыдущий|прошлый|работу)|вернемся к|вернёмся к|в прошлый раз|в прошлой переписке|из прошлой переписки|previous chat|past conversation|earlier conversation|what did we (?:discuss|talk about)|remember (?:when|what)|we discussed|continue (?:our|the) (?:previous|last)|let's continue|lets continue)/i;
+  /(помнишь|что мы (?:обсуждали|говорили)|мы (?:же )?(?:уже )?(?:обсуждали|говорили)|как мы (?:обсуждали|говорили)|о чем (?:мы|я с тобой) (?:говорили|общались)|о чём (?:мы|я с тобой) (?:говорили|общались)|в (?:прошлом|предыдущем|старом) (?:чате|диалоге|разговоре)|из (?:прошлого|предыдущего) чата|раньше (?:мы )?(?:обсуждали|говорили)|продолжи(?:м)?(?: (?:наш|тот|предыдущий|прошлый|работу|проект))?|вернемся к|вернёмся к|в прошлый раз|в прошлой переписке|из прошлой переписки|previous chat|past conversation|earlier conversation|what did we (?:discuss|talk about)|remember (?:when|what)|we discussed|continue (?:our|the) (?:previous|last)|let's continue|lets continue)/i;
 
 const STOP_WORDS = new Set([
-  'помнишь', 'помню', 'продолжим', 'продолжи', 'прошлый', 'прошлом', 'предыдущий', 'предыдущем',
-  'старом', 'чате', 'диалоге', 'разговоре', 'обсуждали', 'говорили',
-  'раньше', 'вернемся', 'вернёмся', 'продолжи', 'наш', 'тот', 'мы',
-  'что', 'это', 'там', 'тогда', 'который', 'которое', 'which', 'what',
-  'when', 'where', 'remember', 'previous', 'earlier', 'conversation',
-  'discuss', 'discussed', 'talk', 'about', 'continue', 'last', 'chat',
-  'the', 'our', 'with', 'from', 'that', 'this', 'lets', 'let',
+  'помнишь', 'помню', 'продолжим', 'продолжи', 'прошлый', 'прошлом',
+  'предыдущий', 'предыдущем', 'старом', 'чате', 'диалоге', 'разговоре',
+  'обсуждали', 'говорили', 'раньше', 'вернемся', 'вернёмся', 'наш', 'тот',
+  'мы', 'что', 'это', 'там', 'тогда', 'который', 'которое', 'проект',
+  'проекте', 'проектом', 'работу', 'работа', 'работали', 'приложение',
+  'приложения', 'апк', 'which', 'what', 'when', 'where', 'remember',
+  'previous', 'earlier', 'conversation', 'discuss', 'discussed', 'talk',
+  'about', 'continue', 'last', 'chat', 'the', 'our', 'with', 'from',
+  'that', 'this', 'lets', 'let', 'project', 'app', 'application',
 ]);
 
 const PRIVATE_CONTENT =
