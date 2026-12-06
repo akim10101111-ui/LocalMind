@@ -2,6 +2,7 @@ import React from 'react';
 import {
   ActivityIndicator,
   Linking,
+  NativeModules,
   Platform,
   ScrollView,
   StyleSheet,
@@ -13,7 +14,11 @@ import {useTheme} from '../hooks';
 import {MotionModal} from './ui/primitives/MotionModal';
 import {Pressable} from './ui/primitives/Pressable/Pressable';
 import {uiStore} from '../store';
-import {compareVersions, isUpdateManifest} from '../utils/updateManifest';
+import {
+  compareVersions,
+  isUpdateManifest,
+  shouldCheckForAndroidUpdate,
+} from '../utils/updateManifest';
 import type {UpdateManifest} from '../utils/updateManifest';
 
 const MANIFEST_URL =
@@ -28,7 +33,15 @@ export const AppUpdatePrompt = () => {
   const [error, setError] = React.useState(false);
 
   React.useEffect(() => {
-    if (Platform.OS !== 'android') {
+    const buildInfo = NativeModules.SoRaBuildInfo as
+      | {isDebugBuild?: boolean}
+      | undefined;
+    if (
+      !shouldCheckForAndroidUpdate(
+        Platform.OS,
+        buildInfo?.isDebugBuild,
+      )
+    ) {
       return;
     }
 

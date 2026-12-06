@@ -10,6 +10,11 @@ export type UpdateManifest = {
 export const APP_UPDATE_APK_URL =
   'https://github.com/akim10101111-ui/LocalMind/releases/download/android-apk-latest/app-prod-debug.apk';
 
+export const shouldCheckForAndroidUpdate = (
+  platform: string,
+  isDebugBuild: unknown,
+): boolean => platform === 'android' && isDebugBuild === true;
+
 const VERSION_PATTERN = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
 
 const parseVersion = (version: string): number[] | null => {

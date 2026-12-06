@@ -2,6 +2,7 @@ import {
   APP_UPDATE_APK_URL,
   compareVersions,
   isUpdateManifest,
+  shouldCheckForAndroidUpdate,
 } from '../updateManifest';
 
 const validManifest = {
@@ -10,6 +11,15 @@ const validManifest = {
   notes: ['Исправления ошибок и улучшения интерфейса.'],
   downloadUrl: APP_UPDATE_APK_URL,
 };
+
+describe('Android debug APK updater eligibility', () => {
+  it('only enables the debug APK updater in Android debug builds', () => {
+    expect(shouldCheckForAndroidUpdate('android', true)).toBe(true);
+    expect(shouldCheckForAndroidUpdate('android', false)).toBe(false);
+    expect(shouldCheckForAndroidUpdate('android', undefined)).toBe(false);
+    expect(shouldCheckForAndroidUpdate('ios', true)).toBe(false);
+  });
+});
 
 describe('update manifest validation', () => {
   it('accepts a well-formed manifest pointing to the official APK', () => {
