@@ -118,6 +118,13 @@ describe('input', () => {
 
     expect(StyleSheet.flatten(textInput.props.style).height).toBe(82);
 
+    // Android may report a stale native height after the first controlled
+    // render; explicit line breaks must keep the composer from shrinking.
+    fireEvent(textInput, 'contentSizeChange', {
+      nativeEvent: {contentSize: {height: 52, width: 280}},
+    });
+    expect(StyleSheet.flatten(textInput.props.style).height).toBe(82);
+
     rerender(makeInput(''));
     await waitFor(() => {
       expect(StyleSheet.flatten(getByTestId('chat-input').props.style).height).toBe(40);
