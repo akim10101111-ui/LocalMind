@@ -21,6 +21,25 @@ describe('AppLockStore', () => {
     expect(store.available).toBe(true);
   });
 
+  it('fails closed when secure storage cannot report whether a lock exists', async () => {
+    keychain.hasGenericPassword.mockRejectedValue(
+      new Error('Keystore is temporarily unavailable'),
+    );
+    const store = new AppLockStore();
+
+    await store.initialize();
+
+    expect(store.enabled).toBe(true);
+    expect(store.locked).toBe(true);
+    expect(store.available).toBe(false);
+    expect(store.error).toMatch(/защищённое хранилище|secure storage/i);
+
+    // The lock overlay can retry. If Keychain recovers, the user is admitted.
+    await expect(store.unlock()).resolves.toBe(true);
+    expect(store.locked).toBe(false);
+    expect(store.error).toBeNull();
+  });
+
   it('locks at startup when a protected credential already exists', async () => {
     keychain.hasGenericPassword.mockResolvedValue(true);
     const store = new AppLockStore();

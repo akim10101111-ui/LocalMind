@@ -51,11 +51,18 @@ export class AppLockStore {
           this.initialized = true;
         });
       } catch {
+        // If secure storage cannot tell us whether a lock exists, never assume
+        // the app is unlocked. Keep the gate closed and let the unlock action
+        // retry Keychain authentication once the system service recovers.
         runInAction(() => {
           this.available = false;
           this.biometryType = null;
-          this.enabled = false;
-          this.locked = false;
+          this.enabled = true;
+          this.locked = true;
+          this.error =
+            uiStore.language === 'ru'
+              ? 'Не удалось проверить защищённое хранилище. Приложение заблокировано ради безопасности. Повтори проверку.'
+              : 'Secure storage could not be checked. The app is locked for your safety. Try again.';
           this.initialized = true;
         });
       } finally {
