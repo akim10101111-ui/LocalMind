@@ -16,7 +16,7 @@ const STOP_WORDS = new Set([
 
 const PRIVATE_CONTENT =
   /(password|passcode|парол[ья]|api[_ -]?key|access token|refresh token|private key|seed phrase|recovery phrase|cvv|cvc|номер карты|паспорт|passport|домашний адрес|home address|телефон|phone number|email address|электронная почта)/i;
-const EMAIL_IN_CONTENT = /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}\b/i;
+const EMAIL_IN_CONTENT = /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/i;
 const PHONE_IN_CONTENT = /(?:\+?\d[\d ()-]{7,}\d)/;
 
 type RecallCandidate = {
