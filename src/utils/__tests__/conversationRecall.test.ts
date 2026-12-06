@@ -120,6 +120,9 @@ describe('conversationRecall', () => {
   it.each([
     ['email', 'Contact me at private.person@example.com about LocalMind'],
     ['phone', 'My phone number is +49 170 12345678 and this is about LocalMind'],
+    ['street address', 'LocalMind meeting is at 221B Baker Street tomorrow'],
+    ['Russian street address', 'Проект LocalMind: улица Ленина, дом 10'],
+    ['labelled address', 'LocalMind details, address: 14 Main Street, Berlin'],
     ['bearer token', 'LocalMind server Authorization: Bearer abcdefghijklmnopqrstuvwxyz1234567890'],
     ['GitHub token', 'LocalMind integration uses ghp_abcdefghijklmnopqrstuvwxyz1234567890'],
     ['JWT', 'LocalMind session eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTYifQ.abcdefghi123456'],
