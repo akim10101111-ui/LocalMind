@@ -24,7 +24,7 @@ const PRIVATE_CONTENT =
 const EMAIL_IN_CONTENT = /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/i;
 const PHONE_IN_CONTENT = /(?:\+?\d[\d ()-]{7,}\d)/;
 const SECRET_TOKEN_IN_CONTENT =
-  /(?:\bBearer\s+[A-Za-z0-9._~+/-]{16,}|\b(?:sk|pk|ghp|gho|github_pat|hf|xoxb|xoxp|AIza|ya29|AKIA)[_-]?[A-Za-z0-9._-]{16,}\b|\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{8,}\b|-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----)/i;
+  /(?:\bBearer\s+[A-Za-z0-9._~+/-]{16,}|\b(?:sk|pk|rk|gsk|ghp|gho|github_pat|glpat|hf|xoxb|xoxp)[_-][A-Za-z0-9._-]{16,}\b|\bAIza[A-Za-z0-9_-]{20,}\b|\bya29\.[A-Za-z0-9._-]{16,}\b|\bAKIA[A-Z0-9]{16}\b|\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{8,}\b|-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----)/i;
 
 type RecallCandidate = {
   sessionId: string;
