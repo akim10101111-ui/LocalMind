@@ -2,20 +2,22 @@ import {chatSessionRepository} from '../repositories/ChatSessionRepository';
 import type {MessageType} from './types';
 
 const RECALL_INTENT =
-  /(помнишь|что мы (?:обсуждали|говорили)|о чем (?:мы|я с тобой) (?:говорили|общались)|о чём (?:мы|я с тобой) (?:говорили|общались)|в (?:прошлом|предыдущем|старом) (?:чате|диалоге|разговоре)|из (?:прошлого|предыдущего) чата|раньше (?:мы )?(?:обсуждали|говорили)|продолжи (?:наш|тот|предыдущий|прошлый)|вернемся к|вернёмся к|previous chat|past conversation|earlier conversation|what did we (?:discuss|talk about)|remember (?:when|what)|we discussed|continue (?:our|the) (?:previous|last))/i;
+  /(помнишь|что мы (?:обсуждали|говорили)|о чем (?:мы|я с тобой) (?:говорили|общались)|о чём (?:мы|я с тобой) (?:говорили|общались)|в (?:прошлом|предыдущем|старом) (?:чате|диалоге|разговоре)|из (?:прошлого|предыдущего) чата|раньше (?:мы )?(?:обсуждали|говорили)|продолжи (?:наш|тот|предыдущий|прошлый)|вернемся к|вернёмся к|previous chat|past conversation|earlier conversation|what did we (?:discuss|talk about)|remember (?:when|what)|we discussed|continue (?:our|the) (?:previous|last)|let's continue|lets continue)/i;
 
 const STOP_WORDS = new Set([
-  'помнишь', 'помню', 'прошлый', 'прошлом', 'предыдущий', 'предыдущем',
+  'помнишь', 'помню', 'продолжим', 'продолжи', 'прошлый', 'прошлом', 'предыдущий', 'предыдущем',
   'старом', 'чате', 'диалоге', 'разговоре', 'обсуждали', 'говорили',
   'раньше', 'вернемся', 'вернёмся', 'продолжи', 'наш', 'тот', 'мы',
   'что', 'это', 'там', 'тогда', 'который', 'которое', 'which', 'what',
   'when', 'where', 'remember', 'previous', 'earlier', 'conversation',
   'discuss', 'discussed', 'talk', 'about', 'continue', 'last', 'chat',
-  'the', 'our', 'with', 'from', 'that', 'this',
+  'the', 'our', 'with', 'from', 'that', 'this', 'lets', 'let',
 ]);
 
 const PRIVATE_CONTENT =
-  /(password|passcode|парол[ья]|api[_ -]?key|access token|refresh token|private key|seed phrase|recovery phrase|cvv|cvc|номер карты|паспорт|passport)/i;
+  /(password|passcode|парол[ья]|api[_ -]?key|access token|refresh token|private key|seed phrase|recovery phrase|cvv|cvc|номер карты|паспорт|passport|домашний адрес|home address|телефон|phone number|email address|электронная почта)/i;
+const EMAIL_IN_CONTENT = /\\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}\\b/i;
+const PHONE_IN_CONTENT = /(?:\\+?\\d[\\d ()-]{7,}\\d)/;
 
 type RecallCandidate = {
   sessionId: string;
@@ -98,7 +100,12 @@ export async function buildConversationRecallContext(
       }
 
       const text = visibleMessageText(message).replace(/\s+/g, ' ').trim();
-      if (!text || PRIVATE_CONTENT.test(text)) {
+      if (
+        !text ||
+        PRIVATE_CONTENT.test(text) ||
+        EMAIL_IN_CONTENT.test(text) ||
+        PHONE_IN_CONTENT.test(text)
+      ) {
         continue;
       }
 
