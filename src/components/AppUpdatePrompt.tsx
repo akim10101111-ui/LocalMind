@@ -40,14 +40,12 @@ export const AppUpdatePrompt = () => {
   const isRu = uiStore.language === 'ru';
   const [update, setUpdate] = React.useState<UpdateManifest | null>(null);
   const [visible, setVisible] = React.useState(false);
-  const [checking, setChecking] = React.useState(false);
   const [opening, setOpening] = React.useState(false);
   const [error, setError] = React.useState(false);
 
   React.useEffect(() => {
     let active = true;
     const checkForUpdate = async () => {
-      setChecking(true);
       try {
         const response = await fetch(MANIFEST_URL, {
           headers: {Accept: 'application/json'},
@@ -71,9 +69,6 @@ export const AppUpdatePrompt = () => {
       } catch {
         // Update checks are best-effort; offline use must never be blocked.
       } finally {
-        if (active) {
-          setChecking(false);
-        }
       }
     };
     const timer = setTimeout(() => {
