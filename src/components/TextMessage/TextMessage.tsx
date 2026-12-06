@@ -7,7 +7,6 @@ import {
   Text,
   View,
   Image,
-  TouchableOpacity,
 } from 'react-native';
 import {IconButton} from 'react-native-paper';
 
