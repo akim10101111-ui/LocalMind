@@ -2,11 +2,11 @@ import React, {useContext, useRef} from 'react';
 import {
   GestureResponderEvent,
   type HostInstance,
-  TouchableOpacity,
 } from 'react-native';
 
 import {DotsHorizontalIcon} from '../../assets/icons';
 import {useTheme} from '../../hooks';
+import {MotionTouchableOpacity as TouchableOpacity} from '../ui/primitives/MotionTouchableOpacity';
 
 import {styles} from './styles';
 
