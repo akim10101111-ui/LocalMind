@@ -250,7 +250,7 @@ jobs:
           FIREBASE_FUNCTIONS_URL=https://localmind-ci.invalid
           ENV
 
-      - name: Build ARM64 + x86_64 production debug APK
+      - name: Build ARM64-only production debug APK
         working-directory: android
         shell: bash
         run: |
