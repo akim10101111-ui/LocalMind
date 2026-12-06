@@ -76,22 +76,17 @@ import {
 } from '../../utils';
 import {hasVideoCapability} from '../../utils/pal-capabilities';
 
-import {
-  Message,
-  MessageTopLevelProps,
-  CircularActivityIndicator,
-  ChatInput,
-  ChatInputAdditionalProps,
-  ChatInputTopLevelProps,
-  Menu,
-  PendingIndicator,
-  ChatHeader,
-  ChatEmptyPlaceholder,
-  VideoPalEmptyPlaceholder,
-  ContentReportSheet,
-  GreetingBubble,
-  SuggestedPromptsRow,
-} from '..';
+import {Message, type MessageTopLevelProps} from '../Message/Message';
+import {CircularActivityIndicator} from '../CircularActivityIndicator/CircularActivityIndicator';
+import {ChatInput, type ChatInputAdditionalProps, type ChatInputTopLevelProps} from '../ChatInput/ChatInput';
+import {Menu} from '../Menu/Menu';
+import {PendingIndicator} from '../PendingIndicator/PendingIndicator';
+import {ChatHeader} from '../ChatHeader/ChatHeader';
+import {ChatEmptyPlaceholder} from '../ChatEmptyPlaceholder/ChatEmptyPlaceholder';
+import {VideoPalEmptyPlaceholder} from '../VideoPalEmptyPlaceholder/VideoPalEmptyPlaceholder';
+import {ContentReportSheet} from '../ContentReportSheet/ContentReportSheet';
+import {GreetingBubble} from '../GreetingBubble/GreetingBubble';
+import {SuggestedPromptsRow} from '../SuggestedPromptsRow/SuggestedPromptsRow';
 import {
   AlertIcon,
   CopyIcon,
