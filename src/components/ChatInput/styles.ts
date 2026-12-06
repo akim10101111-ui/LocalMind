@@ -72,6 +72,7 @@ export const createStyles = ({
       marginTop: isEditMode ? 28 : 0,
     },
     textInputArea: {
+      position: 'relative',
       flex: 1,
       flexShrink: 1,
       minWidth: 0,
