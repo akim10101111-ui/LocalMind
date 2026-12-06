@@ -553,28 +553,17 @@ export const ChatView = observer(
 
     // ============ MESSAGE PROCESSING & CALCULATIONS ============
     // Calculate chat messages with date headers and user names
-    // Derived rows are expensive for large histories. Keep their references
-    // stable across unrelated observer/state updates; individual message rows
-    // subscribe to their own streaming content changes.
-    const {chatMessages, gallery} = React.useMemo(
-      () =>
-        calculateChatMessages(messages, user, {
-          customDateHeaderText,
-          dateFormat,
-          showUserNames,
-          timeFormat,
-          showDateHeaders,
-        }),
-      [
-        messages,
-        user,
-        customDateHeaderText,
-        dateFormat,
-        showUserNames,
-        timeFormat,
-        showDateHeaders,
-      ],
-    );
+    // Rebuild derived rows from the live observable message collection on
+    // every observer render. The collection can be mutated in place while
+    // streaming; memoizing only by its array identity would leave copied row
+    // fields (such as status/text metadata) stale and break live updates.
+    const {chatMessages, gallery} = calculateChatMessages(messages, user, {
+      customDateHeaderText,
+      dateFormat,
+      showUserNames,
+      timeFormat,
+      showDateHeaders,
+    });
 
     const previousChatMessages = usePrevious(chatMessages);
 
