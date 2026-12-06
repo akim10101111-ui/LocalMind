@@ -46,6 +46,6 @@ describe('calculateChatMessages', () => {
 
     expect(chatMessages).toHaveLength(messages.length);
     expect(chatMessages[0].id).toBe('message-0');
-    expect(chatMessages.at(-1)?.id).toBe('message-2499');
+    expect(chatMessages[chatMessages.length - 1].id).toBe('message-2499');
   });
 });
