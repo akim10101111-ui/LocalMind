@@ -90,7 +90,15 @@ export const Sheet = forwardRef(
     // Start/close the native sheet in the layout phase. Waiting for a
     // passive effect leaves a painted frame where the trigger has already
     // reacted but the sheet has not begun opening.
+    const hasAppliedVisibilityRef = useRef(false);
     useLayoutEffect(() => {
+      if (!hasAppliedVisibilityRef.current) {
+        hasAppliedVisibilityRef.current = true;
+        if (isVisible) {
+          innerRef.current?.present();
+        }
+        return;
+      }
       if (isVisible) {
         innerRef.current?.present();
       } else {
