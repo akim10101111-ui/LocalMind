@@ -1,4 +1,5 @@
-import {View, TouchableOpacity, Alert} from 'react-native';
+import {View, Alert} from 'react-native';
+import {MotionTouchableOpacity as TouchableOpacity} from '../ui/primitives/MotionTouchableOpacity';
 import React, {useContext, useEffect, useState} from 'react';
 
 import {observer} from 'mobx-react';

@@ -1,7 +1,6 @@
 import React, {useCallback, useEffect, useRef, useState} from 'react';
 import {
   View,
-  TouchableOpacity,
   Text,
   ActivityIndicator,
   Platform,
@@ -21,6 +20,7 @@ import {
   CameraPosition,
 } from 'react-native-vision-camera';
 
+import {MotionTouchableOpacity as TouchableOpacity} from '../ui/primitives/MotionTouchableOpacity';
 import {useTheme} from '../../hooks';
 
 import {createStyles} from './styles';

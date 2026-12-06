@@ -1,4 +1,5 @@
-import {TouchableOpacity, View} from 'react-native';
+import {View} from 'react-native';
+import {MotionTouchableOpacity as TouchableOpacity} from '../ui/primitives/MotionTouchableOpacity';
 import React from 'react';
 
 import {InputSlider} from '../InputSlider';

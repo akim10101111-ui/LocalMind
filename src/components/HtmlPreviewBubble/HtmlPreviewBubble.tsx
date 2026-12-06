@@ -5,7 +5,8 @@ import React, {
   useMemo,
   useState,
 } from 'react';
-import {Modal, ScrollView, Text, TouchableOpacity, View} from 'react-native';
+import {Modal, ScrollView, Text, View} from 'react-native';
+import {MotionTouchableOpacity as TouchableOpacity} from '../ui/primitives/MotionTouchableOpacity';
 import {SafeAreaProvider, SafeAreaView} from 'react-native-safe-area-context';
 import {WebView} from 'react-native-webview';
 import {useIsFocused} from '@react-navigation/native';

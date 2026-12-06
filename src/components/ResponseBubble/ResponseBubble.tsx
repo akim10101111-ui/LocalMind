@@ -1,7 +1,6 @@
 import React, {useState, useRef, useEffect} from 'react';
 import {
   View,
-  TouchableOpacity,
   Animated,
   Easing,
   ScrollView,
@@ -12,6 +11,7 @@ import {
 } from 'react-native';
 
 import LinearGradient from 'react-native-linear-gradient';
+import {MotionTouchableOpacity as TouchableOpacity} from '../ui/primitives/MotionTouchableOpacity';
 import {MaskedView} from '../libraryViews';
 import {createStyles} from './styles';
 
