@@ -1,8 +1,9 @@
-import React from 'react';
-import {View} from 'react-native';
+import React, {useEffect, useRef, useState} from 'react';
+import {Animated, Easing, View} from 'react-native';
 import {Portal} from 'react-native-paper';
 
 import {useTheme} from '../../../hooks';
+import {motion} from '../../../theme/tokens';
 import {Header} from '../Header';
 
 import type {CommonDSProps} from '../types';
@@ -12,11 +13,6 @@ import {createStyles} from './styles';
 
 export type ModalProps = Omit<CommonDSProps, 'disabled'> & {
   isVisible?: boolean;
-  /**
-   * Optional dismiss callback. Modal is fullscreen by composition (no
-   * scrim region to tap); consumers wire dismiss to the Header
-   * leading/trailing close button or the platform back gesture.
-   */
   onDismiss?: () => void;
   title?: string;
   subtitle?: string;
@@ -31,20 +27,15 @@ interface ModalComponent extends React.FC<ModalProps> {
 }
 
 /**
- * DS Modal — Portal + full-screen View + DS Header composition.
- * Renders a single Header; bespoke header markup is forbidden.
- *
- * Dismiss model: Modal is fullscreen, so there is no scrim region for
- * tap-to-dismiss. Consumers route `onDismiss` through a header close
- * button (leading/trailing slot) or platform back navigation. The prop
- * is exposed so the wiring is uniform across overlays.
- *
- * Defaults: testID='ui-modal'.
+ * Full-screen portal modal with a real, reversible entrance/exit transition.
+ * It remains mounted through the exit phase so content never disappears
+ * before its closing motion completes.
  */
 const ModalBase: React.FC<ModalProps> = ({
   testID = 'ui-modal',
   style,
-  isVisible,
+  isVisible = false,
+  onDismiss,
   title,
   subtitle,
   leading,
@@ -54,12 +45,67 @@ const ModalBase: React.FC<ModalProps> = ({
 }) => {
   const theme = useTheme();
   const styles = createStyles(theme);
-  if (!isVisible) {
+  const [isMounted, setIsMounted] = useState(isVisible);
+  const progress = useRef(new Animated.Value(isVisible ? 1 : 0)).current;
+
+  useEffect(() => {
+    progress.stopAnimation();
+    if (isVisible) {
+      setIsMounted(true);
+      progress.setValue(0);
+      const frame = requestAnimationFrame(() => {
+        Animated.timing(progress, {
+          toValue: 1,
+          duration: motion.surface.enter,
+          easing: Easing.out(Easing.cubic),
+          useNativeDriver: true,
+        }).start();
+      });
+      return () => cancelAnimationFrame(frame);
+    }
+
+    if (!isMounted) {
+      return undefined;
+    }
+
+    Animated.timing(progress, {
+      toValue: 0,
+      duration: motion.surface.exit,
+      easing: Easing.in(Easing.cubic),
+      useNativeDriver: true,
+    }).start(({finished}) => {
+      if (finished) {
+        setIsMounted(false);
+        onDismiss?.();
+      }
+    });
+    return undefined;
+  }, [isVisible, isMounted, onDismiss, progress]);
+
+  if (!isMounted) {
     return null;
   }
+
   return (
     <Portal>
-      <View testID={testID} style={[styles.surface, style]}>
+      <Animated.View
+        testID={testID}
+        accessibilityViewIsModal
+        style={[
+          styles.surface,
+          style,
+          {
+            opacity: progress,
+            transform: [
+              {
+                translateY: progress.interpolate({
+                  inputRange: [0, 1],
+                  outputRange: [10, 0],
+                }),
+              },
+            ],
+          },
+        ]}>
         {(title || subtitle || leading || trailing) && (
           <Header
             title={title}
@@ -70,7 +116,7 @@ const ModalBase: React.FC<ModalProps> = ({
           />
         )}
         <View style={styles.body}>{children}</View>
-      </View>
+      </Animated.View>
     </Portal>
   );
 };
