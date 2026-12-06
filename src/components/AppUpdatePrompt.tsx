@@ -2,6 +2,7 @@ import React from 'react';
 import {
   ActivityIndicator,
   Linking,
+  Platform,
   ScrollView,
   StyleSheet,
   Text,
@@ -12,28 +13,11 @@ import {useTheme} from '../hooks';
 import {MotionModal} from './ui/primitives/MotionModal';
 import {Pressable} from './ui/primitives/Pressable/Pressable';
 import {uiStore} from '../store';
-
-type UpdateManifest = {
-  version: string;
-  title: string;
-  notes: string[];
-  downloadUrl: string;
-};
+import {compareVersions, isUpdateManifest} from '../utils/updateManifest';
+import type {UpdateManifest} from '../utils/updateManifest';
 
 const MANIFEST_URL =
   'https://github.com/akim10101111-ui/LocalMind/releases/download/android-apk-latest/update.json';
-
-const compareVersions = (left: string, right: string) => {
-  const a = left.split('.').map(Number);
-  const b = right.split('.').map(Number);
-  for (let i = 0; i < 3; i += 1) {
-    const difference = (a[i] || 0) - (b[i] || 0);
-    if (difference !== 0) {
-      return difference;
-    }
-  }
-  return 0;
-};
 
 export const AppUpdatePrompt = () => {
   const theme = useTheme();
@@ -44,6 +28,10 @@ export const AppUpdatePrompt = () => {
   const [error, setError] = React.useState(false);
 
   React.useEffect(() => {
+    if (Platform.OS !== 'android') {
+      return;
+    }
+
     let active = true;
     const checkForUpdate = async () => {
       try {
@@ -53,22 +41,18 @@ export const AppUpdatePrompt = () => {
         if (!response.ok) {
           throw new Error('Update manifest request failed');
         }
-        const manifest = (await response.json()) as UpdateManifest;
+        const payload: unknown = await response.json();
         if (
           active &&
-          manifest.version &&
-          Array.isArray(manifest.notes) &&
-          typeof manifest.downloadUrl === 'string' &&
-          (manifest.downloadUrl.startsWith('https://') ||
-            manifest.downloadUrl.startsWith('http://')) &&
-          compareVersions(manifest.version, DeviceInfo.getVersion()) > 0
+          isUpdateManifest(payload) &&
+          compareVersions(payload.version, DeviceInfo.getVersion()) > 0
         ) {
+          const manifest: UpdateManifest = payload;
           setUpdate(manifest);
           setVisible(true);
         }
       } catch {
         // Update checks are best-effort; offline use must never be blocked.
-      } finally {
       }
     };
     const timer = setTimeout(() => {
