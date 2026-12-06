@@ -312,14 +312,14 @@ describe('AssistantTurnFooter', () => {
     });
   });
 
-  it('renders timing line when timings present (no copy button if not copyable)', () => {
+  it('renders timing line without Copy while the assistant turn is still active', () => {
     const message = baseTurn({
       metadata: {
         timings: {predicted_per_token_ms: 10, predicted_per_second: 100},
       },
     });
     const {getByText, queryByTestId} = render(
-      <AssistantTurnFooter message={message} />,
+      <AssistantTurnFooter message={message} isActiveRun />,
     );
     expect(queryByTestId('assistant-turn-footer')).toBeTruthy();
     expect(getByText('10ms/token, 100.00 tokens/sec')).toBeTruthy();
@@ -490,7 +490,7 @@ describe('AssistantTurnFooter', () => {
     ).toHaveBeenCalledWith('Sure, here it is.\n\nHope this helps.');
   });
 
-  it('copy button is a no-op for unsupported message types', () => {
+  it('does not render Copy for unsupported message types', () => {
     const message = {
       author: {id: 'assistant'},
       createdAt: 0,
@@ -503,8 +503,8 @@ describe('AssistantTurnFooter', () => {
       name: 'foo.png',
       metadata: {copyable: true},
     } as any;
-    const {getByTestId} = render(<AssistantTurnFooter message={message} />);
-    fireEvent.press(getByTestId('footer-copy'));
+    const {queryByTestId} = render(<AssistantTurnFooter message={message} />);
+    expect(queryByTestId('footer-copy')).toBeNull();
     expect(
       require('@react-native-clipboard/clipboard').setString,
     ).not.toHaveBeenCalled();
@@ -597,7 +597,9 @@ describe('AssistantTurnFooter', () => {
     // Defensive: the footer should still surface the failure even if
     // the rollback path forgot to set `copyable`.
     const message = baseTurn({metadata: {interrupted: true}});
-    const {queryByTestId} = render(<AssistantTurnFooter message={message} />);
+    const {queryByTestId} = render(
+      <AssistantTurnFooter message={message} isActiveRun />,
+    );
     expect(queryByTestId('assistant-turn-footer')).toBeTruthy();
     expect(queryByTestId('footer-interrupted-status')).toBeTruthy();
     expect(queryByTestId('footer-copy')).toBeNull();
