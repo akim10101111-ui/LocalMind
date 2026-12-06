@@ -204,6 +204,9 @@ export const ChatInput = observer(
       40,
       Math.min(maxInputHeight, inputContentHeight),
     );
+    // Once the mirrored Text has reported a layout, trust it over late
+    // TextInput content-size events. Android can deliver those out of order.
+    const hasMeasuredTextLayoutRef = React.useRef(false);
     // State for selected images - use external control when provided
     const [internalSelectedImages, setInternalSelectedImages] = React.useState<
       string[]
@@ -282,6 +285,7 @@ export const ChatInput = observer(
       if (lines.length === 0) {
         return;
       }
+      hasMeasuredTextLayoutRef.current = true;
 
       // TextInput's Android contentSize callback can lag behind the current
       // controlled value (especially while typing or pasting). A matching
@@ -835,27 +839,32 @@ export const ChatInput = observer(
                   ]}
                   onChangeText={handleChangeText}
                   onContentSizeChange={event => {
-                    // React Native reports the text's content box. Add the
-                    // composer padding before applying the maximum height.
-                    const nativeHeight = Math.ceil(
-                      event.nativeEvent.contentSize.height + 16,
-                    );
-                    const explicitLineHeight = value.includes('\n')
-                      ? Math.min(
+                    if (!hasMeasuredTextLayoutRef.current) {
+                      // Use the native event as an initial fallback only.
+                      // Once the mirror has measured current wrapping, late
+                      // Android contentSize events must not shrink or jump it.
+                      const nativeHeight = Math.ceil(
+                        event.nativeEvent.contentSize.height + 16,
+                      );
+                      const explicitLineHeight = value.includes('\n')
+                        ? Math.min(
+                            maxInputHeight,
+                            value.split('\n').length * 22 + 16,
+                          )
+                        : 40;
+                      const nextHeight = Math.max(
+                        40,
+                        Math.min(
                           maxInputHeight,
-                          value.split('\n').length * 22 + 16,
-                        )
-                      : 40;
-                    const nextHeight = Math.max(
-                      40,
-                      Math.min(
-                        maxInputHeight,
-                        Math.max(nativeHeight, explicitLineHeight),
-                      ),
-                    );
-                    setInputContentHeight(current =>
-                      Math.abs(current - nextHeight) > 1 ? nextHeight : current,
-                    );
+                          Math.max(nativeHeight, explicitLineHeight),
+                        ),
+                      );
+                      setInputContentHeight(current =>
+                        Math.abs(current - nextHeight) > 1
+                          ? nextHeight
+                          : current,
+                      );
+                    }
                     textInputProps?.onContentSizeChange?.(event);
                   }}
                   scrollEnabled={measuredInputHeight >= maxInputHeight}
