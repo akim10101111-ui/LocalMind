@@ -115,7 +115,7 @@ export const AppUpdatePrompt = () => {
             <Text style={styles.icon}>✦</Text>
           </View>
           <View style={styles.eyebrowWrap}>
-            <Text style={styles.eyebrow}>SORА · UPDATE</Text>
+            <Text style={styles.eyebrow}>SORA · UPDATE</Text>
             <View style={styles.badge}>
               <Text style={styles.badgeText}>{isRu ? 'НОВАЯ ВЕРСИЯ' : 'NEW VERSION'}</Text>
             </View>
@@ -175,7 +175,7 @@ export const AppUpdatePrompt = () => {
           <Text style={styles.footer}>{isRu ? 'Твои чаты и настройки останутся на устройстве' : 'Your chats and settings will stay on this device'}</Text>
         </View>
       </View>
-    </Modal>
+    </MotionModal>
   );
 };
 
