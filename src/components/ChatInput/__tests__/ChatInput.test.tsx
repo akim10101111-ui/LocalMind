@@ -101,6 +101,43 @@ describe('input', () => {
     expect(textInput.props.scrollEnabled).toBe(true);
   });
 
+  it('re-enables Android content-size measurement after the empty composer was laid out', () => {
+    const {getByTestId} = render(
+      <UserContext.Provider value={user}>
+        <ChatInput onSendPress={jest.fn()} sendButtonVisibilityMode="editing" />
+      </UserContext.Provider>,
+    );
+    const textInput = getByTestId('chat-input');
+    const measurement = getByTestId('chat-input-measurement');
+
+    // The initial placeholder measurement must not permanently suppress
+    // later TextInput content-size events.
+    fireEvent(measurement, 'textLayout', {
+      nativeEvent: {lines: [{y: 0, height: 22, width: 280, text: ' '}]},
+    });
+    fireEvent.changeText(textInput, 'A'.repeat(600));
+    fireEvent(textInput, 'contentSizeChange', {
+      nativeEvent: {contentSize: {height: 196, width: 280}},
+    });
+
+    expect(StyleSheet.flatten(textInput.props.style).height).toBe(212);
+    expect(textInput.props.scrollEnabled).toBe(false);
+  });
+
+  it('keeps the complete pasted draft available to the text measurement mirror', () => {
+    const {getByTestId} = render(
+      <UserContext.Provider value={user}>
+        <ChatInput onSendPress={jest.fn()} sendButtonVisibilityMode="editing" />
+      </UserContext.Provider>,
+    );
+    const textInput = getByTestId('chat-input');
+    const draft = 'P'.repeat(6000);
+
+    fireEvent.changeText(textInput, draft);
+
+    expect(getByTestId('chat-input-measurement').props.children).toBe(draft);
+  });
+
   it('measures automatic wrapping, caps height, scrolls at the limit and shrinks again', () => {
     const {getByTestId} = render(
       <UserContext.Provider value={user}>
