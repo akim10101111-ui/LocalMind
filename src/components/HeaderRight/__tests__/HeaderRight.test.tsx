@@ -1,7 +1,7 @@
 import React from 'react';
 import {Alert} from 'react-native';
 
-import {render, fireEvent} from '../../../../jest/test-utils';
+import {render, fireEvent, waitFor} from '../../../../jest/test-utils';
 import {HeaderRight} from '../HeaderRight';
 
 import {chatSessionStore, uiStore} from '../../../store';
@@ -131,13 +131,36 @@ describe('HeaderRight', () => {
       ).onPress;
       deleteCallback();
 
-      expect(chatSessionStore.resetActiveSession).toHaveBeenCalled();
+      expect(chatSessionStore.resetActiveSession).not.toHaveBeenCalled();
       expect(chatSessionStore.deleteSession).toHaveBeenCalledWith(
         'test-session',
       );
     });
 
+    it('shows a localized error when duplicating the active chat fails', async () => {
+      (chatSessionStore.duplicateSession as jest.Mock).mockRejectedValueOnce(
+        new Error('storage unavailable'),
+      );
+      const {getByTestId, findByText} = renderWithI18n(<HeaderRight />);
+      fireEvent.press(getByTestId('menu-button'));
+      fireEvent.press(await findByText('Duplicate chat history'));
+
+      await waitFor(() => {
+        expect(Alert.alert).toHaveBeenCalledWith(
+          l10n.en.common.error,
+          'Could not duplicate this chat. Please try again.',
+        );
+      });
+    });
+
     it('handles duplicate action', async () => {
+      const {getByTestId, findByText} = renderWithI18n(<HeaderRight />);
+      fireEvent.press(getByTestId('menu-button'));
+      fireEvent.press(await findByText('Duplicate chat history'));
+      expect(chatSessionStore.duplicateSession).toHaveBeenCalledWith(
+        'test-session',
+      );
+    });    it('handles duplicate action', async () => {
       const {getByTestId, findByText} = renderWithI18n(<HeaderRight />);
       fireEvent.press(getByTestId('menu-button'));
       fireEvent.press(await findByText('Duplicate chat history'));
