@@ -1,5 +1,6 @@
 import React, {useContext, useEffect, useState} from 'react';
-import {TouchableOpacity, View, Alert, SectionList, TextInput} from 'react-native';
+import {View, Alert, SectionList, TextInput} from 'react-native';
+import {MotionTouchableOpacity as TouchableOpacity} from '../ui/primitives/MotionTouchableOpacity';
 import {observer} from 'mobx-react';
 import {Divider, Drawer, Icon, Text} from 'react-native-paper';
 import {GestureHandlerRootView} from 'react-native-gesture-handler';
