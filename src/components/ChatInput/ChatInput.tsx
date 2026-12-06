@@ -204,9 +204,10 @@ export const ChatInput = observer(
       40,
       Math.min(maxInputHeight, inputContentHeight),
     );
-    // Once the mirrored Text has reported a layout, trust it over late
-    // TextInput content-size events. Android can deliver those out of order.
-    const hasMeasuredTextLayoutRef = React.useRef(false);
+    // Track which exact draft the hidden text mirror has measured. Invalidate
+    // it after every edit so the initial empty layout cannot disable native
+    // content-size updates for every later draft.
+    const measuredTextValueRef = React.useRef<string | null>(null);
     // State for selected images - use external control when provided
     const [internalSelectedImages, setInternalSelectedImages] = React.useState<
       string[]
@@ -246,6 +247,9 @@ export const ChatInput = observer(
     // an old multi-line draft does not leave a permanently tall composer.
     React.useEffect(() => {
       const previousValue = previousValueRef.current;
+      if (previousValue !== value) {
+        measuredTextValueRef.current = null;
+      }
       if (value.length === 0) {
         setInputContentHeight(40);
       } else if (previousValue.length === 0 && value.includes('\n')) {
@@ -285,7 +289,7 @@ export const ChatInput = observer(
       if (lines.length === 0) {
         return;
       }
-      hasMeasuredTextLayoutRef.current = true;
+      measuredTextValueRef.current = value;
 
       // TextInput's Android contentSize callback can lag behind the current
       // controlled value (especially while typing or pasting). A matching
@@ -303,6 +307,7 @@ export const ChatInput = observer(
     };
 
     const handleChangeText = (newText: string) => {
+      measuredTextValueRef.current = null;
       // Shrink immediately on clear. For explicit newlines, provide a safe
       // floor while the native Text and TextInput layout callbacks catch up.
       if (newText.length === 0) {
@@ -839,7 +844,7 @@ export const ChatInput = observer(
                   ]}
                   onChangeText={handleChangeText}
                   onContentSizeChange={event => {
-                    if (!hasMeasuredTextLayoutRef.current) {
+                    if (measuredTextValueRef.current !== value) {
                       // Use the native event as an initial fallback only.
                       // Once the mirror has measured current wrapping, late
                       // Android contentSize events must not shrink or jump it.
@@ -902,7 +907,7 @@ export const ChatInput = observer(
                       zIndex: -1,
                     },
                   ]}>
-                  {value.length > 0 ? value.slice(0, 4096) : ' '}
+                  {value.length > 0 ? value : ' '}
                 </Text>
               </View>
 
