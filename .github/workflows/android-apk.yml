@@ -357,9 +357,15 @@ jobs:
           }
           excluded_suffixes = {
               ".apk", ".aab", ".keystore", ".jks", ".p12", ".pfx",
-              ".pem", ".key",
+              ".pem", ".key", ".p8", ".der", ".mobileprovision",
+              ".provisionprofile",
           }
-          excluded_names = {".env", "google-services.json"}
+          excluded_names = {
+              ".env", "google-services.json", "local.properties",
+              "credentials.json", "secrets.json", "service-account.json",
+              "signing.properties", "keystore.properties",
+          }
+          safe_env_examples = {".env.example", ".env.sample", ".env.template"}
 
           with zipfile.ZipFile(output, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
               for raw in tracked:
@@ -368,7 +374,10 @@ jobs:
                   relative = Path(os.fsdecode(raw))
                   if any(part in excluded_dirs for part in relative.parts):
                       continue
-                  if relative.name in excluded_names:
+                  lower_name = relative.name.lower()
+                  if lower_name in excluded_names:
+                      continue
+                  if lower_name.startswith(".env") and lower_name not in safe_env_examples:
                       continue
                   if relative.suffix.lower() in excluded_suffixes:
                       continue
@@ -394,6 +403,7 @@ jobs:
                   prefix + "yarn.lock",
                   prefix + "android/gradlew",
                   prefix + "android/app/src/main/AndroidManifest.xml",
+                  prefix + "scripts/generate-debug-keystore.sh",
                   prefix + "src/components/ChatInput/ChatInput.tsx",
               ]
               missing = [name for name in required if name not in names]
@@ -401,7 +411,9 @@ jobs:
                   raise SystemExit("Source ZIP is incomplete; missing: " + ", ".join(missing))
               forbidden = [
                   name for name in names
-                  if name.lower().endswith((".apk", ".aab", ".keystore", ".jks", ".p12", ".pfx", ".pem", ".key"))
+                  if name.lower().endswith((".apk", ".aab", ".keystore", ".jks", ".p12", ".pfx", ".pem", ".key", ".p8", ".der", ".mobileprovision", ".provisionprofile"))
+                  or Path(name).name.lower() in excluded_names
+                  or (Path(name).name.lower().startswith(".env") and Path(name).name.lower() not in safe_env_examples)
                   or "/node_modules/" in name
                   or "/.gradle/" in name
                   or "/.git/" in name
