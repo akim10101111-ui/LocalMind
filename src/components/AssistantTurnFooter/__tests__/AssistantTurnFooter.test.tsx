@@ -106,12 +106,13 @@ describe('AssistantTurnFooter', () => {
       }
       const groupStyle = StyleSheet.flatten(group.props.style);
       expect(groupStyle).toMatchObject({
+        flex: 1,
+        minWidth: 0,
         flexShrink: 1,
         flexDirection: 'row',
         flexWrap: 'wrap',
       });
-      expect(groupStyle.flexGrow).toBeUndefined();
-      expect(groupStyle.flex).toBeUndefined();
+      expect(groupStyle.flexGrow).toBe(1);
       for (const text of UNSAFE_getAllByType(Text)) {
         expect(text.props.numberOfLines).toBeUndefined();
       }
@@ -151,10 +152,12 @@ describe('AssistantTurnFooter', () => {
         l10n.en.components.chatView.menuItems.copy,
       );
       expect(style).toMatchObject({
-        minWidth: 36,
-        minHeight: 36,
+        width: 44,
+        height: 44,
+        minWidth: 44,
+        minHeight: 44,
         marginVertical: 0,
-        borderRadius: 10,
+        borderRadius: 14,
         borderWidth: 1,
         flexShrink: 0,
       });
