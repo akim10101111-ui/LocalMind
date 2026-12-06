@@ -194,7 +194,7 @@ export const ChatInput = observer(
     // drafts expand naturally rather than remaining a fixed one-line field.
     const [text, setText] = React.useState(textInputProps?.defaultValue ?? '');
     const initialComposerText = textInputProps?.value ?? textInputProps?.defaultValue ?? '';
-    const initialComposerLines = initialComposerText.split('\\n').length;
+    const initialComposerLines = initialComposerText.split('\n').length;
     const [inputContentHeight, setInputContentHeight] = React.useState(
       initialComposerText.length > 0 && initialComposerLines > 1
         ? Math.min(maxInputHeight, initialComposerLines * 22 + 16)
@@ -245,10 +245,10 @@ export const ChatInput = observer(
       const previousValue = previousValueRef.current;
       if (value.length === 0) {
         setInputContentHeight(40);
-      } else if (previousValue.length === 0 && value.includes('\\n')) {
+      } else if (previousValue.length === 0 && value.includes('\n')) {
         const lineEstimate = Math.min(
           maxInputHeight,
-          value.split('\\n').length * 22 + 16,
+          value.split('\n').length * 22 + 16,
         );
         setInputContentHeight(current => Math.max(current, lineEstimate));
       }
@@ -356,7 +356,7 @@ export const ChatInput = observer(
         for (let index = 0; index < uris.length; index += 1) {
           const recognized = (await extractTextFromImage(uris[index])).trim();
           if (recognized) {
-            extracted.push(`Фото ${index + 1}:\\n${recognized}`);
+            extracted.push(`Фото ${index + 1}:\n${recognized}`);
           }
         }
       } catch (error) {
@@ -381,7 +381,7 @@ export const ChatInput = observer(
       }
 
       appendToComposer(
-        `[Текст с изображений]\\n${extracted.join('\\n\\n')}\\n[/Текст с изображений]`,
+        `[Текст с изображений]\n${extracted.join('\n\n')}\n[/Текст с изображений]`,
       );
     };
 
