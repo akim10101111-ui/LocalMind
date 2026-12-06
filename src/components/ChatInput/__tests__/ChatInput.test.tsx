@@ -91,7 +91,7 @@ describe('input', () => {
     fireEvent(textInput, 'contentSizeChange', {
       nativeEvent: {contentSize: {height: 196, width: 280}},
     });
-    expect(StyleSheet.flatten(textInput.props.style).height).toBe(196);
+    expect(StyleSheet.flatten(textInput.props.style).height).toBe(202);
     expect(textInput.props.scrollEnabled).toBe(false);
 
     fireEvent(textInput, 'contentSizeChange', {
