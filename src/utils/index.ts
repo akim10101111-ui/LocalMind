@@ -98,7 +98,9 @@ export const calculateChatMessages = (
     showDateHeaders?: boolean;
   },
 ) => {
-  let chatMessages: MessageType.DerivedAny[] = [];
+  // Build in reverse display order and reverse once at the end. Repeated
+  // array spreads in this loop made long histories quadratic to process.
+  const reversedChatMessages: MessageType.DerivedAny[] = [];
   let gallery: PreviewImage[] = [];
 
   let shouldShowName = false;
@@ -164,10 +166,10 @@ export const calculateChatMessages = (
           dateFormat,
           timeFormat,
         });
-      chatMessages = [{id: text, text, type: 'dateHeader'}, ...chatMessages];
+      reversedChatMessages.push({id: text, text, type: 'dateHeader'});
     }
 
-    chatMessages = [
+    reversedChatMessages.push(
       {
         ...message,
         nextMessageInGroup,
@@ -180,8 +182,7 @@ export const calculateChatMessages = (
           !!getUserName(message.author),
         showStatus: true,
       },
-      ...chatMessages,
-    ];
+    );
 
     if (
       (nextMessageDifferentDay || nextMessageDateThreshold) &&
@@ -194,23 +195,20 @@ export const calculateChatMessages = (
           timeFormat,
         });
 
-      chatMessages = [
-        {
-          id: text,
-          text,
-          type: 'dateHeader',
-        },
-        ...chatMessages,
-      ];
+      reversedChatMessages.push({
+        id: text,
+        text,
+        type: 'dateHeader',
+      });
     }
 
     if (message.type === 'image') {
-      gallery = [...gallery, {id: message.id, uri: message.uri}];
+      gallery.push({id: message.id, uri: message.uri});
     }
   }
 
   return {
-    chatMessages,
+    chatMessages: reversedChatMessages.reverse(),
     gallery,
   };
 };
