@@ -1,5 +1,5 @@
 import React, {useEffect, useRef} from 'react';
-import {Animated, StyleSheet} from 'react-native';
+import {Animated, Easing, StyleSheet} from 'react-native';
 import {observer} from 'mobx-react';
 
 import {SoRaLogo} from '../../assets/icons';
@@ -9,13 +9,19 @@ import {OnboardingContent} from './components/OnboardingContent';
 import {ItalicAccentTitle} from './components/ItalicAccentTitle';
 import {HighlightText} from './components/HighlightText';
 import {useOnboardingHandlers} from './useOnboardingHandlers';
+import {motion} from '../../theme/tokens';
 
 export const Onboarding1Screen: React.FC = observer(() => {
   const {l10n, next} = useOnboardingHandlers(1);
   const t = l10n.onboarding;
   const entrance = useRef(new Animated.Value(0)).current;
   useEffect(() => {
-    Animated.spring(entrance, {toValue: 1, useNativeDriver: true, speed: 18, bounciness: 5}).start();
+    Animated.timing(entrance, {
+      toValue: 1,
+      duration: motion.surface.enter,
+      easing: Easing.out(Easing.cubic),
+      useNativeDriver: true,
+    }).start();
   }, [entrance]);
   return (
     <OnboardingScaffold
