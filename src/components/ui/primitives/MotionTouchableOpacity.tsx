@@ -4,6 +4,7 @@ import {
   StyleSheet,
   TouchableOpacity,
   type HostInstance,
+  type ViewStyle,
   type TouchableOpacityProps,
 } from 'react-native';
 
@@ -17,15 +18,18 @@ export const MotionTouchableOpacity = forwardRef<
   HostInstance,
   TouchableOpacityProps
 >(({style, onPressIn, onPressOut, ...props}, ref) => {
-  const {animatedStyle, onPressIn: animatePressIn, onPressOut: animatePressOut} =
-    useSynchronizedPress();
+  const {
+    scale,
+    onPressIn: animatePressIn,
+    onPressOut: animatePressOut,
+  } = useSynchronizedPress();
   const baseStyle = StyleSheet.flatten(style) ?? {};
-  const animatedTransformStyle = {
+  const baseTransform = Array.isArray(baseStyle.transform)
+    ? baseStyle.transform
+    : [];
+  const animatedTransformStyle: ViewStyle = {
     ...baseStyle,
-    transform: [
-      ...(baseStyle.transform ?? []),
-      ...animatedStyle.transform,
-    ],
+    transform: [...baseTransform, {scale}],
   };
 
   return (
