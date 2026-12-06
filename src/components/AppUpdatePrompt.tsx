@@ -60,7 +60,9 @@ export const AppUpdatePrompt = () => {
           active &&
           manifest.version &&
           Array.isArray(manifest.notes) &&
-          /^https?:\\/\\//i.test(manifest.downloadUrl) &&
+          typeof manifest.downloadUrl === 'string' &&
+          (manifest.downloadUrl.startsWith('https://') ||
+            manifest.downloadUrl.startsWith('http://')) &&
           compareVersions(manifest.version, DeviceInfo.getVersion()) > 0
         ) {
           setUpdate(manifest);
