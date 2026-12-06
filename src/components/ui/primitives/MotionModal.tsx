@@ -35,12 +35,15 @@ export const MotionModal: React.FC<MotionModalProps> = ({
   useEffect(() => {
     progress.stopAnimation();
     if (visible) {
-      setIsMounted(true);
+      if (!isMounted) {
+        setIsMounted(true);
+        progress.setValue(reduceMotion ? 1 : 0);
+        return undefined;
+      }
       if (reduceMotion) {
         progress.setValue(1);
         return undefined;
       }
-      progress.setValue(0);
       const frame = requestAnimationFrame(() => {
         Animated.timing(progress, {
           toValue: 1,
