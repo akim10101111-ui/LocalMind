@@ -16,7 +16,7 @@ import phononNotices from '../../assets/licenses/phononThirdPartyNotices.json';
 
 import {CopyIcon, ChevronRightIcon, SoRaLogo} from '../../assets/icons';
 
-import {Sheet} from '../../components';
+import {Sheet} from '../../components/Sheet/Sheet';
 import {useTheme} from '../../hooks';
 import {createStyles} from './styles';
 import {L10nContext} from '../../utils';
