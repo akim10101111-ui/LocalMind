@@ -97,6 +97,9 @@ jobs:
             src/api/servers/index.ts \
             src/api/servers/__tests__/bodyExtras.test.ts \
             src/hooks/useChatSession.ts \
+            src/utils/conversationRecall.ts \
+            src/utils/__tests__/conversationRecall.test.ts \
+            src/components/AssistantTurnFooter/styles.ts \
             src/utils/chatImageUri.ts \
             src/utils/__tests__/chatImageUri.test.ts \
             src/components/ChatEmptyPlaceholder/ChatEmptyPlaceholder.tsx \
@@ -225,6 +228,8 @@ jobs:
             src/components/SidebarContent/__tests__/SidebarContent.test.tsx \
             src/components/SidebarContent/__tests__/SidebarContent.pinned.test.tsx \
             src/components/MessageMenuButton/__tests__/MessageMenuButton.test.tsx \
+            src/components/AssistantTurnFooter/__tests__/AssistantTurnFooter.test.tsx \
+            src/utils/__tests__/conversationRecall.test.ts \
             src/components/HeaderLeft/__tests__/HeaderLeft.test.tsx \
             src/utils/__tests__/theme.test.ts \
             scripts/__tests__/generate-app-icons.test.js \
