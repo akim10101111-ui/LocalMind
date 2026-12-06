@@ -87,17 +87,27 @@ describe('input', () => {
       </UserContext.Provider>,
     );
     const textInput = getByTestId('chat-input');
+    const composerInputArea = getByTestId('composer-input-area');
+    const composerRow = getByTestId('composer-row');
 
     fireEvent(textInput, 'contentSizeChange', {
       nativeEvent: {contentSize: {height: 196, width: 280}},
     });
     expect(StyleSheet.flatten(textInput.props.style).height).toBe(212);
+    expect(StyleSheet.flatten(composerInputArea.props.style).height).toBe(212);
+    expect(StyleSheet.flatten(composerRow.props.style).height).toBe(226);
     expect(textInput.props.scrollEnabled).toBe(false);
 
     fireEvent(textInput, 'contentSizeChange', {
       nativeEvent: {contentSize: {height: 900, width: 280}},
     });
     expect(StyleSheet.flatten(textInput.props.style).height).toBeGreaterThan(124);
+    expect(StyleSheet.flatten(composerInputArea.props.style).height).toBe(
+      StyleSheet.flatten(textInput.props.style).height,
+    );
+    expect(StyleSheet.flatten(composerRow.props.style).height).toBe(
+      StyleSheet.flatten(composerInputArea.props.style).height + 14,
+    );
     expect(textInput.props.scrollEnabled).toBe(true);
   });
 

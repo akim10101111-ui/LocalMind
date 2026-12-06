@@ -7,25 +7,25 @@
  */
 export const motion = {
   duration: {
-    instant: 90,
-    fast: 140,
-    standard: 220,
-    emphasized: 280,
+    instant: 100,
+    fast: 160,
+    standard: 260,
+    emphasized: 360,
   },
   press: {
     scale: 0.975,
-    downDuration: 80,
-    upDuration: 280,
+    downDuration: 90,
+    upDuration: 360,
   },
   surface: {
-    enter: 220,
-    exit: 220,
+    enter: 320,
+    exit: 280,
   },
   navigation: {
-    open: 220,
-    close: 220,
+    open: 320,
+    close: 280,
   },
-  paperAnimationScale: 1.1,
+  paperAnimationScale: 1.2,
   entrance: {
     fromOpacity: 0.92,
     toOpacity: 1,

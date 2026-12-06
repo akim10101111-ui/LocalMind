@@ -2,7 +2,7 @@ name: SoRa source checks
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'refactor/cloud-only-cleanup']
     paths:
       - "App.tsx"
       - "src/**"
@@ -15,7 +15,7 @@ on:
       - "yarn.lock"
       - ".github/workflows/sora-quality.yml"
   pull_request:
-    branches: [main]
+    branches: [main, 'refactor/cloud-only-cleanup']
     paths:
       - "App.tsx"
       - "src/**"

@@ -9,6 +9,7 @@ import {
   Alert,
   ScrollView,
   Image,
+  Dimensions,
   useWindowDimensions,
 } from 'react-native';
 import {launchImageLibrary} from 'react-native-image-picker';
@@ -159,9 +160,14 @@ export const ChatInput = observer(
   }: ChatInputProps) => {
     const l10n = React.useContext(L10nContext);
     const theme = useTheme();
+    // Android adjustResize reduces the app window when the keyboard opens.
+    // Use the physical screen height as the stable composer ceiling, while
+    // retaining the window hook so orientation changes trigger a re-render.
     const {height: windowHeight} = useWindowDimensions();
+    const screenHeight = Dimensions.get('screen').height;
+    const stableLayoutHeight = Math.max(windowHeight, screenHeight);
     const maxInputHeight = Math.round(
-      Math.max(168, Math.min(320, windowHeight * 0.42)),
+      Math.max(168, Math.min(320, stableLayoutHeight * 0.38)),
     );
     const user = React.useContext(UserContext);
     const inputRef = React.useRef<TextInputInstance>(null);
@@ -648,6 +654,9 @@ export const ChatInput = observer(
       reasoningEffort && reasoningEffort in effortLevelLabels
         ? effortLevelLabels[reasoningEffort as keyof typeof effortLevelLabels]
         : reasoningEffort;
+    const promptLabelHeight = isVideoCapable ? 22 : 0;
+    const composerInputAreaHeight = measuredInputHeight + promptLabelHeight;
+    const composerRowHeight = Math.max(58, composerInputAreaHeight + 14);
 
     const thinkingToggleLabels = l10n.components.chatInput.thinkingToggle;
     const thinkingMenuLabel =
@@ -749,6 +758,7 @@ export const ChatInput = observer(
               style={[
                 styles.composerRow,
                 isEditMode && styles.composerRowEditing,
+                {height: composerRowHeight},
               ]}>
               {/* Attachments and reasoning stay in the plus menu. */}
               <View style={styles.leftControls}>
@@ -833,7 +843,15 @@ export const ChatInput = observer(
               </View>
 
               {/* Message field expands vertically only when the user types. */}
-              <View style={styles.textInputArea}>
+              <View
+                testID="composer-input-area"
+                style={[
+                  styles.textInputArea,
+                  {
+                    height: composerInputAreaHeight,
+                    maxHeight: composerInputAreaHeight,
+                  },
+                ]}>
                 {isVideoCapable && (
                   <Text
                     variant="labelSmall"

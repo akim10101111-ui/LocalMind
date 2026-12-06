@@ -13,6 +13,7 @@ export const createStyles = ({
 }) =>
   StyleSheet.create({
     container: {
+      width: '100%',
       flexDirection: 'column',
     },
     plusButton: {
@@ -35,7 +36,10 @@ export const createStyles = ({
     input: {
       ...theme.fonts.inputTextStyle,
       color: theme.colors.onSurface,
-      flex: 1,
+      flexGrow: 0,
+      flexShrink: 0,
+      alignSelf: 'stretch',
+      width: '100%',
       minWidth: 0,
       minHeight: 40,
       maxHeight: maxInputHeight,
@@ -48,6 +52,7 @@ export const createStyles = ({
       marginRight: 12,
     },
     inputContainer: {
+      width: '100%',
       flexDirection: 'column',
       borderRadius: 26,
       borderWidth: StyleSheet.hairlineWidth,
@@ -61,6 +66,7 @@ export const createStyles = ({
       elevation: 2,
     },
     composerRow: {
+      width: '100%',
       flexDirection: 'row',
       alignItems: 'flex-end',
       gap: 8,
@@ -76,8 +82,8 @@ export const createStyles = ({
       flex: 1,
       flexShrink: 1,
       minWidth: 0,
-      minHeight: 42,
-      maxHeight: maxInputHeight + 18,
+      minHeight: 40,
+      maxHeight: maxInputHeight + 22,
       justifyContent: 'center',
       paddingHorizontal: 2,
       backgroundColor: theme.colors.surface,
