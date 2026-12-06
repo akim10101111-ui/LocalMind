@@ -13,7 +13,7 @@
  *   `useNavigation()` without a full screen tree.
  */
 
-import {Alert, Linking} from 'react-native';
+import {Linking} from 'react-native';
 import {renderHook} from '@testing-library/react-native';
 
 import {useDeepLinking} from '../useDeepLinking';
@@ -52,14 +52,10 @@ jest.mock('../../services/DeepLinkService', () => ({
 
 describe('useDeepLinking — cold-launch routing', () => {
   let getInitialURLSpy: jest.SpyInstance;
-  let alertSpy: jest.SpyInstance;
 
   beforeEach(() => {
     jest.clearAllMocks();
     getInitialURLSpy = jest.spyOn(Linking, 'getInitialURL');
-    // The prod hub/run Linking effect surfaces an Alert on invalid links.
-    // Benchmark URLs are invalid hub links, so silence the Alert here.
-    alertSpy = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
     // Default: __E2E__ is true via jest/setup.ts; individual tests flip
     // it to false to assert the gate.
     (global as any).__E2E__ = true;
@@ -67,7 +63,6 @@ describe('useDeepLinking — cold-launch routing', () => {
 
   afterEach(() => {
     getInitialURLSpy.mockRestore();
-    alertSpy.mockRestore();
   });
 
   it('navigates to BenchmarkRunner with autostart:false for the bare bench URL on cold launch', async () => {
@@ -79,9 +74,8 @@ describe('useDeepLinking — cold-launch routing', () => {
     await Promise.resolve();
     await Promise.resolve();
 
-    // Both the __E2E__ benchmark effect and the always-on prod hub/run effect
-    // read getInitialURL on cold launch.
-    expect(getInitialURLSpy).toHaveBeenCalledTimes(2);
+    // Only the E2E benchmark route reads the cold-launch URL.
+    expect(getInitialURLSpy).toHaveBeenCalledTimes(1);
     // Bare URL still routes; autostart resolves false so the screen stays
     // idle and waits for a tap — current behaviour preserved.
     expect(mockNavigate).toHaveBeenCalledWith(ROUTES.BENCHMARK_RUNNER, {
@@ -111,10 +105,8 @@ describe('useDeepLinking — cold-launch routing', () => {
     await Promise.resolve();
     await Promise.resolve();
 
-    // The benchmark effect's `if (!__E2E__) return;` guard keeps it from
-    // navigating. The prod hub/run effect still reads getInitialURL, but a
-    // benchmark URL is not a valid hub link, so it never navigates.
-    expect(getInitialURLSpy).toHaveBeenCalledTimes(1);
+    // Production has no local-model install deep-link listener.
+    expect(getInitialURLSpy).not.toHaveBeenCalled();
     expect(mockNavigate).not.toHaveBeenCalled();
   });
 
@@ -126,8 +118,7 @@ describe('useDeepLinking — cold-launch routing', () => {
     await Promise.resolve();
     await Promise.resolve();
 
-    // Both the benchmark and prod hub/run effects read getInitialURL.
-    expect(getInitialURLSpy).toHaveBeenCalledTimes(2);
+    expect(getInitialURLSpy).toHaveBeenCalledTimes(1);
     expect(mockNavigate).not.toHaveBeenCalled();
   });
 
@@ -157,8 +148,7 @@ describe('useDeepLinking — cold-launch routing', () => {
     // Cold launch returns null — this app start was a regular launch.
     getInitialURLSpy.mockResolvedValue(null);
 
-    // Both the benchmark and prod hub/run effects register a 'url' listener;
-    // capture all of them and fire each so the benchmark handler is exercised.
+    // Capture the E2E benchmark listener and fire it.
     const handlers: Array<(evt: {url: string}) => void> = [];
     const removeSpy = jest.fn();
     const addEventListenerSpy = jest
@@ -253,12 +243,11 @@ describe('useDeepLinking — cold-launch routing', () => {
     await Promise.resolve();
     unmount();
 
-    // Both the benchmark and prod hub/run 'url' listeners are removed.
-    expect(removeSpy).toHaveBeenCalledTimes(2);
+    expect(removeSpy).toHaveBeenCalledTimes(1);
     addEventListenerSpy.mockRestore();
   });
 
-  it('still registers the prod hub/run url listener when __E2E__=false', async () => {
+  it('does not register an E2E deep-link listener in production mode', async () => {
     (global as any).__E2E__ = false;
     getInitialURLSpy.mockResolvedValue(null);
     const addEventListenerSpy = jest
@@ -268,13 +257,8 @@ describe('useDeepLinking — cold-launch routing', () => {
     renderHook(() => useDeepLinking());
     await Promise.resolve();
 
-    // The benchmark listener is gated off, but the prod hub/run effect is
-    // always on, so a 'url' listener is still registered.
-    expect(addEventListenerSpy).toHaveBeenCalledWith(
-      'url',
-      expect.any(Function),
-    );
-    expect(addEventListenerSpy).toHaveBeenCalledTimes(1);
+    expect(getInitialURLSpy).not.toHaveBeenCalled();
+    expect(addEventListenerSpy).not.toHaveBeenCalled();
     addEventListenerSpy.mockRestore();
   });
 

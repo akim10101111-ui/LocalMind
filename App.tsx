@@ -34,14 +34,10 @@ import {AppErrorBoundary} from './src/components/AppErrorBoundary';
 import {L10nContext} from './src/utils';
 import {ROUTES} from './src/utils/navigationConstants';
 
-import {
-  SidebarContent,
-  HeaderLeft,
-  AppWithMigration,
-  TTSSetupSheet,
-  DownloadOverlay,
-  HubRunSheetHost,
-} from './src/components';
+import {SidebarContent} from './src/components/SidebarContent/SidebarContent';
+import {HeaderLeft} from './src/components/HeaderLeft/HeaderLeft';
+import {AppWithMigration} from './src/components/DatabaseMigration/AppWithMigration';
+import {TTSSetupSheet} from './src/components/TTSSetupSheet/TTSSetupSheet';
 import {
   AutomationBridge,
   BenchmarkRunnerScreen,
@@ -51,11 +47,7 @@ import {AppLockOverlay} from './src/components/AppLockOverlay';
 import {AppUpdatePrompt} from './src/components/AppUpdatePrompt';
 import {SettingsScreen} from './src/screens/SettingsScreen/SettingsScreen';
 import {AboutScreen} from './src/screens/AboutScreen/AboutScreen';
-import {DevToolsScreen} from './src/screens/DevToolsScreen/DevToolsScreen';
 import {OnboardingStack} from './src/screens/OnboardingScreens/OnboardingStack';
-
-// Check if app is in debug mode
-const isDebugMode = __DEV__;
 
 const Drawer = createDrawerNavigator();
 
@@ -219,16 +211,6 @@ const App = observer(() => {
                             title: currentL10n.screenTitles.appInfo,
                           }}
                         />
-                        {isDebugMode && (
-                          <Drawer.Screen
-                            name={ROUTES.DEV_TOOLS}
-                            component={gestureHandlerRootHOC(DevToolsScreen)}
-                            options={{
-                              headerStyle: styles.headerWithoutDivider,
-                              title: 'Dev Tools',
-                            }}
-                          />
-                        )}
                         {/* E2E-only benchmark screen; hidden from the drawer. */}
                         {__E2E__ && (
                           <Drawer.Screen
@@ -247,8 +229,6 @@ const App = observer(() => {
                     }
                   />
                   <TTSSetupSheet />
-                  <DownloadOverlay />
-                  <HubRunSheetHost />
                 </BottomSheetModalProvider>
               </NavigationContainer>
             </L10nContext.Provider>

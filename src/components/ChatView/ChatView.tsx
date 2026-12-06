@@ -54,6 +54,7 @@ import {getModelMemoryRequirement} from '../../utils/memoryEstimator';
 import {CONTEXT_LADDER} from '../../utils/bannerVariantResolver';
 import {motion} from '../../theme/tokens';
 import {getStreamingScrollPolicy} from './scrollPolicy';
+import {loadNextPageSafely} from './pagination';
 
 import {
   NEW_CHAT_DRAFT_KEY,
@@ -66,7 +67,7 @@ import type {UndoneSend} from '../../hooks/useChatSession';
 import {finiteNumber} from '../../utils/finite';
 import {openMicSettings} from '../../utils/asrMicPermission';
 import type {AsrErrorKind} from '../../services/asr';
-import {MessageType, PressPointEvent, User} from '../../utils/types';
+import {MessageType, ModelOrigin, PressPointEvent, User} from '../../utils/types';
 import {Pal} from '../../types/pal';
 import {
   calculateChatMessages,
@@ -318,7 +319,11 @@ export const ChatView = observer(
     // token. Non-n_ctx contextInitParams (devices/cache) change rarely and
     // self-heal on the next ceiling/n_ctx update, so they're left out of deps.
     const canIncreaseContext = React.useMemo(() => {
-      if (!activeModel || currentNCtx === undefined) {
+      if (
+        !activeModel ||
+        activeModel.origin === ModelOrigin.REMOTE ||
+        currentNCtx === undefined
+      ) {
         return false;
       }
       // Match the sheet's cap so the CTA never opens a sheet whose only stop
@@ -656,9 +661,13 @@ export const ChatView = observer(
           return;
         }
 
-        setNextPageLoading(true);
-        await onEndReached?.();
-        setNextPageLoading(false);
+        await loadNextPageSafely(
+          onEndReached,
+          setNextPageLoading,
+          error => {
+            console.warn('[ChatView] Failed to load older messages:', error);
+          },
+        );
       },
       [isLastPage, isNextPageLoading, messages.length, onEndReached],
     );

@@ -138,6 +138,40 @@ describe('input', () => {
     expect(getByTestId('chat-input-measurement').props.children).toBe(draft);
   });
 
+  it('ignores a delayed hidden-text layout event from the previous draft', () => {
+    const {getByTestId} = render(
+      <UserContext.Provider value={user}>
+        <ChatInput onSendPress={jest.fn()} sendButtonVisibilityMode="editing" />
+      </UserContext.Provider>,
+    );
+    const textInput = getByTestId('chat-input');
+    const measurement = getByTestId('chat-input-measurement');
+
+    fireEvent.changeText(textInput, 'older draft');
+    const staleLayoutHandler = measurement.props.onTextLayout;
+
+    fireEvent.changeText(textInput, 'new draft');
+    const heightBeforeStaleEvent = StyleSheet.flatten(
+      getByTestId('chat-input').props.style,
+    ).height;
+
+    staleLayoutHandler({
+      nativeEvent: {
+        lines: [
+          {y: 0, height: 22},
+          {y: 22, height: 22},
+          {y: 44, height: 22},
+          {y: 66, height: 22},
+          {y: 88, height: 22},
+        ],
+      },
+    });
+
+    expect(StyleSheet.flatten(getByTestId('chat-input').props.style).height).toBe(
+      heightBeforeStaleEvent,
+    );
+  });
+
   it('measures automatic wrapping, caps height, scrolls at the limit and shrinks again', () => {
     const {getByTestId} = render(
       <UserContext.Provider value={user}>

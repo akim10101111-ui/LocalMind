@@ -5,7 +5,6 @@ import {observer} from 'mobx-react';
 import {IconButton, useTheme} from 'react-native-paper';
 
 import {
-  // ClockFastForwardIcon,
   DotsVerticalIcon,
   DuplicateIcon,
   EditBoxIcon,

@@ -239,6 +239,8 @@ export const ChatInput = observer(
         ? promptText
         : (textInputProps?.value ?? text);
     const previousValueRef = React.useRef(value);
+    const latestValueRef = React.useRef(value);
+    latestValueRef.current = value;
 
     // Parent-controlled drafts can be cleared without firing TextInput's
     // onChangeText callback. Reset the measured height on that transition so
@@ -284,7 +286,9 @@ export const ChatInput = observer(
       nativeEvent: {lines?: Array<{y: number; height: number}>};
     }) => {
       const lines = event.nativeEvent.lines ?? [];
-      if (lines.length === 0) {
+      if (lines.length === 0 || latestValueRef.current !== value) {
+        // Ignore an asynchronous native layout event belonging to an older
+        // draft; it must never mark the new value as measured or resize it.
         return;
       }
       measuredTextValueRef.current = value;
