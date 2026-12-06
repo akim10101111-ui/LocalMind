@@ -101,6 +101,29 @@ describe('input', () => {
     expect(textInput.props.scrollEnabled).toBe(true);
   });
 
+  it('sizes an initially multiline controlled draft and collapses after it is cleared externally', async () => {
+    const makeInput = (value: string) => (
+      <UserContext.Provider value={user}>
+        <ChatInput
+          onSendPress={jest.fn()}
+          sendButtonVisibilityMode="editing"
+          textInputProps={{value, onChangeText: jest.fn()}}
+        />
+      </UserContext.Provider>
+    );
+    const {getByTestId, rerender} = render(
+      makeInput('first line\\nsecond line\\nthird line'),
+    );
+    const textInput = getByTestId('chat-input');
+
+    expect(StyleSheet.flatten(textInput.props.style).height).toBe(82);
+
+    rerender(makeInput(''));
+    await waitFor(() => {
+      expect(StyleSheet.flatten(getByTestId('chat-input').props.style).height).toBe(40);
+    });
+  });
+
   it('sends a text message', () => {
     expect.assertions(2);
     // Set up an active model for the test
