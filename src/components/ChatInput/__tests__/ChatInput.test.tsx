@@ -128,6 +128,13 @@ describe('input', () => {
     expect(StyleSheet.flatten(textInput.props.style).height).toBe(148);
     expect(textInput.props.scrollEnabled).toBe(false);
 
+    // A late Android measurement from an older one-line layout cannot shrink
+    // the composer after the mirrored Text has measured the current draft.
+    fireEvent(textInput, 'contentSizeChange', {
+      nativeEvent: {contentSize: {height: 20, width: 280}},
+    });
+    expect(StyleSheet.flatten(textInput.props.style).height).toBe(148);
+
     // Long pasted content is bounded by the viewport-aware maximum.
     emitLines(30);
     const maximumHeight = StyleSheet.flatten(textInput.props.style).height;
