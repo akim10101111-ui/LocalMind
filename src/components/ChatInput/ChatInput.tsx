@@ -193,7 +193,13 @@ export const ChatInput = observer(
     // Use `defaultValue` if provided. Track content height so multiline
     // drafts expand naturally rather than remaining a fixed one-line field.
     const [text, setText] = React.useState(textInputProps?.defaultValue ?? '');
-    const [inputContentHeight, setInputContentHeight] = React.useState(40);
+    const initialComposerText = textInputProps?.value ?? textInputProps?.defaultValue ?? '';
+    const initialComposerLines = initialComposerText.split('\\n').length;
+    const [inputContentHeight, setInputContentHeight] = React.useState(
+      initialComposerText.length > 0 && initialComposerLines > 1
+        ? Math.min(maxInputHeight, initialComposerLines * 22 + 16)
+        : 40,
+    );
     const measuredInputHeight = Math.max(
       40,
       Math.min(maxInputHeight, inputContentHeight),
@@ -230,6 +236,24 @@ export const ChatInput = observer(
       isVideoCapable && promptText !== undefined
         ? promptText
         : (textInputProps?.value ?? text);
+    const previousValueRef = React.useRef(value);
+
+    // Parent-controlled drafts can be cleared without firing TextInput's
+    // onChangeText callback. Reset the measured height on that transition so
+    // an old multi-line draft does not leave a permanently tall composer.
+    React.useEffect(() => {
+      const previousValue = previousValueRef.current;
+      if (value.length === 0) {
+        setInputContentHeight(40);
+      } else if (previousValue.length === 0 && value.includes('\\n')) {
+        const lineEstimate = Math.min(
+          maxInputHeight,
+          value.split('\\n').length * 22 + 16,
+        );
+        setInputContentHeight(current => Math.max(current, lineEstimate));
+      }
+      previousValueRef.current = value;
+    }, [value, maxInputHeight]);
 
     React.useEffect(() => {
       if (isEditMode) {
