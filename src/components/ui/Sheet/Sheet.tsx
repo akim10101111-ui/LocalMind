@@ -1,4 +1,5 @@
-import React, {useEffect, useMemo, useRef} from 'react';
+import React, {useLayoutEffect, useMemo, useRef} from 'react';
+import {Easing} from 'react-native';
 import {
   BottomSheetModal,
   BottomSheetView,
@@ -8,6 +9,7 @@ import {View} from 'react-native';
 import type {BottomSheetModalMethods} from '@gorhom/bottom-sheet/lib/typescript/types';
 
 import {useTheme} from '../../../hooks';
+import {motion} from '../../../theme/tokens';
 import {Header} from '../Header';
 
 import type {CommonDSProps} from '../types';
@@ -59,7 +61,12 @@ const SheetBase: React.FC<SheetProps> = ({
     [snapPoints],
   );
 
-  useEffect(() => {
+  const animationConfigs = useMemo(
+    () => ({duration: motion.surface.enter, easing: Easing.out(Easing.cubic)}),
+    [],
+  );
+
+  useLayoutEffect(() => {
     if (isVisible) {
       ref.current?.present();
     } else {
@@ -71,6 +78,7 @@ const SheetBase: React.FC<SheetProps> = ({
     <BottomSheetModal
       ref={ref}
       snapPoints={resolvedSnapPoints}
+      animationConfigs={animationConfigs}
       onDismiss={onDismiss}
       backgroundStyle={{backgroundColor: theme.colors.surface}}
       handleIndicatorStyle={{backgroundColor: theme.colors.outlineVariant}}>
