@@ -168,6 +168,14 @@ export const ChatInput = observer(
     // iOS keeps the old height when only `value` is cleared: react/react-native#56291
     const clearNativeText = () => inputRef.current?.clear();
     const editBarHeight = React.useRef(new Animated.Value(0)).current;
+    const previousEditModeRef = React.useRef(isEditMode);
+    const sendLockTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+    const modelWarningTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+
+    React.useEffect(() => () => {
+      if (sendLockTimerRef.current) clearTimeout(sendLockTimerRef.current);
+      if (modelWarningTimerRef.current) clearTimeout(modelWarningTimerRef.current);
+    }, []);
     const activePalId = chatSessionStore.activePalId;
     const currentActivePal = palStore.pals.find(pal => pal.id === activePalId);
 
@@ -272,8 +280,11 @@ export const ChatInput = observer(
           easing: Easing.in(Easing.cubic),
           useNativeDriver: false,
         }).start();
-        onCancelEdit?.();
+        if (previousEditModeRef.current) {
+          onCancelEdit?.();
+        }
       }
+      previousEditModeRef.current = isEditMode;
     }, [isEditMode, editBarHeight, onCancelEdit]);
 
     const handleMeasuredTextLayout = (event: {
@@ -341,8 +352,10 @@ export const ChatInput = observer(
           return;
         }
         sendLockRef.current = true;
-        setTimeout(() => {
+        if (sendLockTimerRef.current) clearTimeout(sendLockTimerRef.current);
+        sendLockTimerRef.current = setTimeout(() => {
           sendLockRef.current = false;
+          sendLockTimerRef.current = null;
         }, 600);
 
         // Check if model is loaded before sending
@@ -355,7 +368,11 @@ export const ChatInput = observer(
           // Show warning helper text
           setShowModelWarning(true);
           // Auto-hide after 3 seconds
-          setTimeout(() => setShowModelWarning(false), 3000);
+          if (modelWarningTimerRef.current) clearTimeout(modelWarningTimerRef.current);
+          modelWarningTimerRef.current = setTimeout(() => {
+            setShowModelWarning(false);
+            modelWarningTimerRef.current = null;
+          }, 3000);
           return;
         }
 
