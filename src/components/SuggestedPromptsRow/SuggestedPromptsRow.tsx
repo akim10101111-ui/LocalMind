@@ -1,5 +1,6 @@
 import React, {useMemo} from 'react';
-import {Pressable, ScrollView, Text, View} from 'react-native';
+import {ScrollView, Text, View} from 'react-native';
+import {Pressable} from '../ui/primitives/Pressable/Pressable';
 
 import {useTheme} from '../../hooks';
 
