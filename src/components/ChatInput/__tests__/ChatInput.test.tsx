@@ -19,6 +19,12 @@ import {
 import ReactNativeHapticFeedback from 'react-native-haptic-feedback';
 import {ModelOrigin} from '../../../utils/types';
 
+jest.mock('../../../services/soRa', () => ({
+  initializeSoRa: jest.fn().mockResolvedValue(undefined),
+}));
+
+import {initializeSoRa} from '../../../services/soRa';
+
 jest.mock('../../../utils/chatImageUri', () => ({
   persistChatImage: jest.fn(async (uri: string) => uri),
 }));
@@ -78,6 +84,28 @@ describe('input', () => {
     fireEvent.press(button);
     expect(onSendPress).toHaveBeenCalledWith({text: 'text', type: 'text'});
     expect(textInput.props).toHaveProperty('value', 'text');
+  });
+
+  it('retries cloud model discovery when send is pressed offline and preserves the draft', () => {
+    const onSendPress = jest.fn();
+    const {getByTestId, getByLabelText} = render(
+      <UserContext.Provider value={user}>
+        <ChatInput
+          onSendPress={onSendPress}
+          sendButtonVisibilityMode="editing"
+        />
+      </UserContext.Provider>,
+    );
+
+    const input = getByTestId('chat-input');
+    fireEvent.changeText(input, 'keep this message');
+    fireEvent.press(
+      getByLabelText(l10n.en.components.sendButton.accessibilityLabel),
+    );
+
+    expect(initializeSoRa).toHaveBeenCalledTimes(1);
+    expect(onSendPress).not.toHaveBeenCalled();
+    expect(getByTestId('chat-input').props.value).toBe('keep this message');
   });
 
   it('expands multiline input and scrolls only after reaching its height limit', () => {

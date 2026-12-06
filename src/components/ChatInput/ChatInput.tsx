@@ -17,6 +17,7 @@ import ReactNativeHapticFeedback from 'react-native-haptic-feedback';
 import * as RNFS from '@dr.pogodin/react-native-fs';
 import {pick, keepLocalCopy} from '@react-native-documents/picker';
 import {extractTextFromImage, extractTextFromPdf} from '../../services/ocr';
+import {initializeSoRa} from '../../services/soRa';
 import {persistChatImage} from '../../utils/chatImageUri';
 
 import {observer} from 'mobx-react';
@@ -378,6 +379,12 @@ export const ChatInput = observer(
           );
           // Show warning helper text
           setShowModelWarning(true);
+          // Retry discovery when the user explicitly attempts to send while
+          // the cloud model is unavailable. Keep the draft intact; after a
+          // successful reconnect the user can send it with the same button.
+          void initializeSoRa().catch(error => {
+            console.warn('[SoRa] Reconnection from composer failed:', error);
+          });
           // Auto-hide after 3 seconds
           if (modelWarningTimerRef.current) clearTimeout(modelWarningTimerRef.current);
           modelWarningTimerRef.current = setTimeout(() => {
