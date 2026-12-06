@@ -14,8 +14,7 @@ import {
 } from '../../assets/icons';
 
 import {createStyles} from './styles';
-
-const EXPAND_DURATION_MS = 220;
+import {motion} from '../../theme/tokens';
 // Collapsed width = speaker half only; expanded adds divider (1) + chevron (26).
 const RIGHT_SIDE_WIDTH = 27;
 
@@ -54,7 +53,7 @@ export const VoiceChip: React.FC = observer(() => {
   useEffect(() => {
     Animated.timing(progress, {
       toValue: shouldExpand ? 1 : 0,
-      duration: EXPAND_DURATION_MS,
+      duration: motion.surface.enter,
       useNativeDriver: false,
     }).start();
   }, [shouldExpand, progress]);
