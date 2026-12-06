@@ -3,7 +3,7 @@ import {
   BottomSheetModalProps,
   BottomSheetView,
 } from '@gorhom/bottom-sheet';
-import React, {forwardRef, useEffect, useMemo, useRef} from 'react';
+import React, {forwardRef, useLayoutEffect, useMemo, useRef} from 'react';
 import {
   useSafeAreaFrame,
   useSafeAreaInsets,
@@ -68,7 +68,10 @@ export const Sheet = forwardRef(
 
     const theme = useTheme();
 
-    useEffect(() => {
+    // Start/close the native sheet in the layout phase. Waiting for a
+    // passive effect leaves a painted frame where the trigger has already
+    // reacted but the sheet has not begun opening.
+    useLayoutEffect(() => {
       if (isVisible) {
         activeRef?.current?.present();
       } else {
@@ -76,9 +79,15 @@ export const Sheet = forwardRef(
       }
     }, [isVisible, activeRef]);
 
-    const onDismiss = () => {
-      activeRef?.current?.close();
+    // Gorhom invokes onDismiss after the close animation. Do not call close()
+    // again or notify the parent early from here: doing so dispatches the
+    // close callback twice for button-driven dismissals.
+    const handleModalDismiss = () => {
       onClose?.();
+    };
+
+    const handleRequestClose = () => {
+      activeRef?.current?.close();
     };
 
     const {height: containerHeight} = useSafeAreaFrame();
@@ -110,7 +119,7 @@ export const Sheet = forwardRef(
           backgroundColor: theme.colors.background,
         }}
         snapPoints={snapPoints}
-        onDismiss={onDismiss}
+        onDismiss={handleModalDismiss}
         // Disable accessible to allow Appium/e2e tests to access child elements on iOS
         // See: https://github.com/gorhom/react-native-bottom-sheet/issues/1141
         accessible={false}
@@ -121,7 +130,7 @@ export const Sheet = forwardRef(
           {showCloseButton && (
             <TouchableOpacity
               style={styles.closeBtn}
-              onPress={onDismiss}
+              onPress={handleRequestClose}
               hitSlop={10}
               testID="sheet-close-button"
               accessibilityLabel="Close"
