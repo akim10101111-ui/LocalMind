@@ -1,18 +1,13 @@
 /**
- * PalStore - Dynamic Parameter Pal Store
+ * Persists assistant profiles referenced by chat sessions.
  *
- * This is the new pal store that replaces the legacy PalStore with a flexible,
- * schema-driven approach that supports dynamic parameters and custom pal types.
+ * The current SoRa product surface exposes one cloud assistant and no custom
+ * assistant/model editor. This store remains responsible for the built-in
+ * assistant profile and for reading/migrating legacy profiles so old chat
+ * sessions keep their metadata intact.
  *
- * KEY FEATURES:
- * - Dynamic parameter schemas: Create pals with any custom parameters
- * - Unified UI: Single PalSheet component works for all pal types
- * - Extensible: Easy to add new parameter types (text, select, datetime_tag)
- * - Migration: Automatically migrates data from legacy PalStore on startup
- *
- * @see src/types/pal.ts for type definitions
- * @see src/utils/pal-migration.ts for migration utilities
- * @see src/components/PalsSheets/PalSheet.tsx for unified UI component
+ * @see src/types/pal.ts for persisted profile types
+ * @see src/utils/pal-migration.ts for compatibility migrations
  */
 
 import {makeAutoObservable, runInAction} from 'mobx';

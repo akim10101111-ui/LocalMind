@@ -36,13 +36,11 @@ export * from './PendingIndicator';
 export * from './Menu';
 export * from './Message';
 export * from './MessageMenuButton';
-export * from './PalGenerationSettingsSheet';
 
 export * from './ProjectionModelSelector';
 export * from './RenameModal';
 export * from './ReasoningBlock';
 export * from './ResponseBubble';
-export * from './Selector';
 export * from './SendButton';
 export * from './SidebarContent';
 export * from './Sheet';
