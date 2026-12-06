@@ -87,8 +87,8 @@ export const createStyles = (theme: MD3Theme) =>
       letterSpacing: -0.7,
     },
     searchButton: {
-      width: 42,
-      height: 42,
+      width: 44,
+      height: 44,
       borderRadius: 21,
       alignItems: 'center',
       justifyContent: 'center',
@@ -117,8 +117,8 @@ export const createStyles = (theme: MD3Theme) =>
       minWidth: 0,
     },
     searchCloseButton: {
-      width: 30,
-      height: 30,
+      width: 36,
+      height: 36,
       borderRadius: 15,
       alignItems: 'center',
       justifyContent: 'center',
