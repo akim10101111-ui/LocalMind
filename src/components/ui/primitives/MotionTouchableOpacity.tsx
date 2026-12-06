@@ -37,7 +37,7 @@ export const MotionTouchableOpacity = forwardRef<
       {...props}
       ref={ref}
       activeOpacity={1}
-      style={animatedTransformStyle}
+      style={animatedTransformStyle as any}
       onPressIn={event => {
         animatePressIn();
         onPressIn?.(event);
