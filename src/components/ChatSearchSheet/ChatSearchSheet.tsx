@@ -37,19 +37,16 @@ export const ChatSearchSheet: React.FC<ChatSearchSheetProps> = observer(({
   const [query, setQuery] = useState('');
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const needle = query.trim().toLocaleLowerCase();
-  const results = React.useMemo<SearchResult[]>(() => {
-    if (!needle) {
-      return [];
-    }
-    return messages
-      .map(message => ({
-        id: message.id,
-        text: derivedText(message),
-        isUser: message.author.id === user.id,
-      }))
-      .filter(item => item.text.toLocaleLowerCase().includes(needle))
-      .slice(0, 100);
-  }, [messages, needle]);
+  const results: SearchResult[] = needle
+    ? messages
+        .map(message => ({
+          id: message.id,
+          text: derivedText(message),
+          isUser: message.author.id === user.id,
+        }))
+        .filter(item => item.text.toLocaleLowerCase().includes(needle))
+        .slice(0, 100)
+    : [];
 
   const close = () => {
     setQuery('');
