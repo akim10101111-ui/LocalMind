@@ -182,6 +182,9 @@ jobs:
             src/components/Menu/Menu.tsx \
             src/config/soraPersona.ts \
             src/services/soRa.ts \
+            src/components/Sheet/Sheet.tsx \
+            src/utils/index.ts \
+            src/utils/__tests__/calculateChatMessages.test.ts \
             --rule '{"prettier/prettier":"off"}'
 
       - name: Focused UI tests
@@ -227,6 +230,7 @@ jobs:
             src/components/HeaderLeft/__tests__/HeaderLeft.test.tsx \
             src/utils/__tests__/theme.test.ts \
             scripts/__tests__/generate-app-icons.test.js \
+            src/utils/__tests__/calculateChatMessages.test.ts \
             --runInBand --coverage=false
 
       - name: Validate translations and fonts
