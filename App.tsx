@@ -10,7 +10,11 @@ import {
 
 import {observer} from 'mobx-react';
 import {isHydrated} from 'mobx-persist-store';
-import {NavigationContainer} from '@react-navigation/native';
+import {
+  DarkTheme as NavigationDarkTheme,
+  DefaultTheme as NavigationLightTheme,
+  NavigationContainer,
+} from '@react-navigation/native';
 import {Provider as PaperProvider} from 'react-native-paper';
 import {BottomSheetModalProvider} from '@gorhom/bottom-sheet';
 import {createDrawerNavigator} from '@react-navigation/drawer';
@@ -93,6 +97,21 @@ const SwitchPoint: React.FC<SwitchPointProps> = observer(({drawer}) => {
 
 const App = observer(() => {
   const theme = useTheme();
+  const navigationTheme = React.useMemo(() => {
+    const base = theme.dark ? NavigationDarkTheme : NavigationLightTheme;
+    return {
+      ...base,
+      colors: {
+        ...base.colors,
+        primary: theme.colors.primary,
+        background: theme.colors.background,
+        card: theme.colors.surface,
+        text: theme.colors.onSurface,
+        border: theme.colors.outlineVariant,
+        notification: theme.colors.primary,
+      },
+    };
+  }, [theme]);
   const {width: screenWidth} = useWindowDimensions();
   const drawerWidth = Math.max(240, Math.min(360, Math.round(screenWidth * 0.82)));
   const themeTransitionOpacity = React.useRef(new Animated.Value(1)).current;
@@ -151,7 +170,7 @@ const App = observer(() => {
         <KeyboardProvider statusBarTranslucent navigationBarTranslucent>
           <PaperProvider theme={theme}>
             <L10nContext.Provider value={currentL10n}>
-              <NavigationContainer>
+              <NavigationContainer theme={navigationTheme}>
                 <DeepLinkHandler />
                 <BottomSheetModalProvider>
                   <SwitchPoint
