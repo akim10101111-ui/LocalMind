@@ -153,14 +153,14 @@ describe('AssistantTurnFooter', () => {
       expect(style).toMatchObject({
         minWidth: 36,
         minHeight: 36,
-        marginVertical: -8,
+        marginVertical: 0,
         borderRadius: 10,
         borderWidth: 1,
         flexShrink: 0,
       });
-      expect(style.marginTop ?? style.marginVertical).toBe(-8);
-      expect(style.marginBottom ?? style.marginVertical).toBe(-8);
-      expect(style.marginStart).toBe(-14);
+      expect(style.marginTop ?? style.marginVertical).toBe(0);
+      expect(style.marginBottom ?? style.marginVertical).toBe(0);
+      expect(style.marginStart).toBe(0);
       for (const key of [
         'margin',
         'marginHorizontal',
@@ -188,7 +188,7 @@ describe('AssistantTurnFooter', () => {
       expect(
         footerChildIds(getByTestId('assistant-turn-footer')).slice(-2),
       ).toEqual(['footer-copy', 'MessageMenuButton']);
-      expect(Number(footerGap) + Number(buttonMarginLeft)).toBe(0);
+      expect(Number(footerGap) + Number(buttonMarginLeft)).toBe(8);
     });
 
     it('is hidden on the active row while other parts still show', () => {
@@ -242,7 +242,7 @@ describe('AssistantTurnFooter', () => {
       );
       expect(shouldShowPlayButton(speakableTurn)).toBe(false);
       expect(UNSAFE_queryByType(playButtonType)).toBeNull();
-      expect(copyMarginStart(getByTestId)).toBe(-14);
+      expect(copyMarginStart(getByTestId)).toBe(0);
     });
 
     it('renders Play and leaves Copy unshifted when the predicate is true', () => {
@@ -262,7 +262,7 @@ describe('AssistantTurnFooter', () => {
         <AssistantTurnFooter message={speakableTurn} />,
       );
       expect(UNSAFE_queryByType(playButtonType)).toBeNull();
-      expect(copyMarginStart(getByTestId)).toBe(-14);
+      expect(copyMarginStart(getByTestId)).toBe(0);
 
       act(() => {
         runInAction(() => {
