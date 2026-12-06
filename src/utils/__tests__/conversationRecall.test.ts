@@ -9,6 +9,8 @@ jest.mock('../../repositories/ChatSessionRepository', () => ({
   chatSessionRepository: {
     searchMessagesAcrossSessions: jest.fn(),
     getSessionMetadataWithSettings: jest.fn(),
+    getAllSessions: jest.fn(),
+    getSessionById: jest.fn(),
   },
 }));
 
@@ -134,6 +136,62 @@ describe('conversationRecall', () => {
 
     expect(context).toBe('');
     expect(repository.getSessionMetadataWithSettings).not.toHaveBeenCalled();
+  });
+
+  it('recalls the most recent other chat when no topic is named', async () => {
+    (repository.getAllSessions as jest.Mock).mockResolvedValue([
+      {id: 'current-session', createdAt: 100, updatedAt: 900},
+      {id: 'old-session', createdAt: 200, updatedAt: 300},
+      {id: 'older-session', createdAt: 50, updatedAt: 100},
+    ]);
+    (repository.getSessionById as jest.Mock).mockResolvedValue({
+      session: {id: 'old-session', title: 'Most recent previous chat'},
+      messages: [
+        record(
+          'recent-user',
+          'old-session',
+          {
+            id: 'recent-user',
+            type: 'text',
+            text: 'We agreed to keep SoRa as one cloud assistant.',
+            author: {id: 'user'},
+            createdAt: 200,
+          },
+          200,
+        ),
+        record(
+          'recent-assistant',
+          'old-session',
+          {
+            id: 'recent-assistant',
+            type: 'assistant_turn',
+            steps: [{content: 'The next task was to fix cross-chat memory and the composer.'}],
+            author: {id: 'assistant'},
+            createdAt: 210,
+          },
+          210,
+        ),
+      ],
+    });
+    (repository.getSessionMetadataWithSettings as jest.Mock).mockResolvedValue({
+      session: {title: 'Most recent previous chat'},
+    });
+
+    expect(extractConversationRecallTerms('Помнишь прошлый чат?')).toEqual([]);
+
+    const context = await buildConversationRecallContext(
+      'Помнишь прошлый чат?',
+      'current-session',
+      'assistant',
+    );
+
+    expect(repository.getAllSessions).toHaveBeenCalledTimes(1);
+    expect(repository.getSessionById).toHaveBeenCalledWith('old-session');
+    expect(repository.searchMessagesAcrossSessions).not.toHaveBeenCalled();
+    expect(context).toContain('Most recent previous chat');
+    expect(context).toContain('We agreed to keep SoRa as one cloud assistant.');
+    expect(context).toContain('fix cross-chat memory and the composer');
+    expect(context).not.toContain('current-session');
   });
 
   it('does not add obvious credential-bearing history excerpts to context', async () => {
