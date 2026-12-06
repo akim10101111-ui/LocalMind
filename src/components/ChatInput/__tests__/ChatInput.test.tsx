@@ -10,14 +10,12 @@ import {UserContext} from '../../../utils';
 import {ChatInput} from '../ChatInput';
 import {render} from '../../../../jest/test-utils';
 import {
-  asrStore,
   palStore,
   chatSessionStore,
   modelStore,
   uiStore,
 } from '../../../store';
 import ReactNativeHapticFeedback from 'react-native-haptic-feedback';
-import {ModelOrigin} from '../../../utils/types';
 
 jest.mock('../../../services/soRa', () => ({
   initializeSoRa: jest.fn().mockResolvedValue(undefined),
@@ -1000,7 +998,7 @@ describe('input', () => {
       const onSendPress = jest.fn();
       const onChangeText = jest.fn();
       const defaultImages = ['file://image1.jpg'];
-      const {getByPlaceholderText, getByLabelText} = render(
+      const {getByLabelText} = render(
         <UserContext.Provider value={user}>
           <ChatInput
             {...{
