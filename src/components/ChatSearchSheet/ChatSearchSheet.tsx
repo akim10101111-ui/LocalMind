@@ -37,16 +37,24 @@ export const ChatSearchSheet: React.FC<ChatSearchSheetProps> = observer(({
   const [query, setQuery] = useState('');
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const needle = query.trim().toLocaleLowerCase();
-  const results: SearchResult[] = needle
-    ? messages
-        .map(message => ({
+  const results: SearchResult[] = [];
+  if (needle) {
+    // Stop as soon as the visible result cap is reached. Mapping every
+    // message and then filtering it allocated work for rows the UI discards.
+    for (const message of messages) {
+      const text = derivedText(message);
+      if (text.toLocaleLowerCase().includes(needle)) {
+        results.push({
           id: message.id,
-          text: derivedText(message),
+          text,
           isUser: message.author.id === user.id,
-        }))
-        .filter(item => item.text.toLocaleLowerCase().includes(needle))
-        .slice(0, 100)
-    : [];
+        });
+        if (results.length >= 100) {
+          break;
+        }
+      }
+    }
+  }
 
   const close = () => {
     setQuery('');
