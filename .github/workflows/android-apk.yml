@@ -351,6 +351,9 @@ jobs:
           prefix = "SoRa-Full-Improved-Source/"
           output = Path("release/SoRa-Full-Improved-Source.zip")
           tracked = subprocess.check_output(["git", "ls-files", "-z"]).split(b"\0")
+          source_commit = subprocess.check_output(
+              ["git", "rev-parse", "HEAD"], text=True
+          ).strip()
           excluded_dirs = {
               ".git", "node_modules", ".gradle", "build", "dist",
               "Pods", "DerivedData", ".cxx", ".expo", ".turbo",
@@ -395,6 +398,13 @@ jobs:
                       compresslevel=9,
                   )
 
+              archive.writestr(
+                  prefix + "SOURCE_COMMIT.txt",
+                  source_commit + "\\n",
+                  compress_type=zipfile.ZIP_DEFLATED,
+                  compresslevel=9,
+              )
+
           with zipfile.ZipFile(output) as archive:
               names = archive.namelist()
               required = [
@@ -404,6 +414,7 @@ jobs:
                   prefix + "android/gradlew",
                   prefix + "android/app/src/main/AndroidManifest.xml",
                   prefix + "scripts/generate-debug-keystore.sh",
+                  prefix + "SOURCE_COMMIT.txt",
                   prefix + "src/components/ChatInput/ChatInput.tsx",
               ]
               missing = [name for name in required if name not in names]
