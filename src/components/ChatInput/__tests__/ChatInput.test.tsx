@@ -112,7 +112,7 @@ describe('input', () => {
       </UserContext.Provider>
     );
     const {getByTestId, rerender} = render(
-      makeInput('first line\\nsecond line\\nthird line'),
+      makeInput('first line\nsecond line\nthird line'),
     );
     const textInput = getByTestId('chat-input');
 
