@@ -12,7 +12,8 @@ import {oneOf} from '@flyerhq/react-native-link-preview';
 import {observer} from 'mobx-react';
 import ReactNativeHapticFeedback from 'react-native-haptic-feedback';
 
-import {useTheme, useTouchLongPress, useSynchronizedPress} from '../../hooks';
+import {useTheme, useTouchLongPress} from '../../hooks';
+import {useSynchronizedPress} from '../../hooks/useSynchronizedPress';
 import {Pressable} from '../ui/primitives/Pressable/Pressable';
 
 import styles, {turnBlockStyles} from './styles';
