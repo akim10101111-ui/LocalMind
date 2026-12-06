@@ -169,6 +169,7 @@ export const ChatInput = observer(
     const clearNativeText = () => inputRef.current?.clear();
     const editBarHeight = React.useRef(new Animated.Value(0)).current;
     const previousEditModeRef = React.useRef(chatSessionStore.isEditMode);
+    const cancelEditCallbackHandledRef = React.useRef(false);
     const sendLockTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
     const modelWarningTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -281,7 +282,11 @@ export const ChatInput = observer(
           useNativeDriver: false,
         }).start();
         if (previousEditModeRef.current) {
-          onCancelEdit?.();
+          if (cancelEditCallbackHandledRef.current) {
+            cancelEditCallbackHandledRef.current = false;
+          } else {
+            onCancelEdit?.();
+          }
         }
       }
       previousEditModeRef.current = isEditMode;
@@ -607,7 +612,12 @@ export const ChatInput = observer(
       clearNativeText();
       setText('');
       setInputContentHeight(40);
-      onCancelEdit?.();
+      if (onCancelEdit) {
+        cancelEditCallbackHandledRef.current = true;
+        onCancelEdit();
+      } else {
+        chatSessionStore.exitEditMode();
+      }
     };
 
     const isSendButtonVisible =
