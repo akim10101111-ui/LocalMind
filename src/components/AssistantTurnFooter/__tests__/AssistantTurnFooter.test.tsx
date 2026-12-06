@@ -106,9 +106,10 @@ describe('AssistantTurnFooter', () => {
       }
       const groupStyle = StyleSheet.flatten(group.props.style);
       expect(groupStyle).toMatchObject({
-        flex: 1,
-        minWidth: 0,
+        flexGrow: 0,
         flexShrink: 1,
+        flexBasis: 'auto',
+        minWidth: 0,
         flexDirection: 'row',
         flexWrap: 'wrap',
       });
