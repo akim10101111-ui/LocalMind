@@ -27,7 +27,7 @@ const PHONE_IN_CONTENT = /(?:\+?\d[\d ()-]{7,}\d)/;
 // labelled address to the cloud recall context. The archive remains local;
 // recall errs on the side of omitting an ambiguous personal location.
 const ADDRESS_IN_CONTENT =
-  /(?:\b(?:address|адрес)\s*[:=]|\b(?:\d{1,5}[a-zа-я]?\s+[\p{L}][\p{L} .'-]{1,35}\s+(?:street|st\.?|road|rd\.?|avenue|ave\.?|boulevard|blvd\.?|lane|ln\.?|drive|dr\.?)|(?:street|st\.?|road|rd\.?|avenue|ave\.?|boulevard|blvd\.?|lane|ln\.?|drive|dr\.?|улица|ул\.?|проспект|пр-т|переулок|пер\.?|шоссе|набережная|наб\.?)\s+[\p{L}0-9 .'-]{1,45}\s+\d{1,5}[a-zа-я]?)\b)/iu;
+  /(?:\baddress\s*[:=]|адрес\s*[:=]|\b\d{1,5}[a-zа-я]?\s+[\p{L}][\p{L} .'-]{1,35}\s+(?:street|st\.?|road|rd\.?|avenue|ave\.?|boulevard|blvd\.?|lane|ln\.?|drive|dr\.?)\b|(?:улица|ул\.?|проспект|пр-т|переулок|пер\.?|шоссе|набережная|наб\.?)\s+[\p{L}0-9 .,'-]{1,45}\s+\d{1,5}[a-zа-я]?\b)/iu;
 const SECRET_TOKEN_IN_CONTENT =
   /(?:\bBearer\s+[A-Za-z0-9._~+/-]{16,}|\b(?:sk|pk|rk|gsk|ghp|gho|github_pat|glpat|hf|xoxb|xoxp)[_-][A-Za-z0-9._-]{16,}\b|\bAIza[A-Za-z0-9_-]{20,}\b|\bya29\.[A-Za-z0-9._-]{16,}\b|\bAKIA[A-Z0-9]{16}\b|\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{8,}\b|-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----)/i;
 
