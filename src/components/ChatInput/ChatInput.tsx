@@ -256,6 +256,13 @@ export const ChatInput = observer(
       // RN can retain the previous multiline contentSize until the next layout.
       if (newText.length === 0) {
         setInputContentHeight(40);
+      } else if (newText.includes('\n')) {
+        // Android can report contentSize one layout pass late for controlled
+        // multiline inputs. Keep an explicit-newline minimum until native
+        // measurement catches up, preventing the composer from clipping rows.
+        const explicitLines = newText.split('\n').length;
+        const explicitHeight = Math.min(maxInputHeight, explicitLines * 22 + 16);
+        setInputContentHeight(current => Math.max(current, explicitHeight));
       }
       if (isVideoCapable && onPromptTextChange) {
         onPromptTextChange(newText);
@@ -785,7 +792,7 @@ export const ChatInput = observer(
                       40,
                       Math.min(
                         maxInputHeight,
-                        Math.ceil(event.nativeEvent.contentSize.height),
+                        Math.ceil(event.nativeEvent.contentSize.height + 6),
                       ),
                     );
                     setInputContentHeight(current =>
