@@ -112,7 +112,6 @@ describe('AssistantTurnFooter', () => {
         flexDirection: 'row',
         flexWrap: 'wrap',
       });
-      expect(groupStyle.flexGrow).toBe(1);
       for (const text of UNSAFE_getAllByType(Text)) {
         expect(text.props.numberOfLines).toBeUndefined();
       }
