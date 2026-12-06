@@ -9,7 +9,9 @@ import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {useTheme} from '../../hooks';
 import {createStyles} from './styles';
 import {chatSessionStore, SessionMetaData, uiStore} from '../../store';
-import {Menu, RenameModal, Checkbox} from '..';
+import {Menu} from '../Menu/Menu';
+import {RenameModal} from '../RenameModal/RenameModal';
+import {Checkbox} from '../Checkbox/Checkbox';
 import {
   EditIcon,
   PlusIcon,
