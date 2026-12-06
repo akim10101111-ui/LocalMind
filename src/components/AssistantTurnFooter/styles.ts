@@ -31,9 +31,12 @@ export const styles = ({theme}: {theme: Theme}) =>
       marginStart: 0,
     },
     textGroup: {
-      flex: 1,
-      minWidth: 0,
+      // Keep timings at their natural width so the overflow menu follows the
+      // footer content instead of being pushed to the far edge of the screen.
+      flexGrow: 0,
       flexShrink: 1,
+      flexBasis: 'auto',
+      minWidth: 0,
       flexDirection: 'row',
       flexWrap: 'wrap',
       columnGap: 5,
