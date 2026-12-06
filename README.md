@@ -55,12 +55,15 @@ node scripts/verify-fonts.js
 
 ### Android APK
 
+When building from the source ZIP, generate a local debug-only keystore first (the archive intentionally excludes signing keys):
+
 ```bash
+bash scripts/generate-debug-keystore.sh
 cd android
 ./gradlew --no-daemon --build-cache assembleProdDebug
 ```
 
-The production-debug package is for device testing. A store release must use a release keystore and pass package-signature and installation checks.
+The production-debug package is for device testing. A store release must use a separate release keystore and pass package-signature and installation checks. Never reuse the generated debug key for a store release.
 
 ## Composer and chat UI
 
