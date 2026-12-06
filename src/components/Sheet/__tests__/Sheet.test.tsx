@@ -1,6 +1,7 @@
 import React from 'react';
 import {Dimensions, Keyboard} from 'react-native';
 import {BottomSheetModal, useBottomSheetInternal} from '@gorhom/bottom-sheet';
+import type {BottomSheetModalMethods} from '@gorhom/bottom-sheet/lib/typescript/types';
 import {
   useSafeAreaFrame,
   useSafeAreaInsets,
@@ -36,6 +37,27 @@ describe('Sheet', () => {
       left: 0,
     });
     (useSafeAreaFrame as jest.Mock).mockReturnValue(fullScreenFrame);
+  });
+
+  it('presents immediately in the layout phase and forwards the imperative ref', () => {
+    const sheetRef = React.createRef<BottomSheetModalMethods>();
+    render(<Sheet ref={sheetRef} isVisible snapPoints={['60%']} />);
+
+    expect(sheetRef.current).toBeTruthy();
+    expect(sheetRef.current?.present).toHaveBeenCalledTimes(1);
+    expect(sheetRef.current?.close).not.toHaveBeenCalled();
+  });
+
+  it('closes after a visible sheet is dismissed without calling close on first hidden render', () => {
+    const sheetRef = React.createRef<BottomSheetModalMethods>();
+    const {rerender} = render(<Sheet ref={sheetRef} isVisible={false} />);
+    expect(sheetRef.current?.close).not.toHaveBeenCalled();
+
+    rerender(<Sheet ref={sheetRef} isVisible />);
+    expect(sheetRef.current?.present).toHaveBeenCalledTimes(1);
+
+    rerender(<Sheet ref={sheetRef} isVisible={false} />);
+    expect(sheetRef.current?.close).toHaveBeenCalledTimes(1);
   });
 
   it('passes the top safe-area inset and resolved percentage snap points', () => {
