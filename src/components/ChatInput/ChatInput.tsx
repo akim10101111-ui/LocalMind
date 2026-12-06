@@ -275,17 +275,40 @@ export const ChatInput = observer(
       }
     }, [isEditMode, editBarHeight, onCancelEdit]);
 
+    const handleMeasuredTextLayout = (event: {
+      nativeEvent: {lines?: Array<{y: number; height: number}>};
+    }) => {
+      const lines = event.nativeEvent.lines ?? [];
+      if (lines.length === 0) {
+        return;
+      }
+
+      // TextInput's Android contentSize callback can lag behind the current
+      // controlled value (especially while typing or pasting). A matching
+      // invisible Text layout gives us the actual wrapped line count at the
+      // same available width, so ordinary word wrapping is measured too.
+      const lastLine = lines[lines.length - 1];
+      const measuredHeight = Math.ceil(lastLine.y + lastLine.height + 16);
+      const nextHeight = Math.max(
+        40,
+        Math.min(maxInputHeight, measuredHeight),
+      );
+      setInputContentHeight(current =>
+        Math.abs(current - nextHeight) > 1 ? nextHeight : current,
+      );
+    };
+
     const handleChangeText = (newText: string) => {
-      // Shrink the composer immediately when the draft is cleared; otherwise
-      // RN can retain the previous multiline contentSize until the next layout.
+      // Shrink immediately on clear. For explicit newlines, provide a safe
+      // floor while the native Text and TextInput layout callbacks catch up.
       if (newText.length === 0) {
         setInputContentHeight(40);
       } else if (newText.includes('\n')) {
-        // Android can report contentSize one layout pass late for controlled
-        // multiline inputs. Keep an explicit-newline minimum until native
-        // measurement catches up, preventing the composer from clipping rows.
         const explicitLines = newText.split('\n').length;
-        const explicitHeight = Math.min(maxInputHeight, explicitLines * 22 + 16);
+        const explicitHeight = Math.min(
+          maxInputHeight,
+          explicitLines * 22 + 16,
+        );
         setInputContentHeight(current => Math.max(current, explicitHeight));
       }
       if (isVideoCapable && onPromptTextChange) {
@@ -812,25 +835,30 @@ export const ChatInput = observer(
                   ]}
                   onChangeText={handleChangeText}
                   onContentSizeChange={event => {
+                    // React Native reports the text's content box. Add the
+                    // composer padding before applying the maximum height.
                     const nativeHeight = Math.ceil(
-                      event.nativeEvent.contentSize.height + 6,
+                      event.nativeEvent.contentSize.height + 16,
                     );
-                    // Preserve a minimum height for explicit newlines even
-                    // when Android's native content-size callback reports a
-                    // stale/temporarily smaller value for a controlled input.
                     const explicitLineHeight = value.includes('\n')
-                      ? Math.min(maxInputHeight, value.split('\n').length * 22 + 16)
+                      ? Math.min(
+                          maxInputHeight,
+                          value.split('\n').length * 22 + 16,
+                        )
                       : 40;
                     const nextHeight = Math.max(
                       40,
-                      Math.min(maxInputHeight, Math.max(nativeHeight, explicitLineHeight)),
+                      Math.min(
+                        maxInputHeight,
+                        Math.max(nativeHeight, explicitLineHeight),
+                      ),
                     );
                     setInputContentHeight(current =>
                       Math.abs(current - nextHeight) > 1 ? nextHeight : current,
                     );
                     textInputProps?.onContentSizeChange?.(event);
                   }}
-                  scrollEnabled={inputContentHeight >= maxInputHeight}
+                  scrollEnabled={measuredInputHeight >= maxInputHeight}
                   value={value}
                   editable={
                     isVideoCapable
@@ -840,6 +868,34 @@ export const ChatInput = observer(
                   testID="chat-input"
                   accessibilityLabel="Message input"
                 />
+                {/* Mirrors React Native text wrapping to avoid stale Android
+                    contentSize values clipping long, automatically wrapped text. */}
+                <Text
+                  testID="chat-input-measurement"
+                  accessible={false}
+                  importantForAccessibility="no-hide-descendants"
+                  pointerEvents="none"
+                  onTextLayout={handleMeasuredTextLayout}
+                  style={[
+                    styles.input,
+                    textInputProps?.style,
+                    {
+                      position: 'absolute',
+                      left: 0,
+                      right: 0,
+                      top: isVideoCapable ? 22 : 0,
+                      width: '100%',
+                      height: undefined,
+                      minHeight: undefined,
+                      maxHeight: undefined,
+                      flex: undefined,
+                      opacity: 0,
+                      color: 'transparent',
+                      zIndex: -1,
+                    },
+                  ]}>
+                  {value.length > 0 ? value.slice(0, 4096) : ' '}
+                </Text>
               </View>
 
               {/* Voice input and Send / Stop actions */}
