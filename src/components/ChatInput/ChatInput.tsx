@@ -812,12 +812,18 @@ export const ChatInput = observer(
                   ]}
                   onChangeText={handleChangeText}
                   onContentSizeChange={event => {
+                    const nativeHeight = Math.ceil(
+                      event.nativeEvent.contentSize.height + 6,
+                    );
+                    // Preserve a minimum height for explicit newlines even
+                    // when Android's native content-size callback reports a
+                    // stale/temporarily smaller value for a controlled input.
+                    const explicitLineHeight = value.includes('\\n')
+                      ? Math.min(maxInputHeight, value.split('\\n').length * 22 + 16)
+                      : 40;
                     const nextHeight = Math.max(
                       40,
-                      Math.min(
-                        maxInputHeight,
-                        Math.ceil(event.nativeEvent.contentSize.height + 6),
-                      ),
+                      Math.min(maxInputHeight, Math.max(nativeHeight, explicitLineHeight)),
                     );
                     setInputContentHeight(current =>
                       Math.abs(current - nextHeight) > 1 ? nextHeight : current,
