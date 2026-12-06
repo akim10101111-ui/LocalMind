@@ -2,7 +2,7 @@ import {chatSessionRepository} from '../repositories/ChatSessionRepository';
 import type {MessageType} from './types';
 
 const RECALL_INTENT =
-  /(помнишь|что мы (?:обсуждали|говорили)|о чем (?:мы|я с тобой) (?:говорили|общались)|о чём (?:мы|я с тобой) (?:говорили|общались)|в (?:прошлом|предыдущем|старом) (?:чате|диалоге|разговоре)|из (?:прошлого|предыдущего) чата|раньше (?:мы )?(?:обсуждали|говорили)|продолжи (?:наш|тот|предыдущий|прошлый)|вернемся к|вернёмся к|previous chat|past conversation|earlier conversation|what did we (?:discuss|talk about)|remember (?:when|what)|we discussed|continue (?:our|the) (?:previous|last)|let's continue|lets continue)/i;
+  /(помнишь|что мы (?:обсуждали|говорили)|о чем (?:мы|я с тобой) (?:говорили|общались)|о чём (?:мы|я с тобой) (?:говорили|общались)|в (?:прошлом|предыдущем|старом) (?:чате|диалоге|разговоре)|из (?:прошлого|предыдущего) чата|раньше (?:мы )?(?:обсуждали|говорили)|продолжи(?:м)? (?:наш|тот|предыдущий|прошлый|работу)|вернемся к|вернёмся к|в прошлый раз|в прошлой переписке|из прошлой переписки|previous chat|past conversation|earlier conversation|what did we (?:discuss|talk about)|remember (?:when|what)|we discussed|continue (?:our|the) (?:previous|last)|let's continue|lets continue)/i;
 
 const STOP_WORDS = new Set([
   'помнишь', 'помню', 'продолжим', 'продолжи', 'прошлый', 'прошлом', 'предыдущий', 'предыдущем',
@@ -16,8 +16,8 @@ const STOP_WORDS = new Set([
 
 const PRIVATE_CONTENT =
   /(password|passcode|парол[ья]|api[_ -]?key|access token|refresh token|private key|seed phrase|recovery phrase|cvv|cvc|номер карты|паспорт|passport|домашний адрес|home address|телефон|phone number|email address|электронная почта)/i;
-const EMAIL_IN_CONTENT = /\\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}\\b/i;
-const PHONE_IN_CONTENT = /(?:\\+?\\d[\\d ()-]{7,}\\d)/;
+const EMAIL_IN_CONTENT = /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}\b/i;
+const PHONE_IN_CONTENT = /(?:\+?\d[\d ()-]{7,}\d)/;
 
 type RecallCandidate = {
   sessionId: string;
