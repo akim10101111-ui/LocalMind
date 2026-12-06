@@ -2,13 +2,13 @@ import React, {useState} from 'react';
 import {observer} from 'mobx-react';
 import {
   FlatList,
-  Modal,
-  Pressable,
   StyleSheet,
   TextInput,
   View,
 } from 'react-native';
 import {Text} from 'react-native-paper';
+import {MotionModal} from '../ui/primitives/MotionModal';
+import {Pressable} from '../ui/primitives/Pressable/Pressable';
 
 import {useTheme} from '../../hooks';
 import {uiStore} from '../../store';
@@ -55,10 +55,10 @@ export const ChatSearchSheet: React.FC<ChatSearchSheetProps> = observer(({
   };
 
   return (
-    <Modal
+    <MotionModal
       visible={isVisible}
       transparent
-      animationType="slide"
+      transition="slide"
       statusBarTranslucent
       onRequestClose={close}>
       <View style={styles.overlay}>
@@ -194,7 +194,7 @@ export const ChatSearchSheet: React.FC<ChatSearchSheetProps> = observer(({
           />
         </View>
       </View>
-    </Modal>
+    </MotionModal>
   );
 });
 
