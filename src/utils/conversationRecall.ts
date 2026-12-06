@@ -73,11 +73,62 @@ export async function buildConversationRecallContext(
   }
 
   const terms = extractConversationRecallTerms(query);
-  if (terms.length === 0) {
-    return '';
-  }
-
   const candidates = new Map<string, RecallCandidate>();
+
+  if (terms.length === 0) {
+    // A broad "do you remember the previous chat?" request has no search
+    // keyword. Use the most recently updated saved chat, but never the active
+    // chat. Only the last four safe messages from that one chat are eligible.
+    try {
+      const sessions = await chatSessionRepository.getAllSessions();
+      const previousSession = sessions
+        .filter(session => session.id !== activeSessionId)
+        .sort(
+          (a, b) =>
+            Number(b.updatedAt || b.createdAt) -
+            Number(a.updatedAt || a.createdAt),
+        )[0];
+
+      if (previousSession) {
+        const sessionData = await chatSessionRepository.getSessionById(
+          previousSession.id,
+        );
+        const recentMessages = (sessionData?.messages ?? [])
+          .slice()
+          .sort((a, b) => Number(a.createdAt) - Number(b.createdAt))
+          .slice(-4);
+
+        for (const record of recentMessages) {
+          let message: MessageType.Any;
+          try {
+            message = record.toMessageObject();
+          } catch {
+            continue;
+          }
+
+          const text = visibleMessageText(message).replace(/\s+/g, ' ').trim();
+          if (
+            !text ||
+            PRIVATE_CONTENT.test(text) ||
+            EMAIL_IN_CONTENT.test(text) ||
+            PHONE_IN_CONTENT.test(text)
+          ) {
+            continue;
+          }
+
+          candidates.set(record.id, {
+            sessionId: previousSession.id,
+            message,
+            text,
+            matchedTerms: new Set(['recent-chat']),
+            createdAt: Number(record.createdAt) || message.createdAt || 0,
+          });
+        }
+      }
+    } catch (error) {
+      console.warn('[SoRa] Recent-chat recall failed:', error);
+    }
+  }
 
   // Search sequentially and stop once enough prior-chat evidence is found.
   // This avoids scanning the local SQLite message table for every query word.
