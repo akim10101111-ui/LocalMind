@@ -1,6 +1,8 @@
 import React, {useEffect, useState} from 'react';
-import {ActivityIndicator, FlatList, Modal, Pressable, StyleSheet, TextInput, View} from 'react-native';
+import {ActivityIndicator, FlatList, StyleSheet, TextInput, View} from 'react-native';
 import {Text} from 'react-native-paper';
+import {MotionModal} from '../ui/primitives/MotionModal';
+import {Pressable} from '../ui/primitives/Pressable/Pressable';
 import {useTheme} from '../../hooks';
 import {chatSessionStore, uiStore} from '../../store';
 import type {ChatHistorySearchResult} from '../../store/ChatSessionStore';
@@ -67,7 +69,7 @@ export const HistorySearchSheet: React.FC<HistorySearchSheetProps> = ({isVisible
   );
 
   return (
-    <Modal visible={isVisible} transparent animationType="slide" statusBarTranslucent onRequestClose={close}>
+    <MotionModal visible={isVisible} transparent transition="slide" statusBarTranslucent onRequestClose={close}>
       <View style={styles.overlay}>
         <Pressable style={StyleSheet.absoluteFill} onPress={close} accessibilityLabel={isRu ? 'Закрыть поиск' : 'Close search'} />
         <View style={[styles.sheet, {backgroundColor: theme.colors.surface, borderColor: theme.colors.outlineVariant}]}>
@@ -110,7 +112,7 @@ export const HistorySearchSheet: React.FC<HistorySearchSheetProps> = ({isVisible
           )}
         </View>
       </View>
-    </Modal>
+    </MotionModal>
   );
 };
 
