@@ -92,10 +92,39 @@ const resolveSoRaModel = (serverId: string): Model | undefined =>
   );
 
 /**
+ * Coalesce concurrent startup requests. Store hydration/navigation can cause
+ * multiple callers to request initialization before the first network/model
+ * selection finishes; running those operations in parallel can duplicate
+ * model discovery and race the active assistant selection.
+ */
+let initializationPromise: Promise<void> | undefined;
+
+export function initializeSoRa(): Promise<void> {
+  if (initializationPromise) {
+    return initializationPromise;
+  }
+
+  const pending = initializeSoRaInternal();
+  initializationPromise = pending;
+  // Clear on both success and failure so transient errors remain retryable.
+  // Handle the derived finally promise to avoid an unhandled rejection while
+  // callers still receive the original rejection.
+  pending
+    .finally(() => {
+      if (initializationPromise === pending) {
+        initializationPromise = undefined;
+      }
+    })
+    .catch(() => undefined);
+
+  return pending;
+}
+
+/**
  * Starts the one configured SoRa cloud model after persisted stores hydrate.
  * Chat sessions and their database are deliberately left untouched.
  */
-export async function initializeSoRa(): Promise<void> {
+async function initializeSoRaInternal(): Promise<void> {
   await palStore.ready;
   await userMemoryStore.ready.catch(error => {
     // Memory is optional: storage failure must not stop the assistant from starting.
