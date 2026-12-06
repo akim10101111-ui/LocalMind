@@ -87,25 +87,37 @@ describe('input', () => {
   });
 
   it('retries cloud model discovery when send is pressed offline and preserves the draft', () => {
-    const onSendPress = jest.fn();
-    const {getByTestId, getByLabelText} = render(
-      <UserContext.Provider value={user}>
-        <ChatInput
-          onSendPress={onSendPress}
-          sendButtonVisibilityMode="editing"
-        />
-      </UserContext.Provider>,
-    );
+    const previousModelId = modelStore.activeModelId;
+    runInAction(() => {
+      modelStore.activeModelId = undefined;
+    });
+    jest.mocked(initializeSoRa).mockClear();
 
-    const input = getByTestId('chat-input');
-    fireEvent.changeText(input, 'keep this message');
-    fireEvent.press(
-      getByLabelText(l10n.en.components.sendButton.accessibilityLabel),
-    );
+    try {
+      const onSendPress = jest.fn();
+      const {getByTestId, getByLabelText} = render(
+        <UserContext.Provider value={user}>
+          <ChatInput
+            onSendPress={onSendPress}
+            sendButtonVisibilityMode="editing"
+          />
+        </UserContext.Provider>,
+      );
 
-    expect(initializeSoRa).toHaveBeenCalledTimes(1);
-    expect(onSendPress).not.toHaveBeenCalled();
-    expect(getByTestId('chat-input').props.value).toBe('keep this message');
+      const input = getByTestId('chat-input');
+      fireEvent.changeText(input, 'keep this message');
+      fireEvent.press(
+        getByLabelText(l10n.en.components.sendButton.accessibilityLabel),
+      );
+
+      expect(initializeSoRa).toHaveBeenCalledTimes(1);
+      expect(onSendPress).not.toHaveBeenCalled();
+      expect(getByTestId('chat-input').props.value).toBe('keep this message');
+    } finally {
+      runInAction(() => {
+        modelStore.activeModelId = previousModelId;
+      });
+    }
   });
 
   it('expands multiline input and scrolls only after reaching its height limit', () => {
