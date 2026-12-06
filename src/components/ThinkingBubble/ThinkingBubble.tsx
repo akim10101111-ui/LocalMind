@@ -1,7 +1,6 @@
 import React, {useState, useRef, useEffect, useContext} from 'react';
 import {
   View,
-  TouchableOpacity,
   Animated,
   Easing,
   ScrollView,
@@ -16,6 +15,7 @@ import LinearGradient from 'react-native-linear-gradient';
 import {MaskedView} from '../libraryViews';
 import {ChevronRightIcon, ChevronDownIcon} from '../../assets/icons';
 
+import {MotionTouchableOpacity as TouchableOpacity} from '../ui/primitives/MotionTouchableOpacity';
 import {useTheme} from '../../hooks';
 import {L10nContext} from '../../utils';
 
