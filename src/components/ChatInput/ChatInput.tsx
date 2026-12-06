@@ -884,7 +884,6 @@ export const ChatInput = observer(
                       left: 0,
                       right: 0,
                       top: isVideoCapable ? 22 : 0,
-                      width: '100%',
                       height: undefined,
                       minHeight: undefined,
                       maxHeight: undefined,
