@@ -56,7 +56,7 @@ const openRowMenu = (
 };
 
 // Mock ChatEmptyPlaceholder component
-jest.mock('../../ChatEmptyPlaceholder', () => ({
+jest.mock('../../ChatEmptyPlaceholder/ChatEmptyPlaceholder', () => ({
   ChatEmptyPlaceholder: jest.fn(() => null),
 }));
 

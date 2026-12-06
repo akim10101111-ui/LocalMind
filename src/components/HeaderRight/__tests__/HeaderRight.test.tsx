@@ -9,7 +9,7 @@ import {defaultCompletionSettings} from '../../../store/ChatSessionStore';
 import {L10nContext} from '../../../utils';
 import {l10n} from '../../../locales';
 
-jest.mock('../../UsageStats', () => ({
+jest.mock('../../UsageStats/UsageStats', () => ({
   UsageStats: jest.fn(() => {
     const {View} = require('react-native');
     return <View testID="usage-stats" />;
