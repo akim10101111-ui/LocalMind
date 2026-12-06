@@ -30,7 +30,8 @@ import {
   exportAllChatSessions,
 } from '../../utils/exportUtils';
 
-import {RenameModal, UsageStats} from '..';
+import {RenameModal} from '../RenameModal/RenameModal';
+import {UsageStats} from '../UsageStats/UsageStats';
 import {ChatSearchSheet} from '../ChatSearchSheet/ChatSearchSheet';
 
 export const HeaderRight: React.FC = observer(() => {
