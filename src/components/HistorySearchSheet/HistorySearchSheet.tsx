@@ -43,7 +43,7 @@ export const HistorySearchSheet: React.FC<HistorySearchSheetProps> = ({isVisible
       }).catch(() => {
         if (!cancelled) { setResults([]); setLoading(false); }
       });
-    }, 220);
+    }, 120);
     return () => { cancelled = true; clearTimeout(timer); };
   }, [isVisible, query]);
 
