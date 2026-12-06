@@ -279,6 +279,7 @@ jobs:
             src/components/ui/primitives/__tests__/MotionTouchableOpacity.test.tsx \
             src/components/ui/primitives/__tests__/MotionModal.test.tsx \
             src/components/ChatGenerationSettingsSheet/__tests__/ChatGenerationSettingsSheet.test.tsx \
+            src/components/__tests__/AppLockOverlay.test.tsx \
             --runInBand --coverage=false
 
       - name: Validate translations and fonts
