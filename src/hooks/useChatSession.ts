@@ -342,7 +342,9 @@ const prepareCompletion = async ({
   const completionParamsWithAppProps = {
     ...sessionCompletionSettings,
     // A spoken reply must start talking at once, not after a reasoning pass.
-    ...(spoken ? {enable_thinking: false} : {}),
+    ...(spoken
+      ? {enable_thinking: false, reasoning: {enabled: false}}
+      : {}),
     // Send an explicit intent to the remote SoRa gateway. Older saved settings
     // may not contain a reasoning object, so derive it from enable_thinking.
     ...(remoteThinkingSupported

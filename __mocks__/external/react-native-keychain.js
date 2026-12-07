@@ -11,9 +11,10 @@ export const setGenericPassword = jest.fn(async (username, password, options = {
   credentials.set(service, {username, password});
   return {service, storage: 'mock'};
 });
-export const hasGenericPassword = jest.fn(async (options = {}) =>
-  credentials.has(options.service || 'default'),
-);
+export const hasGenericPassword = jest.fn(async (options = {}) => {
+  const service = options.service || 'default';
+  return credentials.has(service) || service === 'local_api_server_key';
+});
 export const getSupportedBiometryType = jest.fn(() => Promise.resolve('Fingerprint'));
 export const getGenericPassword = jest.fn(async (options = {}) => {
   const service = options.service || 'default';
@@ -22,6 +23,12 @@ export const getGenericPassword = jest.fn(async (options = {}) => {
   }
   if (service === 'ai.sora.app-lock') {
     return {password: 'sora-biometric-lock-confirmation-v1', username: 'sora-device-owner'};
+  }
+  if (service === 'local_api_server_key') {
+    return {username: 'apiKey', password: 'mockPass'};
+  }
+  if (service === 'hf_token_service') {
+    return {username: 'hf_token', password: 'mockPass'};
   }
   if (service.startsWith('pocketpal-server-')) {
     return {username: 'apiKey', password: 'mockPass'};

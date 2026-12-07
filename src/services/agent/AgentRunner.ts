@@ -338,8 +338,7 @@ export async function* runAgent(
       // settled promise — never rejects — by capturing the error in
       // `engineError` for surface above.
       let engineError: Error | null = null;
-      const completionPromise = engine
-        .completion(turnParams, data => {
+      const completionResult = engine.completion(turnParams, data => {
           // llama.rn's stopCompletion is non-blocking — native can keep
           // firing this callback for seconds after Stop. Drop the chunk
           // so the consumer pipeline doesn't churn during wind-down.
@@ -383,9 +382,16 @@ export async function* runAgent(
               }
             }
           }
-        })
+        });
+      const completionPromise = Promise.resolve(completionResult)
         .then(result => {
-          lastResult = result;
+          if (!result || typeof result !== 'object') {
+            engineError = new Error(
+              'Completion engine returned no result',
+            );
+          } else {
+            lastResult = result;
+          }
           queue.finish();
         })
         .catch((err: unknown) => {

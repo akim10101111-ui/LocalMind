@@ -208,6 +208,7 @@ import type {Voice} from '../../services/tts';
 import {ttsRuntime} from '../../services/tts';
 import {chatSessionStore} from '../ChatSessionStore';
 import {modelStore} from '../ModelStore';
+import {uiStore} from '../UIStore';
 
 const SYSTEM_VOICE: Voice = {
   id: 'com.apple.voice.Sarah',
@@ -974,10 +975,11 @@ describe('TTSStore', () => {
 
       const {played} = await startPlaying(store);
       expect(mockHoldSpeechService).toHaveBeenCalledTimes(1);
+      const copy = uiStore.l10n.voiceAndSpeech;
       expect(mockHoldSpeechService).toHaveBeenCalledWith({
-        title: 'LocalMind говорит',
-        stopLabel: 'Остановить',
-        channelName: 'Речь',
+        title: copy.speakingNotificationTitle,
+        stopLabel: copy.speakingNotificationStop,
+        channelName: copy.speakingNotificationChannel,
       });
       expect(mockReleaseSpeechService).not.toHaveBeenCalled();
 

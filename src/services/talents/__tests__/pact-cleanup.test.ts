@@ -142,7 +142,7 @@ describe('PACT cleanup: deriveToolSchemas()', () => {
     expect(talentRegistry.getAll()).toHaveLength(0);
 
     const schemas = deriveToolSchemas();
-    expect(schemas).toHaveLength(5);
+    expect(schemas).toHaveLength(8);
 
     const names = schemas.map(s => s.function.name).sort();
     expect(names).toEqual([

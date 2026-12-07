@@ -282,46 +282,46 @@ describe('MarkdownView', () => {
           style[h].lineHeight,
         ]),
       ).toEqual([
-        [24, 31],
-        [21, 28],
-        [19, 26],
-        [17, 24],
-        [16, 23],
-        [15, 22],
+        [25, 33],
+        [22, 30],
+        [19, 27],
+        [17, 25],
+        [16, 24],
+        [15, 23],
       ]);
       for (const h of ['h1', 'h2', 'h3', 'h4', 'h5', 'h6']) {
         expect(style[h]).toEqual(
           expect.objectContaining({
             fontWeight: '700',
-            marginTop: 10,
-            marginBottom: 5,
+            marginTop: 13,
+            marginBottom: 6,
           }),
         );
       }
       expect(style.list).toEqual(
         expect.objectContaining({
           ...gap,
-          marginLeft: 18,
-          gapWidth: 8,
-          itemSpacing: 3,
+          marginLeft: 20,
+          gapWidth: 9,
+          itemSpacing: 5,
         }),
       );
       expect(style.blockquote).toEqual(
         expect.objectContaining({
           ...gap,
           borderWidth: 3,
-          gapWidth: 9,
-          padding: 8,
+          gapWidth: 10,
+          padding: 11,
         }),
       );
       expect(style.thematicBreak).toEqual(
-        expect.objectContaining({height: 1, marginTop: 14, marginBottom: 14}),
+        expect.objectContaining({height: 1, marginTop: 16, marginBottom: 16}),
       );
       expect(style.table).toEqual(
         expect.objectContaining({
           ...gap,
-          cellPaddingHorizontal: 10,
-          cellPaddingVertical: 8,
+          cellPaddingHorizontal: 12,
+          cellPaddingVertical: 10,
         }),
       );
       expect(style.codeBlock).toEqual({...gap, padding: 12});
@@ -371,14 +371,16 @@ describe('MarkdownView', () => {
       );
 
       const style = lastProps().markdownStyle;
-      expect(style.paragraph).toEqual({
-        color: colors.thinkingBubbleText,
-        fontSize: 14,
-        lineHeight: 20,
-        marginTop: 0,
-        marginBottom: 8,
-      });
-      expect(style.h1.fontSize).toBe(22);
+      expect(style.paragraph).toEqual(
+        expect.objectContaining({
+          ...themeFixtures.lightTheme.typography.bodyS,
+          color: colors.thinkingBubbleText,
+          lineHeight: 22,
+          marginTop: 0,
+          marginBottom: 12,
+        }),
+      );
+      expect(style.h1.fontSize).toBe(25);
       expect(style.table.color).toBe(colors.thinkingBubbleText);
     });
 
