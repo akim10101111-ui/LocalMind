@@ -112,6 +112,15 @@ jobs:
           assert "com.apple.developer.siri" not in entitlements
 
           project = (root / "ios/PocketPal.xcodeproj/project.pbxproj").read_text()
+          fastlane = (root / "ios/fastlane/Fastfile").read_text()
+          shared_schemes = {
+              path.stem for path in (root / "ios").glob("*.xcodeproj/xcshareddata/xcschemes/*.xcscheme")
+          }
+          referenced_schemes = set(__import__("re").findall(r'scheme:\s*"([^"]+)"', fastlane))
+          assert referenced_schemes and referenced_schemes <= shared_schemes, (
+              f"Fastlane references an unavailable Xcode scheme: {referenced_schemes - shared_schemes}"
+          )
+          assert "output_name: \"SoRa.ipa\"" in fastlane
           for legacy in ("LlamaContextWrapper", "AskPalIntent", "OpenPalChatIntent",
                          "LlamaInferenceEngine", "PocketPalShortcuts", "MustacheRenderer"):
               assert legacy not in project, f"legacy Xcode reference remains: {legacy}"

@@ -42,7 +42,7 @@ platform :ios do
     )
 
     build_ios_app(
-      scheme: "LocalMind",
+      scheme: "PocketPal",
       export_method: "app-store",
       output_directory: "./build",
       clean: true,
@@ -139,10 +139,10 @@ platform :ios do
     )
 
     build_ios_app(
-      scheme: "LocalMind",
+      scheme: "PocketPal",
       export_method: "development",
       output_directory: "./build",
-      output_name: "LocalMind.ipa",
+      output_name: "SoRa.ipa",
       clean: true,
       export_options: {
         provisioningProfiles: {
