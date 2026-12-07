@@ -111,6 +111,19 @@ describe('input', () => {
       expect(initializeSoRa).toHaveBeenCalledTimes(1);
       expect(onSendPress).not.toHaveBeenCalled();
       expect(getByTestId('chat-input').props.value).toBe('keep this message');
+
+      // Once reconnection succeeds, the preserved draft must be sendable
+      // immediately; the offline attempt must not leave a stale debounce lock.
+      runInAction(() => {
+        modelStore.activeModelId = 'reconnected-model';
+      });
+      fireEvent.press(
+        getByLabelText(l10n.en.components.sendButton.accessibilityLabel),
+      );
+      expect(onSendPress).toHaveBeenCalledWith({
+        text: 'keep this message',
+        type: 'text',
+      });
     } finally {
       runInAction(() => {
         modelStore.activeModelId = previousModelId;
