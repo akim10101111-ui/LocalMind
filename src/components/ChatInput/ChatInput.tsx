@@ -391,6 +391,13 @@ export const ChatInput = observer(
             setShowModelWarning(false);
             modelWarningTimerRef.current = null;
           }, 3000);
+          // A blocked send is not a send attempt: release the duplicate-tap
+          // guard immediately so retrying after reconnect is never throttled.
+          if (sendLockTimerRef.current) {
+            clearTimeout(sendLockTimerRef.current);
+            sendLockTimerRef.current = null;
+          }
+          sendLockRef.current = false;
           return;
         }
 
