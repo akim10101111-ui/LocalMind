@@ -106,6 +106,7 @@ describe('AppLockStore', () => {
     await store.initialize();
     await store.enable();
     store.lock();
+    keychain.hasGenericPassword.mockResolvedValue(true);
     keychain.getGenericPassword.mockResolvedValue(false);
     await expect(store.unlock()).resolves.toBe(false);
     expect(store.locked).toBe(true);

@@ -272,7 +272,7 @@ describe('MarkdownView', () => {
       render(<MarkdownView markdownText="a" maxMessageWidth={300} />);
 
       const style = lastProps().markdownStyle;
-      const gap = {marginTop: 0, marginBottom: 10};
+      const gap = {marginTop: 0, marginBottom: 12};
       expect(style.paragraph).toEqual(
         expect.objectContaining({fontSize: 16, lineHeight: 24, ...gap}),
       );

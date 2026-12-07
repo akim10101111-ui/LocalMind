@@ -148,7 +148,10 @@ describe('PACT cleanup: deriveToolSchemas()', () => {
     expect(names).toEqual([
       'calculate',
       'datetime',
+      'forget_user_fact',
+      'list_user_memory',
       'read_url',
+      'remember_user_fact',
       'render_html',
       'web_search',
     ]);
@@ -175,7 +178,7 @@ describe('PACT cleanup: deriveToolSchemas()', () => {
       tool_choice: 'auto' as const,
       jinja: true,
     };
-    expect(completionSettings.tools).toHaveLength(5);
+    expect(completionSettings.tools).toHaveLength(8);
     expect(completionSettings.tools[0].type).toBe('function');
   });
 });

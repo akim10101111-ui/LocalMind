@@ -7,7 +7,6 @@ import {
 } from '../services/asr';
 import type {AsrTier} from '../services/asr';
 import {asrStore} from '../store/ASRStore';
-import {modelStore} from '../store/ModelStore';
 
 /**
  * E2E-only ASR driver. Forces the voice-input store into one of the
@@ -21,7 +20,7 @@ import {modelStore} from '../store/ModelStore';
  * Commands (`pocketpal://asr?cmd=...`):
  *   state::ready          gate open + selected tier installed → mic at rest
  *   state::not-installed  gate open + no tier installed → setup affordance
- *   state::unsupported    device tier below the gate → toggle OFF + helper
+ *   state::unsupported    legacy capture label; ASR remains offered on all devices
  *   state::recording      recording bar with a fixed speech-like waveform
  *   state::transcribing   recording bar in its transcribing state
  *   state::waiting-chat   transcribing, waiting for a CPU chat reply
@@ -56,10 +55,9 @@ export async function runAsrCommand(cmd: string): Promise<void> {
     return;
   }
   if (cmd === 'state::unsupported') {
+    // Compatibility for older visual-capture links: a low-tier device no
+    // longer disables voice input. Memory fit is evaluated when recording.
     forceState({override: null, selectedTierReady: false});
-    runInAction(() => {
-      modelStore.deviceTier = 'low';
-    });
     return;
   }
   if (
