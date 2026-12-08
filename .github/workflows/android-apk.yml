@@ -303,6 +303,17 @@ jobs:
             echo "::error::APK V3 signature verification failed."
             exit 1
           }
+          # Pin the signing identity used by the last known-good SoRa APKs.
+          # A valid signature from a different key still cannot update an installed app.
+          EXPECTED_CERT_SHA256="FA:C6:17:45:DC:09:03:78:6F:B9:ED:E6:2A:96:2B:39:9F:73:48:F0:BB:6F:89:9B:83:32:66:75:91:03:3B:9C"
+          ACTUAL_CERT_SHA256="$(printf '%s\\n' "$SIGNATURE_REPORT" | awk -F': ' '/Signer #1 certificate SHA-256 digest:/ {print $2; exit}')"
+          if [ -z "$ACTUAL_CERT_SHA256" ] || [ "$ACTUAL_CERT_SHA256" != "$EXPECTED_CERT_SHA256" ]; then
+            echo "::error::Signing certificate changed. APK cannot be published as an in-place SoRa update."
+            echo "Expected: $EXPECTED_CERT_SHA256"
+            echo "Actual:   ${ACTUAL_CERT_SHA256:-missing}"
+            exit 1
+          fi
+          echo "Pinned signing identity verified: $ACTUAL_CERT_SHA256"
           "$ZIPALIGN" -c -P 16 -v 4 "$APK"
           AAPT="$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort -V | tail -n 1)"
           test -n "$AAPT"
@@ -319,8 +330,9 @@ jobs:
           test "$ASR_SIZE" = "81768585" || { echo "::error::Bundled Whisper model is missing or has the wrong size."; exit 1; }
           ASR_SHA="$(unzip -p "$APK" "$ASR_ASSET" | sha256sum | cut -d' ' -f1)"
           test "$ASR_SHA" = "c577b9a86e7e048a0b7eada054f4dd79a56bbfa911fbdacf900ac5b567cbb7d9" || { echo "::error::Bundled Whisper model SHA-256 mismatch."; exit 1; }
-          sha256sum "$APK"
-          ls -lh "$APK"
+          sha256sum "$APK" | tee release/SoRa-APK-SHA256.txt
+          printf 'package=ai.localmind.app\\nversionCode=197\\nversionName=1.25.1\\nabi=arm64-v8a\\nsignerSha256=%s\\n' "$ACTUAL_CERT_SHA256" > release/SoRa-APK-INFO.txt
+          ls -lh "$APK" release/SoRa-APK-SHA256.txt release/SoRa-APK-INFO.txt
 
       - name: Package verified APK as ZIP for Claude
         if: success()
