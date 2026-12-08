@@ -22,7 +22,6 @@ export const createStyles = (theme: MD3Theme) =>
       flexDirection: 'column',
     },
     sessionDrawerItem: {
-      width: '100%',
       minHeight: 54,
       marginHorizontal: 8,
       paddingHorizontal: 14,
@@ -77,7 +76,6 @@ export const createStyles = (theme: MD3Theme) =>
     mainContent: {
       flex: 1,
     },
-    // Keep brand/search fixed while only the chat history scrolls.
     historyListArea: {
       flex: 1,
       minHeight: 0,
@@ -87,8 +85,7 @@ export const createStyles = (theme: MD3Theme) =>
       flex: 1,
       minHeight: 0,
     },
-    // The Paper menu is portal-rendered; do not reserve a fixed 170dp column
-    // beside every chat row. That width was squeezing the actual chat title.
+    // Paper menus render in a portal; never reserve a fixed column beside a title.
     menu: {},
     menuHeader: {
       paddingTop: 10,
@@ -221,7 +218,6 @@ export const createStyles = (theme: MD3Theme) =>
       flexShrink: 1,
       minWidth: 0,
     },
-    // Selection mode styles
     selectionModeHeader: {
       flexDirection: 'row',
       alignItems: 'center',
@@ -254,7 +250,6 @@ export const createStyles = (theme: MD3Theme) =>
     menuDivider: {
       marginVertical: 4,
     },
-    // Header action buttons (export, delete icons)
     headerActions: {
       flexDirection: 'row',
       alignItems: 'center',
@@ -266,7 +261,6 @@ export const createStyles = (theme: MD3Theme) =>
     headerActionButtonDisabled: {
       opacity: 0.4,
     },
-    // Select all row
     selectAllRow: {
       flexDirection: 'row',
       alignItems: 'center',
