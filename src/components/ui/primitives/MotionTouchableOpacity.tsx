@@ -44,7 +44,7 @@ export const MotionTouchableOpacity = forwardRef<
   return (
     <Animated.View
       collapsable={false}
-      style={[wrapperLayoutStyle, animatedStyle]}
+      style={{...wrapperLayoutStyle, ...animatedStyle}}
       pointerEvents="box-none">
       <TouchableOpacity
         {...props}
