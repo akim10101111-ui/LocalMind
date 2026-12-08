@@ -15,7 +15,8 @@ export const motion = {
   press: {
     scale: 0.975,
     downDuration: 90,
-    upDuration: 440,
+    // Release and surface entrance finish together; never outlast the UI.
+    upDuration: 320,
   },
   surface: {
     enter: 320,
