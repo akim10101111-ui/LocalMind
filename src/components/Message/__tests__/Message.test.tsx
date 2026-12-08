@@ -16,6 +16,7 @@ import {
 import {l10n} from '../../../locales';
 import * as plainText from '../../MarkdownView/markdownToPlainText';
 import {Message} from '../Message';
+import {motion} from '../../../theme/tokens';
 
 const rowProps = {
   messageWidth: 440,
@@ -281,7 +282,7 @@ describe('message', () => {
             onMessageMenuPress={onMessageMenuPress}
           />,
         );
-        const spring = jest.spyOn(Animated, 'spring');
+        const timing = jest.spyOn(Animated, 'timing');
         keyboard.mockReturnValue(visibleAtTouch);
 
         fireEvent(userRowOf(UNSAFE_root), 'touchStart', {
@@ -294,31 +295,31 @@ describe('message', () => {
         expect(onMessageMenuPress).toHaveBeenCalledTimes(
           visibleAtTouch ? 0 : 1,
         );
-        expect(spring).toHaveBeenCalledTimes(visibleAtTouch ? 0 : 1);
+        expect(timing).toHaveBeenCalledTimes(visibleAtTouch ? 0 : 1);
         keyboard.mockRestore();
-        spring.mockRestore();
+        timing.mockRestore();
         jest.useRealTimers();
       },
     );
 
     it('springs the user bubble to 1.01 on touch start and back on release', () => {
-      const spring = jest.spyOn(Animated, 'spring');
+      const timing = jest.spyOn(Animated, 'timing');
       const {UNSAFE_root} = renderWithProviders(
         <Message {...rowProps} message={derivedTextMessage} />,
       );
       const row = userRowOf(UNSAFE_root);
 
       fireEvent(row, 'touchStart', {nativeEvent: {pageX: 1, pageY: 2}});
-      expect(spring).toHaveBeenLastCalledWith(
+      expect(timing).toHaveBeenLastCalledWith(
         expect.anything(),
-        expect.objectContaining({toValue: 1.01}),
+        expect.objectContaining({toValue: motion.press.scale}),
       );
       fireEvent(row, 'touchEnd', {nativeEvent: {pageX: 1, pageY: 2}});
-      expect(spring).toHaveBeenLastCalledWith(
+      expect(timing).toHaveBeenLastCalledWith(
         expect.anything(),
         expect.objectContaining({toValue: 1}),
       );
-      spring.mockRestore();
+      timing.mockRestore();
     });
 
     it('opens no menu from a long-press on an image thumbnail in a user text row', () => {

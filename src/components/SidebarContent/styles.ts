@@ -22,9 +22,32 @@ export const createStyles = (theme: MD3Theme) =>
       flexDirection: 'column',
     },
     sessionDrawerItem: {
-      height: 54,
+      minHeight: 54,
       marginHorizontal: 8,
-      borderRadius: 15,
+      paddingHorizontal: 14,
+      paddingVertical: 8,
+      borderRadius: 16,
+      flexDirection: 'row',
+      alignItems: 'center',
+    },
+    sessionDrawerItemActive: {
+      backgroundColor: theme.colors.surfaceVariant,
+    },
+    sessionTitle: {
+      flex: 1,
+      flexShrink: 1,
+      minWidth: 0,
+      color: theme.colors.onSurface,
+      fontFamily: 'Inter-Medium',
+      fontSize: 14,
+      lineHeight: 19,
+      fontWeight: '500',
+    },
+    sessionPinIcon: {
+      marginLeft: 8,
+      alignItems: 'center',
+      justifyContent: 'center',
+      flexShrink: 0,
     },
     menuDrawerItem: {
       height: 48,
@@ -53,7 +76,6 @@ export const createStyles = (theme: MD3Theme) =>
     mainContent: {
       flex: 1,
     },
-    // Keep brand/search fixed while only the chat history scrolls.
     historyListArea: {
       flex: 1,
       minHeight: 0,
@@ -63,9 +85,8 @@ export const createStyles = (theme: MD3Theme) =>
       flex: 1,
       minHeight: 0,
     },
-    menu: {
-      width: 170,
-    },
+    // Paper menus render in a portal; never reserve a fixed column beside a title.
+    menu: {},
     menuHeader: {
       paddingTop: 10,
       paddingBottom: 5,
@@ -87,9 +108,9 @@ export const createStyles = (theme: MD3Theme) =>
       letterSpacing: -0.7,
     },
     searchButton: {
-      width: 42,
-      height: 42,
-      borderRadius: 21,
+      width: 44,
+      height: 44,
+      borderRadius: 22,
       alignItems: 'center',
       justifyContent: 'center',
       backgroundColor: theme.colors.surfaceVariant,
@@ -117,8 +138,8 @@ export const createStyles = (theme: MD3Theme) =>
       minWidth: 0,
     },
     searchCloseButton: {
-      width: 30,
-      height: 30,
+      width: 36,
+      height: 36,
       borderRadius: 15,
       alignItems: 'center',
       justifyContent: 'center',
@@ -194,8 +215,9 @@ export const createStyles = (theme: MD3Theme) =>
     },
     sessionTouchable: {
       flex: 1,
+      flexShrink: 1,
+      minWidth: 0,
     },
-    // Selection mode styles
     selectionModeHeader: {
       flexDirection: 'row',
       alignItems: 'center',
@@ -214,6 +236,8 @@ export const createStyles = (theme: MD3Theme) =>
       textAlign: 'center',
     },
     sessionItemContainer: {
+      width: '100%',
+      alignSelf: 'stretch',
       flexDirection: 'row',
       alignItems: 'center',
       position: 'relative',
@@ -221,11 +245,11 @@ export const createStyles = (theme: MD3Theme) =>
     sessionCheckbox: {
       marginLeft: 8,
       marginRight: 4,
+      flexShrink: 0,
     },
     menuDivider: {
       marginVertical: 4,
     },
-    // Header action buttons (export, delete icons)
     headerActions: {
       flexDirection: 'row',
       alignItems: 'center',
@@ -237,7 +261,6 @@ export const createStyles = (theme: MD3Theme) =>
     headerActionButtonDisabled: {
       opacity: 0.4,
     },
-    // Select all row
     selectAllRow: {
       flexDirection: 'row',
       alignItems: 'center',

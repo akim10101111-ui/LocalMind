@@ -56,7 +56,7 @@ const openRowMenu = (
 };
 
 // Mock ChatEmptyPlaceholder component
-jest.mock('../../ChatEmptyPlaceholder', () => ({
+jest.mock('../../ChatEmptyPlaceholder/ChatEmptyPlaceholder', () => ({
   ChatEmptyPlaceholder: jest.fn(() => null),
 }));
 
@@ -562,7 +562,6 @@ describe('chat', () => {
     const allLabels = [
       labels.copy,
       labels.regenerate,
-      labels.regenerateWith,
       labels.edit,
       labels.reportContent,
     ];
@@ -601,7 +600,7 @@ describe('chat', () => {
       [
         'a copyable assistant row (Copy is in its footer)',
         {...textMessage, author: assistant, metadata: {copyable: true}},
-        [labels.regenerate, labels.regenerateWith, labels.reportContent],
+        [labels.regenerate, labels.reportContent],
       ],
       [
         'an assistant row without copyable',
@@ -609,7 +608,6 @@ describe('chat', () => {
         [
           labels.copy,
           labels.regenerate,
-          labels.regenerateWith,
           labels.reportContent,
         ],
       ],

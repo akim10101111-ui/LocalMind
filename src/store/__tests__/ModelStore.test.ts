@@ -131,7 +131,6 @@ const registeredDownloadCallbacks = (downloadManager.setCallbacks as jest.Mock)
   .mock.calls[0][0];
 
 describe('ModelStore', () => {
-  let showErrorSpy: jest.SpyInstance;
 
   beforeEach(() => {
     jest.clearAllMocks();
@@ -139,7 +138,6 @@ describe('ModelStore', () => {
     // Reset RNFS mock state
     (RNFS as any).__resetMockState?.();
 
-    showErrorSpy = jest.spyOn(uiStore, 'showError');
     modelStore.models = []; // Clear models before each test
     modelStore.context = undefined;
     modelStore.activeModelId = undefined;
@@ -149,10 +147,6 @@ describe('ModelStore', () => {
       undefined,
     );
     (downloadManager.startDownload as jest.Mock).mockResolvedValue(undefined);
-  });
-
-  afterEach(() => {
-    showErrorSpy.mockRestore();
   });
 
   describe('Hexagon load device resolution', () => {
@@ -2907,7 +2901,7 @@ describe('ModelStore', () => {
       expect(downloadManager.startDownload).toHaveBeenCalledWith(
         expect.objectContaining({id: 'vision-model'}),
         expect.anything(),
-        expect.anything(),
+        null,
       );
       expect(modelStore.downloadError).toBeNull();
     });

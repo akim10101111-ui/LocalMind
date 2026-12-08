@@ -98,8 +98,10 @@ export const calculateChatMessages = (
     showDateHeaders?: boolean;
   },
 ) => {
-  let chatMessages: MessageType.DerivedAny[] = [];
-  let gallery: PreviewImage[] = [];
+  // Build in reverse display order and reverse once at the end. Repeated
+  // array spreads in this loop made long histories quadratic to process.
+  const reversedChatMessages: MessageType.DerivedAny[] = [];
+  const gallery: PreviewImage[] = [];
 
   let shouldShowName = false;
 
@@ -164,24 +166,21 @@ export const calculateChatMessages = (
           dateFormat,
           timeFormat,
         });
-      chatMessages = [{id: text, text, type: 'dateHeader'}, ...chatMessages];
+      reversedChatMessages.push({id: text, text, type: 'dateHeader'});
     }
 
-    chatMessages = [
-      {
-        ...message,
-        nextMessageInGroup,
-        // TODO: Check this
-        offset: !nextMessageInGroup ? 12 : 0,
-        showName:
-          notMyMessage &&
-          showUserNames &&
-          showName &&
-          !!getUserName(message.author),
-        showStatus: true,
-      },
-      ...chatMessages,
-    ];
+    reversedChatMessages.push({
+      ...message,
+      nextMessageInGroup,
+      // TODO: Check this
+      offset: !nextMessageInGroup ? 12 : 0,
+      showName:
+        notMyMessage &&
+        showUserNames &&
+        showName &&
+        !!getUserName(message.author),
+      showStatus: true,
+    });
 
     if (
       (nextMessageDifferentDay || nextMessageDateThreshold) &&
@@ -194,23 +193,20 @@ export const calculateChatMessages = (
           timeFormat,
         });
 
-      chatMessages = [
-        {
-          id: text,
-          text,
-          type: 'dateHeader',
-        },
-        ...chatMessages,
-      ];
+      reversedChatMessages.push({
+        id: text,
+        text,
+        type: 'dateHeader',
+      });
     }
 
     if (message.type === 'image') {
-      gallery = [...gallery, {id: message.id, uri: message.uri}];
+      gallery.push({id: message.id, uri: message.uri});
     }
   }
 
   return {
-    chatMessages,
+    chatMessages: reversedChatMessages.reverse(),
     gallery,
   };
 };

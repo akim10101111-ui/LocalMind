@@ -51,11 +51,18 @@ export class AppLockStore {
           this.initialized = true;
         });
       } catch {
+        // If secure storage cannot tell us whether a lock exists, never assume
+        // the app is unlocked. Keep the gate closed and let the unlock action
+        // retry Keychain authentication once the system service recovers.
         runInAction(() => {
           this.available = false;
           this.biometryType = null;
-          this.enabled = false;
-          this.locked = false;
+          this.enabled = true;
+          this.locked = true;
+          this.error =
+            uiStore.language === 'ru'
+              ? 'Не удалось проверить защищённое хранилище. Приложение заблокировано ради безопасности. Повтори проверку.'
+              : 'Secure storage could not be checked. The app is locked for your safety. Try again.';
           this.initialized = true;
         });
       } finally {
@@ -144,6 +151,21 @@ export class AppLockStore {
     }
     runInAction(() => { this.unlocking = true; this.error = null; });
     try {
+      // Re-check the existence flag before asking for biometric auth. This
+      // also lets a user recover cleanly when the first startup probe failed
+      // transiently but no app-lock credential was ever configured.
+      const credentialExists = await Keychain.hasGenericPassword({
+        service: SERVICE,
+      });
+      if (!credentialExists) {
+        runInAction(() => {
+          this.enabled = false;
+          this.locked = false;
+          this.error = null;
+        });
+        return true;
+      }
+
       const credentials = await Keychain.getGenericPassword(this.getAuthenticationOptions());
       if (!credentials || credentials.password !== SECRET) {
         throw new Error('Authentication was not completed.');

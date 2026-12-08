@@ -5,7 +5,7 @@ import {useNavigation} from '@react-navigation/native';
 import {Button, Divider, Switch, Text} from 'react-native-paper';
 import {SafeAreaView} from 'react-native-safe-area-context';
 
-import {LanguageSelector} from '../../components';
+import {LanguageSelector} from '../../components/LanguageSelector/LanguageSelector';
 import {useTheme} from '../../hooks';
 import {
   asrStore,

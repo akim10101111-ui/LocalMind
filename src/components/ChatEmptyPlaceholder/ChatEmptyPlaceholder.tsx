@@ -7,6 +7,7 @@ import {SoRaLogo} from '../../assets/icons';
 import {useTheme} from '../../hooks';
 import {uiStore} from '../../store';
 import {createStyles} from './styles';
+import {motion} from '../../theme/tokens';
 
 interface ChatEmptyPlaceholderProps {
   bottomComponentHeight: number;
@@ -84,7 +85,7 @@ export const ChatEmptyPlaceholder = observer(
       }
       Animated.timing(entrance, {
         toValue: 1,
-        duration: 280,
+        duration: motion.surface.enter,
         useNativeDriver: true,
       }).start();
     }, [entrance, reduceMotion]);

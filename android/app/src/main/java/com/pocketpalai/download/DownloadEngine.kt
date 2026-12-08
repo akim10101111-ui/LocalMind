@@ -199,7 +199,7 @@ class DownloadEngine(
         private fun request(offset: Long): Request =
             Request.Builder()
                 .url(row.url)
-                .header("User-Agent", "LocalMind/${BuildConfig.VERSION_NAME}")
+                .header("User-Agent", "SoRa/${BuildConfig.VERSION_NAME}")
                 .apply {
                     row.authToken?.let { header("Authorization", "Bearer $it") }
                     if (offset > 0) {

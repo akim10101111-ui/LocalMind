@@ -99,6 +99,29 @@ async function collect(iter: AsyncIterable<AgentEvent>): Promise<AgentEvent[]> {
 }
 
 describe('runAgent', () => {
+  it('surfaces a missing completion promise as a failed run', async () => {
+    const engine = {
+      completion: jest.fn(() => undefined),
+      stopCompletion: jest.fn(async () => undefined),
+    } as unknown as CompletionEngine;
+    const events = await collect(
+      runAgent({
+        engine,
+        initialParams: baseParams,
+        allowedTalentNames: [],
+        talentLookup: () => undefined,
+        messageId: 'missing-promise',
+        triggerMarkers: [],
+      }),
+    );
+
+    expect(events.map(event => event.type)).toContain('run_failed');
+    const failed = events.find(
+      event => event.type === 'run_failed',
+    ) as Extract<AgentEvent, {type: 'run_failed'}>;
+    expect(failed.error.message).toBe('Completion engine returned no result');
+  });
+
   // ---------- Story Test Requirements (AgentRunner) #1–#18 ----------
 
   it('#1 single turn, no tools → run_started, step_started, token*, step_finished, run_finished', async () => {

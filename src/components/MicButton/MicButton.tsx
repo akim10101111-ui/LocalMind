@@ -2,7 +2,6 @@ import React, {useContext, useState} from 'react';
 import {
   ActivityIndicator,
   Platform,
-  Pressable,
   type StyleProp,
   type ViewStyle,
 } from 'react-native';
@@ -16,6 +15,7 @@ import {L10nContext} from '../../utils';
 import {MicrophoneIcon, VoiceWaveformIcon} from '../../assets/icons';
 
 import {styles} from './styles';
+import {Pressable} from '../ui/primitives/Pressable/Pressable';
 
 interface MicButtonProps {
   /** Start a voice capture. */
@@ -53,9 +53,9 @@ export const MicButton: React.FC<MicButtonProps> = observer(
     const variantStyle =
       variant === 'waveform'
         ? {
-            width: 40,
-            height: 40,
-            borderRadius: 20,
+            width: 44,
+            height: 44,
+            borderRadius: 22,
             marginLeft: 0,
             backgroundColor: theme.colors.surfaceVariant,
           }

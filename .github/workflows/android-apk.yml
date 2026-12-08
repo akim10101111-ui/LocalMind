@@ -2,7 +2,7 @@ name: SoRa Android APK (ARM64-only verified)
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'refactor/cloud-only-cleanup']
   workflow_dispatch:
 
 permissions:
@@ -250,7 +250,7 @@ jobs:
           FIREBASE_FUNCTIONS_URL=https://localmind-ci.invalid
           ENV
 
-      - name: Build ARM64 + x86_64 production debug APK
+      - name: Build ARM64-only production debug APK
         working-directory: android
         shell: bash
         run: |
@@ -303,6 +303,17 @@ jobs:
             echo "::error::APK V3 signature verification failed."
             exit 1
           }
+          # Pin the signing identity used by the last known-good SoRa APKs.
+          # A valid signature from a different key still cannot update an installed app.
+          EXPECTED_CERT_SHA256="fac61745dc0903786fb9ede62a962b399f7348f0bb6f899b8332667591033b9c"
+          ACTUAL_CERT_SHA256="$(printf '%s\\n' "$SIGNATURE_REPORT" | awk -F': ' '/Signer: certificate SHA-256 digest:/ {print $NF; exit}')"
+          if [ -z "$ACTUAL_CERT_SHA256" ] || [ "$ACTUAL_CERT_SHA256" != "$EXPECTED_CERT_SHA256" ]; then
+            echo "::error::Signing certificate changed. APK cannot be published as an in-place SoRa update."
+            echo "Expected: $EXPECTED_CERT_SHA256"
+            echo "Actual:   ${ACTUAL_CERT_SHA256:-missing}"
+            exit 1
+          fi
+          echo "Pinned signing identity verified: $ACTUAL_CERT_SHA256"
           "$ZIPALIGN" -c -P 16 -v 4 "$APK"
           AAPT="$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort -V | tail -n 1)"
           test -n "$AAPT"
@@ -319,8 +330,10 @@ jobs:
           test "$ASR_SIZE" = "81768585" || { echo "::error::Bundled Whisper model is missing or has the wrong size."; exit 1; }
           ASR_SHA="$(unzip -p "$APK" "$ASR_ASSET" | sha256sum | cut -d' ' -f1)"
           test "$ASR_SHA" = "c577b9a86e7e048a0b7eada054f4dd79a56bbfa911fbdacf900ac5b567cbb7d9" || { echo "::error::Bundled Whisper model SHA-256 mismatch."; exit 1; }
-          sha256sum "$APK"
-          ls -lh "$APK"
+          mkdir -p release
+          sha256sum "$APK" | tee release/SoRa-APK-SHA256.txt
+          printf 'package=ai.localmind.app\\nversionCode=197\\nversionName=1.25.1\\nabi=arm64-v8a\\nsignerSha256=%s\\n' "$ACTUAL_CERT_SHA256" > release/SoRa-APK-INFO.txt
+          ls -lh "$APK" release/SoRa-APK-SHA256.txt release/SoRa-APK-INFO.txt
 
       - name: Package verified APK as ZIP for Claude
         if: success()
@@ -334,6 +347,110 @@ jobs:
           cp update.json release/update.json
           unzip -t release/SoRa-Android-APK.zip
           ls -lh release/SoRa-Android-APK.zip
+
+      - name: Package complete SoRa source project without secrets or APK
+        if: success()
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p release
+          python3 - <<'PY'
+          import os
+          import stat
+          import subprocess
+          import zipfile
+          from pathlib import Path
+
+          prefix = "SoRa-Full-Improved-Source/"
+          output = Path("release/SoRa-Full-Improved-Source.zip")
+          tracked = subprocess.check_output(["git", "ls-files", "-z"]).split(b"\0")
+          source_commit = subprocess.check_output(
+              ["git", "rev-parse", "HEAD"], text=True
+          ).strip()
+          excluded_dirs = {
+              ".git", "node_modules", ".gradle", "build", "dist",
+              "Pods", "DerivedData", ".cxx", ".expo", ".turbo",
+          }
+          excluded_suffixes = {
+              ".apk", ".aab", ".keystore", ".jks", ".p12", ".pfx",
+              ".pem", ".key", ".p8", ".der", ".mobileprovision",
+              ".provisionprofile",
+          }
+          excluded_names = {
+              ".env", "google-services.json", "local.properties",
+              "credentials.json", "secrets.json", "service-account.json",
+              "signing.properties", "keystore.properties",
+          }
+          safe_env_examples = {".env.example", ".env.sample", ".env.template"}
+
+          with zipfile.ZipFile(output, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
+              for raw in tracked:
+                  if not raw:
+                      continue
+                  relative = Path(os.fsdecode(raw))
+                  if any(part in excluded_dirs for part in relative.parts):
+                      continue
+                  lower_name = relative.name.lower()
+                  if lower_name in excluded_names:
+                      continue
+                  if lower_name.startswith(".env") and lower_name not in safe_env_examples:
+                      continue
+                  if relative.suffix.lower() in excluded_suffixes:
+                      continue
+                  source = Path(relative)
+                  if not source.is_file():
+                      continue
+                  info = zipfile.ZipInfo(prefix + relative.as_posix())
+                  info.create_system = 3
+                  mode = stat.S_IMODE(source.stat().st_mode)
+                  info.external_attr = (mode & 0xFFFF) << 16
+                  archive.writestr(
+                      info,
+                      source.read_bytes(),
+                      compress_type=zipfile.ZIP_DEFLATED,
+                      compresslevel=9,
+                  )
+
+              archive.writestr(
+                  prefix + "SOURCE_COMMIT.txt",
+                  source_commit + "\n",
+                  compress_type=zipfile.ZIP_DEFLATED,
+                  compresslevel=9,
+              )
+
+          with zipfile.ZipFile(output) as archive:
+              names = archive.namelist()
+              required = [
+                  prefix + "README.md",
+                  prefix + "package.json",
+                  prefix + "yarn.lock",
+                  prefix + "android/gradlew",
+                  prefix + "android/app/src/main/AndroidManifest.xml",
+                  prefix + "scripts/generate-debug-keystore.sh",
+                  prefix + "SOURCE_COMMIT.txt",
+                  prefix + "src/components/ChatInput/ChatInput.tsx",
+              ]
+              missing = [name for name in required if name not in names]
+              if missing:
+                  raise SystemExit("Source ZIP is incomplete; missing: " + ", ".join(missing))
+              forbidden = [
+                  name for name in names
+                  if name.lower().endswith((".apk", ".aab", ".keystore", ".jks", ".p12", ".pfx", ".pem", ".key", ".p8", ".der", ".mobileprovision", ".provisionprofile"))
+                  or Path(name).name.lower() in excluded_names
+                  or (Path(name).name.lower().startswith(".env") and Path(name).name.lower() not in safe_env_examples)
+                  or "/node_modules/" in name
+                  or "/.gradle/" in name
+                  or "/.git/" in name
+              ]
+              if forbidden:
+                  raise SystemExit("Forbidden content in source ZIP: " + ", ".join(forbidden[:10]))
+              bad = archive.testzip()
+              if bad:
+                  raise SystemExit("Corrupt ZIP member: " + bad)
+              print(f"Source archive contains {len(names)} files")
+          PY
+          unzip -t release/SoRa-Full-Improved-Source.zip
+          ls -lh release/SoRa-Full-Improved-Source.zip
 
       - name: Publish direct APK download
         if: success()
@@ -353,6 +470,7 @@ jobs:
           files: |
             android/app/build/outputs/apk/prod/debug/app-prod-debug.apk
             release/SoRa-Android-APK.zip
+            release/SoRa-Full-Improved-Source.zip
             release/update.json
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -368,6 +486,16 @@ jobs:
             android-payload-report.txt
           if-no-files-found: warn
           retention-days: 3
+          compression-level: 0
+
+      - name: Upload full source project ZIP
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: SoRa-Full-Improved-Source
+          path: release/SoRa-Full-Improved-Source.zip
+          if-no-files-found: error
+          retention-days: 7
           compression-level: 0
 
       - name: Write build summary

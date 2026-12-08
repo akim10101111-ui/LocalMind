@@ -14,7 +14,7 @@ const mockOpenMicSettings = jest
 
 jest.useFakeTimers();
 
-jest.mock('../../ChatEmptyPlaceholder', () => ({
+jest.mock('../../ChatEmptyPlaceholder/ChatEmptyPlaceholder', () => ({
   ChatEmptyPlaceholder: jest.fn(() => null),
 }));
 
@@ -263,7 +263,7 @@ describe('ChatView message menu', () => {
   });
 
   it.each([
-    ['an assistant row', answer, [menuLabels.regenerate, menuLabels.regenerateWith]],
+    ['an assistant row', answer, [menuLabels.regenerate]],
     ['a user row', textMessage, [menuLabels.edit]],
   ])('keeps the normal actions available on %s', (_row, message, actions) => {
     const {getByText} = openMenu(message);

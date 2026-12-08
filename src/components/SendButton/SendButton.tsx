@@ -2,11 +2,11 @@ import * as React from 'react';
 import {
   GestureResponderEvent,
   StyleSheet,
-  TouchableOpacity,
   TouchableOpacityProps,
 } from 'react-native';
 
 import {useTheme} from '../../hooks';
+import {MotionTouchableOpacity as TouchableOpacity} from '../ui/primitives/MotionTouchableOpacity';
 
 import {L10nContext} from '../../utils';
 import {SendIcon} from '../../assets/icons';
@@ -57,9 +57,9 @@ const styles = StyleSheet.create({
   sendButton: {
     marginLeft: 2,
     // Minimum 44pt touch target for comfortable one-handed use.
-    width: 42,
-    height: 42,
-    borderRadius: 21,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
     justifyContent: 'center',
     alignItems: 'center',
   },

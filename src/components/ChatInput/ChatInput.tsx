@@ -5,10 +5,11 @@ import {
   TextInputProps,
   View,
   Animated,
-  TouchableOpacity,
+  Easing,
   Alert,
   ScrollView,
   Image,
+  Dimensions,
   useWindowDimensions,
 } from 'react-native';
 import {launchImageLibrary} from 'react-native-image-picker';
@@ -16,6 +17,7 @@ import ReactNativeHapticFeedback from 'react-native-haptic-feedback';
 import * as RNFS from '@dr.pogodin/react-native-fs';
 import {pick, keepLocalCopy} from '@react-native-documents/picker';
 import {extractTextFromImage, extractTextFromPdf} from '../../services/ocr';
+import {initializeSoRa} from '../../services/soRa';
 import {persistChatImage} from '../../utils/chatImageUri';
 
 import {observer} from 'mobx-react';
@@ -31,6 +33,7 @@ import {
 import {useTheme, useVoiceCapture} from '../../hooks';
 
 import {createStyles} from './styles';
+import {MotionTouchableOpacity as TouchableOpacity} from '../ui/primitives/MotionTouchableOpacity';
 import {motion} from '../../theme/tokens';
 import {ChatCameraSheet} from '../ChatCameraSheet';
 
@@ -47,13 +50,11 @@ import {MessageType, ModelOrigin} from '../../utils/types';
 import {L10nContext, UserContext} from '../../utils';
 import {t} from '../../locales';
 
-import {
-  SendButton,
-  StopButton,
-  Menu,
-  MicButton,
-  VoiceRecordingBar,
-} from '..';
+import {SendButton} from '../SendButton/SendButton';
+import {StopButton} from '../StopButton/StopButton';
+import {Menu} from '../Menu/Menu';
+import {MicButton} from '../MicButton/MicButton';
+import {VoiceRecordingBar} from '../VoiceRecordingBar/VoiceRecordingBar';
 
 export interface ChatInputTopLevelProps {
   /** Whether the AI is currently streaming tokens */
@@ -160,24 +161,29 @@ export const ChatInput = observer(
   }: ChatInputProps) => {
     const l10n = React.useContext(L10nContext);
     const theme = useTheme();
+    // Android adjustResize reduces the app window when the keyboard opens.
+    // Use the physical screen height as the stable composer ceiling, while
+    // retaining the window hook so orientation changes trigger a re-render.
     const {height: windowHeight} = useWindowDimensions();
+    const screenHeight = Dimensions.get('screen').height;
+    const stableLayoutHeight = Math.max(windowHeight, screenHeight);
     const maxInputHeight = Math.round(
-      Math.max(168, Math.min(320, windowHeight * 0.42)),
+      Math.max(168, Math.min(320, stableLayoutHeight * 0.38)),
     );
     const user = React.useContext(UserContext);
     const inputRef = React.useRef<TextInputInstance>(null);
     // iOS keeps the old height when only `value` is cleared: react/react-native#56291
     const clearNativeText = () => inputRef.current?.clear();
     const editBarHeight = React.useRef(new Animated.Value(0)).current;
-    const plusButtonScale = React.useRef(new Animated.Value(1)).current;
-    const animatePlusButton = (toValue: number) => {
-      Animated.spring(plusButtonScale, {
-        toValue,
-        friction: motion.press.friction,
-        tension: motion.press.tension,
-        useNativeDriver: true,
-      }).start();
-    };
+    const previousEditModeRef = React.useRef(chatSessionStore.isEditMode);
+    const cancelEditCallbackHandledRef = React.useRef(false);
+    const sendLockTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+    const modelWarningTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+
+    React.useEffect(() => () => {
+      if (sendLockTimerRef.current) clearTimeout(sendLockTimerRef.current);
+      if (modelWarningTimerRef.current) clearTimeout(modelWarningTimerRef.current);
+    }, []);
     const activePalId = chatSessionStore.activePalId;
     const currentActivePal = palStore.pals.find(pal => pal.id === activePalId);
 
@@ -193,11 +199,21 @@ export const ChatInput = observer(
     // Use `defaultValue` if provided. Track content height so multiline
     // drafts expand naturally rather than remaining a fixed one-line field.
     const [text, setText] = React.useState(textInputProps?.defaultValue ?? '');
-    const [inputContentHeight, setInputContentHeight] = React.useState(40);
+    const initialComposerText = textInputProps?.value ?? textInputProps?.defaultValue ?? '';
+    const initialComposerLines = initialComposerText.split('\n').length;
+    const [inputContentHeight, setInputContentHeight] = React.useState(
+      initialComposerText.length > 0 && initialComposerLines > 1
+        ? Math.min(maxInputHeight, initialComposerLines * 22 + 16)
+        : 40,
+    );
     const measuredInputHeight = Math.max(
       40,
       Math.min(maxInputHeight, inputContentHeight),
     );
+    // Track which exact draft the hidden text mirror has measured. Invalidate
+    // it after every edit so the initial empty layout cannot disable native
+    // content-size updates for every later draft.
+    const measuredTextValueRef = React.useRef<string | null>(null);
     // State for selected images - use external control when provided
     const [internalSelectedImages, setInternalSelectedImages] = React.useState<
       string[]
@@ -230,32 +246,98 @@ export const ChatInput = observer(
       isVideoCapable && promptText !== undefined
         ? promptText
         : (textInputProps?.value ?? text);
+    const previousValueRef = React.useRef(value);
+    const latestValueRef = React.useRef(value);
+    latestValueRef.current = value;
+
+    // Parent-controlled drafts can be cleared without firing TextInput's
+    // onChangeText callback. Reset the measured height on that transition so
+    // an old multi-line draft does not leave a permanently tall composer.
+    React.useEffect(() => {
+      const previousValue = previousValueRef.current;
+      if (previousValue !== value) {
+        measuredTextValueRef.current = null;
+      }
+      if (value.length === 0) {
+        setInputContentHeight(40);
+      } else if (previousValue.length === 0 && value.includes('\n')) {
+        const lineEstimate = Math.min(
+          maxInputHeight,
+          value.split('\n').length * 22 + 16,
+        );
+        setInputContentHeight(current => Math.max(current, lineEstimate));
+      }
+      previousValueRef.current = value;
+    }, [value, maxInputHeight]);
 
     React.useEffect(() => {
       if (isEditMode) {
-        // Animate edit bar height
-        Animated.spring(editBarHeight, {
+        // Use the same entrance curve as menus and sheets.
+        Animated.timing(editBarHeight, {
           toValue: 28,
+          duration: motion.surface.enter,
+          easing: Easing.out(Easing.cubic),
           useNativeDriver: false,
-          friction: 8,
         }).start();
         // Focus input
         inputRef.current?.focus();
       } else {
-        Animated.spring(editBarHeight, {
+        Animated.timing(editBarHeight, {
           toValue: 0,
+          duration: motion.surface.exit,
+          easing: Easing.in(Easing.cubic),
           useNativeDriver: false,
-          friction: 8,
         }).start();
-        onCancelEdit?.();
+        if (previousEditModeRef.current) {
+          if (cancelEditCallbackHandledRef.current) {
+            cancelEditCallbackHandledRef.current = false;
+          } else {
+            onCancelEdit?.();
+          }
+        }
       }
+      previousEditModeRef.current = isEditMode;
     }, [isEditMode, editBarHeight, onCancelEdit]);
 
+    const handleMeasuredTextLayout = (event: {
+      nativeEvent: {lines?: Array<{y: number; height: number}>};
+    }) => {
+      const lines = event.nativeEvent.lines ?? [];
+      if (lines.length === 0 || latestValueRef.current !== value) {
+        // Ignore an asynchronous native layout event belonging to an older
+        // draft; it must never mark the new value as measured or resize it.
+        return;
+      }
+      measuredTextValueRef.current = value;
+
+      // TextInput's Android contentSize callback can lag behind the current
+      // controlled value (especially while typing or pasting). A matching
+      // invisible Text layout gives us the actual wrapped line count at the
+      // same available width, so ordinary word wrapping is measured too.
+      const lastLine = lines[lines.length - 1];
+      const measuredHeight = Math.ceil(lastLine.y + lastLine.height + 16);
+      const nextHeight = Math.max(
+        40,
+        Math.min(maxInputHeight, measuredHeight),
+      );
+      setInputContentHeight(current =>
+        Math.abs(current - nextHeight) > 1 ? nextHeight : current,
+      );
+    };
+
     const handleChangeText = (newText: string) => {
-      // Shrink the composer immediately when the draft is cleared; otherwise
-      // RN can retain the previous multiline contentSize until the next layout.
+      measuredTextValueRef.current = null;
+      // Shrink immediately on clear. For explicit newlines, provide a safe
+      // floor while the native Text and TextInput layout callbacks catch up.
       if (newText.length === 0) {
         setInputContentHeight(40);
+      } else if (newText.includes('\n')) {
+        const explicitLines = newText.split('\n').length;
+        const explicitHeight = Math.min(
+          maxInputHeight,
+          explicitLines * 22 + 16,
+        );
+        setInputContentHeight(current => Math.max(current, explicitHeight));
       }
       if (isVideoCapable && onPromptTextChange) {
         onPromptTextChange(newText);
@@ -282,8 +364,10 @@ export const ChatInput = observer(
           return;
         }
         sendLockRef.current = true;
-        setTimeout(() => {
+        if (sendLockTimerRef.current) clearTimeout(sendLockTimerRef.current);
+        sendLockTimerRef.current = setTimeout(() => {
           sendLockRef.current = false;
+          sendLockTimerRef.current = null;
         }, 600);
 
         // Check if model is loaded before sending
@@ -295,8 +379,25 @@ export const ChatInput = observer(
           );
           // Show warning helper text
           setShowModelWarning(true);
+          // Retry discovery when the user explicitly attempts to send while
+          // the cloud model is unavailable. Keep the draft intact; after a
+          // successful reconnect the user can send it with the same button.
+          void initializeSoRa().catch(error => {
+            console.warn('[SoRa] Reconnection from composer failed:', error);
+          });
           // Auto-hide after 3 seconds
-          setTimeout(() => setShowModelWarning(false), 3000);
+          if (modelWarningTimerRef.current) clearTimeout(modelWarningTimerRef.current);
+          modelWarningTimerRef.current = setTimeout(() => {
+            setShowModelWarning(false);
+            modelWarningTimerRef.current = null;
+          }, 3000);
+          // A blocked send is not a send attempt: release the duplicate-tap
+          // guard immediately so retrying after reconnect is never throttled.
+          if (sendLockTimerRef.current) {
+            clearTimeout(sendLockTimerRef.current);
+            sendLockTimerRef.current = null;
+          }
+          sendLockRef.current = false;
           return;
         }
 
@@ -325,7 +426,7 @@ export const ChatInput = observer(
         for (let index = 0; index < uris.length; index += 1) {
           const recognized = (await extractTextFromImage(uris[index])).trim();
           if (recognized) {
-            extracted.push(`Фото ${index + 1}:\\n${recognized}`);
+            extracted.push(`Фото ${index + 1}:\n${recognized}`);
           }
         }
       } catch (error) {
@@ -350,7 +451,7 @@ export const ChatInput = observer(
       }
 
       appendToComposer(
-        `[Текст с изображений]\\n${extracted.join('\\n\\n')}\\n[/Текст с изображений]`,
+        `[Текст с изображений]\n${extracted.join('\n\n')}\n[/Текст с изображений]`,
       );
     };
 
@@ -531,7 +632,12 @@ export const ChatInput = observer(
       clearNativeText();
       setText('');
       setInputContentHeight(40);
-      onCancelEdit?.();
+      if (onCancelEdit) {
+        cancelEditCallbackHandledRef.current = true;
+        onCancelEdit();
+      } else {
+        chatSessionStore.exitEditMode();
+      }
     };
 
     const isSendButtonVisible =
@@ -562,6 +668,9 @@ export const ChatInput = observer(
       reasoningEffort && reasoningEffort in effortLevelLabels
         ? effortLevelLabels[reasoningEffort as keyof typeof effortLevelLabels]
         : reasoningEffort;
+    const promptLabelHeight = isVideoCapable ? 22 : 0;
+    const composerInputAreaHeight = measuredInputHeight + promptLabelHeight;
+    const composerRowHeight = Math.max(58, composerInputAreaHeight + 14);
 
     const thinkingToggleLabels = l10n.components.chatInput.thinkingToggle;
     const thinkingMenuLabel =
@@ -663,6 +772,7 @@ export const ChatInput = observer(
               style={[
                 styles.composerRow,
                 isEditMode && styles.composerRowEditing,
+                {height: composerRowHeight},
               ]}>
               {/* Attachments and reasoning stay in the plus menu. */}
               <View style={styles.leftControls}>
@@ -673,13 +783,7 @@ export const ChatInput = observer(
                     anchorPosition="top"
                     anchor={
                       <TouchableOpacity
-                        style={[
-                          styles.plusButton,
-                          {transform: [{scale: plusButtonScale}]},
-                        ]}
-                        activeOpacity={0.9}
-                        onPressIn={() => animatePlusButton(0.94)}
-                        onPressOut={() => animatePlusButton(1)}
+                        style={styles.plusButton}
                         disabled={!isPlusButtonEnabled}
                         onPress={
                           isPlusButtonEnabled ? handlePlusButtonPress : () => {}
@@ -753,7 +857,15 @@ export const ChatInput = observer(
               </View>
 
               {/* Message field expands vertically only when the user types. */}
-              <View style={styles.textInputArea}>
+              <View
+                testID="composer-input-area"
+                style={[
+                  styles.textInputArea,
+                  {
+                    height: composerInputAreaHeight,
+                    maxHeight: composerInputAreaHeight,
+                  },
+                ]}>
                 {isVideoCapable && (
                   <Text
                     variant="labelSmall"
@@ -781,19 +893,35 @@ export const ChatInput = observer(
                   ]}
                   onChangeText={handleChangeText}
                   onContentSizeChange={event => {
-                    const nextHeight = Math.max(
-                      40,
-                      Math.min(
-                        maxInputHeight,
-                        Math.ceil(event.nativeEvent.contentSize.height),
-                      ),
-                    );
-                    setInputContentHeight(current =>
-                      Math.abs(current - nextHeight) > 1 ? nextHeight : current,
-                    );
+                    if (measuredTextValueRef.current !== value) {
+                      // Use the native event as an initial fallback only.
+                      // Once the mirror has measured current wrapping, late
+                      // Android contentSize events must not shrink or jump it.
+                      const nativeHeight = Math.ceil(
+                        event.nativeEvent.contentSize.height + 16,
+                      );
+                      const explicitLineHeight = value.includes('\n')
+                        ? Math.min(
+                            maxInputHeight,
+                            value.split('\n').length * 22 + 16,
+                          )
+                        : 40;
+                      const nextHeight = Math.max(
+                        40,
+                        Math.min(
+                          maxInputHeight,
+                          Math.max(nativeHeight, explicitLineHeight),
+                        ),
+                      );
+                      setInputContentHeight(current =>
+                        Math.abs(current - nextHeight) > 1
+                          ? nextHeight
+                          : current,
+                      );
+                    }
                     textInputProps?.onContentSizeChange?.(event);
                   }}
-                  scrollEnabled={inputContentHeight >= maxInputHeight}
+                  scrollEnabled={measuredInputHeight >= maxInputHeight}
                   value={value}
                   editable={
                     isVideoCapable
@@ -803,6 +931,33 @@ export const ChatInput = observer(
                   testID="chat-input"
                   accessibilityLabel="Message input"
                 />
+                {/* Mirrors React Native text wrapping to avoid stale Android
+                    contentSize values clipping long, automatically wrapped text. */}
+                <Text
+                  testID="chat-input-measurement"
+                  accessible={false}
+                  importantForAccessibility="no"
+                  pointerEvents="none"
+                  onTextLayout={handleMeasuredTextLayout}
+                  style={[
+                    styles.input,
+                    textInputProps?.style,
+                    {
+                      position: 'absolute',
+                      left: 0,
+                      right: 0,
+                      top: isVideoCapable ? 22 : 0,
+                      height: undefined,
+                      minHeight: undefined,
+                      maxHeight: undefined,
+                      flex: undefined,
+                      opacity: 0,
+                      color: 'transparent',
+                      zIndex: -1,
+                    },
+                  ]}>
+                  {value.length > 0 ? value : ' '}
+                </Text>
               </View>
 
               {/* Voice input and Send / Stop actions */}

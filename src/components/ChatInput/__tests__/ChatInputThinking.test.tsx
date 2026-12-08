@@ -68,10 +68,10 @@ jest.mock('../../../assets/icons', () => ({
 
 jest.mock('../../ChatCameraSheet', () => ({ChatCameraSheet: () => null}));
 
-jest.mock('../../SendButton', () => ({SendButton: 'SendButton'}));
-jest.mock('../../StopButton', () => ({StopButton: 'StopButton'}));
+jest.mock('../../SendButton/SendButton', () => ({SendButton: 'SendButton'}));
+jest.mock('../../StopButton/StopButton', () => ({StopButton: 'StopButton'}));
 
-jest.mock('../../Menu', () => {
+jest.mock('../../Menu/Menu', () => {
   const ReactNative = require('react-native');
   const MockMenu: any = ({anchor, children, visible}: any) => (
     <ReactNative.View>

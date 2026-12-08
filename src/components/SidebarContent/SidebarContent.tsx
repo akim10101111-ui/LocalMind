@@ -1,7 +1,8 @@
 import React, {useContext, useEffect, useState} from 'react';
-import {TouchableOpacity, View, Alert, SectionList, TextInput} from 'react-native';
+import {View, Alert, SectionList, TextInput} from 'react-native';
+import {MotionTouchableOpacity as TouchableOpacity} from '../ui/primitives/MotionTouchableOpacity';
 import {observer} from 'mobx-react';
-import {Divider, Drawer, Icon, Text} from 'react-native-paper';
+import {Divider, Icon, Text} from 'react-native-paper';
 import {GestureHandlerRootView} from 'react-native-gesture-handler';
 import {DrawerContentComponentProps} from '@react-navigation/drawer';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
@@ -9,7 +10,9 @@ import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {useTheme} from '../../hooks';
 import {createStyles} from './styles';
 import {chatSessionStore, SessionMetaData, uiStore} from '../../store';
-import {Menu, RenameModal, Checkbox} from '..';
+import {Menu} from '../Menu/Menu';
+import {RenameModal} from '../RenameModal/RenameModal';
+import {Checkbox} from '../Checkbox/Checkbox';
 import {
   EditIcon,
   PlusIcon,
@@ -84,6 +87,7 @@ const SessionItem = React.memo<SessionItemProps>(
         onLongPress(session.id, event);
       }
     };
+    const sessionTitle = session.title?.trim() || l10n.chat.contextNewChat;
 
     return (
       <View style={styles.sessionItemContainer}>
@@ -100,23 +104,31 @@ const SessionItem = React.memo<SessionItemProps>(
           onPress={handlePress}
           onLongPress={handleLongPress}
           activeOpacity={0.76}
+          accessibilityRole="button"
+          accessibilityLabel={sessionTitle}
           style={styles.sessionTouchable}>
-          <Drawer.Item
-            active={isActive}
-            label={session.title}
-            style={styles.sessionDrawerItem}
-            right={
-              isPinned
-                ? () => (
-                    <StarIcon
-                      width={14}
-                      height={14}
-                      fill={theme.colors.primary}
-                    />
-                  )
-                : undefined
-            }
-          />
+          <View
+            style={[
+              styles.sessionDrawerItem,
+              isActive && styles.sessionDrawerItemActive,
+            ]}>
+            <Text
+              numberOfLines={2}
+              ellipsizeMode="tail"
+              style={styles.sessionTitle}
+              testID={`sidebar-session-title-${session.id}`}>
+              {sessionTitle}
+            </Text>
+            {isPinned ? (
+              <View style={styles.sessionPinIcon}>
+                <StarIcon
+                  width={14}
+                  height={14}
+                  fill={theme.colors.primary}
+                />
+              </View>
+            ) : null}
+          </View>
         </TouchableOpacity>
         {!isSelectionMode && (
           <Menu

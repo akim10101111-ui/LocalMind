@@ -36,6 +36,8 @@ const manifest = JSON.parse(fs.readFileSync(MANIFEST_PATH, 'utf-8'));
 const NAMED_BETS = {
   rnllama_v8_2_i8mm:
     'rnllama_v8_2, or rnllama_v8 on a device that also lacks fp16',
+  rnllama_v8_2_dotprod_i8mm_hexagon_opencl:
+    'rnllama_v8_2_dotprod_i8mm when the optional Hexagon backend is not shipped',
 };
 
 /**
@@ -236,11 +238,16 @@ describe('the DSP asset list tracks the runtime loader', () => {
     expect(assetDir).not.toBeNull();
   });
 
-  it('declares exactly the assets the loader extracts, at the path it reads', () => {
+  it('ships DSP assets only when the optional Hexagon backend is enabled', () => {
     const declared = manifest.abis
       .flatMap(abi => abi.requiredAssets || [])
       .sort();
-    const expected = htpLibs.map(lib => `assets/${assetDir[1]}${lib}`).sort();
+    const shipsHexagon = manifest.abis.some(abi =>
+      abi.requiredLibs.some(lib => /_hexagon/.test(lib)),
+    );
+    const expected = shipsHexagon
+      ? htpLibs.map(lib => `assets/${assetDir[1]}${lib}`).sort()
+      : [];
 
     expect(declared).toEqual(expected);
   });

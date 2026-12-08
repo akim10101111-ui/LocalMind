@@ -10,7 +10,11 @@ import {
 
 import {observer} from 'mobx-react';
 import {isHydrated} from 'mobx-persist-store';
-import {NavigationContainer} from '@react-navigation/native';
+import {
+  DarkTheme as NavigationDarkTheme,
+  DefaultTheme as NavigationLightTheme,
+  NavigationContainer,
+} from '@react-navigation/native';
 import {Provider as PaperProvider} from 'react-native-paper';
 import {BottomSheetModalProvider} from '@gorhom/bottom-sheet';
 import {createDrawerNavigator} from '@react-navigation/drawer';
@@ -34,14 +38,10 @@ import {AppErrorBoundary} from './src/components/AppErrorBoundary';
 import {L10nContext} from './src/utils';
 import {ROUTES} from './src/utils/navigationConstants';
 
-import {
-  SidebarContent,
-  HeaderLeft,
-  AppWithMigration,
-  TTSSetupSheet,
-  DownloadOverlay,
-  HubRunSheetHost,
-} from './src/components';
+import {SidebarContent} from './src/components/SidebarContent/SidebarContent';
+import {HeaderLeft} from './src/components/HeaderLeft/HeaderLeft';
+import {AppWithMigration} from './src/components/DatabaseMigration/AppWithMigration';
+import {TTSSetupSheet} from './src/components/TTSSetupSheet/TTSSetupSheet';
 import {
   AutomationBridge,
   BenchmarkRunnerScreen,
@@ -51,11 +51,7 @@ import {AppLockOverlay} from './src/components/AppLockOverlay';
 import {AppUpdatePrompt} from './src/components/AppUpdatePrompt';
 import {SettingsScreen} from './src/screens/SettingsScreen/SettingsScreen';
 import {AboutScreen} from './src/screens/AboutScreen/AboutScreen';
-import {DevToolsScreen} from './src/screens/DevToolsScreen/DevToolsScreen';
 import {OnboardingStack} from './src/screens/OnboardingScreens/OnboardingStack';
-
-// Check if app is in debug mode
-const isDebugMode = __DEV__;
 
 const Drawer = createDrawerNavigator();
 
@@ -101,6 +97,21 @@ const SwitchPoint: React.FC<SwitchPointProps> = observer(({drawer}) => {
 
 const App = observer(() => {
   const theme = useTheme();
+  const navigationTheme = React.useMemo(() => {
+    const base = theme.dark ? NavigationDarkTheme : NavigationLightTheme;
+    return {
+      ...base,
+      colors: {
+        ...base.colors,
+        primary: theme.colors.primary,
+        background: theme.colors.background,
+        card: theme.colors.surface,
+        text: theme.colors.onSurface,
+        border: theme.colors.outlineVariant,
+        notification: theme.colors.primary,
+      },
+    };
+  }, [theme]);
   const {width: screenWidth} = useWindowDimensions();
   const drawerWidth = Math.max(240, Math.min(360, Math.round(screenWidth * 0.82)));
   const themeTransitionOpacity = React.useRef(new Animated.Value(1)).current;
@@ -159,7 +170,7 @@ const App = observer(() => {
         <KeyboardProvider statusBarTranslucent navigationBarTranslucent>
           <PaperProvider theme={theme}>
             <L10nContext.Provider value={currentL10n}>
-              <NavigationContainer>
+              <NavigationContainer theme={navigationTheme}>
                 <DeepLinkHandler />
                 <BottomSheetModalProvider>
                   <SwitchPoint
@@ -219,16 +230,6 @@ const App = observer(() => {
                             title: currentL10n.screenTitles.appInfo,
                           }}
                         />
-                        {isDebugMode && (
-                          <Drawer.Screen
-                            name={ROUTES.DEV_TOOLS}
-                            component={gestureHandlerRootHOC(DevToolsScreen)}
-                            options={{
-                              headerStyle: styles.headerWithoutDivider,
-                              title: 'Dev Tools',
-                            }}
-                          />
-                        )}
                         {/* E2E-only benchmark screen; hidden from the drawer. */}
                         {__E2E__ && (
                           <Drawer.Screen
@@ -247,8 +248,6 @@ const App = observer(() => {
                     }
                   />
                   <TTSSetupSheet />
-                  <DownloadOverlay />
-                  <HubRunSheetHost />
                 </BottomSheetModalProvider>
               </NavigationContainer>
             </L10nContext.Provider>

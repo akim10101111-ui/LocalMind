@@ -2,8 +2,8 @@ import React from 'react';
 import {
   ActivityIndicator,
   Linking,
-  Modal,
-  Pressable,
+  NativeModules,
+  Platform,
   ScrollView,
   StyleSheet,
   Text,
@@ -11,41 +11,42 @@ import {
 } from 'react-native';
 import DeviceInfo from 'react-native-device-info';
 import {useTheme} from '../hooks';
-
-type UpdateManifest = {
-  version: string;
-  title: string;
-  notes: string[];
-  downloadUrl: string;
-};
+import {MotionModal} from './ui/primitives/MotionModal';
+import {Pressable} from './ui/primitives/Pressable/Pressable';
+import {uiStore} from '../store';
+import {
+  compareVersions,
+  isUpdateManifest,
+  shouldCheckForAndroidUpdate,
+} from '../utils/updateManifest';
+import type {UpdateManifest} from '../utils/updateManifest';
 
 const MANIFEST_URL =
   'https://github.com/akim10101111-ui/LocalMind/releases/download/android-apk-latest/update.json';
 
-const compareVersions = (left: string, right: string) => {
-  const a = left.split('.').map(Number);
-  const b = right.split('.').map(Number);
-  for (let i = 0; i < 3; i += 1) {
-    const difference = (a[i] || 0) - (b[i] || 0);
-    if (difference !== 0) {
-      return difference;
-    }
-  }
-  return 0;
-};
-
 export const AppUpdatePrompt = () => {
   const theme = useTheme();
+  const isRu = uiStore.language === 'ru';
   const [update, setUpdate] = React.useState<UpdateManifest | null>(null);
   const [visible, setVisible] = React.useState(false);
-  const [checking, setChecking] = React.useState(false);
   const [opening, setOpening] = React.useState(false);
   const [error, setError] = React.useState(false);
 
   React.useEffect(() => {
+    const buildInfo = NativeModules.SoRaBuildInfo as
+      | {isDebugBuild?: boolean}
+      | undefined;
+    if (
+      !shouldCheckForAndroidUpdate(
+        Platform.OS,
+        buildInfo?.isDebugBuild,
+      )
+    ) {
+      return;
+    }
+
     let active = true;
     const checkForUpdate = async () => {
-      setChecking(true);
       try {
         const response = await fetch(MANIFEST_URL, {
           headers: {Accept: 'application/json'},
@@ -53,23 +54,18 @@ export const AppUpdatePrompt = () => {
         if (!response.ok) {
           throw new Error('Update manifest request failed');
         }
-        const manifest = (await response.json()) as UpdateManifest;
+        const payload: unknown = await response.json();
         if (
           active &&
-          manifest.version &&
-          Array.isArray(manifest.notes) &&
-          manifest.downloadUrl &&
-          compareVersions(manifest.version, DeviceInfo.getVersion()) > 0
+          isUpdateManifest(payload) &&
+          compareVersions(payload.version, DeviceInfo.getVersion()) > 0
         ) {
+          const manifest: UpdateManifest = payload;
           setUpdate(manifest);
           setVisible(true);
         }
       } catch {
         // Update checks are best-effort; offline use must never be blocked.
-      } finally {
-        if (active) {
-          setChecking(false);
-        }
       }
     };
     const timer = setTimeout(() => {
@@ -101,10 +97,10 @@ export const AppUpdatePrompt = () => {
   };
 
   return (
-    <Modal
+    <MotionModal
       visible={visible && !!update}
       transparent
-      animationType="fade"
+      transition="fade"
       statusBarTranslucent
       onRequestClose={() => setVisible(false)}>
       <View style={styles.backdrop}>
@@ -113,14 +109,16 @@ export const AppUpdatePrompt = () => {
             <Text style={styles.icon}>✦</Text>
           </View>
           <View style={styles.eyebrowWrap}>
-            <Text style={styles.eyebrow}>SORА · UPDATE</Text>
+            <Text style={styles.eyebrow}>SORA · UPDATE</Text>
             <View style={styles.badge}>
-              <Text style={styles.badgeText}>НОВАЯ ВЕРСИЯ</Text>
+              <Text style={styles.badgeText}>{isRu ? 'НОВАЯ ВЕРСИЯ' : 'NEW VERSION'}</Text>
             </View>
           </View>
-          <Text style={styles.title}>SoRa стала лучше</Text>
+          <Text style={styles.title}>{update?.title || (isRu ? 'SoRa стала лучше' : 'SoRa just got better')}</Text>
           <Text style={styles.subtitle}>
-            Доступно обновление {update?.version}. Посмотри, что изменилось.
+            {isRu
+              ? `Доступно обновление ${update?.version}. Посмотри, что изменилось.`
+              : `Version ${update?.version} is available. See what changed.`}
           </Text>
           <ScrollView
             style={styles.notesScroll}
@@ -135,12 +133,16 @@ export const AppUpdatePrompt = () => {
           </ScrollView>
           <View style={styles.downloadInfo}>
             <Text style={styles.downloadInfoText}>
-              APK скачивается только после твоего нажатия. Автоматически трафик не расходуется.
+              {isRu
+                ? 'APK скачивается только после твоего нажатия. Автоматически трафик не расходуется.'
+                : 'The APK downloads only after you choose to continue. No background download.'}
             </Text>
           </View>
           {error ? (
             <Text style={styles.error}>
-              Не удалось открыть загрузку. Проверь подключение к интернету.
+              {isRu
+                ? 'Не удалось открыть загрузку. Проверь подключение к интернету.'
+                : 'Could not open the download. Check your internet connection.'}
             </Text>
           ) : null}
           <Pressable
@@ -155,19 +157,19 @@ export const AppUpdatePrompt = () => {
             {opening ? (
               <ActivityIndicator color={colors.onPrimary || '#fff'} />
             ) : (
-              <Text style={styles.primaryButtonText}>Скачать обновление ↗</Text>
+              <Text style={styles.primaryButtonText}>{isRu ? 'Скачать обновление ↗' : 'Download update ↗'}</Text>
             )}
           </Pressable>
           <Pressable
             accessibilityRole="button"
             onPress={() => setVisible(false)}
             style={({pressed}) => [styles.cancelButton, pressed && styles.pressed]}>
-            <Text style={styles.cancelText}>Не сейчас</Text>
+            <Text style={styles.cancelText}>{isRu ? 'Не сейчас' : 'Not now'}</Text>
           </Pressable>
-          <Text style={styles.footer}>Твои чаты и настройки останутся на устройстве</Text>
+          <Text style={styles.footer}>{isRu ? 'Твои чаты и настройки останутся на устройстве' : 'Your chats and settings will stay on this device'}</Text>
         </View>
       </View>
-    </Modal>
+    </MotionModal>
   );
 };
 

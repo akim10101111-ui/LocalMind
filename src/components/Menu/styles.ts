@@ -13,10 +13,6 @@ export const createStyles = (theme: Theme) =>
       borderRadius: 22,
       maxWidth: '90%',
     },
-    menuWithSubmenu: {
-      elevation: 0,
-      shadowOpacity: 0,
-    },
     content: {
       paddingVertical: 8,
       backgroundColor: theme.colors.menuBackground,
@@ -25,9 +21,6 @@ export const createStyles = (theme: Theme) =>
       borderColor: theme.colors.outlineVariant,
       // overflow: 'hidden', This removes shadow
       marginRight: 0,
-    },
-    contentWithSubmenu: {
-      backgroundColor: theme.colors.menuBackground,
     },
     groupSeparator: {
       height: 6,

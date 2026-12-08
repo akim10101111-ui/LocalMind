@@ -759,25 +759,16 @@ describe('the app project settings pod install writes', () => {
     }
   });
 
-  it("gives only the App Intents wrapper llama.rn's headers, common/ before ggml-cpu/", () => {
+  it('does not reintroduce per-file flags for the removed App Intents wrapper', () => {
     const flagged = [
       ...pbxproj.matchAll(
         /\/\* (\S+) in Sources \*\/ = \{[^\n]*COMPILER_FLAGS = "((?:[^"\\]|\\.)*)"/g,
       ),
     ];
-    expect(flagged.map(([, file]) => file)).toEqual(['LlamaContextWrapper.mm']);
-    const includes = [...flagged[0][2].matchAll(/-I\\"([^\\]+)\\"/g)].map(
-      match => match[1],
-    );
-    const llamaCpp = '$(SRCROOT)/../node_modules/llama.rn/vendor/llama.cpp';
-    expect(includes[0]).toBe('$(SRCROOT)/../node_modules/llama.rn/cpp');
-    expect(includes.indexOf(`${llamaCpp}/common`)).toBeGreaterThan(-1);
-    expect(includes.indexOf(`${llamaCpp}/common`)).toBeLessThan(
-      includes.indexOf(`${llamaCpp}/ggml/src/ggml-cpu`),
-    );
-    expect(flagged[0][2]).not.toMatch(/\/Users\/|\/home\//);
-  });
-});
+    expect(flagged).toEqual([]);
+    expect(pbxproj).not.toContain('LlamaContextWrapper.mm');
+    expect(pbxproj).not.toMatch(/\/Users\/|\/home\//);
+  });});
 
 describe('ggml header resolution in the llama-rn and whisper-rn pods', () => {
   const helper = podfile.match(

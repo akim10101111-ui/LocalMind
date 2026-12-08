@@ -2,13 +2,13 @@ import React, {useState} from 'react';
 import {observer} from 'mobx-react';
 import {
   FlatList,
-  Modal,
-  Pressable,
   StyleSheet,
   TextInput,
   View,
 } from 'react-native';
 import {Text} from 'react-native-paper';
+import {MotionModal} from '../ui/primitives/MotionModal';
+import {Pressable} from '../ui/primitives/Pressable/Pressable';
 
 import {useTheme} from '../../hooks';
 import {uiStore} from '../../store';
@@ -37,16 +37,24 @@ export const ChatSearchSheet: React.FC<ChatSearchSheetProps> = observer(({
   const [query, setQuery] = useState('');
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const needle = query.trim().toLocaleLowerCase();
-  const results: SearchResult[] = needle
-    ? messages
-        .map(message => ({
+  const results: SearchResult[] = [];
+  if (needle) {
+    // Stop as soon as the visible result cap is reached. Mapping every
+    // message and then filtering it allocated work for rows the UI discards.
+    for (const message of messages) {
+      const text = derivedText(message);
+      if (text.toLocaleLowerCase().includes(needle)) {
+        results.push({
           id: message.id,
-          text: derivedText(message),
+          text,
           isUser: message.author.id === user.id,
-        }))
-        .filter(item => item.text.toLocaleLowerCase().includes(needle))
-        .slice(0, 100)
-    : [];
+        });
+        if (results.length >= 100) {
+          break;
+        }
+      }
+    }
+  }
 
   const close = () => {
     setQuery('');
@@ -55,10 +63,10 @@ export const ChatSearchSheet: React.FC<ChatSearchSheetProps> = observer(({
   };
 
   return (
-    <Modal
+    <MotionModal
       visible={isVisible}
       transparent
-      animationType="slide"
+      transition="slide"
       statusBarTranslucent
       onRequestClose={close}>
       <View style={styles.overlay}>
@@ -194,7 +202,7 @@ export const ChatSearchSheet: React.FC<ChatSearchSheetProps> = observer(({
           />
         </View>
       </View>
-    </Modal>
+    </MotionModal>
   );
 });
 

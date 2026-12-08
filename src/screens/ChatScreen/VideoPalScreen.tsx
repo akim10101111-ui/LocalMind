@@ -1,7 +1,8 @@
 import React, {useState, useCallback, useContext, useEffect} from 'react';
 import {View, StyleSheet} from 'react-native';
 import {observer} from 'mobx-react';
-import {ChatView, EmbeddedVideoView} from '../../components';
+import {ChatView} from '../../components/ChatView/ChatView';
+import {EmbeddedVideoView} from '../../components/EmbeddedVideoView/EmbeddedVideoView';
 import {L10nContext, UserContext, safeAlert} from '../../utils';
 import {modelStore, palStore} from '../../store';
 import {Pal} from '../../types/pal';

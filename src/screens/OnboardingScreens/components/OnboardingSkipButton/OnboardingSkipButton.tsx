@@ -1,5 +1,6 @@
 import React from 'react';
-import {Pressable, Text} from 'react-native';
+import {Text} from 'react-native';
+import {Pressable} from '../../../../components/ui/primitives/Pressable/Pressable';
 
 import {useTheme} from '../../../../hooks';
 import {createStyles} from './styles';

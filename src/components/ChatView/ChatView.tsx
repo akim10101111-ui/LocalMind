@@ -6,7 +6,6 @@ import {
   Keyboard,
   StatusBar,
   View,
-  TouchableOpacity,
 } from 'react-native';
 
 import dayjs from 'dayjs';
@@ -43,6 +42,7 @@ import ImageView from './ImageView';
 import {BannerRow} from './BannerRow';
 import {RouterLoadStatus, boundRouterLoad} from '../RouterLoadStatus';
 import {createStyles} from './styles';
+import {MotionTouchableOpacity as TouchableOpacity} from '../ui/primitives/MotionTouchableOpacity';
 
 import {IncreaseContextSheet} from '../IncreaseContextSheet';
 import {
@@ -54,6 +54,7 @@ import {getModelMemoryRequirement} from '../../utils/memoryEstimator';
 import {CONTEXT_LADDER} from '../../utils/bannerVariantResolver';
 import {motion} from '../../theme/tokens';
 import {getStreamingScrollPolicy} from './scrollPolicy';
+import {loadNextPageSafely} from './pagination';
 
 import {
   NEW_CHAT_DRAFT_KEY,
@@ -66,7 +67,7 @@ import type {UndoneSend} from '../../hooks/useChatSession';
 import {finiteNumber} from '../../utils/finite';
 import {openMicSettings} from '../../utils/asrMicPermission';
 import type {AsrErrorKind} from '../../services/asr';
-import {MessageType, PressPointEvent, User} from '../../utils/types';
+import {MessageType, ModelOrigin, PressPointEvent, User} from '../../utils/types';
 import {Pal} from '../../types/pal';
 import {
   calculateChatMessages,
@@ -76,22 +77,17 @@ import {
 } from '../../utils';
 import {hasVideoCapability} from '../../utils/pal-capabilities';
 
-import {
-  Message,
-  MessageTopLevelProps,
-  CircularActivityIndicator,
-  ChatInput,
-  ChatInputAdditionalProps,
-  ChatInputTopLevelProps,
-  Menu,
-  PendingIndicator,
-  ChatHeader,
-  ChatEmptyPlaceholder,
-  VideoPalEmptyPlaceholder,
-  ContentReportSheet,
-  GreetingBubble,
-  SuggestedPromptsRow,
-} from '..';
+import {Message, type MessageTopLevelProps} from '../Message/Message';
+import {CircularActivityIndicator} from '../CircularActivityIndicator/CircularActivityIndicator';
+import {ChatInput, type ChatInputAdditionalProps, type ChatInputTopLevelProps} from '../ChatInput/ChatInput';
+import {Menu} from '../Menu/Menu';
+import {PendingIndicator} from '../PendingIndicator/PendingIndicator';
+import {ChatHeader} from '../ChatHeader/ChatHeader';
+import {ChatEmptyPlaceholder} from '../ChatEmptyPlaceholder/ChatEmptyPlaceholder';
+import {VideoPalEmptyPlaceholder} from '../VideoPalEmptyPlaceholder/VideoPalEmptyPlaceholder';
+import {ContentReportSheet} from '../ContentReportSheet/ContentReportSheet';
+import {GreetingBubble} from '../GreetingBubble/GreetingBubble';
+import {SuggestedPromptsRow} from '../SuggestedPromptsRow/SuggestedPromptsRow';
 import {
   AlertIcon,
   CopyIcon,
@@ -300,8 +296,10 @@ export const ChatView = observer(
     const [isReportSheetVisible, setIsReportSheetVisible] =
       React.useState(false);
 
-    // Pagination state
+    // Pagination state. The ref prevents duplicate requests before React
+    // commits the state update triggered by the first onEndReached event.
     const [isNextPageLoading, setNextPageLoading] = React.useState(false);
+    const nextPageInFlightRef = React.useRef(false);
 
     // Increase-context sheet visibility. The sheet owns the chosen target.
     const [increaseSheetOpen, setIncreaseSheetOpen] = React.useState(false);
@@ -323,7 +321,11 @@ export const ChatView = observer(
     // token. Non-n_ctx contextInitParams (devices/cache) change rarely and
     // self-heal on the next ceiling/n_ctx update, so they're left out of deps.
     const canIncreaseContext = React.useMemo(() => {
-      if (!activeModel || currentNCtx === undefined) {
+      if (
+        !activeModel ||
+        activeModel.origin === ModelOrigin.REMOTE ||
+        currentNCtx === undefined
+      ) {
         return false;
       }
       // Match the sheet's cap so the CTA never opens a sheet whose only stop
@@ -551,6 +553,10 @@ export const ChatView = observer(
 
     // ============ MESSAGE PROCESSING & CALCULATIONS ============
     // Calculate chat messages with date headers and user names
+    // Rebuild derived rows from the live observable message collection on
+    // every observer render. The collection can be mutated in place while
+    // streaming; memoizing only by its array identity would leave copied row
+    // fields (such as status/text metadata) stale and break live updates.
     const {chatMessages, gallery} = calculateChatMessages(messages, user, {
       customDateHeaderText,
       dateFormat,
@@ -661,9 +667,14 @@ export const ChatView = observer(
           return;
         }
 
-        setNextPageLoading(true);
-        await onEndReached?.();
-        setNextPageLoading(false);
+        await loadNextPageSafely(
+          onEndReached,
+          setNextPageLoading,
+          error => {
+            console.warn('[ChatView] Failed to load older messages:', error);
+          },
+          nextPageInFlightRef,
+        );
       },
       [isLastPage, isNextPageLoading, messages.length, onEndReached],
     );

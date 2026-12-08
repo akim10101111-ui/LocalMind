@@ -1,6 +1,6 @@
 import React from 'react';
-import {Text} from 'react-native';
-import {fireEvent} from '@testing-library/react-native';
+import {Animated, Text} from 'react-native';
+import {act, fireEvent} from '@testing-library/react-native';
 
 import {render} from '../../../../../../jest/test-utils';
 import {themeFixtures} from '../../../../../../jest/fixtures/theme';
@@ -56,13 +56,38 @@ describe('Pressable primitive', () => {
     expect(el.props.accessibilityState?.disabled).toBe(true);
   });
 
-  it('does not render a state-layer overlay in default state', () => {
-    const {queryByTestId} = render(
+  it('keeps the state layer mounted until the release animation completes', () => {
+    let finishRelease: ((result: {finished: boolean}) => void) | undefined;
+    const parallel = jest.spyOn(Animated, 'parallel').mockImplementation(
+      () =>
+        ({
+          start: callback => {
+            if (callback) {
+              finishRelease = callback;
+            }
+          },
+          stop: jest.fn(),
+          reset: jest.fn(),
+        }) as any,
+    );
+
+    const {getByTestId, queryByTestId} = render(
       <Pressable testID="p">
         <Text>x</Text>
       </Pressable>,
     );
+
+    fireEvent(getByTestId('p'), 'pressIn');
+    expect(getByTestId('ui-pressable-state-layer')).toBeTruthy();
+
+    fireEvent(getByTestId('p'), 'pressOut');
+    expect(getByTestId('ui-pressable-state-layer')).toBeTruthy();
+    expect(finishRelease).toBeDefined();
+
+    act(() => finishRelease?.({finished: true}));
     expect(queryByTestId('ui-pressable-state-layer')).toBeNull();
+
+    parallel.mockRestore();
   });
 
   it('fills the pressable with the pressed state layer', () => {

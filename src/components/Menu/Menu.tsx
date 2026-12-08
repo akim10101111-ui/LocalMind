@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import React from 'react';
 
 import {
   Divider,
@@ -44,11 +44,7 @@ export const Menu: React.FC<MenuProps> & {
 } = ({children, selectable = false, ...menuProps}) => {
   const theme = useTheme();
   const styles = createStyles(theme);
-  const [hasActiveSubmenu, setHasActiveSubmenu] = useState(false);
   const statusBarHeight = useMenuStatusBarHeight();
-
-  const handleSubmenuOpen = () => setHasActiveSubmenu(true);
-  const handleSubmenuClose = () => setHasActiveSubmenu(false);
 
   // Guard: don't open menu with no children (prevents PaperMenu layout hang)
   const effectiveVisible =
@@ -58,16 +54,9 @@ export const Menu: React.FC<MenuProps> & {
     <PaperMenu
       {...menuProps}
       visible={effectiveVisible}
-      style={[
-        styles.menu,
-        hasActiveSubmenu && styles.menuWithSubmenu,
-        menuProps.style,
-      ]}
+      style={[styles.menu, menuProps.style]}
       statusBarHeight={statusBarHeight}
-      contentStyle={[
-        styles.content,
-        hasActiveSubmenu && styles.contentWithSubmenu,
-      ]}>
+      contentStyle={styles.content}>
       {React.Children.map(children, child => {
         if (!React.isValidElement<MenuItemProps>(child)) {
           return child;
@@ -76,8 +65,6 @@ export const Menu: React.FC<MenuProps> & {
         // Only pass submenu props to MenuItem components, not to Separator or GroupSeparator
         if (child.type === MenuItem) {
           return React.cloneElement(child, {
-            onSubmenuOpen: handleSubmenuOpen,
-            onSubmenuClose: handleSubmenuClose,
             selectable,
           });
         }

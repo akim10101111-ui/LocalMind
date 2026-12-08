@@ -4,9 +4,11 @@ export class MockUserMemoryStore {
   enabled = true;
   facts: Array<{id: string; text: string; createdAt: number; updatedAt: number}> = [];
   hydrated = true;
+  // Match the production store contract: prompt preparation awaits hydration.
+  readonly ready: Promise<void> = Promise.resolve();
 
   constructor() {
-    makeAutoObservable(this);
+    makeAutoObservable(this, {ready: false});
   }
 
   setEnabled(enabled: boolean) {

@@ -1,5 +1,6 @@
 import React, {useContext, useEffect, useMemo, useState} from 'react';
-import {Pressable, View} from 'react-native';
+import {View} from 'react-native';
+import {Pressable} from '../ui/primitives/Pressable/Pressable';
 
 import {Slider} from '../libraryViews';
 import DeviceInfo from 'react-native-device-info';

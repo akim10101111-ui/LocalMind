@@ -1,5 +1,6 @@
 import React, {useEffect, useState, useContext} from 'react';
-import {View, TouchableOpacity} from 'react-native';
+import {View} from 'react-native';
+import {MotionTouchableOpacity as TouchableOpacity} from '../../../components/ui/primitives/MotionTouchableOpacity';
 import {Platform} from 'react-native';
 
 import {Card, Text, Icon} from 'react-native-paper';

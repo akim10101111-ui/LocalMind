@@ -1,5 +1,6 @@
-import {View, Animated, type HostInstance} from 'react-native';
+import {View, Animated, Easing, type HostInstance} from 'react-native';
 import React, {useRef, useState, useEffect} from 'react';
+import {useReducedMotion} from 'react-native-reanimated';
 import {StyleProp, TextStyle, ViewStyle} from 'react-native';
 
 import {Menu as PaperMenu, Icon} from 'react-native-paper';
@@ -14,6 +15,7 @@ import {SubMenu} from '../SubMenu/SubMenu';
 import {useTheme} from '../../../hooks';
 
 import {createStyles} from './styles';
+import {motion} from '../../../theme/tokens';
 
 export interface MenuItemProps
   extends Omit<PaperMenuItemProps, 'title' | 'titleStyle'> {
@@ -52,16 +54,29 @@ export const MenuItem: React.FC<MenuItemProps> = ({
   const [submenuPosition, setSubmenuPosition] = useState({x: 0, y: 0});
   const itemRef = useRef<HostInstance>(null);
   const fadeAnim = useRef(new Animated.Value(1)).current;
+  const reduceMotion = useReducedMotion();
 
   const theme = useTheme();
 
   useEffect(() => {
-    Animated.timing(fadeAnim, {
+    fadeAnim.stopAnimation();
+    if (reduceMotion) {
+      fadeAnim.setValue(isSubmenuOpen ? 0.6 : 1);
+      return;
+    }
+
+    const transition = Animated.timing(fadeAnim, {
       toValue: isSubmenuOpen ? 0.6 : 1,
-      duration: 200,
+      duration: motion.surface.enter,
+      easing: Easing.out(Easing.cubic),
       useNativeDriver: true,
-    }).start();
-  }, [fadeAnim, isSubmenuOpen]);
+    });
+    transition.start();
+
+    return () => {
+      transition.stop();
+    };
+  }, [fadeAnim, isSubmenuOpen, reduceMotion]);
 
   const styles = createStyles(theme);
 

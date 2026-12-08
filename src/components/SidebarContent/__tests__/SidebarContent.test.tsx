@@ -74,14 +74,16 @@ describe('SidebarContent Component', () => {
     expect(chatSessionStore.loadSessionList).toHaveBeenCalledTimes(1);
   });
 
-  it('renders session groups and items correctly', () => {
-    const {getByText} = render(<TestNavigator />);
+  it('renders session groups and readable chat title rows', () => {
+    const {getByText, getByTestId} = render(<TestNavigator />);
 
     expect(getByText('Today')).toBeTruthy();
     expect(getByText('Yesterday')).toBeTruthy();
 
     expect(getByText('Session 1')).toBeTruthy();
     expect(getByText('Session 2')).toBeTruthy();
+    expect(getByTestId('sidebar-session-title-session-1').props.numberOfLines).toBe(2);
+    expect(getByTestId('sidebar-session-title-session-2').props.numberOfLines).toBe(2);
   });
 
   it('starts a fresh chat from the sidebar action', async () => {

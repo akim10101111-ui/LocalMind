@@ -21,6 +21,43 @@ describe('AppLockStore', () => {
     expect(store.available).toBe(true);
   });
 
+  it('fails closed until secure storage can verify whether a lock exists', async () => {
+    keychain.hasGenericPassword.mockRejectedValue(
+      new Error('Keystore is temporarily unavailable'),
+    );
+    const store = new AppLockStore();
+
+    await store.initialize();
+
+    expect(store.enabled).toBe(true);
+    expect(store.locked).toBe(true);
+    expect(store.available).toBe(false);
+    expect(store.error).toMatch(/защищённое хранилище|secure storage/i);
+
+    // If a lock was configured, retry still requires the protected credential.
+    keychain.hasGenericPassword.mockResolvedValue(true);
+    await expect(store.unlock()).resolves.toBe(true);
+    expect(store.enabled).toBe(true);
+    expect(store.locked).toBe(false);
+    expect(store.error).toBeNull();
+  });
+
+  it('unlocks safely after storage recovers and confirms no lock was configured', async () => {
+    keychain.hasGenericPassword.mockRejectedValue(
+      new Error('Keystore is temporarily unavailable'),
+    );
+    const store = new AppLockStore();
+
+    await store.initialize();
+    expect(store.locked).toBe(true);
+
+    keychain.hasGenericPassword.mockResolvedValue(false);
+    await expect(store.unlock()).resolves.toBe(true);
+    expect(store.enabled).toBe(false);
+    expect(store.locked).toBe(false);
+    expect(keychain.getGenericPassword).not.toHaveBeenCalled();
+  });
+
   it('locks at startup when a protected credential already exists', async () => {
     keychain.hasGenericPassword.mockResolvedValue(true);
     const store = new AppLockStore();
@@ -69,6 +106,7 @@ describe('AppLockStore', () => {
     await store.initialize();
     await store.enable();
     store.lock();
+    keychain.hasGenericPassword.mockResolvedValue(true);
     keychain.getGenericPassword.mockResolvedValue(false);
     await expect(store.unlock()).resolves.toBe(false);
     expect(store.locked).toBe(true);

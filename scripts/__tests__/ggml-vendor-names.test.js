@@ -118,8 +118,8 @@ describe('the parse itself', () => {
     ).toEqual([]);
   });
 
-  it('finds the Hexagon symbols the payload gate requires', () => {
-    expect(hexagonMustExport.length).toBe(2);
+  it('does not require Hexagon symbols in the CPU-only Android payload', () => {
+    expect(hexagonMustExport).toEqual([]);
   });
 });
 

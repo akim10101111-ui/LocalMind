@@ -42,12 +42,13 @@ describe('runAsrCommand', () => {
     expect(asrStore.isSelectedTierReady).toBe(false);
   });
 
-  it('state::unsupported → gate closed by device tier, override unset', async () => {
+  it('legacy unsupported link keeps voice input available for per-capture memory checks', async () => {
     await runAsrCommand('state::unsupported');
 
-    expect(asrStore.deviceSupported).toBe(false);
+    expect(asrStore.deviceSupported).toBe(true);
     expect(asrStore.userASROverride).toBeNull();
-    expect(asrStore.asrAvailable).toBe(false);
+    expect(asrStore.asrAvailable).toBe(true);
+    expect(asrStore.isSelectedTierReady).toBe(false);
   });
 
   it('state::recording → recording bar with a waveform', async () => {

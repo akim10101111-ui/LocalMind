@@ -457,36 +457,6 @@ export const Selectors = {
     },
   },
 
-  // Pal sheet (create/edit pal)
-  palSheet: {
-    get nameInput(): string {
-      return byTestId('form-field-name');
-    },
-    get systemPromptInput(): string {
-      return byTestId('form-field-systemPrompt');
-    },
-    get submitButton(): string {
-      return byTestId('submit-button');
-    },
-    get talentSection(): string {
-      return byTestId('talent-section');
-    },
-    talentSwitch: (name: string): string => byTestId(`talent-switch-${name}`),
-    get greetingSection(): string {
-      return byTestId('greeting-section');
-    },
-    get greetingTextInput(): string {
-      return byTestId('form-field-greetingText');
-    },
-    get suggestedPromptAddButton(): string {
-      return byTestId('suggested-prompt-add-button');
-    },
-    suggestedPromptInput: (idx: number): string =>
-      byTestId(`suggested-prompt-input-${idx}`),
-    suggestedPromptRemove: (idx: number): string =>
-      byTestId(`suggested-prompt-remove-${idx}`),
-  },
-
   // Common dialogs and sheets
   common: {
     get sheetHandle(): string {

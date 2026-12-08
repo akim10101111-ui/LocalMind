@@ -1,5 +1,6 @@
 import React, {useContext, useState} from 'react';
-import {Linking, TouchableOpacity, View} from 'react-native';
+import {Linking, View} from 'react-native';
+import {MotionTouchableOpacity as TouchableOpacity} from '../ui/primitives/MotionTouchableOpacity';
 
 import {Snackbar, Text} from 'react-native-paper';
 

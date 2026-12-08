@@ -10,6 +10,46 @@ const MANIFEST_PATH = path.join(
   'android-payload-manifest.json',
 );
 const manifest = JSON.parse(fs.readFileSync(MANIFEST_PATH, 'utf-8'));
+const HEXAGON_CORE_LIB =
+  'librnllama_v8_2_dotprod_i8mm_hexagon_opencl.so';
+const HEXAGON_JNI_LIB =
+  'librnllama_jni_v8_2_dotprod_i8mm_hexagon_opencl.so';
+const HEXAGON_ASSET = 'assets/ggml-hexagon/libggml-htp-v73.so';
+
+function manifestWithHexagon() {
+  const accelerated = JSON.parse(JSON.stringify(manifest));
+  const abi = accelerated.abis.find(item => item.abi === 'arm64-v8a');
+  abi.requiredLibs.push(HEXAGON_CORE_LIB, HEXAGON_JNI_LIB);
+  abi.requiredAssets = [HEXAGON_ASSET];
+  abi.requiredAssetElfMachine = 164; // EM_QDSP6
+  abi.requiredSymbols.push(
+    {
+      lib: HEXAGON_CORE_LIB,
+      kind: 'patch-marker',
+      mustExport: [CORE_PATCH_MARKER],
+      why: 'the patched core library is required',
+    },
+    {
+      lib: HEXAGON_JNI_LIB,
+      kind: 'patch-marker',
+      mustExport: [JSI_PATCH_MARKER],
+      why: 'the patched JNI wrapper is required',
+    },
+    {
+      lib: HEXAGON_CORE_LIB,
+      kind: 'backend',
+      mustExport: REQUIRED_HEXAGON_SYMBOLS,
+    },
+  );
+  return accelerated;
+}
+
+function writeManifest(value, name = 'test-manifest.json') {
+  const manifestPath = path.join(workspace, name);
+  fs.writeFileSync(manifestPath, JSON.stringify(value));
+  return manifestPath;
+}
+
 
 const ELF64_SHDR_SIZE = 64;
 const ELF64_SYM_SIZE = 24;
@@ -159,16 +199,16 @@ const PLAIN_ELF = buildElf([
 ]);
 
 /** The entry map of an artifact that satisfies the committed manifest. */
-function conformingEntries(prefix = '') {
+function conformingEntries(prefix = '', sourceManifest = manifest) {
   const entries = {};
-  for (const abi of manifest.abis) {
+  for (const abi of sourceManifest.abis) {
     for (const lib of abi.requiredLibs) {
       entries[`${prefix}lib/${abi.abi}/${lib}`] =
         /_hexagon/.test(lib) && !isJniWrapper(lib)
           ? hexagonDynsym()
           : patchedElf(lib);
     }
-    for (const asset of abi.requiredAssets) {
+    for (const asset of abi.requiredAssets || []) {
       entries[`${prefix}${asset}`] = buildDspStub();
     }
   }
@@ -225,6 +265,14 @@ function gateApk(entries, extraArgs = []) {
   ]);
 }
 
+function gateApkWithManifest(entries, sourceManifest, extraArgs = []) {
+  return gateApk(entries, [
+    '--manifest',
+    writeManifest(sourceManifest),
+    ...extraArgs,
+  ]);
+}
+
 describe('the variant allowlist', () => {
   // The allowlist gradle compiles and the payload the gate demands must come
   // from the same declaration, or a build can satisfy one and not the other.
@@ -232,7 +280,7 @@ describe('the variant allowlist', () => {
     const {status, output} = runGate(['--print-variants']);
     expect(status).toBe(0);
     expect(output.trim()).toBe(
-      'rnllama,rnllama_v8,rnllama_v8_2,rnllama_v8_2_dotprod,rnllama_v8_2_dotprod_i8mm,rnllama_v8_2_dotprod_i8mm_hexagon_opencl',
+      'rnllama,rnllama_v8,rnllama_v8_2,rnllama_v8_2_dotprod,rnllama_v8_2_dotprod_i8mm',
     );
   });
 
@@ -266,16 +314,14 @@ describe('a conforming artifact', () => {
 
   // The bundle path must judge the library it found, not merely find one. A
   // prefix that matched nothing would report the same "PASS" as a sound build.
-  it('fails as an app bundle whose backend library is the broken one', () => {
+  it('fails as an app bundle when a required core library is broken', () => {
     const entries = conformingEntries('base/');
-    entries[
-      'base/lib/arm64-v8a/librnllama_v8_2_dotprod_i8mm_hexagon_opencl.so'
-    ] = hexagonDynsym({withRequired: false});
+    entries['base/lib/arm64-v8a/librnllama_v8_2_dotprod_i8mm.so'] = PLAIN_ELF;
     const archive = writeArchive('app-prod-release.aab', entries);
     const {status, output} = runGate(['--aab', archive]);
     expect(status).toBe(1);
     expect(output).toContain(
-      'base/lib/arm64-v8a/librnllama_v8_2_dotprod_i8mm_hexagon_opencl.so',
+      'base/lib/arm64-v8a/librnllama_v8_2_dotprod_i8mm.so',
     );
     expect(output).toContain('does not export');
   });
@@ -287,12 +333,13 @@ describe('a conforming artifact', () => {
   });
 });
 
-describe('the Hexagon backend', () => {
+describe('the optional Hexagon backend', () => {
   it('fails when the required symbols are absent, naming both', () => {
-    const entries = conformingEntries();
-    entries['lib/arm64-v8a/librnllama_v8_2_dotprod_i8mm_hexagon_opencl.so'] =
+    const accelerated = manifestWithHexagon();
+    const entries = conformingEntries('', accelerated);
+    entries[`lib/arm64-v8a/${HEXAGON_CORE_LIB}`] =
       hexagonDynsym({withRequired: false});
-    const {status, output} = gateApk(entries);
+    const {status, output} = gateApkWithManifest(entries, accelerated);
     expect(status).toBe(1);
     for (const name of REQUIRED_HEXAGON_SYMBOLS) {
       expect(output).toContain(`MISSING  ${name}`);
@@ -302,13 +349,14 @@ describe('the Hexagon backend', () => {
   });
 
   it('fails when a required symbol is only an undefined import', () => {
-    const entries = conformingEntries();
-    entries['lib/arm64-v8a/librnllama_v8_2_dotprod_i8mm_hexagon_opencl.so'] =
+    const accelerated = manifestWithHexagon();
+    const entries = conformingEntries('', accelerated);
+    entries[`lib/arm64-v8a/${HEXAGON_CORE_LIB}`] =
       buildElf([
         {name: 'ggml_backend_hexagon_reg', defined: false},
         {name: 'ggml_backend_is_hexagon', defined: true},
       ]);
-    const {status, output} = gateApk(entries);
+    const {status, output} = gateApkWithManifest(entries, accelerated);
     expect(status).toBe(1);
     expect(output).toContain('MISSING  ggml_backend_hexagon_reg');
   });
@@ -316,13 +364,14 @@ describe('the Hexagon backend', () => {
   // Each pre-0.13.0-rc.5 name ends with its unprefixed successor, so a reader
   // matching by substring or suffix would pass an old artifact.
   it('fails when only the lm_-prefixed names of older llama.rn are defined', () => {
-    const entries = conformingEntries();
-    entries['lib/arm64-v8a/librnllama_v8_2_dotprod_i8mm_hexagon_opencl.so'] =
+    const accelerated = manifestWithHexagon();
+    const entries = conformingEntries('', accelerated);
+    entries[`lib/arm64-v8a/${HEXAGON_CORE_LIB}`] =
       buildElf([
         {name: 'lm_ggml_backend_hexagon_reg', defined: true},
         {name: 'lm_ggml_backend_is_hexagon', defined: true},
       ]);
-    const {status, output} = gateApk(entries);
+    const {status, output} = gateApkWithManifest(entries, accelerated);
     expect(status).toBe(1);
     expect(output).toContain('MISSING  ggml_backend_hexagon_reg');
     expect(output).toContain('MISSING  ggml_backend_is_hexagon');
@@ -494,8 +543,12 @@ describe('the llama.rn patch markers', () => {
 describe('the rule kind', () => {
   const backendRule = rules => rules.find(rule => rule.kind === 'backend');
 
-  function gateWithManifest(edit, entries = conformingEntries()) {
-    const edited = JSON.parse(JSON.stringify(manifest));
+  function gateWithManifest(
+    edit,
+    entries = conformingEntries(),
+    sourceManifest = manifest,
+  ) {
+    const edited = JSON.parse(JSON.stringify(sourceManifest));
     edit(edited.abis[0].requiredSymbols);
     const manifestPath = path.join(workspace, 'kind.json');
     fs.writeFileSync(manifestPath, JSON.stringify(edited));
@@ -528,12 +581,13 @@ describe('the rule kind', () => {
   });
 
   it('prints the Hexagon text for a backend rule, even one carrying a why', () => {
-    const entries = conformingEntries();
-    entries['lib/arm64-v8a/librnllama_v8_2_dotprod_i8mm_hexagon_opencl.so'] =
+    const accelerated = manifestWithHexagon();
+    const entries = conformingEntries('', accelerated);
+    entries[`lib/arm64-v8a/${HEXAGON_CORE_LIB}`] =
       hexagonDynsym({withRequired: false});
     const {status, output} = gateWithManifest(rules => {
       backendRule(rules).why = 'stray why';
-    }, entries);
+    }, entries, accelerated);
     expect(status).toBe(1);
     expect(output).toContain('Hexagon (NPU) backend was not compiled');
     expect(output).not.toContain('stray why');
@@ -552,12 +606,13 @@ describe('the declared payload', () => {
     expect(output).toContain('ORG_GRADLE_PROJECT_rnllamaVariants');
   });
 
-  it('fails when a DSP asset is missing', () => {
-    const entries = conformingEntries();
-    delete entries['assets/ggml-hexagon/libggml-htp-v73.so'];
-    const {status, output} = gateApk(entries);
+  it('fails when a required DSP asset is missing', () => {
+    const accelerated = manifestWithHexagon();
+    const entries = conformingEntries('', accelerated);
+    delete entries[HEXAGON_ASSET];
+    const {status, output} = gateApkWithManifest(entries, accelerated);
     expect(status).toBe(1);
-    expect(output).toContain('MISSING  assets/ggml-hexagon/libggml-htp-v73.so');
+    expect(output).toContain(`MISSING  ${HEXAGON_ASSET}`);
   });
 
   it('permits and reports extra variants, so forcing prebuilts still passes', () => {
@@ -588,7 +643,7 @@ describe('a check that cannot run', () => {
   // unreadable library fails, not which of the two guards caught it.
   it('fails when a required library holds nothing readable', () => {
     const entries = conformingEntries();
-    entries['lib/arm64-v8a/librnllama_v8_2_dotprod_i8mm_hexagon_opencl.so'] =
+    entries['lib/arm64-v8a/librnllama_v8_2_dotprod_i8mm.so'] =
       Buffer.alloc(0);
     const {status, output} = gateApk(entries);
     expect(status).toBe(1);
@@ -598,7 +653,7 @@ describe('a check that cannot run', () => {
 
   it('fails when the library has no .dynsym section', () => {
     const entries = conformingEntries();
-    entries['lib/arm64-v8a/librnllama_v8_2_dotprod_i8mm_hexagon_opencl.so'] =
+    entries['lib/arm64-v8a/librnllama_v8_2_dotprod_i8mm.so'] =
       buildElf([{name: 'ggml_backend_hexagon_reg', defined: true}], {
         omitDynsym: true,
       });
@@ -609,7 +664,7 @@ describe('a check that cannot run', () => {
 
   it('fails when .dynsym is present but empty', () => {
     const entries = conformingEntries();
-    entries['lib/arm64-v8a/librnllama_v8_2_dotprod_i8mm_hexagon_opencl.so'] =
+    entries['lib/arm64-v8a/librnllama_v8_2_dotprod_i8mm.so'] =
       buildElf([], {
         emptyDynsym: true,
       });
@@ -620,7 +675,7 @@ describe('a check that cannot run', () => {
 
   it('fails when the library is not an ELF object at all', () => {
     const entries = conformingEntries();
-    entries['lib/arm64-v8a/librnllama_v8_2_dotprod_i8mm_hexagon_opencl.so'] =
+    entries['lib/arm64-v8a/librnllama_v8_2_dotprod_i8mm.so'] =
       Buffer.alloc(256, 0x41);
     const {status, output} = gateApk(entries);
     expect(status).toBe(1);
@@ -659,7 +714,7 @@ describe('a check that cannot run', () => {
     stripped.writeBigUInt64LE(0n, 0x28); // e_shoff
     stripped.writeUInt16LE(0, 0x3c); // e_shnum
     const entries = conformingEntries();
-    entries['lib/arm64-v8a/librnllama_v8_2_dotprod_i8mm_hexagon_opencl.so'] =
+    entries['lib/arm64-v8a/librnllama_v8_2_dotprod_i8mm.so'] =
       stripped;
     const {status, output} = gateApk(entries);
     expect(status).toBe(1);
@@ -733,8 +788,9 @@ describe('a check that cannot run', () => {
     weaken(edited.abis[0].requiredSymbols[0]);
     fs.writeFileSync(weakened, JSON.stringify(edited));
 
-    const entries = conformingEntries();
-    entries['lib/arm64-v8a/librnllama_v8_2_dotprod_i8mm_hexagon_opencl.so'] =
+    const accelerated = manifestWithHexagon();
+    const entries = conformingEntries('', accelerated);
+    entries[`lib/arm64-v8a/${HEXAGON_CORE_LIB}`] =
       hexagonDynsym({withRequired: false});
     const archive = writeArchive('app-prod-release.apk', entries);
 
@@ -820,11 +876,14 @@ describe('a check that cannot run', () => {
     ],
   ])('fails on %s', (_label, weaken, fragment) => {
     const weakened = path.join(workspace, 'weakened-abi.json');
-    const edited = JSON.parse(JSON.stringify(manifest));
+    const edited = manifestWithHexagon();
     weaken(edited.abis);
     fs.writeFileSync(weakened, JSON.stringify(edited));
 
-    const archive = writeArchive('app-prod-release.apk', conformingEntries());
+    const archive = writeArchive(
+      'app-prod-release.apk',
+      conformingEntries('', edited),
+    );
     const {status, output} = runGate([
       '--apk',
       archive,
@@ -835,11 +894,9 @@ describe('a check that cannot run', () => {
     expect(output).toContain(fragment);
   });
 
-  it('reports the assets row for the shipped accelerator ABI', () => {
-    // The summary claims assets were checked, so a manifest declaring none
-    // must be visible in the report rather than simply omitting the line.
+  it('reports the empty asset row for the shipped CPU-only ABI', () => {
     const {output} = gateApk(conformingEntries());
-    expect(output).toContain('assets: 5/5 present');
+    expect(output).toContain('assets: 0/0 present');
   });
 
   // A new fail-closed assertion with no test is how the previous holes became
@@ -867,61 +924,31 @@ describe('a check that cannot run', () => {
     expect(output).toContain('UNDECLARED  base/lib/armeabi-v7a/');
   });
 
-  it('fails when a DSP asset is present but is not a DSP object', () => {
-    const entries = conformingEntries();
-    entries['assets/ggml-hexagon/libggml-htp-v73.so'] = buildDspStub(183); // EM_AARCH64
-    const {status, output} = gateApk(entries);
+  it('fails when a required DSP asset is not a DSP object', () => {
+    const accelerated = manifestWithHexagon();
+    const entries = conformingEntries('', accelerated);
+    entries[HEXAGON_ASSET] = buildDspStub(183); // EM_AARCH64
+    const {status, output} = gateApkWithManifest(entries, accelerated);
     expect(status).toBe(1);
     expect(output).toContain('WRONG MACHINE');
     expect(output).toContain('is not a DSP library');
   });
 
-  it('fails when a DSP asset is not an ELF object at all', () => {
-    const entries = conformingEntries();
-    entries['assets/ggml-hexagon/libggml-htp-v73.so'] = Buffer.alloc(64, 0x41);
-    const {status, output} = gateApk(entries);
+  it('fails when a required DSP asset is not an ELF object at all', () => {
+    const accelerated = manifestWithHexagon();
+    const entries = conformingEntries('', accelerated);
+    entries[HEXAGON_ASSET] = Buffer.alloc(64, 0x41);
+    const {status, output} = gateApkWithManifest(entries, accelerated);
     expect(status).toBe(1);
     expect(output).toContain('proven nothing about it');
   });
 
-  it('refuses a manifest declaring no accelerator ABI at all', () => {
+  it('allows the shipped CPU-only manifest without a Hexagon ABI', () => {
     // Otherwise every accelerator floor is satisfied vacuously, and the ABI
     // enumeration compares only against what the manifest names.
-    const weakened = path.join(workspace, 'no-accelerator-abi.json');
-    fs.writeFileSync(
-      weakened,
-      JSON.stringify({
-        abis: [
-          {
-            abi: 'armeabi-v7a',
-            requiredLibs: ['librnllama.so', 'librnllama_jni.so'],
-            requiredAssets: [],
-            requiredSymbols: [
-              {
-                lib: 'librnllama.so',
-                kind: 'backend',
-                mustExport: ['lm_ggml_backend_reg_count'],
-              },
-            ],
-          },
-        ],
-      }),
-    );
-    const entries = {
-      'lib/armeabi-v7a/librnllama.so': buildElf([
-        {name: 'lm_ggml_backend_reg_count', defined: true},
-      ]),
-      'lib/armeabi-v7a/librnllama_jni.so': PLAIN_ELF,
-    };
-    const archive = writeArchive('app-prod-release.apk', entries);
-    const {status, output} = runGate([
-      '--apk',
-      archive,
-      '--manifest',
-      weakened,
-    ]);
-    expect(status).toBe(1);
-    expect(output).toContain('no accelerator library');
+    const {status, output} = gateApk(conformingEntries());
+    expect(status).toBe(0);
+    expect(output).toContain('PASS');
   });
 
   it('refuses a wrappers-only manifest before it can yield an empty allowlist', () => {
@@ -934,9 +961,8 @@ describe('a check that cannot run', () => {
     }
     fs.writeFileSync(weakened, JSON.stringify(edited));
 
-    // Stripping the libraries also strips the accelerator, so this is refused
-    // by the accelerator floor. variantsFromManifest keeps its own empty-list
-    // guard as a backstop: an empty value would make gradle pass no
+    // Every required core library has been removed. variantsFromManifest's
+    // empty-list guard prevents gradle from silently building every variant.
     // -DRNLLAMA_ANDROID_VARIANTS, and CMake reads that as "build everything".
     const {status, output} = runGate([
       '--print-variants',
@@ -944,7 +970,7 @@ describe('a check that cannot run', () => {
       weakened,
     ]);
     expect(status).toBe(1);
-    expect(output).toContain('no accelerator library');
+    expect(output).toContain('yields an empty variant allowlist');
   });
 
   it('refuses a repeated --apk rather than checking only the last one', () => {

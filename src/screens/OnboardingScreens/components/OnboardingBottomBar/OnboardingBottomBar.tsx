@@ -1,5 +1,6 @@
 import React from 'react';
-import {Pressable, Text, View} from 'react-native';
+import {Text, View} from 'react-native';
+import {Pressable} from '../../../../components/ui/primitives/Pressable/Pressable';
 
 import {ArrowRightGlyph} from '../../../../assets/onboarding/illustrations';
 import {ChevronLeftLgIcon, DownloadIcon} from '../../../../assets/icons';

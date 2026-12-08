@@ -4,11 +4,9 @@ import {StyleSheet, View} from 'react-native';
 import {observer} from 'mobx-react';
 import {runInAction} from 'mobx';
 
-import {
-  Bubble,
-  ChatView,
-  ErrorSnackbar,
-} from '../../components';
+import {Bubble} from '../../components/Bubble/Bubble';
+import {ChatView} from '../../components/ChatView/ChatView';
+import {ErrorSnackbar} from '../../components/ErrorSnackbar/ErrorSnackbar';
 
 import {useChatSession} from '../../hooks';
 import {usePendingMessage} from '../../hooks/useDeepLinking';

@@ -2,7 +2,7 @@ name: SoRa source checks
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'refactor/cloud-only-cleanup']
     paths:
       - "App.tsx"
       - "src/**"
@@ -15,7 +15,7 @@ on:
       - "yarn.lock"
       - ".github/workflows/sora-quality.yml"
   pull_request:
-    branches: [main]
+    branches: [main, 'refactor/cloud-only-cleanup']
     paths:
       - "App.tsx"
       - "src/**"
@@ -37,7 +37,7 @@ concurrency:
 
 jobs:
   source-checks:
-    name: TypeScript, lint, focused tests and assets
+    name: TypeScript, full lint, full test suite and assets
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     env:
@@ -66,169 +66,11 @@ jobs:
       - name: TypeScript
         run: yarn typecheck
 
-      - name: Lint changed SoRa files
-        run: |
-          yarn eslint App.tsx \
-            src/store/ServerStore.ts \
-            src/store/PalStore.ts \
-            src/store/ModelStore.ts \
-            src/services/localMindModel.ts \
-            src/services/__tests__/localMindModel.test.ts \
-            src/utils/androidPermission.ts \
-            src/utils/__tests__/androidPermission.test.ts \
-            src/store/SearchProviderStore.ts \
-            src/store/UserMemoryStore.ts \
-            src/config/soraPersona.ts \
-            src/config/__tests__/soraPersona.test.ts \
-            src/store/__tests__/SearchProviderStore.test.ts \
-            src/store/__tests__/UserMemoryStore.test.ts \
-            src/config/__tests__/soraPersona.test.ts \
-            __mocks__/stores/userMemoryStore.ts \
-            __mocks__/stores/searchProviderStore.ts \
-            jest/setup.ts \
-            src/services/talents/UserMemoryEngine.ts \
-            src/services/talents/__tests__/UserMemoryEngine.test.ts \
-            src/services/search/providers/http.ts \
-            src/services/search/providers/you.ts \
-            src/services/search/providers/__tests__/you.test.ts \
-            src/services/soRa.ts \
-            src/api/feedback.ts \
-            src/api/__tests__/feedback.test.ts \
-            src/api/servers/index.ts \
-            src/api/servers/__tests__/bodyExtras.test.ts \
-            src/hooks/useChatSession.ts \
-            src/utils/chatImageUri.ts \
-            src/utils/__tests__/chatImageUri.test.ts \
-            src/components/ChatEmptyPlaceholder/ChatEmptyPlaceholder.tsx \
-            src/components/ChatEmptyPlaceholder/styles.ts \
-            src/components/ContentReportSheet/ContentReportSheet.tsx \
-            src/components/ContentReportSheet/styles.ts \
-            src/screens/OnboardingScreens/useOnboardingHandlers.ts \
-            src/screens/SettingsScreen/SettingsScreen.tsx \
-            src/screens/SettingsScreen/__tests__/SettingsScreen.test.tsx \
-            src/services/__tests__/localMindModel.test.ts \
-            src/utils/__tests__/androidPermission.test.ts \
-            src/screens/ChatScreen/ModelNotLoadedMessage/ModelNotLoadedMessage.tsx \
-            src/screens/ChatScreen/ModelNotLoadedMessage/__tests__/ModelNotLoadedMessage.test.tsx \
-            src/components/AppErrorBoundary/AppErrorBoundary.tsx \
-            src/components/AppErrorBoundary/__tests__/AppErrorBoundary.test.tsx \
-            src/components/Menu/styles.ts \
-            src/components/Menu/MenuItem/styles.ts \
-            src/hooks/__tests__/useChatSession.reasoning.test.ts \
-            src/services/hubRunLink.ts \
-            src/services/__tests__/hubRunLink.test.ts \
-            src/components/ChatInput/ChatInput.tsx \
-            src/components/ChatInput/styles.ts \
-            src/components/ChatEmptyPlaceholder/ChatEmptyPlaceholder.tsx \
-            src/components/ChatEmptyPlaceholder/styles.ts \
-            src/components/ChatEmptyPlaceholder/__tests__/ChatEmptyPlaceholder.test.tsx \
-            src/screens/OnboardingScreens/Onboarding2Screen.tsx \
-            src/components/ChatCameraSheet/ChatCameraSheet.tsx \
-            src/components/ChatCameraSheet/__tests__/ChatCameraSheet.test.tsx \
-            src/screens/AboutScreen/AboutScreen.tsx \
-            src/screens/AboutScreen/__tests__/AboutScreen.test.tsx \
-            src/components/ChatView/ChatView.tsx \
-            src/screens/ChatScreen/ChatScreen.tsx \
-            src/components/HeaderRight/HeaderRight.tsx \
-            src/components/PalsSheets/ModelSelector.tsx \
-            src/components/PalsSheets/__tests__/ModelSelector.test.tsx \
-            src/components/ChatView/ChatView.tsx \
-            src/components/ChatInput/ChatInput.tsx \
-            src/components/SidebarContent/SidebarContent.tsx \
-            src/components/SidebarContent/styles.ts \
-            src/screens/AboutScreen/AboutScreen.tsx \
-            src/theme/tokens/colors.ts \
-            src/components/ChatSearchSheet/ChatSearchSheet.tsx \
-            src/components/HeaderRight/HeaderRight.tsx \
-            src/components/MicButton/MicButton.tsx \
-            src/screens/ModelSetupScreen/ModelSetupScreen.tsx \
-            src/screens/OnboardingScreens/components/OnboardingTopChrome/OnboardingTopChrome.tsx \
-            src/services/asr/engines/whisper/index.ts \
-            src/api/openai.ts \
-            src/api/sseParser.ts \
-            src/hooks/__tests__/useChatSession.reasoning.test.ts \
-            src/services/__tests__/hubRunLink.test.ts \
-            src/api/__tests__/openai.test.ts \
-            src/api/__tests__/sseParser.test.ts \
-            src/store/__tests__/ServerStore.test.ts \
-            src/components/TextMessage/TextMessage.tsx \
-            src/components/TextMessage/__tests__/TextMessage.test.tsx \
-            src/components/ChatView/styles.ts \
-            src/theme/tokens/colors.ts \
-            src/utils/colorUtils.ts \
-            src/theme/tokens/__tests__/invariants.test.ts \
-            src/theme/tokens/__tests__/motion.test.ts \
-            src/theme/tokens/__tests__/colors.test.ts \
-            src/components/Message/Message.tsx \
-            src/components/Message/styles.ts \
-            src/components/TextMessage/styles.ts \
-            src/components/FileMessage/FileMessage.tsx \
-            src/components/FileMessage/styles.ts \
-            src/components/MarkdownView/styles.ts \
-            src/theme/tokens/index.ts \
-            src/theme/tokens/motion.ts \
-            src/theme/tokens/__tests__/invariants.test.ts \
-            src/theme/tokens/__tests__/motion.test.ts \
-            src/store/AppLockStore.ts \
-            src/store/ChatSessionStore.ts \
-            src/store/index.ts \
-            src/repositories/ChatSessionRepository.ts \
-            src/components/AppLockOverlay.tsx \
-            src/components/HistorySearchSheet/HistorySearchSheet.tsx \
-            src/components/ChatView/scrollPolicy.ts \
-            src/screens/SettingsScreen/SettingsScreen.tsx \
-            src/components/MessageMenuButton/MessageMenuButton.tsx \
-            src/components/MessageMenuButton/styles.ts \
-            src/components/ContentReportSheet/styles.ts \
-            src/store/FeedbackStore.ts \
-            src/components/Menu/Menu.tsx \
-            src/config/soraPersona.ts \
-            src/services/soRa.ts \
-            --rule '{"prettier/prettier":"off"}'
+      - name: Lint complete application source
+        run: yarn eslint . --rule '{"prettier/prettier":"off"}'
 
-      - name: Focused UI tests
-        run: |
-          yarn jest \
-            src/components/ChatInput/__tests__/ChatInput.test.tsx \
-            src/components/ChatInput/__tests__/ChatInputThinking.test.tsx \
-            src/components/AppErrorBoundary/__tests__/AppErrorBoundary.test.tsx \
-            src/components/ChatEmptyPlaceholder/__tests__/ChatEmptyPlaceholder.test.tsx \
-            src/components/ChatCameraSheet/__tests__/ChatCameraSheet.test.tsx \
-            src/store/__tests__/SearchProviderStore.test.ts \
-            src/store/__tests__/UserMemoryStore.test.ts \
-            src/services/talents/__tests__/UserMemoryEngine.test.ts \
-            src/services/search/providers/__tests__/you.test.ts \
-            src/screens/AboutScreen/__tests__/AboutScreen.test.tsx \
-            src/api/__tests__/feedback.test.ts \
-            src/api/servers/__tests__/bodyExtras.test.ts \
-            src/utils/__tests__/chatImageUri.test.ts \
-            src/screens/SettingsScreen/__tests__/SettingsScreen.test.tsx \
-            src/screens/ChatScreen/ModelNotLoadedMessage/__tests__/ModelNotLoadedMessage.test.tsx \
-            src/components/PalsSheets/__tests__/ModelSelector.test.tsx \
-            src/screens/OnboardingScreens/__tests__/useOnboardingHandlers.test.ts \
-            src/components/HeaderRight/__tests__/HeaderRight.test.tsx \
-            src/components/MicButton/__tests__/MicButton.test.tsx \
-            src/services/asr/engines/whisper/__tests__/whisperAsrEngine.test.ts \
-            src/screens/ModelSetupScreen/__tests__/ModelSetupScreen.test.tsx \
-            src/api/__tests__/openai.test.ts \
-            src/api/__tests__/sseParser.test.ts \
-            src/store/__tests__/ServerStore.test.ts \
-            src/components/TextMessage/__tests__/TextMessage.test.tsx \
-            src/theme/tokens/__tests__/invariants.test.ts \
-            src/theme/tokens/__tests__/motion.test.ts \
-            src/theme/tokens/__tests__/colors.test.ts \
-            src/config/__tests__/soraPersona.test.ts \
-            src/store/__tests__/AppLockStore.test.ts \
-            src/repositories/__tests__/ChatSessionRepository.test.ts \
-            src/components/ChatView/__tests__/scrollPolicy.test.ts \
-            src/store/__tests__/ChatSessionStore.assistantTurn.test.ts \
-            src/components/SidebarContent/__tests__/SidebarContent.test.tsx \
-            src/components/SidebarContent/__tests__/SidebarContent.pinned.test.tsx \
-            src/components/MessageMenuButton/__tests__/MessageMenuButton.test.tsx \
-            src/components/HeaderLeft/__tests__/HeaderLeft.test.tsx \
-            src/utils/__tests__/theme.test.ts \
-            scripts/__tests__/generate-app-icons.test.js \
-            --runInBand --coverage=false
+      - name: Run complete Jest suite
+        run: yarn jest --runInBand --coverage=false
 
       - name: Validate translations and fonts
         run: |
@@ -270,6 +112,15 @@ jobs:
           assert "com.apple.developer.siri" not in entitlements
 
           project = (root / "ios/PocketPal.xcodeproj/project.pbxproj").read_text()
+          fastlane = (root / "ios/fastlane/Fastfile").read_text()
+          shared_schemes = {
+              path.stem for path in (root / "ios").glob("*.xcodeproj/xcshareddata/xcschemes/*.xcscheme")
+          }
+          referenced_schemes = set(__import__("re").findall(r'scheme:\s*"([^"]+)"', fastlane))
+          assert referenced_schemes and referenced_schemes <= shared_schemes, (
+              f"Fastlane references an unavailable Xcode scheme: {referenced_schemes - shared_schemes}"
+          )
+          assert "output_name: \"SoRa.ipa\"" in fastlane
           for legacy in ("LlamaContextWrapper", "AskPalIntent", "OpenPalChatIntent",
                          "LlamaInferenceEngine", "PocketPalShortcuts", "MustacheRenderer"):
               assert legacy not in project, f"legacy Xcode reference remains: {legacy}"

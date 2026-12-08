@@ -4,7 +4,6 @@ import {
   Animated,
   Keyboard,
   type HostInstance,
-  Pressable,
   Text,
   View,
 } from 'react-native';
@@ -14,19 +13,18 @@ import {observer} from 'mobx-react';
 import ReactNativeHapticFeedback from 'react-native-haptic-feedback';
 
 import {useTheme, useTouchLongPress} from '../../hooks';
+import {useSynchronizedPress} from '../../hooks/useSynchronizedPress';
+import {Pressable} from '../ui/primitives/Pressable/Pressable';
 
 import styles, {turnBlockStyles} from './styles';
-import {
-  AssistantTurnFooter,
-  Avatar,
-  StatusIcon,
-  FileMessage,
-  ImageMessage,
-  ReasoningBlock,
-  TalentSurface,
-  TextMessage,
-  TextMessageTopLevelProps,
-} from '..';
+import {AssistantTurnFooter} from '../AssistantTurnFooter/AssistantTurnFooter';
+import {Avatar} from '../Avatar/Avatar';
+import {StatusIcon} from '../StatusIcon/StatusIcon';
+import {FileMessage} from '../FileMessage/FileMessage';
+import {ImageMessage} from '../ImageMessage/ImageMessage';
+import {ReasoningBlock} from '../ReasoningBlock/ReasoningBlock';
+import {TalentSurface} from '../TalentSurface/TalentSurface';
+import {TextMessage, type TextMessageTopLevelProps} from '../TextMessage/TextMessage';
 
 import {MessageType, PressPointEvent} from '../../utils/types';
 import {
@@ -37,7 +35,6 @@ import {
 import {markdownToPlainText} from '../MarkdownView/markdownToPlainText';
 import {openAtPressPoint} from '../../utils/pressPoint';
 import {visibleStepContent} from '../../utils/chat';
-import {motion} from '../../theme/tokens';
 
 const hapticOptions = {
   enableVibrateFallback: true,
@@ -157,22 +154,11 @@ export const Message = observer(
       [message, onMessageMenuPress],
     );
 
-    const scale = React.useRef(new Animated.Value(1)).current;
-    const springScale = React.useCallback(
-      (toValue: number) =>
-        Animated.spring(scale, {
-          toValue,
-          friction: motion.press.friction,
-          tension: motion.press.tension,
-          useNativeDriver: true,
-        }).start(),
-      [scale],
-    );
-    const pressIn = React.useCallback(
-      () => springScale(motion.press.scale),
-      [springScale],
-    );
-    const pressOut = React.useCallback(() => springScale(1), [springScale]);
+    const {
+      animatedStyle: userPressStyle,
+      onPressIn: pressIn,
+      onPressOut: pressOut,
+    } = useSynchronizedPress();
     const userRowTouches = useTouchLongPress({
       onLongPress: openUserMenu,
       canStart: isKeyboardHidden,
@@ -502,7 +488,7 @@ export const Message = observer(
             accessibilityLabel={userRowLabel}
             accessibilityActions={userRowActions}
             onAccessibilityAction={handleUserRowAction}
-            style={[pressable, {transform: [{scale}]}]}
+            style={[pressable, userPressStyle]}
             {...userRowTouches}>
             {innerContent}
           </Animated.View>
