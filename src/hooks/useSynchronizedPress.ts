@@ -1,4 +1,4 @@
-import {useCallback, useRef} from 'react';
+import {useCallback, useEffect, useRef} from 'react';
 import {Animated, Easing} from 'react-native';
 import {useReducedMotion} from 'react-native-reanimated';
 
@@ -13,6 +13,13 @@ export const useSynchronizedPress = () => {
   const scale = useRef(new Animated.Value(1)).current;
   const pressProgress = useRef(new Animated.Value(0)).current;
   const reduceMotion = useReducedMotion();
+
+  useEffect(() => {
+    return () => {
+      scale.stopAnimation();
+      pressProgress.stopAnimation();
+    };
+  }, [pressProgress, scale]);
 
   const animateTo = useCallback(
     (toValue: number, duration: number, onFinished?: () => void) => {

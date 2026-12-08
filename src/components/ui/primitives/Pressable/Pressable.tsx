@@ -77,7 +77,7 @@ export const Pressable = forwardRef<HostInstance, PressablePrimitiveProps>(
               : style;
           return [outer, animatedStyle];
         }}>
-        {state => {
+        {() => {
           const overlay = createStateLayerStyle(theme, {
             state: {pressed: isStateLayerVisible, disabled: isDisabled},
             stateLayerColor: overlayColor,
