@@ -22,6 +22,7 @@ export const createStyles = (theme: MD3Theme) =>
       flexDirection: 'column',
     },
     sessionDrawerItem: {
+      width: '100%',
       minHeight: 54,
       marginHorizontal: 8,
       paddingHorizontal: 14,
@@ -35,6 +36,7 @@ export const createStyles = (theme: MD3Theme) =>
     },
     sessionTitle: {
       flex: 1,
+      flexShrink: 1,
       minWidth: 0,
       color: theme.colors.onSurface,
       fontFamily: 'Inter-Medium',
@@ -46,6 +48,7 @@ export const createStyles = (theme: MD3Theme) =>
       marginLeft: 8,
       alignItems: 'center',
       justifyContent: 'center',
+      flexShrink: 0,
     },
     menuDrawerItem: {
       height: 48,
@@ -84,9 +87,9 @@ export const createStyles = (theme: MD3Theme) =>
       flex: 1,
       minHeight: 0,
     },
-    menu: {
-      width: 170,
-    },
+    // The Paper menu is portal-rendered; do not reserve a fixed 170dp column
+    // beside every chat row. That width was squeezing the actual chat title.
+    menu: {},
     menuHeader: {
       paddingTop: 10,
       paddingBottom: 5,
@@ -215,6 +218,8 @@ export const createStyles = (theme: MD3Theme) =>
     },
     sessionTouchable: {
       flex: 1,
+      flexShrink: 1,
+      minWidth: 0,
     },
     // Selection mode styles
     selectionModeHeader: {
@@ -235,6 +240,8 @@ export const createStyles = (theme: MD3Theme) =>
       textAlign: 'center',
     },
     sessionItemContainer: {
+      width: '100%',
+      alignSelf: 'stretch',
       flexDirection: 'row',
       alignItems: 'center',
       position: 'relative',
@@ -242,6 +249,7 @@ export const createStyles = (theme: MD3Theme) =>
     sessionCheckbox: {
       marginLeft: 8,
       marginRight: 4,
+      flexShrink: 0,
     },
     menuDivider: {
       marginVertical: 4,
