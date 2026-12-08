@@ -330,6 +330,7 @@ jobs:
           test "$ASR_SIZE" = "81768585" || { echo "::error::Bundled Whisper model is missing or has the wrong size."; exit 1; }
           ASR_SHA="$(unzip -p "$APK" "$ASR_ASSET" | sha256sum | cut -d' ' -f1)"
           test "$ASR_SHA" = "c577b9a86e7e048a0b7eada054f4dd79a56bbfa911fbdacf900ac5b567cbb7d9" || { echo "::error::Bundled Whisper model SHA-256 mismatch."; exit 1; }
+          mkdir -p release
           sha256sum "$APK" | tee release/SoRa-APK-SHA256.txt
           printf 'package=ai.localmind.app\\nversionCode=197\\nversionName=1.25.1\\nabi=arm64-v8a\\nsignerSha256=%s\\n' "$ACTUAL_CERT_SHA256" > release/SoRa-APK-INFO.txt
           ls -lh "$APK" release/SoRa-APK-SHA256.txt release/SoRa-APK-INFO.txt
