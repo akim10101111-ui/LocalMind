@@ -1,5 +1,5 @@
 import React from 'react';
-import {Animated, Text} from 'react-native';
+import {Animated, StyleSheet, Text, View} from 'react-native';
 import {fireEvent} from '@testing-library/react-native';
 
 import {render} from '../../../../../jest/test-utils';
@@ -36,6 +36,19 @@ describe('MotionTouchableOpacity', () => {
 
     fireEvent.press(getByTestId('motion-touch'));
     expect(onPress).not.toHaveBeenCalled();
+  });
+
+  it('forwards flex sizing to the animation wrapper', () => {
+    const {UNSAFE_getByType} = render(
+      <View style={{flexDirection: 'row', width: 320}}>
+        <MotionTouchableOpacity style={{flex: 1}}>
+          <Text>Full-width row</Text>
+        </MotionTouchableOpacity>
+      </View>,
+    );
+
+    const wrapper = UNSAFE_getByType(Animated.View);
+    expect(StyleSheet.flatten(wrapper.props.style)?.flex).toBe(1);
   });
 
   it('accepts existing style transforms without replacing layout styles', () => {

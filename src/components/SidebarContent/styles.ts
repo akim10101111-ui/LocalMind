@@ -22,9 +22,30 @@ export const createStyles = (theme: MD3Theme) =>
       flexDirection: 'column',
     },
     sessionDrawerItem: {
-      height: 54,
+      minHeight: 54,
       marginHorizontal: 8,
-      borderRadius: 18,
+      paddingHorizontal: 14,
+      paddingVertical: 8,
+      borderRadius: 16,
+      flexDirection: 'row',
+      alignItems: 'center',
+    },
+    sessionDrawerItemActive: {
+      backgroundColor: theme.colors.surfaceVariant,
+    },
+    sessionTitle: {
+      flex: 1,
+      minWidth: 0,
+      color: theme.colors.onSurface,
+      fontFamily: 'Inter-Medium',
+      fontSize: 14,
+      lineHeight: 19,
+      fontWeight: '500',
+    },
+    sessionPinIcon: {
+      marginLeft: 8,
+      alignItems: 'center',
+      justifyContent: 'center',
     },
     menuDrawerItem: {
       height: 48,
