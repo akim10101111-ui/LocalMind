@@ -1,7 +1,7 @@
-import React, {forwardRef} from 'react';
+import React, {forwardRef, useState} from 'react';
 import {
+  Animated,
   Pressable as RNPressable,
-  View,
   type HostInstance,
   type PressableProps as RNPressableProps,
   type StyleProp,
@@ -44,8 +44,10 @@ export const Pressable = forwardRef<HostInstance, PressablePrimitiveProps>(
     const theme = useTheme();
     const overlayColor = stateLayerColor ?? theme.colors.onSurface;
     const isDisabled = disabled === true ? true : undefined;
+    const [isStateLayerVisible, setIsStateLayerVisible] = useState(false);
     const {
       animatedStyle,
+      pressProgress,
       onPressIn: animatePressIn,
       onPressOut: animatePressOut,
     } = useSynchronizedPress();
@@ -56,11 +58,12 @@ export const Pressable = forwardRef<HostInstance, PressablePrimitiveProps>(
         ref={ref}
         disabled={disabled}
         onPressIn={event => {
+          setIsStateLayerVisible(true);
           animatePressIn();
           onPressIn?.(event);
         }}
         onPressOut={event => {
-          animatePressOut();
+          animatePressOut(() => setIsStateLayerVisible(false));
           onPressOut?.(event);
         }}
         accessibilityState={{
@@ -76,17 +79,21 @@ export const Pressable = forwardRef<HostInstance, PressablePrimitiveProps>(
         }}>
         {state => {
           const overlay = createStateLayerStyle(theme, {
-            state: {pressed: state.pressed, disabled: isDisabled},
+            state: {pressed: isStateLayerVisible, disabled: isDisabled},
             stateLayerColor: overlayColor,
+          });
+          const overlayOpacity = pressProgress.interpolate({
+            inputRange: [0, 1],
+            outputRange: [0, theme.colors.pressedStateOpacity],
           });
           return (
             <>
               {children}
               {overlay ? (
-                <View
+                <Animated.View
                   pointerEvents="none"
                   testID="ui-pressable-state-layer"
-                  style={overlay}
+                  style={[overlay, {opacity: overlayOpacity}]}
                 />
               ) : null}
             </>
