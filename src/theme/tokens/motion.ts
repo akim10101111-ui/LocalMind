@@ -15,7 +15,7 @@ export const motion = {
   press: {
     scale: 0.975,
     downDuration: 90,
-    upDuration: 360,
+    upDuration: 440,
   },
   surface: {
     enter: 320,
