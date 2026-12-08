@@ -1,6 +1,7 @@
 import React, {forwardRef} from 'react';
 import {
   Animated,
+  StyleSheet,
   TouchableOpacity,
   type HostInstance,
   type TouchableOpacityProps,
@@ -17,6 +18,23 @@ export const MotionTouchableOpacity = forwardRef<
   HostInstance,
   TouchableOpacityProps
 >(({style, onPressIn, onPressOut, ...props}, ref) => {
+  // The animation wrapper participates in layout too. Forward layout-only
+  // dimensions so flex children do not collapse to their intrinsic content width.
+  const layout = StyleSheet.flatten(style);
+  const wrapperLayoutStyle = {
+    flex: layout?.flex,
+    flexGrow: layout?.flexGrow,
+    flexShrink: layout?.flexShrink,
+    flexBasis: layout?.flexBasis,
+    alignSelf: layout?.alignSelf,
+    width: layout?.width,
+    height: layout?.height,
+    minWidth: layout?.minWidth,
+    maxWidth: layout?.maxWidth,
+    minHeight: layout?.minHeight,
+    maxHeight: layout?.maxHeight,
+  };
+
   const {
     animatedStyle,
     onPressIn: animatePressIn,
@@ -26,7 +44,7 @@ export const MotionTouchableOpacity = forwardRef<
   return (
     <Animated.View
       collapsable={false}
-      style={animatedStyle}
+      style={[wrapperLayoutStyle, animatedStyle]}
       pointerEvents="box-none">
       <TouchableOpacity
         {...props}
