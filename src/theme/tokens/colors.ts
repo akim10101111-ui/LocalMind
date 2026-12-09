@@ -110,7 +110,7 @@ const DARK_PRIMARY = '#D97757';
 const DARK_BACKGROUND = '#000000';
 const DARK_SURFACE = '#080808';
 const DARK_TEXT = '#FFFFFF';
-const DARK_SECONDARY = '#D8D8D8';
+const DARK_SECONDARY = '#FFFFFF';
 const DARK_ERROR = '#FF9A87';
 
 export const darkColors: TokenColors = {
@@ -135,7 +135,7 @@ export const darkColors: TokenColors = {
   surface: DARK_SURFACE,
   onSurface: DARK_TEXT,
   surfaceVariant: '#111111',
-  onSurfaceVariant: '#D0D0D0',
+  onSurfaceVariant: 'rgba(255, 255, 255, 0.72)',
   outline: withOpacity('#FFFFFF', 0.2),
   outlineVariant: withOpacity('#FFFFFF', 0.12),
   mutedLight: '#111111',
@@ -157,11 +157,11 @@ export const darkColors: TokenColors = {
   surfaceDim: '#000000',
   surfaceBright: '#222222',
   text: DARK_TEXT,
-  textSecondary: '#D0D0D0',
+  textSecondary: 'rgba(255, 255, 255, 0.72)',
   inverseText: '#000000',
   inverseTextSecondary: '#444444',
   border: withOpacity('#FFFFFF', 0.16),
-  placeholder: '#B8B8B8',
+  placeholder: 'rgba(255, 255, 255, 0.56)',
   stateLayerOpacity: 0.12,
   hoverStateOpacity: stateLayerOpacity.hover,
   pressedStateOpacity: stateLayerOpacity.pressed,
@@ -187,7 +187,7 @@ export const darkColors: TokenColors = {
   thinkingBubbleChevronBackground: 'rgba(217, 119, 87, 0.14)',
   thinkingBubbleChevronBorder: 'rgba(217, 119, 87, 0.24)',
   bgStatusActive: '#D97757',
-  bgStatusIdle: '#B8B8B8',
+  bgStatusIdle: 'rgba(255, 255, 255, 0.28)',
   statusLoaded: '#D97757',
   btnPrimaryBg: '#24120D',
   btnPrimaryBorder: '#6C3828',
