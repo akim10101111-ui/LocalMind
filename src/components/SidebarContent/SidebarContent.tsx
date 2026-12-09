@@ -29,13 +29,15 @@ import {exportChatSession} from '../../utils/exportUtils';
 import {HistorySearchSheet} from '../HistorySearchSheet/HistorySearchSheet';
 
 // Session item props interface
+const EMPTY_MENU_POSITION = Object.freeze({x: 0, y: 0});
+
 interface SessionItemProps {
   session: SessionMetaData;
   isActive: boolean;
   isPinned: boolean;
   onPress: (sessionId: string) => void;
   onLongPress: (sessionId: string, event: any) => void;
-  menuVisible: string | null;
+  menuVisible: boolean;
   menuPosition: {x: number; y: number};
   onMenuDismiss: () => void;
   onPressPin: (sessionId: string) => void;
@@ -132,7 +134,7 @@ const SessionItem = React.memo<SessionItemProps>(
         </TouchableOpacity>
         {!isSelectionMode && (
           <Menu
-            visible={menuVisible === session.id}
+            visible={menuVisible}
             onDismiss={onMenuDismiss}
             anchor={menuPosition}
             style={styles.menu}
@@ -324,7 +326,10 @@ export const SidebarContent: React.FC<DrawerContentComponentProps> = observer(
     const insets = useSafeAreaInsets();
 
     // Search the recent chat list without changing saved session metadata.
-    const normalizedSearch = searchQuery.trim().toLocaleLowerCase();
+    // Defer expensive section filtering while keystrokes are arriving. This keeps
+    // the drawer/input responsive when the archive contains many saved chats.
+    const deferredSearchQuery = React.useDeferredValue(searchQuery);
+    const normalizedSearch = deferredSearchQuery.trim().toLocaleLowerCase();
     const sections = Object.entries(chatSessionStore.groupedSessions)
       .map(([dateLabel, sessions]) => ({
         title: dateLabel,
@@ -530,8 +535,8 @@ export const SidebarContent: React.FC<DrawerContentComponentProps> = observer(
             isPinned={item.pinned || false}
             onPress={handleSessionPress}
             onLongPress={handleSessionLongPress}
-            menuVisible={menuVisible}
-            menuPosition={menuPosition}
+            menuVisible={menuVisible === item.id}
+            menuPosition={menuVisible === item.id ? menuPosition : EMPTY_MENU_POSITION}
             onMenuDismiss={closeMenu}
             onPressPin={handlePressPin}
             onPressRename={handlePressRename}
