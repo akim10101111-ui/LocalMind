@@ -1,4 +1,4 @@
-import React, {useEffect, useRef, useState} from 'react';
+import React, {useLayoutEffect, useRef, useState} from 'react';
 import {
   Animated,
   Easing,
@@ -34,7 +34,7 @@ export const MotionModal: React.FC<MotionModalProps> = ({
   const progress = useRef(new Animated.Value(0)).current;
   const reduceMotion = useReducedMotion();
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     progress.stopAnimation();
     if (visible) {
       if (!isMounted) {
@@ -46,15 +46,14 @@ export const MotionModal: React.FC<MotionModalProps> = ({
         progress.setValue(1);
         return undefined;
       }
-      const frame = requestAnimationFrame(() => {
-        Animated.timing(progress, {
-          toValue: 1,
-          duration: motion.surface.enter,
-          easing: Easing.out(Easing.cubic),
-          useNativeDriver: true,
-        }).start();
+      const animation = Animated.timing(progress, {
+        toValue: 1,
+        duration: motion.surface.enter,
+        easing: Easing.out(Easing.cubic),
+        useNativeDriver: true,
       });
-      return () => cancelAnimationFrame(frame);
+      animation.start();
+      return () => animation.stop();
     }
 
     if (!isMounted) {
