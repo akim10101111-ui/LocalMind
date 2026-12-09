@@ -773,7 +773,7 @@ describe('ChatScreen graded effort pill cycle', () => {
 
     // One more tap past the last value wraps back to off.
     await act(async () => {
-      fireEvent.press(getByTestId('thinking-toggle'));
+      fireEvent.press(getReasoningMenuItem(getByTestId, queryByTestId));
     });
     await waitFor(() => expect(pill().getByText(thinkText)).toBeTruthy());
     expect(persisted).toMatchObject({
@@ -793,7 +793,7 @@ describe('ChatScreen graded effort pill cycle', () => {
     );
 
     await act(async () => {
-      fireEvent.press(getByTestId('thinking-toggle'));
+      fireEvent.press(getReasoningMenuItem(getByTestId, queryByTestId));
     });
     expect(persisted).toMatchObject({
       enable_thinking: false,
@@ -834,7 +834,7 @@ describe('ChatScreen graded effort pill cycle', () => {
     const {getByTestId, getByPlaceholderText, queryByTestId} = render(<ChatScreen />, {
       withNavigation: true,
     });
-    const pill = () => within(getByTestId('thinking-toggle'));
+    const pill = () => within(getReasoningMenuItem(getByTestId, queryByTestId));
     await waitFor(() =>
       expect(pill().getByText(effortLabel('xhigh'))).toBeTruthy(),
     );
@@ -866,8 +866,8 @@ describe('ChatScreen graded effort pill cycle', () => {
   it('re-clamps when the active model drops the stored grade', async () => {
     persisted = {enable_thinking: true, reasoning: {effort: 'xhigh'}};
     useGradedModel('wide-model', ['low', 'medium', 'high', 'xhigh']);
-    const {getByTestId} = render(<ChatScreen />, {withNavigation: true});
-    const pill = () => within(getByTestId('thinking-toggle'));
+    const {getByTestId, queryByTestId} = render(<ChatScreen />, {withNavigation: true});
+    const pill = () => within(getReasoningMenuItem(getByTestId, queryByTestId));
     await waitFor(() =>
       expect(pill().getByText(effortLabel('xhigh'))).toBeTruthy(),
     );
