@@ -107,7 +107,51 @@ describe('ChatCameraSheet', () => {
     });
   });
 
-  it('switches between the back and front camera', async () => {
+  it('cycles the rear flash through off, auto and on with clear labels', async () => {
+    const {getByTestId} = render(
+      <ChatCameraSheet
+        isVisible
+        onClose={jest.fn()}
+        onCapture={jest.fn()}
+      />,
+    );
+
+    const flash = getByTestId('sora-camera-flash');
+    expect(flash.props.icon).toBe('flash-off');
+    expect(flash.props.accessibilityLabel).toBe('Flash off');
+
+    fireEvent.press(flash);
+    expect(flash.props.icon).toBe('flash-auto');
+    expect(flash.props.accessibilityLabel).toBe('Flash auto');
+
+    fireEvent.press(flash);
+    expect(flash.props.icon).toBe('flash');
+    expect(flash.props.accessibilityLabel).toBe('Flash on');
+
+    fireEvent.press(flash);
+    expect(flash.props.icon).toBe('flash-off');
+    expect(flash.props.accessibilityLabel).toBe('Flash off');
+  });
+
+  it('disables the flash after switching to the front camera', async () => {
+    const {getByTestId} = render(
+      <ChatCameraSheet
+        isVisible
+        onClose={jest.fn()}
+        onCapture={jest.fn()}
+      />,
+    );
+
+    fireEvent.press(getByTestId('sora-camera-switch'));
+    await waitFor(() => {
+      expect(getByTestId('sora-live-camera').props.accessibilityLabel).toBe('front');
+    });
+    expect(
+      getByTestId('sora-camera-flash').props.accessibilityState?.disabled,
+    ).toBe(true);
+  });
+
+  it('switches between the back and front camera', async () =>
     const {getByTestId} = render(
       <ChatCameraSheet
         isVisible
