@@ -319,7 +319,6 @@ describe('ChatScreen', () => {
       // "Disable thinking mode". Tapping it should write `false` into the
       // override field.
       fireEvent.press(getByTestId('composer-attachment-button'));
-      fireEvent.press(getByTestId('composer-attachment-button'));
     const toggle = getByLabelText('Disable thinking mode');
       await act(async () => {
         fireEvent.press(toggle);
@@ -655,7 +654,7 @@ describe('ChatScreen reasoning override reaches the pill (live, no remount)', ()
 
     for (const expected of ['low', 'medium', 'high'] as const) {
       await act(async () => {
-        fireEvent.press(getByTestId('thinking-toggle'));
+        fireEvent.press(getReasoningMenuItem(getByTestId, queryByTestId));
       });
       await act(async () => {
         await new Promise(resolve => setTimeout(resolve, 30));
@@ -752,8 +751,8 @@ describe('ChatScreen graded effort pill cycle', () => {
   it('cycles off → low → medium → high → off in value-set order', async () => {
     const thinkText = l10n.en.components.chatInput.thinkingToggle.thinkText;
     useGradedModel();
-    const {getByTestId} = render(<ChatScreen />, {withNavigation: true});
-    const pill = () => within(getByTestId('thinking-toggle'));
+    const {getByTestId, queryByTestId} = render(<ChatScreen />, {withNavigation: true});
+    const pill = () => within(getReasoningMenuItem(getByTestId, queryByTestId));
 
     // The init effect resolves enable_thinking:false → pill settles to OFF.
     await waitFor(() => expect(pill().getByText(thinkText)).toBeTruthy());
