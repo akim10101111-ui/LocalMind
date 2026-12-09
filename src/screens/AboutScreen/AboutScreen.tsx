@@ -14,7 +14,6 @@ import {SafeAreaView, useSafeAreaInsets} from 'react-native-safe-area-context';
 import {CopyIcon, ChevronRightIcon, SoRaLogo} from '../../assets/icons';
 
 import {MotionTouchableOpacity as TouchableOpacity} from '../../components/ui/primitives/MotionTouchableOpacity';
-import {Pressable} from '../../components/ui/primitives/Pressable/Pressable';
 import {useTheme} from '../../hooks';
 import {createStyles} from './styles';
 import {L10nContext} from '../../utils';
