@@ -70,7 +70,7 @@ export const createStyles = ({
       flexDirection: 'row',
       alignItems: 'flex-end',
       gap: 8,
-      minHeight: 58,
+      minHeight: 66,
       paddingHorizontal: 8,
       paddingVertical: 7,
     },
