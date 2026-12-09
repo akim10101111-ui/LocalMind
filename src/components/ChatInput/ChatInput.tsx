@@ -371,7 +371,9 @@ export const ChatInput = observer(
         }, 600);
 
         // Check if model is loaded before sending
-        if (!hasActiveModel) {
+        // Read the observable at press time so a just-completed cloud reconnect
+        // is not blocked by a stale render closure from the offline warning state.
+        if (!modelStore.activeModelId) {
           // Trigger haptic feedback to indicate the action is blocked
           ReactNativeHapticFeedback.trigger(
             'notificationWarning',
