@@ -346,11 +346,32 @@ export const SettingsScreen: React.FC = observer(() => {
         </View>
 
         <View style={styles.section}>
+          <Text style={styles.sectionTitle}>{isRu ? 'Конфиденциальность и правила' : 'Privacy and terms'}</Text>
+          <View style={styles.group}>
+            <View style={styles.row}>
+              <View style={styles.rowCopy}>
+                <Text style={styles.rowTitle}>{isRu ? 'Конфиденциальность' : 'Privacy'}</Text>
+                <Text style={styles.rowDescription}>{isRu ? 'Что приложение хранит и отправляет.' : 'What the app stores and sends.'}</Text>
+              </View>
+              <Button mode="text" compact onPress={() => Alert.alert(isRu ? 'Конфиденциальность' : 'Privacy', isRu ? 'История и сохранённая память хранятся локально. Для ответа сервер получает текст запроса и переданный контекст. Приложение не передаёт ему контакты, файлы или другие данные устройства автоматически. Не вводи секреты и пароли в чат.' : 'Chat history and saved memory are stored locally. The server receives the prompt and context submitted for a response. The app does not automatically send contacts, files, or other device data. Do not enter passwords or secrets into chat.')}>{isRu ? 'Просмотреть' : 'Read'}</Button>
+            </View>
+            <Divider style={styles.divider} />
+            <View style={styles.row}>
+              <View style={styles.rowCopy}>
+                <Text style={styles.rowTitle}>{isRu ? 'Правила использования' : 'Terms of use'}</Text>
+                <Text style={styles.rowDescription}>{isRu ? 'Основные условия безопасного использования.' : 'Basic conditions for responsible use.'}</Text>
+              </View>
+              <Button mode="text" compact onPress={() => Alert.alert(isRu ? 'Правила Ondrix' : 'Ondrix terms', isRu ? 'Используй приложение законно и ответственно. Проверяй важные ответы ИИ: они могут быть ошибочными или устаревшими. Не отправляй персональные, финансовые, медицинские или иные чувствительные сведения. Доступность сервиса зависит от сети и сервера.' : 'Use the app lawfully and responsibly. Verify important AI responses; they may be incorrect or outdated. Avoid submitting personal, financial, medical, or other sensitive information. Service availability depends on network and server.')}>{isRu ? 'Просмотреть' : 'Read'}</Button>
+            </View>
+          </View>
+        </View>
+
+        <View style={styles.section}>
           <Text style={styles.sectionTitle}>{isRu ? 'О приложении' : 'About'}</Text>
           <View style={styles.group}>
             <View style={styles.row}>
               <View style={styles.rowCopy}>
-                <Text style={styles.rowTitle}>SoRa</Text>
+                <Text style={styles.rowTitle}>Ondrix</Text>
                 <Text style={styles.rowDescription}>
                   {isRu ? 'Информация о приложении и версия.' : 'App information and version.'}
                 </Text>
@@ -367,7 +388,7 @@ export const SettingsScreen: React.FC = observer(() => {
         </View>
 
         <Text style={styles.footer}>
-          {isRu ? 'SoRa · Твои настройки остаются под твоим контролем.' : 'SoRa · Your preferences stay under your control.'}
+          {isRu ? 'Ondrix · Твои настройки остаются под твоим контролем.' : 'Ondrix · Your preferences stay under your control.'}
         </Text>
       </ScrollView>
     </SafeAreaView>
