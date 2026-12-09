@@ -17,14 +17,14 @@ export const createStyles = ({
       flexDirection: 'column',
     },
     plusButton: {
-      height: 44,
-      width: 44,
+      width: 48,
+      height: 48,
       alignItems: 'center',
       justifyContent: 'center',
-      borderRadius: 22,
+      borderRadius: 24,
       backgroundColor: theme.colors.surfaceVariant,
       borderWidth: StyleSheet.hairlineWidth,
-      borderColor: theme.colors.outlineVariant,
+      borderColor: theme.colors.primary,
       opacity: 1,
     },
     inputWrapper: {
