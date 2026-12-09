@@ -2,9 +2,10 @@ import {
   BottomSheetModal,
   BottomSheetModalProps,
   BottomSheetView,
+  useBottomSheetTimingConfigs,
 } from '@gorhom/bottom-sheet';
 import React, {forwardRef, useCallback, useLayoutEffect, useMemo, useRef} from 'react';
-import {Easing} from 'react-native';
+import {Easing} from 'react-native-reanimated';
 import {
   useSafeAreaFrame,
   useSafeAreaInsets,
@@ -79,13 +80,13 @@ export const Sheet = forwardRef(
     );
 
     const theme = useTheme();
-    const animationConfigs = useMemo(
-      () => ({
-        duration: motion.surface.enter,
-        easing: Easing.out(Easing.cubic),
-      }),
-      [],
-    );
+    // Bottom Sheet evaluates its easing on Reanimated's UI Runtime. Use the
+    // library hook so the timing configuration is a Reanimated worklet, not
+    // a React Native JS function crossing runtimes (which crashes Worklets).
+    const animationConfigs = useBottomSheetTimingConfigs({
+      duration: motion.surface.enter,
+      easing: Easing.out(Easing.cubic),
+    });
 
     // Start/close the native sheet in the layout phase. Waiting for a
     // passive effect leaves a painted frame where the trigger has already
