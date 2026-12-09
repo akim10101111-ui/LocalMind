@@ -146,7 +146,7 @@ describe('input', () => {
     });
     expect(StyleSheet.flatten(textInput.props.style).height).toBe(212);
     expect(StyleSheet.flatten(composerInputArea.props.style).height).toBe(212);
-    expect(StyleSheet.flatten(composerRow.props.style).height).toBe(226);
+    expect(StyleSheet.flatten(composerRow.props.style).height).toBe(230);
     expect(textInput.props.scrollEnabled).toBe(false);
 
     fireEvent(textInput, 'contentSizeChange', {
@@ -157,7 +157,7 @@ describe('input', () => {
       StyleSheet.flatten(textInput.props.style).height,
     );
     expect(StyleSheet.flatten(composerRow.props.style).height).toBe(
-      StyleSheet.flatten(composerInputArea.props.style).height + 14,
+      StyleSheet.flatten(composerInputArea.props.style).height + 18,
     );
     expect(textInput.props.scrollEnabled).toBe(true);
   });
