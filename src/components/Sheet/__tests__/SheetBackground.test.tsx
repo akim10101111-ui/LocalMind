@@ -21,7 +21,7 @@ describe('SheetBackground', () => {
     expect(getByLabelText('Bottom Sheet').props.pointerEvents).toBeUndefined();
   });
 
-  it("matches gorhom's default background, with the caller's style on top", () => {
+  it('uses the rounded themed background and lets caller styles override it', () => {
     const {getByLabelText} = render(
       <SheetBackground
         style={{backgroundColor: 'red'}}
@@ -35,7 +35,9 @@ describe('SheetBackground', () => {
     expect(background.props.accessibilityRole).toBe('adjustable');
     expect(StyleSheet.flatten(background.props.style)).toEqual({
       backgroundColor: 'red',
-      borderRadius: 15,
+      borderRadius: 28,
+      borderTopLeftRadius: 28,
+      borderTopRightRadius: 28,
     });
   });
 });
