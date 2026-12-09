@@ -160,13 +160,13 @@ export const ChatCameraSheet: React.FC<ChatCameraSheetProps> = ({
       title={isRu ? 'Сфотографировать' : 'Take a photo'}
       isVisible={isVisible}
       onClose={onClose}
-      snapPoints={['84%']}
+      snapPoints={['90%']}
       enablePanDownToClose={!isCapturing}>
       <Sheet.View style={styles.sheetContent}>
         <View
           style={[
             styles.preview,
-            {backgroundColor: theme.colors.surfaceVariant},
+            {backgroundColor: theme.colors.background, borderColor: theme.colors.outlineVariant},
           ]}>
           {isVisible && hasPermission && device ? (
             <Camera
@@ -270,8 +270,9 @@ export const ChatCameraSheet: React.FC<ChatCameraSheetProps> = ({
               ]}>
               <IconButton
                 icon="circle"
-                size={52}
+                size={58}
                 iconColor={theme.colors.primary}
+                containerColor="transparent"
                 disabled={!isInitialized || isCapturing}
                 onPress={handleCapture}
                 accessibilityLabel={isRu ? 'Сделать снимок' : 'Take photo'}
@@ -307,8 +308,9 @@ const styles = StyleSheet.create({
   },
   preview: {
     flex: 1,
-    minHeight: 320,
-    borderRadius: 26,
+    minHeight: 360,
+    borderRadius: 28,
+    borderWidth: StyleSheet.hairlineWidth,
     overflow: 'hidden',
     position: 'relative',
   },
@@ -336,7 +338,7 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   captureControls: {
-    minHeight: 88,
+    minHeight: 100,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -348,14 +350,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: 4,
   },
   shutterSlot: {
-    width: 76,
+    width: 88,
     alignItems: 'center',
     justifyContent: 'center',
   },
   shutterRing: {
-    width: 76,
-    height: 76,
-    borderRadius: 38,
+    width: 84,
+    height: 84,
+    borderRadius: 42,
     borderWidth: 3,
     alignItems: 'center',
     justifyContent: 'center',
