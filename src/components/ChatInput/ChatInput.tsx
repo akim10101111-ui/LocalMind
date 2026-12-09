@@ -659,7 +659,7 @@ export const ChatInput = observer(
     const onSurfaceColorVariant = onSurfaceColor + '55'; // for disabled state or placeholder text
     // // Plus button state
     const isPlusButtonEnabled = !isStreaming || showThinkingToggle;
-    const plusColor = theme.colors.onSurfaceVariant;
+    const plusColor = theme.colors.primary;
 
     // Localize the current graded-effort tier through the same table the
     // model-settings chips use; fall back to the raw token for an unlisted one.
@@ -794,7 +794,7 @@ export const ChatInput = observer(
                             : 'Add attachment'
                         }
                         accessibilityRole="button">
-                        <PlusIcon width={20} height={20} stroke={plusColor} />
+                        <PlusIcon width={23} height={23} stroke={plusColor} />
                       </TouchableOpacity>
                     }>
                     {showImageUpload && (
