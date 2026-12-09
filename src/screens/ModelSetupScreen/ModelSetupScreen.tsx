@@ -70,7 +70,7 @@ export const ModelSetupScreen: React.FC = () => {
             onPress={() => setAccepted(value => !value)}
             style={styles.consentRow}
             testID="onboarding-consent-checkbox">
-            <Checkbox status={accepted ? 'checked' : 'unchecked'} onPress={() => setAccepted(value => !value)} />
+            <Checkbox status={accepted ? 'checked' : 'unchecked'} />
             <Text style={[styles.consentText, {color: theme.colors.onSurface}]}>
               {isRu ? 'Я ознакомился(лась) с конфиденциальностью и правилами и согласен(на) продолжить.' : 'I have read the privacy notice and usage rules and agree to continue.'}
             </Text>
