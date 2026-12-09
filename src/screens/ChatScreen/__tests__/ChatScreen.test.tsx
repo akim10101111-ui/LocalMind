@@ -311,7 +311,7 @@ describe('ChatScreen', () => {
         'setNewChatCompletionSettings',
       );
 
-      const {getByLabelText, getByTestId} = render(<ChatScreen />, {
+      const {getByText, getByTestId} = render(<ChatScreen />, {
         withNavigation: true,
       });
 
@@ -319,7 +319,7 @@ describe('ChatScreen', () => {
       // "Disable thinking mode". Tapping it should write `false` into the
       // override field.
       fireEvent.press(getByTestId('composer-attachment-button'));
-    const toggle = getByLabelText('Disable thinking mode');
+    const toggle = getByText('Disable thinking mode');
       await act(async () => {
         fireEvent.press(toggle);
       });
@@ -964,7 +964,7 @@ describe('ChatScreen on/off toggle → reasoning carrier (remote)', () => {
     const {getByLabelText} = render(<ChatScreen />, {withNavigation: true});
 
     // Default thinkingEnabled true → label is "Disable thinking mode".
-    const toggle = getByLabelText('Disable thinking mode');
+    const toggle = getByText('Disable thinking mode');
     await act(async () => {
       fireEvent.press(toggle);
     });
