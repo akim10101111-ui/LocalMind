@@ -568,6 +568,9 @@ describe('input', () => {
 
     const plusButton = getByLabelText(attachmentButtonLabel());
     expect(plusButton).toBeDefined();
+    expect(StyleSheet.flatten(plusButton.props.style)).toEqual(
+      expect.objectContaining({width: 48, height: 48, borderRadius: 24}),
+    );
   });
 
   it('does not show plus button when showImageUpload is false', () => {
