@@ -1,4 +1,4 @@
-name: SoRa source checks
+name: Ondrix source checks
 
 on:
   push:
@@ -32,7 +32,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: sora-quality-${{ github.event.pull_request.number || github.ref }}
+  group: ondrix-quality-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -77,10 +77,10 @@ jobs:
           node scripts/validate-l10n.js
           node scripts/verify-fonts.js
 
-      - name: Verify SoRa launcher icon sources
+      - name: Verify Ondrix launcher icon sources
         run: node scripts/generate-app-icons.js
 
-      - name: Validate native SoRa identity and retired Siri integration
+      - name: Validate native Ondrix identity and retired Siri integration
         run: |
           ruby -c ios/Podfile
           python3 - <<'PY'
@@ -90,7 +90,7 @@ jobs:
 
           root = Path(".")
           app = json.loads((root / "app.json").read_text())
-          assert app["name"] == "SoRa" and app["displayName"] == "SoRa"
+          assert app["name"] == "Ondrix" and app["displayName"] == "Ondrix"
 
           launch_screen = (root / "ios/PocketPal/LaunchScreen.storyboard").read_text()
           launch_generator = (root / "scripts/generate-app-icons.js").read_text()
@@ -101,10 +101,10 @@ jobs:
 
           android = (root / "android/app/src/main/java/com/pocketpalai/MainActivity.kt").read_text()
           ios = (root / "ios/PocketPal/AppDelegate.swift").read_text()
-          assert 'getMainComponentName(): String = "SoRa"' in android
-          assert 'withModuleName: "SoRa"' in ios
+          assert 'getMainComponentName(): String = "Ondrix"' in android
+          assert 'withModuleName: "Ondrix"' in ios
           assert 'withModuleName: "LocalMind"' not in ios
-          assert 'url.scheme == "sora"' in ios
+          assert 'url.scheme == "ondrix" || url.scheme == "sora"' in ios
 
           info = plistlib.loads((root / "ios/PocketPal/Info.plist").read_bytes())
           entitlements = plistlib.loads((root / "ios/PocketPal/PocketPal.entitlements").read_bytes())
@@ -120,7 +120,7 @@ jobs:
           assert referenced_schemes and referenced_schemes <= shared_schemes, (
               f"Fastlane references an unavailable Xcode scheme: {referenced_schemes - shared_schemes}"
           )
-          assert "output_name: \"SoRa.ipa\"" in fastlane
+          assert "output_name: \"Ondrix.ipa\"" in fastlane
           for legacy in ("LlamaContextWrapper", "AskPalIntent", "OpenPalChatIntent",
                          "LlamaInferenceEngine", "PocketPalShortcuts", "MustacheRenderer"):
               assert legacy not in project, f"legacy Xcode reference remains: {legacy}"
