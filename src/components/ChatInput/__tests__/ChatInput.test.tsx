@@ -1,4 +1,4 @@
-import {fireEvent, waitFor} from '@testing-library/react-native';
+import {act, fireEvent, waitFor} from '@testing-library/react-native';
 import * as React from 'react';
 import {ScrollView, Alert, TextInput, StyleSheet} from 'react-native';
 import {launchImageLibrary} from 'react-native-image-picker';
@@ -84,7 +84,7 @@ describe('input', () => {
     expect(textInput.props).toHaveProperty('value', 'text');
   });
 
-  it('retries cloud model discovery when send is pressed offline and preserves the draft', () => {
+  it('retries cloud model discovery when send is pressed offline and preserves the draft', async () => {
     const previousModelId = modelStore.activeModelId;
     runInAction(() => {
       modelStore.activeModelId = undefined;
@@ -114,8 +114,10 @@ describe('input', () => {
 
       // Once reconnection succeeds, the preserved draft must be sendable
       // immediately; the offline attempt must not leave a stale debounce lock.
-      runInAction(() => {
-        modelStore.activeModelId = 'reconnected-model';
+      await act(async () => {
+        runInAction(() => {
+          modelStore.activeModelId = 'reconnected-model';
+        });
       });
       fireEvent.press(
         getByLabelText(l10n.en.components.sendButton.accessibilityLabel),
@@ -569,7 +571,7 @@ describe('input', () => {
     const plusButton = getByLabelText(attachmentButtonLabel());
     expect(plusButton).toBeDefined();
     expect(StyleSheet.flatten(plusButton.props.style)).toEqual(
-      expect.objectContaining({width: 48, height: 48, borderRadius: 24}),
+      expect.objectContaining({width: 52, height: 52, borderRadius: 26}),
     );
   });
 
