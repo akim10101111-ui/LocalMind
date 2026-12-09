@@ -849,8 +849,6 @@ export const ChatInput = observer(
                     {showThinkingToggle && (
                       <Menu.Item
                         label={thinkingMenuLabel}
-                        accessibilityLabel={thinkingMenuLabel}
-                        accessibilityRole="button"
                         testID="thinking-toggle"
                         icon="atom"
                         onPress={handleThinkingMenuPress}
