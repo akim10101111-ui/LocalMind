@@ -2,7 +2,7 @@ name: Ondrix Android APK (ARM64-only verified)
 
 on:
   push:
-    branches: [main, 'refactor/cloud-only-cleanup', 'ondrix/ui-fixes-pass2']
+    branches: [main, 'refactor/cloud-only-cleanup', 'ondrix/ui-fixes-pass2', 'fix/ondrix-camera-composer-polish']
   workflow_dispatch:
 
 permissions:
