@@ -88,7 +88,7 @@ export const AboutScreen: React.FC = () => {
               <Text variant="bodyMedium" style={styles.description}>
                 {l10n.about.description}
               </Text>
-                            <View style={styles.versionContainer}>
+              <View style={styles.versionContainer}>
                 <TouchableOpacity
                   style={styles.versionButton}
                   onPress={copyVersionToClipboard}>
