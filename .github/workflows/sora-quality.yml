@@ -2,7 +2,7 @@ name: Ondrix source checks
 
 on:
   push:
-    branches: [main, 'refactor/cloud-only-cleanup']
+    branches: [main, 'refactor/cloud-only-cleanup', 'fix/ondrix-camera-composer-polish']
     paths:
       - "App.tsx"
       - "src/**"
