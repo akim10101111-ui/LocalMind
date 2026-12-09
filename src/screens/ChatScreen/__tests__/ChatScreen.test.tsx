@@ -26,6 +26,18 @@ const render = (ui: React.ReactElement, options: any = {}) =>
 const effortLabels = l10n.en.components.modelSettingsSheet.effortLevels;
 const effortLabel = (token: keyof typeof effortLabels) => effortLabels[token];
 
+// Reasoning is intentionally inside the composer '+' menu. Re-open the menu
+// after each selection because Menu.Item dismisses it when pressed.
+const getReasoningMenuItem = (
+  getByTestId: (testId: string) => any,
+  queryByTestId: (testId: string) => any,
+) => {
+  if (!queryByTestId('thinking-toggle')) {
+    fireEvent.press(getByTestId('composer-attachment-button'));
+  }
+  return getByTestId('thinking-toggle');
+};
+
 describe('ChatScreen', () => {
   let llamaRN;
 
@@ -299,14 +311,16 @@ describe('ChatScreen', () => {
         'setNewChatCompletionSettings',
       );
 
-      const {getByLabelText} = render(<ChatScreen />, {
+      const {getByLabelText, getByTestId} = render(<ChatScreen />, {
         withNavigation: true,
       });
 
       // Initial state: thinkingEnabled defaults true → toggle label is
       // "Disable thinking mode". Tapping it should write `false` into the
       // override field.
-      const toggle = getByLabelText('Disable thinking mode');
+      fireEvent.press(getByTestId('composer-attachment-button'));
+      fireEvent.press(getByTestId('composer-attachment-button'));
+    const toggle = getByLabelText('Disable thinking mode');
       await act(async () => {
         fireEvent.press(toggle);
       });
@@ -448,7 +462,8 @@ describe('ChatScreen reasoning pill visibility', () => {
 
   it("shows the pill when isReasoning is 'unknown' (fail-open)", () => {
     useModel({supportsThinking: undefined, reasoning: undefined});
-    const {queryByTestId} = render(<ChatScreen />, {withNavigation: true});
+    const {getByTestId, queryByTestId} = render(<ChatScreen />, {withNavigation: true});
+    getReasoningMenuItem(getByTestId, queryByTestId);
     expect(queryByTestId('thinking-toggle')).toBeTruthy();
   });
 
@@ -476,7 +491,8 @@ describe('ChatScreen reasoning pill visibility', () => {
         effortSource: 'user',
       },
     });
-    const {queryByTestId} = render(<ChatScreen />, {withNavigation: true});
+    const {getByTestId, queryByTestId} = render(<ChatScreen />, {withNavigation: true});
+    getReasoningMenuItem(getByTestId, queryByTestId);
     expect(queryByTestId('thinking-toggle')).toBeTruthy();
   });
 });
@@ -553,10 +569,10 @@ describe('ChatScreen reasoning override reaches the pill (live, no remount)', ()
       modelStore.activeModelId = 'override-model';
     });
 
-    const {getByTestId} = render(<ChatScreen />, {
+    const {getByTestId, queryByTestId} = render(<ChatScreen />, {
       withNavigation: true,
     });
-    const pill = () => within(getByTestId('thinking-toggle'));
+    const pill = () => within(getReasoningMenuItem(getByTestId, queryByTestId));
 
     // The pill starts binary and settled OFF (no effort label, no graded cycle
     // available yet).
@@ -579,7 +595,7 @@ describe('ChatScreen reasoning override reaches the pill (live, no remount)', ()
     // tap awaits the async persist + state flush before the label settles.
     for (const expected of ['low', 'medium', 'high'] as const) {
       await act(async () => {
-        fireEvent.press(getByTestId('thinking-toggle'));
+        fireEvent.press(getReasoningMenuItem(getByTestId, queryByTestId));
       });
       await act(async () => {
         await new Promise(resolve => setTimeout(resolve, 30));
@@ -631,8 +647,8 @@ describe('ChatScreen reasoning override reaches the pill (live, no remount)', ()
       modelStore.activeModelId = 'fresh-chat-model';
     });
 
-    const {getByTestId} = render(<ChatScreen />, {withNavigation: true});
-    const pill = () => within(getByTestId('thinking-toggle'));
+    const {getByTestId, queryByTestId} = render(<ChatScreen />, {withNavigation: true});
+    const pill = () => within(getReasoningMenuItem(getByTestId, queryByTestId));
     const thinkText = l10n.en.components.chatInput.thinkingToggle.thinkText;
 
     await waitFor(() => expect(pill().getByText(thinkText)).toBeTruthy());
@@ -799,7 +815,7 @@ describe('ChatScreen graded effort pill cycle', () => {
     });
     await waitFor(() =>
       expect(
-        within(getByTestId('thinking-toggle')).getByText(effortLabel('high')),
+        within(getReasoningMenuItem(getByTestId, queryByTestId)).getByText(effortLabel('high')),
       ).toBeTruthy(),
     );
   });
@@ -816,7 +832,7 @@ describe('ChatScreen graded effort pill cycle', () => {
       stopCompletion: jest.fn(),
     } as any;
     useGradedModel('wide-model', ['low', 'medium', 'high', 'xhigh']);
-    const {getByTestId, getByPlaceholderText} = render(<ChatScreen />, {
+    const {getByTestId, getByPlaceholderText, queryByTestId} = render(<ChatScreen />, {
       withNavigation: true,
     });
     const pill = () => within(getByTestId('thinking-toggle'));
