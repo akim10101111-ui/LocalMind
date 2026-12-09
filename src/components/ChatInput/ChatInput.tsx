@@ -783,6 +783,7 @@ export const ChatInput = observer(
                     anchorPosition="top"
                     anchor={
                       <TouchableOpacity
+                        testID="composer-attachment-button"
                         style={styles.plusButton}
                         disabled={!isPlusButtonEnabled}
                         onPress={
@@ -848,6 +849,9 @@ export const ChatInput = observer(
                     {showThinkingToggle && (
                       <Menu.Item
                         label={thinkingMenuLabel}
+                        accessibilityLabel={thinkingMenuLabel}
+                        accessibilityRole="button"
+                        testID="thinking-toggle"
                         icon="atom"
                         onPress={handleThinkingMenuPress}
                       />
