@@ -759,7 +759,7 @@ describe('ChatScreen graded effort pill cycle', () => {
 
     for (const expected of ['low', 'medium', 'high'] as const) {
       await act(async () => {
-        fireEvent.press(getByTestId('thinking-toggle'));
+        fireEvent.press(getReasoningMenuItem(getByTestId, queryByTestId));
       });
       await waitFor(() =>
         expect(pill().getByText(effortLabel(expected))).toBeTruthy(),
@@ -785,8 +785,8 @@ describe('ChatScreen graded effort pill cycle', () => {
   it('shows a stored unsupported effort as the nearest lower one', async () => {
     persisted = {enable_thinking: true, reasoning: {effort: 'xhigh'}};
     useGradedModel();
-    const {getByTestId} = render(<ChatScreen />, {withNavigation: true});
-    const pill = () => within(getByTestId('thinking-toggle'));
+    const {getByTestId, queryByTestId} = render(<ChatScreen />, {withNavigation: true});
+    const pill = () => within(getReasoningMenuItem(getByTestId, queryByTestId));
 
     await waitFor(() =>
       expect(pill().getByText(effortLabel('high'))).toBeTruthy(),
