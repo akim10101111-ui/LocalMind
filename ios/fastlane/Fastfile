@@ -142,7 +142,7 @@ platform :ios do
       scheme: "PocketPal",
       export_method: "development",
       output_directory: "./build",
-      output_name: "SoRa.ipa",
+      output_name: "Ondrix.ipa",
       clean: true,
       export_options: {
         provisioningProfiles: {
