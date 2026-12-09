@@ -117,16 +117,25 @@ describe('ChatCameraSheet', () => {
     );
 
     const flash = getByTestId('sora-camera-flash');
-    expect(flash.props.accessibilityLabel).toBe('Flash off');
+    const labels =
+      uiStore.language === 'ru'
+        ? {
+            off: 'Вспышка выключена',
+            auto: 'Вспышка: авто',
+            on: 'Вспышка включена',
+          }
+        : {off: 'Flash off', auto: 'Flash auto', on: 'Flash on'};
+
+    expect(flash.props.accessibilityLabel).toBe(labels.off);
 
     fireEvent.press(flash);
-    expect(flash.props.accessibilityLabel).toBe('Flash auto');
+    expect(flash.props.accessibilityLabel).toBe(labels.auto);
 
     fireEvent.press(flash);
-    expect(flash.props.accessibilityLabel).toBe('Flash on');
+    expect(flash.props.accessibilityLabel).toBe(labels.on);
 
     fireEvent.press(flash);
-    expect(flash.props.accessibilityLabel).toBe('Flash off');
+    expect(flash.props.accessibilityLabel).toBe(labels.off);
   });
 
   it('disables the flash after switching to the front camera', async () => {
