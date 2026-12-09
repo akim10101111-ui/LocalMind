@@ -1,15 +1,15 @@
-name: SoRa Android APK (ARM64-only verified)
+name: Ondrix Android APK (ARM64-only verified)
 
 on:
   push:
-    branches: [main, 'refactor/cloud-only-cleanup']
+    branches: [main, 'refactor/cloud-only-cleanup', 'ondrix/ui-fixes-pass2']
   workflow_dispatch:
 
 permissions:
   contents: write
 
 concurrency:
-  group: sora-android-${{ github.ref }}-${{ (contains(github.event.head_commit.message, '[tests-only]') || contains(github.event.head_commit.message, '[skip android]')) && github.run_id || 'build' }}
+  group: ondrix-android-${{ github.ref }}-${{ (contains(github.event.head_commit.message, '[tests-only]') || contains(github.event.head_commit.message, '[skip android]')) && github.run_id || 'build' }}
   cancel-in-progress: true
 
 jobs:
@@ -173,7 +173,7 @@ jobs:
       - name: Restore enriched Markdown native assets
         run: INIT_CWD="$GITHUB_WORKSPACE" node node_modules/react-native-enriched-markdown/postinstall.mjs
 
-      - name: Generate SoRa launcher icons and verify assets
+      - name: Generate Ondrix launcher icons and verify assets
         run: |
           node scripts/generate-app-icons.js
           node scripts/validate-l10n.js
@@ -303,12 +303,12 @@ jobs:
             echo "::error::APK V3 signature verification failed."
             exit 1
           }
-          # Pin the signing identity used by the last known-good SoRa APKs.
+          # Pin the signing identity used by the last known-good Ondrix APKs.
           # A valid signature from a different key still cannot update an installed app.
           EXPECTED_CERT_SHA256="fac61745dc0903786fb9ede62a962b399f7348f0bb6f899b8332667591033b9c"
           ACTUAL_CERT_SHA256="$(printf '%s\\n' "$SIGNATURE_REPORT" | awk -F': ' '/Signer: certificate SHA-256 digest:/ {print $NF; exit}')"
           if [ -z "$ACTUAL_CERT_SHA256" ] || [ "$ACTUAL_CERT_SHA256" != "$EXPECTED_CERT_SHA256" ]; then
-            echo "::error::Signing certificate changed. APK cannot be published as an in-place SoRa update."
+            echo "::error::Signing certificate changed. APK cannot be published as an in-place Ondrix update."
             echo "Expected: $EXPECTED_CERT_SHA256"
             echo "Actual:   ${ACTUAL_CERT_SHA256:-missing}"
             exit 1
@@ -331,9 +331,9 @@ jobs:
           ASR_SHA="$(unzip -p "$APK" "$ASR_ASSET" | sha256sum | cut -d' ' -f1)"
           test "$ASR_SHA" = "c577b9a86e7e048a0b7eada054f4dd79a56bbfa911fbdacf900ac5b567cbb7d9" || { echo "::error::Bundled Whisper model SHA-256 mismatch."; exit 1; }
           mkdir -p release
-          sha256sum "$APK" | tee release/SoRa-APK-SHA256.txt
-          printf 'package=ai.localmind.app\\nversionCode=197\\nversionName=1.25.1\\nabi=arm64-v8a\\nsignerSha256=%s\\n' "$ACTUAL_CERT_SHA256" > release/SoRa-APK-INFO.txt
-          ls -lh "$APK" release/SoRa-APK-SHA256.txt release/SoRa-APK-INFO.txt
+          sha256sum "$APK" | tee release/Ondrix-APK-SHA256.txt
+          printf 'package=ai.localmind.app\\nversionCode=197\\nversionName=1.25.1\\nabi=arm64-v8a\\nsignerSha256=%s\\n' "$ACTUAL_CERT_SHA256" > release/Ondrix-APK-INFO.txt
+          ls -lh "$APK" release/Ondrix-APK-SHA256.txt release/Ondrix-APK-INFO.txt
 
       - name: Package verified APK as ZIP for Claude
         if: success()
@@ -343,12 +343,12 @@ jobs:
           APK="android/app/build/outputs/apk/prod/debug/app-prod-debug.apk"
           test -s "$APK"
           mkdir -p release
-          zip -j -q release/SoRa-Android-APK.zip "$APK"
+          zip -j -q release/Ondrix-Android-APK.zip "$APK"
           cp update.json release/update.json
-          unzip -t release/SoRa-Android-APK.zip
-          ls -lh release/SoRa-Android-APK.zip
+          unzip -t release/Ondrix-Android-APK.zip
+          ls -lh release/Ondrix-Android-APK.zip
 
-      - name: Package complete SoRa source project without secrets or APK
+      - name: Package complete Ondrix source project without secrets or APK
         if: success()
         shell: bash
         run: |
@@ -361,8 +361,8 @@ jobs:
           import zipfile
           from pathlib import Path
 
-          prefix = "SoRa-Full-Improved-Source/"
-          output = Path("release/SoRa-Full-Improved-Source.zip")
+          prefix = "Ondrix-Full-Improved-Source/"
+          output = Path("release/Ondrix-Full-Improved-Source.zip")
           tracked = subprocess.check_output(["git", "ls-files", "-z"]).split(b"\0")
           source_commit = subprocess.check_output(
               ["git", "rev-parse", "HEAD"], text=True
@@ -449,19 +449,19 @@ jobs:
                   raise SystemExit("Corrupt ZIP member: " + bad)
               print(f"Source archive contains {len(names)} files")
           PY
-          unzip -t release/SoRa-Full-Improved-Source.zip
-          ls -lh release/SoRa-Full-Improved-Source.zip
+          unzip -t release/Ondrix-Full-Improved-Source.zip
+          ls -lh release/Ondrix-Full-Improved-Source.zip
 
       - name: Publish direct APK download
         if: success()
         uses: softprops/action-gh-release@v2
         with:
           tag_name: android-apk-latest
-          name: SoRa Android APK
+          name: Ondrix Android APK
           body: |
-            Latest verified SoRa 64-bit Android APK. Includes the bundled offline Whisper base model. This build targets ARM64 devices.
+            Latest verified Ondrix 64-bit Android APK. Includes the bundled offline Whisper base model. This build targets ARM64 devices.
             Version: ${{ github.event.head_commit.message }}
-            Changes: update.json in the main branch.
+            Changes: update.json from this source revision.
             Built from commit ${{ github.sha }}.
             Workflow run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           prerelease: true
@@ -469,8 +469,8 @@ jobs:
           overwrite_files: true
           files: |
             android/app/build/outputs/apk/prod/debug/app-prod-debug.apk
-            release/SoRa-Android-APK.zip
-            release/SoRa-Full-Improved-Source.zip
+            release/Ondrix-Android-APK.zip
+            release/Ondrix-Full-Improved-Source.zip
             release/update.json
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -479,7 +479,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: SoRa-Android-ARM64
+          name: Ondrix-Android-ARM64
           path: |
             android/app/build/outputs/apk/prod/debug/app-prod-debug.apk
             android/android-build.log
@@ -492,8 +492,8 @@ jobs:
         if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: SoRa-Full-Improved-Source
-          path: release/SoRa-Full-Improved-Source.zip
+          name: Ondrix-Full-Improved-Source
+          path: release/Ondrix-Full-Improved-Source.zip
           if-no-files-found: error
           retention-days: 7
           compression-level: 0
@@ -503,7 +503,7 @@ jobs:
         shell: bash
         run: |
           {
-            echo "## SoRa Android build"
+            echo "## Ondrix Android build"
             echo ""
             echo "- Branch: $GITHUB_REF_NAME"
             echo "- Commit: $GITHUB_SHA"
