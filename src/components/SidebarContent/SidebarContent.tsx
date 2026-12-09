@@ -618,7 +618,7 @@ export const SidebarContent: React.FC<DrawerContentComponentProps> = observer(
             </View>
           ) : (
             <View style={styles.headerRow}>
-              <Text style={styles.brandTitle}>SoRa</Text>
+              <Text style={styles.brandTitle}>Ondrix</Text>
               <TouchableOpacity
                 onPress={() => setIsSearchOpen(true)}
                 activeOpacity={0.72}
