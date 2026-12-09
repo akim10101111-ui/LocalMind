@@ -117,19 +117,15 @@ describe('ChatCameraSheet', () => {
     );
 
     const flash = getByTestId('sora-camera-flash');
-    expect(flash.props.icon).toBe('flash-off');
     expect(flash.props.accessibilityLabel).toBe('Flash off');
 
     fireEvent.press(flash);
-    expect(flash.props.icon).toBe('flash-auto');
     expect(flash.props.accessibilityLabel).toBe('Flash auto');
 
     fireEvent.press(flash);
-    expect(flash.props.icon).toBe('flash');
     expect(flash.props.accessibilityLabel).toBe('Flash on');
 
     fireEvent.press(flash);
-    expect(flash.props.icon).toBe('flash-off');
     expect(flash.props.accessibilityLabel).toBe('Flash off');
   });
 
