@@ -29,7 +29,8 @@ export const MotionModal: React.FC<MotionModalProps> = ({
   ...props
 }) => {
   const [isMounted, setIsMounted] = useState(visible);
-  // Start at the hidden state even when the modal is initially visible; otherwise\n  // first-mount modals skip their entrance and appear ahead of their backdrop.\n  const progress = useRef(new Animated.Value(0)).current;
+  // Start at the hidden state even when the modal is initially visible; otherwise
+  // first-mount modals skip their entrance and appear ahead of their backdrop.\n  const progress = useRef(new Animated.Value(0)).current;
   const reduceMotion = useReducedMotion();
 
   useEffect(() => {
