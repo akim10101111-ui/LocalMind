@@ -961,8 +961,10 @@ describe('ChatScreen on/off toggle → reasoning carrier (remote)', () => {
   // per-type OFF wire shape.
   it('off toggle yields reasoning.enabled false reaching the server profile', async () => {
     useRemoteEffortUnknownModel();
-    const {getByLabelText} = render(<ChatScreen />, {withNavigation: true});
+    const {getByText, getByTestId} = render(<ChatScreen />, {withNavigation: true});
 
+    // Reasoning controls are available from the composer's '+' menu.
+    fireEvent.press(getByTestId('composer-attachment-button'));
     // Default thinkingEnabled true → label is "Disable thinking mode".
     const toggle = getByText('Disable thinking mode');
     await act(async () => {
