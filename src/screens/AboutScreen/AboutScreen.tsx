@@ -1,4 +1,4 @@
-import React, {useContext} from 'react';
+import React, {useContext, useMemo, useState} from 'react';
 import {
   View,
   ScrollView,
@@ -10,14 +10,18 @@ import Clipboard from '@react-native-clipboard/clipboard';
 import {Text, Button} from 'react-native-paper';
 import {SafeAreaView, useSafeAreaInsets} from 'react-native-safe-area-context';
 
+import phononNotices from '../../assets/licenses/phononThirdPartyNotices.json';
 
 import {CopyIcon, ChevronRightIcon, SoRaLogo} from '../../assets/icons';
 
+import {Sheet} from '../../components/Sheet/Sheet';
 import {MotionTouchableOpacity as TouchableOpacity} from '../../components/ui/primitives/MotionTouchableOpacity';
+import {Pressable} from '../../components/ui/primitives/Pressable/Pressable';
 import {useTheme} from '../../hooks';
 import {createStyles} from './styles';
 import {L10nContext} from '../../utils';
 import {uiStore} from '../../store';
+import {reflowNotice} from './reflowNotice';
 
 const ChevronRightButtonIcon = ({color}: {color: string}) => (
   <ChevronRightIcon stroke={color} />
@@ -28,6 +32,24 @@ export const AboutScreen: React.FC = () => {
   const insets = useSafeAreaInsets();
   const styles = createStyles(theme, insets);
   const l10n = useContext(L10nContext);
+  const [showNotices, setShowNotices] = useState(false);
+  const noticeSections = useMemo(() => phononNotices.map(reflowNotice), []);
+
+  const legalLinks: {
+    id: 'notices';
+    label: string;
+    role: 'button';
+    onPress: () => void;
+    testID?: string;
+  }[] = [
+    {
+      id: 'notices',
+      label: l10n.about.openSourceNotices,
+      role: 'button',
+      onPress: () => setShowNotices(true),
+      testID: 'about-open-source-notices',
+    },
+  ];
 
   const [appInfo, setAppInfo] = React.useState({
     version: '',
@@ -66,7 +88,7 @@ export const AboutScreen: React.FC = () => {
               <Text variant="bodyMedium" style={styles.description}>
                 {l10n.about.description}
               </Text>
-              <View style={styles.versionContainer}>
+                            <View style={styles.versionContainer}>
                 <TouchableOpacity
                   style={styles.versionButton}
                   onPress={copyVersionToClipboard}>
@@ -97,9 +119,40 @@ export const AboutScreen: React.FC = () => {
             </Button>
           </View>
 
+          <View style={styles.legalRow}>
+            {legalLinks.map(link => (
+              <Pressable
+                key={link.id}
+                accessibilityRole={link.role}
+                onPress={link.onPress}
+                style={styles.legalHit}
+                testID={link.testID}>
+                <Text style={styles.legalLink}>{link.label}</Text>
+              </Pressable>
+            ))}
+          </View>
         </View>
       </ScrollView>
 
+
+      <Sheet
+        title={l10n.about.openSourceNotices}
+        isVisible={showNotices}
+        displayFullHeight
+        onClose={() => setShowNotices(false)}>
+        <Sheet.ScrollView
+          contentContainerStyle={styles.noticesContent}
+          testID="about-open-source-notices-sheet">
+          <Text style={styles.noticesCredit}>
+            {l10n.about.phononNoticesCredit}
+          </Text>
+          {noticeSections.map((section, i) => (
+            <Text key={i} selectable style={styles.noticesText}>
+              {section}
+            </Text>
+          ))}
+        </Sheet.ScrollView>
+      </Sheet>
     </SafeAreaView>
   );
 };
