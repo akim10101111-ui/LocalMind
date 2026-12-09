@@ -17,6 +17,7 @@ import {MotionTouchableOpacity as TouchableOpacity} from '../../components/ui/pr
 import {useTheme} from '../../hooks';
 import {createStyles} from './styles';
 import {L10nContext} from '../../utils';
+import {uiStore} from '../../store';
 
 const ChevronRightButtonIcon = ({color}: {color: string}) => (
   <ChevronRightIcon stroke={color} />
