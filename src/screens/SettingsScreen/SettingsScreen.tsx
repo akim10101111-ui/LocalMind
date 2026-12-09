@@ -232,7 +232,7 @@ export const SettingsScreen: React.FC = observer(() => {
                 <Text style={styles.rowDescription}>
                   {isRu
                     ? 'Сохранять факты, которые ты попросишь запомнить. Они хранятся на устройстве и используются как контекст ответов.'
-                    : 'Save facts you ask SoRa to remember. They stay on this device and can be used as reply context.'}
+                    : 'Save facts you ask Ondrix to remember. They stay on this device and can be used as reply context.'}
                 </Text>
               </View>
               <Switch
@@ -277,7 +277,7 @@ export const SettingsScreen: React.FC = observer(() => {
           <View style={styles.group}>
             <View style={styles.row}>
               <View style={styles.rowCopy}>
-                <Text style={styles.rowTitle}>{isRu ? 'Блокировка SoRa' : 'App lock'}</Text>
+                <Text style={styles.rowTitle}>{isRu ? 'Блокировка Ondrix' : 'App lock'}</Text>
                 <Text style={styles.rowDescription}>
                   {appLockStore.available
                     ? isRu
@@ -297,7 +297,7 @@ export const SettingsScreen: React.FC = observer(() => {
                 </Text>
               </View>
               <Switch
-                accessibilityLabel={isRu ? 'Блокировка SoRa' : 'App lock'}
+                accessibilityLabel={isRu ? 'Блокировка Ondrix' : 'App lock'}
                 testID="sora-app-lock-enabled"
                 value={appLockStore.enabled}
                 disabled={!appLockStore.available && !appLockStore.enabled}
