@@ -224,14 +224,30 @@ export const ChatCameraSheet: React.FC<ChatCameraSheetProps> = ({
           {hasPermission && device ? (
             <View style={styles.topControls}>
               <IconButton
-                icon={flashMode === 'off' ? 'flash-off' : 'flash'}
+                icon={
+                  flashMode === 'off'
+                    ? 'flash-off'
+                    : flashMode === 'auto'
+                      ? 'flash-auto'
+                      : 'flash'
+                }
                 mode="contained"
                 containerColor="#00000088"
                 iconColor="#FFFFFF"
-                disabled={!device.hasFlash || position === 'front'}
+                disabled={!device.hasFlash || position === 'front' || isCapturing}
                 onPress={toggleFlash}
                 accessibilityLabel={
-                  isRu ? 'Режим вспышки' : 'Flash mode'
+                  isRu
+                    ? flashMode === 'off'
+                      ? 'Вспышка выключена'
+                      : flashMode === 'auto'
+                        ? 'Вспышка: авто'
+                        : 'Вспышка включена'
+                    : flashMode === 'off'
+                      ? 'Flash off'
+                      : flashMode === 'auto'
+                        ? 'Flash auto'
+                        : 'Flash on'
                 }
                 testID="sora-camera-flash"
               />
