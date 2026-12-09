@@ -34,6 +34,14 @@ describe('design-token colors', () => {
     });
   });
 
+  it('uses a pure-black and orange dark foundation with white text', () => {
+    expect(darkColors.background).toBe('#000000');
+    expect(darkColors.surfaceContainerLowest).toBe('#000000');
+    expect(darkColors.primary).toBe('#D97757');
+    expect(darkColors.onSurface).toBe('#FFFFFF');
+    expect(darkColors.text).toBe('#FFFFFF');
+  });
+
   describe('statusLoaded', () => {
     const luminance = (hex: string) => {
       const [r, g, b] = [1, 3, 5].map(i => {
