@@ -151,7 +151,7 @@ describe('ChatCameraSheet', () => {
     ).toBe(true);
   });
 
-  it('switches between the back and front camera', async () =>
+  it('switches between the back and front camera', async () => {
     const {getByTestId} = render(
       <ChatCameraSheet
         isVisible
