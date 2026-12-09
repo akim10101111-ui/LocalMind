@@ -1,47 +1,44 @@
-import React, {useEffect, useRef} from 'react';
-import {Animated, Platform, StyleSheet, View} from 'react-native';
-import {Text} from 'react-native-paper';
+import React, {useState} from 'react';
+import {Alert, Pressable, StyleSheet, View} from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import {Checkbox, Text} from 'react-native-paper';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 
 import {useTheme} from '../../hooks';
 import {uiStore} from '../../store';
-import {SoRaLogo} from '../../assets/icons';
 import {OnboardingScaffold} from '../OnboardingScreens/components/OnboardingScaffold';
 import {OnboardingBottomBar} from '../OnboardingScreens/components/OnboardingBottomBar';
 import {useOnboardingHandlers} from '../OnboardingScreens/useOnboardingHandlers';
 
-type FeatureProps = {
-  icon: string;
-  title: string;
-  body: string;
-  theme: ReturnType<typeof useTheme>;
-};
-
-const FeatureCard: React.FC<FeatureProps> = ({icon, title, body, theme}) => (
-  <View style={[styles.featureCard, {backgroundColor: theme.colors.surface, borderColor: theme.colors.outlineVariant}]}>
-    <View style={[styles.featureIcon, {backgroundColor: theme.colors.primaryContainer}]}>
-      <Icon name={icon} size={21} color={theme.colors.primary} />
-    </View>
-    <View style={styles.featureCopy}>
-      <Text style={[styles.featureTitle, {color: theme.colors.onSurface}]}>{title}</Text>
-      <Text style={[styles.featureBody, {color: theme.colors.onSurfaceVariant}]}>{body}</Text>
-    </View>
-  </View>
-);
-
 export const ModelSetupScreen: React.FC = () => {
   const theme = useTheme();
   const isRu = uiStore.language === 'ru';
-  const {finish, goBack} = useOnboardingHandlers(2);
-  const entrance = useRef(new Animated.Value(0)).current;
+  const {finish, goBack, isFinishing} = useOnboardingHandlers(2);
+  const [accepted, setAccepted] = useState(false);
 
-  useEffect(() => {
-    Animated.timing(entrance, {toValue: 1, duration: 420, useNativeDriver: true}).start();
-  }, [entrance]);
-
-  const animatedStyle = {
-    opacity: entrance,
-    transform: [{translateY: entrance.interpolate({inputRange: [0, 1], outputRange: [14, 0]})}],
+  const showPrivacy = () => Alert.alert(
+    isRu ? 'Конфиденциальность' : 'Privacy',
+    isRu
+      ? 'История диалогов хранится локально на устройстве. Для ответа выбранный текст и добавленные вами вложения отправляются на сервер ИИ. Голосовая диктовка обрабатывается на устройстве. Условия хранения запросов на сервере определяются его оператором; не отправляйте секреты и пароли.'
+      : 'Chat history is stored on this device. To generate a reply, your prompt and files you attach are sent to the AI server. Voice dictation is processed on-device. Server-side retention is controlled by its operator; do not submit passwords or secrets.',
+    [{text: isRu ? 'Понятно' : 'Got it'}],
+  );
+  const showRules = () => Alert.alert(
+    isRu ? 'Правила использования' : 'Usage rules',
+    isRu
+      ? 'Используйте приложение законно и уважительно. Не отправляйте чужие персональные данные без разрешения, пароли, платёжные данные или секреты. Ответы ИИ могут ошибаться — проверяйте важную информацию самостоятельно.'
+      : 'Use the app lawfully and respectfully. Do not submit other people’s personal data without permission, passwords, payment details, or secrets. AI may be wrong; independently verify important information.',
+    [{text: isRu ? 'Понятно' : 'Got it'}],
+  );
+  const complete = async () => {
+    if (!accepted || isFinishing) return;
+    try {
+      await AsyncStorage.setItem('ondrix.legalConsent.v1', JSON.stringify({accepted: true, at: new Date().toISOString()}));
+    } catch {
+      Alert.alert(isRu ? 'Не удалось сохранить согласие' : 'Could not save consent', isRu ? 'Попробуйте ещё раз.' : 'Please try again.');
+      return;
+    }
+    await finish();
   };
 
   return (
@@ -49,56 +46,47 @@ export const ModelSetupScreen: React.FC = () => {
       step={2}
       layout="top"
       content={
-        <Animated.View style={[styles.content, animatedStyle]}>
-          <View style={styles.hero}>
-            <View style={[styles.logoHalo, {backgroundColor: theme.colors.primaryContainer}]}>
-              <SoRaLogo width={64} height={64} accessibilityLabel="SoRa" accessibilityRole="image" />
-            </View>
-            <Text style={[styles.eyebrow, {color: theme.colors.primary}]}>
-              {isRu ? 'ВСЁ ГОТОВО К РАБОТЕ' : 'READY WHEN YOU ARE'}
-            </Text>
-            <Text accessibilityRole="header" style={[styles.title, {color: theme.colors.onBackground}]}>
-              {isRu ? 'Всё нужное — в одном диалоге' : 'Everything starts with a conversation'}
-            </Text>
-            <Text style={[styles.description, {color: theme.colors.onSurfaceVariant}]}>
-              {isRu
-                ? 'SoRa помогает разобраться в вопросе, довести идею до результата и не терять ход разговора.'
-                : 'SoRa helps you understand a question, turn an idea into something useful, and keep the thread of your conversation.'}
+        <View style={styles.content}>
+          <View style={[styles.heroIcon, {backgroundColor: theme.colors.primaryContainer}]}>
+            <Icon name="chat-processing-outline" size={34} color={theme.colors.primary} />
+          </View>
+          <Text accessibilityRole="header" style={[styles.title, {color: theme.colors.onBackground}]}>
+            {isRu ? 'Готовы начать?' : 'Ready to chat?'}
+          </Text>
+          <Text style={[styles.subtitle, {color: theme.colors.onSurfaceVariant}]}>
+            {isRu
+              ? 'Задавайте вопросы, работайте с идеями и возвращайтесь к сохранённым диалогам.'
+              : 'Ask questions, work through ideas, and return to your saved conversations.'}
+          </Text>
+          <View style={[styles.infoRow, {backgroundColor: theme.colors.surfaceContainerLow, borderColor: theme.colors.outlineVariant}]}>
+            <Icon name="shield-check-outline" size={20} color={theme.colors.primary} />
+            <Text style={[styles.infoText, {color: theme.colors.onSurfaceVariant}]}>
+              {isRu ? 'История хранится на устройстве. Для ответов нужен интернет; запросы передаются серверу ИИ.' : 'History stays on-device. Replies need internet; prompts are sent to the AI server.'}
             </Text>
           </View>
-          <View style={styles.features}>
-            <FeatureCard theme={theme} icon="chat-processing-outline"
-              title={isRu ? 'Помогает думать и создавать' : 'Think and create'}
-              body={isRu ? 'Объяснения, учёба, тексты, идеи и программирование.' : 'Explanations, learning, writing, ideas, and coding.'} />
-            <FeatureCard theme={theme} icon="microphone-outline"
-              title={isRu ? 'Голос уже включён' : 'Voice is ready'}
-              body={
-                Platform.OS === 'android'
-                  ? isRu
-                    ? 'Диктуйте сообщения прямо в чате — модель уже включена в APK.'
-                    : 'Dictate directly in chat — the speech model is included in the APK.'
-                  : isRu
-                    ? 'Голосовой ввод доступен на поддерживаемых устройствах; модель устанавливается один раз.'
-                    : 'Voice input is available on supported devices; the model is installed once.'
-              } />
-            <FeatureCard theme={theme} icon="file-document-multiple-outline"
-              title={isRu ? 'Работает с вашими файлами' : 'Work with your files'}
-              body={isRu ? 'Прикрепляйте документы и возвращайтесь к сохранённым диалогам.' : 'Attach documents and return to your saved conversations.'} />
-          </View>
-          <View style={[styles.privacyNote, {backgroundColor: theme.colors.surfaceContainerLow, borderColor: theme.colors.outlineVariant}]}>
-            <Icon name="shield-lock-outline" size={18} color={theme.colors.onSurfaceVariant} />
-            <Text style={[styles.privacyText, {color: theme.colors.onSurfaceVariant}]}>
-              {isRu
-                ? 'Речь распознаётся на устройстве. Для ответов нужен интернет: текст запроса и выбранные вложения отправляются на сервер SoRa; история чатов хранится на этом устройстве.'
-                : "Speech is transcribed on-device. Replies require internet: your prompt and selected attachments are sent to SoRa's server; chat history stays on this device."}
+          <Pressable
+            accessibilityRole="checkbox"
+            accessibilityState={{checked: accepted}}
+            onPress={() => setAccepted(value => !value)}
+            style={styles.consentRow}
+            testID="onboarding-consent-checkbox">
+            <Checkbox status={accepted ? 'checked' : 'unchecked'} onPress={() => setAccepted(value => !value)} />
+            <Text style={[styles.consentText, {color: theme.colors.onSurface}]}>
+              {isRu ? 'Я ознакомился(лась) с конфиденциальностью и правилами и согласен(на) продолжить.' : 'I have read the privacy notice and usage rules and agree to continue.'}
             </Text>
+          </Pressable>
+          <View style={styles.links}>
+            <Pressable onPress={showPrivacy} accessibilityRole="link"><Text style={[styles.link, {color: theme.colors.primary}]}>{isRu ? 'Конфиденциальность' : 'Privacy notice'}</Text></Pressable>
+            <Text style={{color: theme.colors.onSurfaceVariant}}>·</Text>
+            <Pressable onPress={showRules} accessibilityRole="link"><Text style={[styles.link, {color: theme.colors.primary}]}>{isRu ? 'Правила' : 'Usage rules'}</Text></Pressable>
           </View>
-        </Animated.View>
+        </View>
       }
       bottomBar={
         <OnboardingBottomBar
-          primaryLabel={isRu ? 'Начать общение' : 'Start chatting'}
-          onPrimary={finish}
+          primaryLabel={isRu ? 'Перейти к боту' : 'Start chatting'}
+          onPrimary={complete}
+          primaryDisabled={!accepted || isFinishing}
           onBack={goBack}
           backAccessibilityLabel={isRu ? 'Назад' : 'Back'}
         />
@@ -108,18 +96,14 @@ export const ModelSetupScreen: React.FC = () => {
 };
 
 const styles = StyleSheet.create({
-  content: {width: '100%', paddingHorizontal: 22, paddingTop: 14, paddingBottom: 20, gap: 20},
-  hero: {alignItems: 'center', gap: 10, paddingHorizontal: 4},
-  logoHalo: {width: 104, height: 104, borderRadius: 32, alignItems: 'center', justifyContent: 'center', marginBottom: 2},
-  eyebrow: {fontSize: 11, lineHeight: 16, fontWeight: '700', letterSpacing: 1.4},
-  title: {fontSize: 29, lineHeight: 35, fontWeight: '700', letterSpacing: -0.8, textAlign: 'center'},
-  description: {fontSize: 14, lineHeight: 21, textAlign: 'center', maxWidth: 350},
-  features: {gap: 10},
-  featureCard: {minHeight: 76, flexDirection: 'row', alignItems: 'center', gap: 13, paddingHorizontal: 14, paddingVertical: 12, borderRadius: 19, borderWidth: StyleSheet.hairlineWidth},
-  featureIcon: {width: 40, height: 40, borderRadius: 14, alignItems: 'center', justifyContent: 'center'},
-  featureCopy: {flex: 1, gap: 3},
-  featureTitle: {fontSize: 14, lineHeight: 19, fontWeight: '700'},
-  featureBody: {fontSize: 12, lineHeight: 17},
-  privacyNote: {flexDirection: 'row', alignItems: 'flex-start', gap: 9, padding: 13, borderRadius: 16, borderWidth: StyleSheet.hairlineWidth},
-  privacyText: {flex: 1, fontSize: 11, lineHeight: 16},
+  content: {width: '100%', paddingHorizontal: 24, paddingTop: 28, paddingBottom: 18, alignItems: 'center', gap: 18},
+  heroIcon: {width: 76, height: 76, borderRadius: 25, alignItems: 'center', justifyContent: 'center'},
+  title: {fontSize: 30, lineHeight: 36, fontWeight: '700', letterSpacing: -0.8, textAlign: 'center'},
+  subtitle: {fontSize: 15, lineHeight: 22, textAlign: 'center', maxWidth: 360},
+  infoRow: {width: '100%', flexDirection: 'row', alignItems: 'flex-start', gap: 10, padding: 14, borderRadius: 16, borderWidth: StyleSheet.hairlineWidth},
+  infoText: {flex: 1, fontSize: 13, lineHeight: 19},
+  consentRow: {width: '100%', flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 6},
+  consentText: {flex: 1, fontSize: 13, lineHeight: 19},
+  links: {flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 12},
+  link: {fontSize: 13, fontWeight: '600'},
 });
