@@ -551,7 +551,7 @@ describe('input', () => {
   });
 
   it('shows plus button for image upload when showImageUpload is true', () => {
-    expect.assertions(1);
+    expect.assertions(2);
     const onSendPress = jest.fn();
     const {getByLabelText} = render(
       <UserContext.Provider value={user}>
