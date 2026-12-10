@@ -672,7 +672,7 @@ export const ChatInput = observer(
         : reasoningEffort;
     const promptLabelHeight = isVideoCapable ? 22 : 0;
     const composerInputAreaHeight = measuredInputHeight + promptLabelHeight;
-    const composerRowHeight = Math.max(66, composerInputAreaHeight + 18);
+    const composerRowHeight = Math.max(72, composerInputAreaHeight + 18);
 
     const thinkingToggleLabels = l10n.components.chatInput.thinkingToggle;
     const thinkingMenuLabel =
@@ -797,7 +797,7 @@ export const ChatInput = observer(
                             : 'Add attachment'
                         }
                         accessibilityRole="button">
-                        <PlusIcon width={25} height={25} stroke={plusColor} />
+                        <PlusIcon width={27} height={27} stroke={plusColor} />
                       </TouchableOpacity>
                     }>
                     {showImageUpload && (
