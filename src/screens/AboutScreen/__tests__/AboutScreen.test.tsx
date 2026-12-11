@@ -23,17 +23,26 @@ describe('AboutScreen', () => {
     jest.clearAllMocks();
   });
 
-  it('renders the SoRa brand and onboarding tour without provider disclosure', () => {
+  it('renders Ondrix branding and legal links without provider disclosure', () => {
     const {getByText, queryByText} = render(<AboutScreen />);
 
-    expect(getByText('SoRa')).toBeTruthy();
-    expect(getByText(/Ливиу Обухов Лилиановичь/)).toBeTruthy();
+    expect(getByText('Ondrix')).toBeTruthy();
     expect(queryByText(/Z\.A\.I|GLM-4|Space-Z|space-z\.ai/i)).toBeNull();
     expect(getByText(l10n.en.about.description)).toBeTruthy();
     expect(getByText('v1.0.0 (100)')).toBeTruthy();
     expect(getByText(l10n.en.about.tour)).toBeTruthy();
+    expect(getByText('Privacy')).toBeTruthy();
+    expect(getByText('Rules')).toBeTruthy();
     expect(queryByText(l10n.en.about.supportProject)).toBeNull();
     expect(queryByText(l10n.en.feedback.shareThoughtsButton)).toBeNull();
+  });
+
+  it('opens privacy policy and acceptable-use rules', () => {
+    const {getByText} = render(<AboutScreen />);
+    fireEvent.press(getByText('Privacy'));
+    expect(getByText(/Chat history and saved memory are stored locally/)).toBeTruthy();
+    fireEvent.press(getByText('Rules'));
+    expect(getByText(/comply with applicable law/)).toBeTruthy();
   });
 
   it('copies version to clipboard when the version button is pressed', () => {
