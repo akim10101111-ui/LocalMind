@@ -65,7 +65,7 @@ export const OnboardingStack: React.FC = () => {
           component={Onboarding1Screen}
         />
         <Stack.Screen
-          name={ROUTES.ONBOARDING.MODEL_SETUP}
+          name={ROUTES.ONBOARDING.LEGAL_CONSENT}
           component={LegalConsentScreen}
         />
       </Stack.Navigator>
