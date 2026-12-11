@@ -152,7 +152,7 @@ const prepareCompletion = async ({
   systemMessages: Array<{role: 'system'; content: string}>;
   contextId: string;
   assistant: User;
-  pal: {name?: string; source?: string} | null;
+  pal: {name?: string; source?: string} | null | undefined;
   conversationIdRef: string;
   isMultimodalEnabled: boolean;
   l10n: any;
