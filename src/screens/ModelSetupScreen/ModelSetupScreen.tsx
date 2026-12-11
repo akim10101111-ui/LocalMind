@@ -5,6 +5,7 @@ import {Checkbox, Text} from 'react-native-paper';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 
 import {useTheme} from '../../hooks';
+import {LegalDocumentSheet, type LegalDocument} from '../../components/LegalDocumentSheet/LegalDocumentSheet';
 import {uiStore} from '../../store';
 import {OnboardingScaffold} from '../OnboardingScreens/components/OnboardingScaffold';
 import {OnboardingBottomBar} from '../OnboardingScreens/components/OnboardingBottomBar';
@@ -15,21 +16,10 @@ export const ModelSetupScreen: React.FC = () => {
   const isRu = uiStore.language === 'ru';
   const {finish, goBack, isFinishing} = useOnboardingHandlers(2);
   const [accepted, setAccepted] = useState(false);
+  const [legalDocument, setLegalDocument] = useState<LegalDocument | null>(null);
 
-  const showPrivacy = () => Alert.alert(
-    isRu ? 'Конфиденциальность' : 'Privacy',
-    isRu
-      ? 'История диалогов хранится локально на устройстве. Для ответа выбранный текст и добавленные вами вложения отправляются на сервер ИИ. Голосовая диктовка обрабатывается на устройстве. Условия хранения запросов на сервере определяются его оператором; не отправляйте секреты и пароли.'
-      : 'Chat history is stored on this device. To generate a reply, your prompt and files you attach are sent to the AI server. Voice dictation is processed on-device. Server-side retention is controlled by its operator; do not submit passwords or secrets.',
-    [{text: isRu ? 'Понятно' : 'Got it'}],
-  );
-  const showRules = () => Alert.alert(
-    isRu ? 'Правила использования' : 'Usage rules',
-    isRu
-      ? 'Используйте приложение законно и уважительно. Не отправляйте чужие персональные данные без разрешения, пароли, платёжные данные или секреты. Ответы ИИ могут ошибаться — проверяйте важную информацию самостоятельно.'
-      : 'Use the app lawfully and respectfully. Do not submit other people’s personal data without permission, passwords, payment details, or secrets. AI may be wrong; independently verify important information.',
-    [{text: isRu ? 'Понятно' : 'Got it'}],
-  );
+  const showPrivacy = () => setLegalDocument('privacy');
+  const showRules = () => setLegalDocument('rules');
   const complete = async () => {
     if (!accepted || isFinishing) return;
     try {
@@ -83,7 +73,13 @@ export const ModelSetupScreen: React.FC = () => {
         </View>
       }
       bottomBar={
-        <OnboardingBottomBar
+        <LegalDocumentSheet
+        document={legalDocument}
+        language={uiStore.language}
+        onClose={() => setLegalDocument(null)}
+        testIDPrefix="onboarding"
+      />
+      <OnboardingBottomBar
           primaryLabel={isRu ? 'Перейти к боту' : 'Start chatting'}
           onPrimary={complete}
           primaryDisabled={!accepted || isFinishing}
