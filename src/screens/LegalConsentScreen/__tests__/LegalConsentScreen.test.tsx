@@ -43,7 +43,9 @@ jest.mock('../../../components/LegalDocumentSheet/LegalDocumentSheet', () => {
       document ? (
         <ReactNative.View>
           <ReactNative.Text testID={`${testIDPrefix}-${document}-visible`}>
-            {document === 'privacy' ? 'Privacy document opened' : 'Rules document opened'}
+            {document === 'privacy'
+              ? 'Privacy document opened'
+              : 'Rules document opened'}
           </ReactNative.Text>
         </ReactNative.View>
       ) : null,
@@ -63,7 +65,12 @@ jest.mock('../../OnboardingScreens/components/OnboardingScaffold', () => {
 });
 
 jest.mock('../../OnboardingScreens/components/OnboardingBottomBar', () => ({
-  OnboardingBottomBar: ({primaryLabel, onPrimary, onBack, primaryDisabled}: any) => {
+  OnboardingBottomBar: ({
+    primaryLabel,
+    onPrimary,
+    onBack,
+    primaryDisabled,
+  }: any) => {
     const ReactNative = require('react-native');
     return (
       <ReactNative.View>
@@ -132,7 +139,9 @@ describe('Ondrix legal consent onboarding', () => {
     const {getByTestId} = render(<LegalConsentScreen />);
 
     fireEvent.press(getByTestId('onboarding-consent-checkbox'));
-    expect(getByTestId('onboarding-consent-checkbox').props.accessibilityState.checked).toBe(true);
+    expect(
+      getByTestId('onboarding-consent-checkbox').props.accessibilityState.checked,
+    ).toBe(true);
 
     await act(async () => {
       fireEvent.press(getByTestId('onboarding-primary'));
@@ -146,7 +155,9 @@ describe('Ondrix legal consent onboarding', () => {
   });
 
   it('keeps onboarding open when consent cannot be saved', async () => {
-    (AsyncStorage.setItem as jest.Mock).mockRejectedValueOnce(new Error('storage unavailable'));
+    (AsyncStorage.setItem as jest.Mock).mockRejectedValueOnce(
+      new Error('storage unavailable'),
+    );
     const {getByTestId} = render(<LegalConsentScreen />);
 
     fireEvent.press(getByTestId('onboarding-consent-checkbox'));
