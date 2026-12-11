@@ -2,7 +2,7 @@ import React, {useEffect, useRef} from 'react';
 import {Animated, Easing, StyleSheet} from 'react-native';
 import {observer} from 'mobx-react';
 
-import {SoRaLogo} from '../../assets/icons';
+import {OndrixLogo} from '../../assets/icons';
 import {OnboardingScaffold} from './components/OnboardingScaffold';
 import {OnboardingBottomBar} from './components/OnboardingBottomBar';
 import {OnboardingContent} from './components/OnboardingContent';
@@ -28,7 +28,7 @@ export const Onboarding1Screen: React.FC = observer(() => {
       step={1}
       illustration={
         <Animated.View style={[brandStyles.hero, {opacity: entrance, transform: [{scale: entrance.interpolate({inputRange: [0, 1], outputRange: [0.88, 1]})}]}]}>
-          <SoRaLogo width={88} height={88} accessibilityLabel="SoRa" accessibilityRole="image" />
+          <OndrixLogo width={88} height={88} accessibilityLabel="Ondrix" accessibilityRole="image" />
         </Animated.View>
       }
       content={
