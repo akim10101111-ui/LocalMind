@@ -160,7 +160,7 @@ export const ChatCameraSheet: React.FC<ChatCameraSheetProps> = ({
       title={isRu ? 'Сфотографировать' : 'Take a photo'}
       isVisible={isVisible}
       onClose={onClose}
-      displayFullHeight
+      snapPoints={['62%']}
       enablePanDownToClose={!isCapturing}>
       <Sheet.View style={styles.sheetContent}>
         <View
