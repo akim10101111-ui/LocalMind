@@ -61,6 +61,12 @@ export const LegalDocumentSheet: React.FC<LegalDocumentSheetProps> = ({
 };
 
 const styles = StyleSheet.create({
-  content: {paddingHorizontal: 20, paddingBottom: 32},
+  content: {
+    width: '100%',
+    maxWidth: 720,
+    alignSelf: 'center',
+    paddingHorizontal: 20,
+    paddingBottom: 32,
+  },
   text: {fontSize: 14, lineHeight: 22},
 });
