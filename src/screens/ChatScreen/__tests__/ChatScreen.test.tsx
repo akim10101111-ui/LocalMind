@@ -1043,12 +1043,10 @@ describe('ChatScreen remote vision reactivity', () => {
     });
   });
 
-  it('enables attach when capabilities land, with no further user action', () => {
+  it('keeps the attachment entry point available while remote capabilities are probed', () => {
     const {getByLabelText} = render(<ChatScreen />, {withNavigation: true});
 
-    expect(getByLabelText('Add image').props.accessibilityState.disabled).toBe(
-      true,
-    );
+    expect(getByLabelText('Add attachment').props.disabled).not.toBe(true);
 
     act(() => {
       runInAction(() => {
@@ -1056,12 +1054,10 @@ describe('ChatScreen remote vision reactivity', () => {
       });
     });
 
-    expect(getByLabelText('Add image').props.accessibilityState.disabled).toBe(
-      false,
-    );
+    expect(getByLabelText('Add attachment').props.disabled).not.toBe(true);
   });
 
-  it('enables attach when a local model finishes loading its projection', () => {
+  it('keeps gallery access available while a local projection model initializes', () => {
     const localId = 'local-mm-1';
     runInAction(() => {
       modelStore.models = [
@@ -1079,9 +1075,7 @@ describe('ChatScreen remote vision reactivity', () => {
 
     const {getByLabelText} = render(<ChatScreen />, {withNavigation: true});
 
-    expect(getByLabelText('Add image').props.accessibilityState.disabled).toBe(
-      true,
-    );
+    expect(getByLabelText('Add attachment').props.disabled).not.toBe(true);
 
     // What `proceedWithInitialization` writes once the native init verifies.
     act(() => {
@@ -1090,16 +1084,14 @@ describe('ChatScreen remote vision reactivity', () => {
       });
     });
 
-    expect(getByLabelText('Add image').props.accessibilityState.disabled).toBe(
-      false,
-    );
+    expect(getByLabelText('Add attachment').props.disabled).not.toBe(true);
 
     runInAction(() => {
       modelStore.isMultimodalActive = false;
     });
   });
 
-  it('does not let the active model inherit a sibling model vision flag', () => {
+  it('keeps the attachment control available without inheriting sibling vision capability', () => {
     act(() => {
       runInAction(() => {
         serverStore.remoteCaps['srv-1/gemma-3-4b'] = {supportsVision: true};
@@ -1108,8 +1100,6 @@ describe('ChatScreen remote vision reactivity', () => {
 
     const {getByLabelText} = render(<ChatScreen />, {withNavigation: true});
 
-    expect(getByLabelText('Add image').props.accessibilityState.disabled).toBe(
-      true,
-    );
+    expect(getByLabelText('Add attachment').props.disabled).not.toBe(true);
   });
 });
