@@ -27,9 +27,6 @@ describe('useOnboardingHandlers for Ondrix cloud onboarding', () => {
     };
     (uiStore.completeOnboarding as jest.Mock) = jest.fn();
     (uiStore.setOnboardingStep as jest.Mock) = jest.fn();
-    (uiStore.setOnboardingTopic as jest.Mock) = jest.fn(key => {
-      uiStore.onboardingState.selectedTopic = key;
-    });
   });
 
   it('marks the active step on mount', () => {
@@ -49,22 +46,14 @@ describe('useOnboardingHandlers for Ondrix cloud onboarding', () => {
     expect(mockGoBack).toHaveBeenCalledTimes(1);
   });
 
-  it('keeps topic selection compatible without choosing a model', () => {
-    const {result} = renderHook(() => useOnboardingHandlers(1));
-    act(() => result.current.selectTopic('smartchat'));
-    expect(uiStore.setOnboardingTopic).toHaveBeenCalledWith('smartchat');
-    expect(mockNavigate).toHaveBeenCalledWith(ROUTES.ONBOARDING.STEP_6);
-  });
-
   it('finish completes onboarding without selecting or downloading a local model', async () => {
-    uiStore.onboardingState.selectedTopic = 'coding';
     uiStore.onboardingState.selectedModelId = 'legacy-local-model';
     const {result} = renderHook(() => useOnboardingHandlers(1));
     await act(async () => {
       await result.current.finish();
     });
     expect(uiStore.completeOnboarding).toHaveBeenCalledWith({
-      topic: 'coding',
+      topic: null,
       modelId: null,
     });
     expect(result.current.isFinishing).toBe(false);
