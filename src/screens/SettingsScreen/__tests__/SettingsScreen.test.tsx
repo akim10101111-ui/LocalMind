@@ -83,10 +83,9 @@ describe('Ondrix SettingsScreen', () => {
     expect(uiStore.colorScheme).toBe(original === 'dark' ? 'light' : 'dark');
     uiStore.setColorScheme(original);
   });
-});
-
 
   it('shows the biometric app lock preference', () => {
     const {getByTestId} = render(<SettingsScreen />);
     expect(getByTestId('sora-app-lock-enabled')).toBeTruthy();
   });
+});
