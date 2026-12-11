@@ -23,7 +23,7 @@ describe('AboutScreen', () => {
     jest.clearAllMocks();
   });
 
-  it('renders Ondrix branding and legal links without provider disclosure', () => {
+  it('renders Ondrix branding and app info without provider disclosure', () => {
     const {getByText, queryByText} = render(<AboutScreen />);
 
     expect(getByText('Ondrix')).toBeTruthy();
@@ -31,18 +31,8 @@ describe('AboutScreen', () => {
     expect(getByText(l10n.en.about.description)).toBeTruthy();
     expect(getByText('v1.0.0 (100)')).toBeTruthy();
     expect(getByText(l10n.en.about.tour)).toBeTruthy();
-    expect(getByText('Privacy')).toBeTruthy();
-    expect(getByText('Rules')).toBeTruthy();
     expect(queryByText(l10n.en.about.supportProject)).toBeNull();
     expect(queryByText(l10n.en.feedback.shareThoughtsButton)).toBeNull();
-  });
-
-  it('opens privacy policy and acceptable-use rules', () => {
-    const {getByText} = render(<AboutScreen />);
-    fireEvent.press(getByText('Privacy'));
-    expect(getByText(/Chat history and saved memory are stored locally/)).toBeTruthy();
-    fireEvent.press(getByText('Rules'));
-    expect(getByText(/comply with applicable law/)).toBeTruthy();
   });
 
   it('copies version to clipboard when the version button is pressed', () => {
