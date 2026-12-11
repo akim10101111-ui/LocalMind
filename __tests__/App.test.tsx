@@ -117,7 +117,7 @@ it('shows first-run onboarding after hydration and mounts the drawer after conse
 
   // Completing the onboarding gate exposes the actual app navigation.
   act(() => {
-    uiStore.completeOnboarding({topic: null, modelId: null});
+    uiStore.completeOnboarding();
   });
 
   expect(result.getByText('Настройки')).toBeTruthy();
