@@ -6,7 +6,7 @@ import {observer} from 'mobx-react';
 import {Stepper} from '../../../../components/ui';
 import {createStyles} from './styles';
 
-export type OnboardingChromeStep = 'splash' | 1 | 2 | 3 | 4 | 5 | 6 | null;
+export type OnboardingChromeStep = 1 | 2 | null;
 
 /**
  * Persistent onboarding top chrome — stepper only — rendered
@@ -15,16 +15,15 @@ export type OnboardingChromeStep = 'splash' | 1 | 2 | 3 | 4 | 5 | 6 | null;
  * while the screen body slides in/out underneath.
  *
  * Per-step contract:
- *   - splash / unknown → hidden
- *   - 1..2             → Stepper(current=N); legal consent on step 2 is mandatory
- *   - legacy local-model steps are not mounted by the active app
+ *   - unknown → hidden
+ *   - 1..2    → welcome and legal-consent steps
  */
 export const OnboardingTopChrome: React.FC<{step: OnboardingChromeStep}> =
   observer(({step}) => {
     const insets = useSafeAreaInsets();
     const styles = createStyles(insets.top);
 
-    if (step === null || step === 'splash') {
+    if (step === null) {
       return null;
     }
 
@@ -51,31 +50,13 @@ export const OnboardingTopChrome: React.FC<{step: OnboardingChromeStep}> =
 export const chromeStepFromRouteName = (
   name: string | undefined,
   routes: {
-    SPLASH: string;
     STEP_1: string;
-    STEP_2: string;
-    STEP_3: string;
-    STEP_4: string;
-    STEP_5: string;
-    STEP_6: string;
     MODEL_SETUP: string;
   },
 ): OnboardingChromeStep => {
   switch (name) {
-    case routes.SPLASH:
-      return 'splash';
     case routes.STEP_1:
       return 1;
-    case routes.STEP_2:
-      return 2;
-    case routes.STEP_3:
-      return 3;
-    case routes.STEP_4:
-      return 4;
-    case routes.STEP_5:
-      return 5;
-    case routes.STEP_6:
-      return 6;
     case routes.MODEL_SETUP:
       return 2;
     default:
