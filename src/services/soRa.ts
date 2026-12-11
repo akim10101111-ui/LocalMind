@@ -41,15 +41,17 @@ const SORA_CAPABILITIES = {
 
 const mergeSoRaSystemPrompt = (existing: string | undefined): string => {
   const current = (existing ?? '').trim();
-  const legacyMarker =
-    'SO RA CORE IDENTITY (authoritative product instructions)';
-  const currentMarker =
-    'SORA CORE IDENTITY v2 (authoritative product instructions)';
-  const currentMarkerIndex = current.indexOf(currentMarker);
-  const markerIndex =
-    currentMarkerIndex >= 0
-      ? currentMarkerIndex
-      : current.indexOf(legacyMarker);
+  const managedMarkers = [
+    'ONDRIX CORE IDENTITY v2 (authoritative product instructions)',
+    'SORA CORE IDENTITY v2 (authoritative product instructions)',
+    'SO RA CORE IDENTITY (authoritative product instructions)',
+  ];
+  // Recognize previous app-managed prompts so an upgraded installation
+  // replaces the legacy SoRa identity instead of preserving it as custom text.
+  const markerIndex = managedMarkers
+    .map(marker => current.indexOf(marker))
+    .filter(index => index >= 0)
+    .sort((a, b) => a - b)[0] ?? -1;
 
   // Preserve custom instructions preceding the app-managed block, but
   // replace the old app-managed block so stale identity details do not remain.
