@@ -110,7 +110,6 @@ const DARK_PRIMARY = '#D97757';
 const DARK_BACKGROUND = '#000000';
 const DARK_SURFACE = '#000000';
 const DARK_TEXT = '#FFFFFF';
-const DARK_SECONDARY = '#FFFFFF';
 const DARK_ERROR = '#FF9A87';
 
 export const darkColors: TokenColors = {
