@@ -7,6 +7,7 @@ import React from 'react';
 import App from '../App';
 import {useTheme} from '../src/hooks/useTheme';
 import {themeFixtures} from '../jest/fixtures/theme';
+import {uiStore} from '../src/store';
 jest.useFakeTimers(); // Mock all timers
 
 // Note: import explicitly to use the types shipped with jest.
@@ -22,6 +23,7 @@ const {__setHydrated} = require('mobx-persist-store');
 
 afterEach(() => {
   __setHydrated(true);
+  uiStore.resetOnboarding();
 });
 
 it('renders correctly', () => {
@@ -96,22 +98,30 @@ describe('navigation bar appearance', () => {
   });
 });
 
-it('mounts the app once UIStore hydration completes', () => {
+it('shows first-run onboarding after hydration and mounts the drawer after consent', () => {
   // Pending hydration: splash mounts, nothing below.
   __setHydrated(false);
   const result = render(<App />);
   expect(result.queryByTestId('hydration-splash')).not.toBeNull();
   expect(result.queryByText('Модели')).toBeNull();
 
-  // Hydration completes. The observable flag flips inside MobX action;
-  // the observer-wrapped gate re-renders and falls through to the app.
+  // Hydration completes. A fresh install must show the welcome flow,
+  // not expose the main drawer before the user accepts the legal notice.
   act(() => {
     __setHydrated(true);
   });
 
-  // Splash gone, post-hydration tree mounted (drawer titles present).
   expect(result.queryByTestId('hydration-splash')).toBeNull();
-  expect(result.queryByText('Модели')).not.toBeNull();
+  expect(result.getByLabelText('Ondrix')).toBeTruthy();
+  expect(result.queryByText('Настройки')).toBeNull();
+
+  // Completing the onboarding gate exposes the actual app navigation.
+  act(() => {
+    uiStore.completeOnboarding({topic: null, modelId: null});
+  });
+
+  expect(result.getByText('Настройки')).toBeTruthy();
+  expect(result.queryByText('Модели')).toBeNull();
 });
 
 describe('status bar', () => {
