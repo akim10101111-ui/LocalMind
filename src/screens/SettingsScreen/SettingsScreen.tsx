@@ -4,7 +4,7 @@ import {observer} from 'mobx-react';
 import {useNavigation} from '@react-navigation/native';
 import {Button, Divider, Switch, Text} from 'react-native-paper';
 import {SafeAreaView} from 'react-native-safe-area-context';
-import {Sheet} from '../../components/Sheet/Sheet';
+import {LegalDocumentSheet, type LegalDocument} from '../../components/LegalDocumentSheet/LegalDocumentSheet';
 
 import {LanguageSelector} from '../../components/LanguageSelector/LanguageSelector';
 import {useTheme} from '../../hooks';
@@ -20,7 +20,7 @@ import {
 import {ROUTES} from '../../utils/navigationConstants';
 
 export const SettingsScreen: React.FC = observer(() => {
-  const [legalDocument, setLegalDocument] = React.useState<'privacy' | 'rules' | null>(null);
+  const [legalDocument, setLegalDocument] = React.useState<LegalDocument | null>(null);
   const theme = useTheme();
   const navigation = useNavigation<any>();
   const isRu = uiStore.language === 'ru';
@@ -105,12 +105,6 @@ export const SettingsScreen: React.FC = observer(() => {
           marginTop: 3,
           marginBottom: 8,
           borderRadius: 12,
-        },
-        legalContent: {paddingHorizontal: 20, paddingBottom: 32},
-        legalText: {
-          color: theme.colors.onSurface,
-          fontSize: 14,
-          lineHeight: 22,
         },
         footer: {
           color: theme.colors.onSurfaceVariant,
@@ -399,36 +393,12 @@ export const SettingsScreen: React.FC = observer(() => {
           {isRu ? 'Ondrix · Твои настройки остаются под твоим контролем.' : 'Ondrix · Your preferences stay under your control.'}
         </Text>
       </ScrollView>
-      <Sheet
-        title={isRu ? 'Конфиденциальность' : 'Privacy'}
-        isVisible={legalDocument === 'privacy'}
-        displayFullHeight
-        onClose={() => setLegalDocument(null)}>
-        <Sheet.ScrollView
-          testID="settings-privacy-content"
-          contentContainerStyle={styles.legalContent}>
-          <Text selectable style={styles.legalText}>
-            {isRu
-              ? 'История диалогов и сохранённая память хранятся локально на устройстве. Для генерации ответа Ondrix отправляет на сервер текст вашего сообщения и необходимый контекст текущего диалога. Сервер обрабатывает их и возвращает ответ. Полная история чатов, контакты, фотографии и другие файлы устройства автоматически не отправляются. Если вы явно просите вспомнить прошлый разговор, приложение ищет подходящий фрагмент локально и передаёт только выбранный контекст. Не отправляйте пароли, платёжные данные, секретные ключи или другую конфиденциальную информацию. Условия хранения данных на сервере зависят от его оператора. Локальную историю можно удалить средствами приложения.'
-              : 'Chat history and saved memory are stored locally on your device. To generate a reply, Ondrix sends your message and the necessary current-conversation context to its server for processing. The server returns the generated response. Your full chat archive, contacts, photos, and other device files are not automatically uploaded. When you explicitly ask the app to recall an earlier conversation, it searches locally and sends only the selected relevant excerpt. Do not submit passwords, payment details, secret keys, or other sensitive information. Server-side retention depends on the service operator. You can delete locally stored conversations using the app controls.'}
-          </Text>
-        </Sheet.ScrollView>
-      </Sheet>
-      <Sheet
-        title={isRu ? 'Правила использования' : 'Terms of use'}
-        isVisible={legalDocument === 'rules'}
-        displayFullHeight
-        onClose={() => setLegalDocument(null)}>
-        <Sheet.ScrollView
-          testID="settings-rules-content"
-          contentContainerStyle={styles.legalContent}>
-          <Text selectable style={styles.legalText}>
-            {isRu
-              ? 'Используя Ondrix, соблюдайте применимое законодательство и уважайте права и приватность других людей. Не используйте приложение для мошенничества, угроз, травли, распространения вредоносного кода, нарушения авторских прав, обхода защиты или причинения вреда. Не отправляйте незаконные материалы и конфиденциальные данные. Ответы ИИ могут быть неточными, неполными или устаревшими и не заменяют профессиональную медицинскую, юридическую или финансовую консультацию. Проверяйте важные сведения и самостоятельно отвечайте за использование результатов. Доступность сервиса зависит от сети и работы сервера; доступ может быть ограничен при злоупотреблении.'
-              : 'When using Ondrix, comply with applicable law and respect other people’s rights and privacy. Do not use the app for fraud, threats, harassment, malware distribution, copyright infringement, security circumvention, or harm. Do not submit unlawful material or confidential data. AI responses can be inaccurate, incomplete, or outdated and do not replace professional medical, legal, or financial advice. Verify important information and take responsibility for how you use generated content. Service availability depends on the network and server; access may be restricted in cases of abuse.'}
-          </Text>
-        </Sheet.ScrollView>
-      </Sheet>
+      <LegalDocumentSheet
+        document={legalDocument}
+        language={uiStore.language}
+        onClose={() => setLegalDocument(null)}
+        testIDPrefix="settings"
+      />
     </SafeAreaView>
   );
 });
