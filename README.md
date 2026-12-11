@@ -79,7 +79,7 @@ The Android CI workflow publishes `Ondrix-Full-Improved-Source.zip` alongside a 
 
 ## AI server hardening
 
-Use the [Z.ai server hardening brief](docs/ZAI_SORA_AI_SERVER_HARDENING_PROMPT.md) to audit and secure the hosted API. The mobile repository cannot independently enable network-layer DDoS mitigation at the hosting edge.
+Use the [Z.ai server hardening brief](docs/ZAI_ONDRIX_AI_SERVER_HARDENING_PROMPT.md) to audit and secure the hosted API. The mobile repository cannot independently enable network-layer DDoS mitigation at the hosting edge.
 
 ## Store release
 
