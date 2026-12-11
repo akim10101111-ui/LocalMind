@@ -5,7 +5,7 @@ import {motion} from '../../theme/tokens';
 
 import {ROUTES} from '../../utils/navigationConstants';
 import {Onboarding1Screen} from './Onboarding1Screen';
-import {ModelSetupScreen} from '../ModelSetupScreen/ModelSetupScreen';
+import {LegalConsentScreen} from '../LegalConsentScreen/LegalConsentScreen';
 import {
   OnboardingTopChrome,
   chromeStepFromRouteName,
@@ -55,7 +55,7 @@ export const OnboardingStack: React.FC = () => {
           },
         }}>
         <Stack.Screen name={ROUTES.ONBOARDING.STEP_1} component={Onboarding1Screen} />
-        <Stack.Screen name={ROUTES.ONBOARDING.MODEL_SETUP} component={ModelSetupScreen} />
+        <Stack.Screen name={ROUTES.ONBOARDING.MODEL_SETUP} component={LegalConsentScreen} />
       </Stack.Navigator>
       <OnboardingTopChrome step={chromeStep} />
     </View>
