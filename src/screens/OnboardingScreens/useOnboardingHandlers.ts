@@ -30,7 +30,7 @@ export const useOnboardingHandlers = (step: OnboardingStep) => {
 
   const next = useCallback(() => {
     if (step === 1) {
-      goTo(ROUTES.ONBOARDING.MODEL_SETUP);
+      goTo(ROUTES.ONBOARDING.LEGAL_CONSENT);
     }
   }, [step, goTo]);
 
