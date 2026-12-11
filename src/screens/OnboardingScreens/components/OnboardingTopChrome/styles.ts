@@ -2,7 +2,7 @@ import {StyleSheet} from 'react-native';
 
 import type {Theme} from '../../../../utils/types';
 
-export const createStyles = (theme: Theme, topInset: number) =>
+export const createStyles = (topInset: number) =>
   StyleSheet.create({
     root: {
       position: 'absolute',
