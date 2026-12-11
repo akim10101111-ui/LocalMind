@@ -44,11 +44,23 @@ describe('Ondrix SettingsScreen', () => {
 
     fireEvent.press(getByTestId('settings-privacy-open'));
     expect(getByTestId('settings-privacy-content')).toBeTruthy();
-    expect(getByText(/Chat history and saved memory are stored locally/)).toBeTruthy();
+    expect(
+      getByText(
+        uiStore.language === 'ru'
+          ? /История диалогов и сохранённая память хранятся локально/
+          : /Chat history and saved memory are stored locally/,
+      ),
+    ).toBeTruthy();
 
     fireEvent.press(getByTestId('settings-rules-open'));
     expect(getByTestId('settings-rules-content')).toBeTruthy();
-    expect(getByText(/comply with applicable law/)).toBeTruthy();
+    expect(
+      getByText(
+        uiStore.language === 'ru'
+          ? /соблюдайте применимое законодательство/
+          : /comply with applicable law/,
+      ),
+    ).toBeTruthy();
   });
 
   it('can disable and re-enable local memory without deleting saved facts', () => {
