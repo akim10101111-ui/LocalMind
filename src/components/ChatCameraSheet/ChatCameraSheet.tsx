@@ -160,13 +160,13 @@ export const ChatCameraSheet: React.FC<ChatCameraSheetProps> = ({
       title={isRu ? 'Сфотографировать' : 'Take a photo'}
       isVisible={isVisible}
       onClose={onClose}
-      snapPoints={['62%']}
+      displayFullHeight
       enablePanDownToClose={!isCapturing}>
       <Sheet.View style={styles.sheetContent}>
         <View
           style={[
             styles.preview,
-            {backgroundColor: theme.colors.background, borderColor: theme.colors.outlineVariant},
+            {backgroundColor: '#08090B', borderColor: theme.colors.outlineVariant},
           ]}>
           {isVisible && hasPermission && device ? (
             <Camera
@@ -232,7 +232,7 @@ export const ChatCameraSheet: React.FC<ChatCameraSheetProps> = ({
                       : 'flash'
                 }
                 mode="contained"
-                containerColor="#00000088"
+                containerColor="#202124B8"
                 iconColor="#FFFFFF"
                 disabled={!device.hasFlash || position === 'front' || isCapturing}
                 onPress={toggleFlash}
@@ -254,7 +254,7 @@ export const ChatCameraSheet: React.FC<ChatCameraSheetProps> = ({
               <IconButton
                 icon="camera-flip"
                 mode="contained"
-                containerColor="#00000088"
+                containerColor="#202124B8"
                 iconColor="#FFFFFF"
                 disabled={isCapturing}
                 onPress={handleSwitchCamera}
@@ -286,9 +286,9 @@ export const ChatCameraSheet: React.FC<ChatCameraSheetProps> = ({
               ]}>
               <IconButton
                 icon="circle"
-                size={52}
-                iconColor={theme.colors.primary}
-                containerColor="transparent"
+                size={48}
+                iconColor="#FFFFFF"
+                containerColor="#FFFFFF22"
                 disabled={!isInitialized || isCapturing}
                 onPress={handleCapture}
                 accessibilityLabel={isRu ? 'Сделать снимок' : 'Take photo'}
