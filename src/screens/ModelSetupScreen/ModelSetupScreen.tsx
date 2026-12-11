@@ -32,7 +32,8 @@ export const ModelSetupScreen: React.FC = () => {
   };
 
   return (
-    <OnboardingScaffold
+    <>
+      <OnboardingScaffold
       step={2}
       layout="top"
       content={
@@ -73,13 +74,7 @@ export const ModelSetupScreen: React.FC = () => {
         </View>
       }
       bottomBar={
-        <LegalDocumentSheet
-        document={legalDocument}
-        language={uiStore.language}
-        onClose={() => setLegalDocument(null)}
-        testIDPrefix="onboarding"
-      />
-      <OnboardingBottomBar
+        <OnboardingBottomBar
           primaryLabel={isRu ? 'Перейти к боту' : 'Start chatting'}
           onPrimary={complete}
           primaryDisabled={!accepted || isFinishing}
@@ -88,6 +83,13 @@ export const ModelSetupScreen: React.FC = () => {
         />
       }
     />
+      <LegalDocumentSheet
+        document={legalDocument}
+        language={uiStore.language}
+        onClose={() => setLegalDocument(null)}
+        testIDPrefix="onboarding"
+      />
+    </>
   );
 };
 
