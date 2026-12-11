@@ -4,13 +4,9 @@ import {useNavigation} from '@react-navigation/native';
 import {uiStore} from '../../store';
 import {L10nContext} from '../../utils';
 import {ROUTES} from '../../utils/navigationConstants';
-import type {OnboardingStep, TopicKey} from '../../store/onboarding/types';
+import type {OnboardingStep} from '../../store/onboarding/types';
 
-/**
- * Shared onboarding helpers retained for type compatibility with older
- * step components. The active Ondrix onboarding stack mounts only steps 1 and
- * the cloud-ready screen; finish/skip never register or download a local AI.
- */
+/** Navigation and completion handlers for Ondrix's two-step welcome flow. */
 export const useOnboardingHandlers = (step: OnboardingStep) => {
   const navigation = useNavigation<any>();
   const l10n = useContext(L10nContext);
@@ -38,15 +34,6 @@ export const useOnboardingHandlers = (step: OnboardingStep) => {
     }
   }, [step, goTo]);
 
-  const selectTopic = useCallback(
-    (key: TopicKey | null) => {
-      uiStore.setOnboardingTopic(key);
-      // Retained for old step components, which are not mounted by Ondrix.
-      goTo(ROUTES.ONBOARDING.STEP_6);
-    },
-    [goTo],
-  );
-
   const finish = useCallback(async () => {
     if (finishingRef.current) {
       return;
@@ -55,7 +42,7 @@ export const useOnboardingHandlers = (step: OnboardingStep) => {
     setIsFinishing(true);
     try {
       uiStore.completeOnboarding({
-        topic: uiStore.onboardingState.selectedTopic,
+        topic: null,
         modelId: null,
       });
     } finally {
@@ -64,5 +51,5 @@ export const useOnboardingHandlers = (step: OnboardingStep) => {
     }
   }, []);
 
-  return {l10n, next, goBack, finish, selectTopic, isFinishing};
+  return {l10n, next, goBack, finish, isFinishing};
 };
