@@ -51,13 +51,13 @@ export const chromeStepFromRouteName = (
   name: string | undefined,
   routes: {
     STEP_1: string;
-    MODEL_SETUP: string;
+    LEGAL_CONSENT: string;
   },
 ): OnboardingChromeStep => {
   switch (name) {
     case routes.STEP_1:
       return 1;
-    case routes.MODEL_SETUP:
+    case routes.LEGAL_CONSENT:
       return 2;
     default:
       return null;
