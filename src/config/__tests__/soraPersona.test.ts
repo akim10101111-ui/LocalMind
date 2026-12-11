@@ -1,8 +1,8 @@
 import {SORA_PERSONA_PROMPT} from '../soraPersona';
 
-describe('SoRa assistant persona', () => {
-  it('identifies SoRa without supplying an unverified creator identity', () => {
-    expect(SORA_PERSONA_PROMPT).toContain('You are SoRa');
+describe('Ondrix assistant persona', () => {
+  it('identifies Ondrix without supplying an unverified creator identity', () => {
+    expect(SORA_PERSONA_PROMPT).toContain('You are Ondrix');
     expect(SORA_PERSONA_PROMPT).toContain('no verified creator attribution');
     expect(SORA_PERSONA_PROMPT).not.toContain('Ливиу Обухов Лилиановичь');
   });
@@ -28,7 +28,7 @@ describe('SoRa assistant persona', () => {
 
   it('does not promise cross-device or cross-website memory synchronization', () => {
     expect(SORA_PERSONA_PROMPT).toContain(
-      'device-local and shared across SoRa chat sessions',
+      'device-local and shared across Ondrix chat sessions',
     );
     expect(SORA_PERSONA_PROMPT).toContain(
       'Do not claim that it synchronizes across devices',
