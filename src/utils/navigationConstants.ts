@@ -21,6 +21,6 @@ export const ROUTES = {
   // uiStore.hasCompletedOnboarding is false; see App.tsx SwitchPoint).
   ONBOARDING: {
     STEP_1: 'Onboarding1',
-    MODEL_SETUP: 'OnboardingModelSetup',
+    LEGAL_CONSENT: 'OnboardingLegalConsent',
   } as const,
 } as const;
