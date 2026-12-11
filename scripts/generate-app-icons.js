@@ -593,10 +593,10 @@ function buildRasterOutputs(trees) {
       ).asPng();
     }
   }
-  // Keep the native iOS launch mark and Play Store metadata icon in sync
+  // Keep the native Ondrix launch mark and Play Store metadata icon in sync
   // with the exact same source artwork as the Android launcher.
   const markSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 112 112">${trees.foregroundLight.svg.children.map(child => markup(child)).join('')}</svg>`;
-  outputs['ios/PocketPal/Images.xcassets/SoRaLaunchMark.imageset/SoRaLaunchMark.png'] =
+  outputs['ios/PocketPal/Images.xcassets/OndrixLaunchMark.imageset/OndrixLaunchMark.png'] =
     render(Resvg, markSvg, 432).asPng();
   outputs['fastlane/metadata/android/en-US/images/icon.png'] = render(
     Resvg,
