@@ -32,7 +32,10 @@ export const AboutScreen: React.FC = () => {
   const insets = useSafeAreaInsets();
   const styles = createStyles(theme, insets);
   const l10n = useContext(L10nContext);
+  const isRu = uiStore.language === 'ru';
   const [showNotices, setShowNotices] = useState(false);
+  const [showPrivacy, setShowPrivacy] = useState(false);
+  const [showRules, setShowRules] = useState(false);
   const noticeSections = useMemo(() => phononNotices.map(reflowNotice), []);
 
   const legalLinks: {
@@ -119,7 +122,17 @@ export const AboutScreen: React.FC = () => {
             </Button>
           </View>
 
-          <View style={styles.legalRow}>
+          <View style={styles.section}>
+        <Text style={styles.sectionTitle}>{isRu ? 'Правовая информация' : 'Legal'}</Text>
+        <Button mode="outlined" onPress={() => setShowPrivacy(true)} style={styles.actionButton}>
+          {isRu ? 'Политика конфиденциальности' : 'Privacy'}
+        </Button>
+        <Button mode="outlined" onPress={() => setShowRules(true)} style={styles.actionButton}>
+          {isRu ? 'Правила использования' : 'Rules'}
+        </Button>
+      </View>
+
+      <View style={styles.legalRow}>
             {legalLinks.map(link => (
               <Pressable
                 key={link.id}
@@ -134,6 +147,21 @@ export const AboutScreen: React.FC = () => {
         </View>
       </ScrollView>
 
+
+      <Sheet title={isRu ? 'Политика конфиденциальности' : 'Privacy Policy'} isVisible={showPrivacy} displayFullHeight onClose={() => setShowPrivacy(false)}>
+        <Sheet.ScrollView contentContainerStyle={styles.noticesContent}>
+          <Text selectable style={styles.noticesText}>{isRu
+            ? 'История диалогов и сохранённая память хранятся локально на устройстве. Для генерации ответа приложение отправляет на сервер Ondrix текст сообщения и необходимый контекст текущего диалога. Сервер обрабатывает их для формирования ответа. Не отправляйте пароли, платёжные данные, секретные ключи или иную конфиденциальную информацию. Сроки хранения и удаления данных на сервере зависят от конфигурации сервиса и должны быть раскрыты его оператором. Локальные диалоги можно удалить средствами приложения.'
+            : 'Chat history and saved memory are stored locally on your device. To generate a reply, Ondrix sends your message and necessary current-conversation context to its server for processing. Do not submit passwords, payment details, secret keys, or other sensitive information. Server-side retention and deletion depend on the service configuration and should be disclosed by its operator. Locally stored conversations can be deleted using app controls.'}</Text>
+        </Sheet.ScrollView>
+      </Sheet>
+      <Sheet title={isRu ? 'Правила использования' : 'Rules of Use'} isVisible={showRules} displayFullHeight onClose={() => setShowRules(false)}>
+        <Sheet.ScrollView contentContainerStyle={styles.noticesContent}>
+          <Text selectable style={styles.noticesText}>{isRu
+            ? 'Используя Ondrix, соблюдайте применимое законодательство; не отправляйте угрозы, материалы травли, эксплуатации или незаконный контент; не используйте сервис для мошенничества, вредоносного кода, нарушения прав, обхода защиты или причинения вреда; уважайте приватность других. Ответы ИИ могут быть неточными и не являются профессиональной медицинской, юридической или финансовой консультацией. Проверяйте результаты и отвечаете за их использование. Доступ может быть ограничен при злоупотреблении.'
+            : 'When using Ondrix, comply with applicable law; do not submit threats, harassment, exploitative or unlawful material; do not use the service for fraud, malware, rights infringement, security circumvention, or harm; and respect others’ privacy. AI responses can be inaccurate and are not professional medical, legal, or financial advice. Review generated content and take responsibility for its use. Access may be limited in cases of abuse.'}</Text>
+        </Sheet.ScrollView>
+      </Sheet>
 
       <Sheet
         title={l10n.about.openSourceNotices}
