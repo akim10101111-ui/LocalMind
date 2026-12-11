@@ -8,7 +8,7 @@ import type {OnboardingStep, TopicKey} from '../../store/onboarding/types';
 
 /**
  * Shared onboarding helpers retained for type compatibility with older
- * step components. The active SoRa onboarding stack mounts only steps 1 and
+ * step components. The active Ondrix onboarding stack mounts only steps 1 and
  * the cloud-ready screen; finish/skip never register or download a local AI.
  */
 export const useOnboardingHandlers = (step: OnboardingStep) => {
@@ -41,7 +41,7 @@ export const useOnboardingHandlers = (step: OnboardingStep) => {
   const selectTopic = useCallback(
     (key: TopicKey | null) => {
       uiStore.setOnboardingTopic(key);
-      // Retained for old step components, which are not mounted by SoRa.
+      // Retained for old step components, which are not mounted by Ondrix.
       goTo(ROUTES.ONBOARDING.STEP_6);
     },
     [goTo],
