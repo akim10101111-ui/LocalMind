@@ -371,7 +371,9 @@ export const ChatInput = observer(
         }, 600);
 
         // Check if model is loaded before sending
-        if (!hasActiveModel) {
+        // Read the observable at press time so a just-completed cloud reconnect
+        // is not blocked by a stale render closure from the offline warning state.
+        if (!modelStore.activeModelId) {
           // Trigger haptic feedback to indicate the action is blocked
           ReactNativeHapticFeedback.trigger(
             'notificationWarning',
@@ -659,7 +661,7 @@ export const ChatInput = observer(
     const onSurfaceColorVariant = onSurfaceColor + '55'; // for disabled state or placeholder text
     // // Plus button state
     const isPlusButtonEnabled = !isStreaming || showThinkingToggle;
-    const plusColor = theme.colors.onSurfaceVariant;
+    const plusColor = theme.colors.primary;
 
     // Localize the current graded-effort tier through the same table the
     // model-settings chips use; fall back to the raw token for an unlisted one.
@@ -670,7 +672,7 @@ export const ChatInput = observer(
         : reasoningEffort;
     const promptLabelHeight = isVideoCapable ? 22 : 0;
     const composerInputAreaHeight = measuredInputHeight + promptLabelHeight;
-    const composerRowHeight = Math.max(58, composerInputAreaHeight + 14);
+    const composerRowHeight = Math.max(66, composerInputAreaHeight + 18);
 
     const thinkingToggleLabels = l10n.components.chatInput.thinkingToggle;
     const thinkingMenuLabel =
@@ -783,6 +785,7 @@ export const ChatInput = observer(
                     anchorPosition="top"
                     anchor={
                       <TouchableOpacity
+                        testID="composer-attachment-button"
                         style={styles.plusButton}
                         disabled={!isPlusButtonEnabled}
                         onPress={
@@ -794,7 +797,7 @@ export const ChatInput = observer(
                             : 'Add attachment'
                         }
                         accessibilityRole="button">
-                        <PlusIcon width={20} height={20} stroke={plusColor} />
+                        <PlusIcon width={25} height={25} stroke={plusColor} />
                       </TouchableOpacity>
                     }>
                     {showImageUpload && (
@@ -848,6 +851,7 @@ export const ChatInput = observer(
                     {showThinkingToggle && (
                       <Menu.Item
                         label={thinkingMenuLabel}
+                        testID="thinking-toggle"
                         icon="atom"
                         onPress={handleThinkingMenuPress}
                       />

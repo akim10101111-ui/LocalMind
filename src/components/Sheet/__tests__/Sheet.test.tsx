@@ -60,6 +60,12 @@ describe('Sheet', () => {
     expect(sheetRef.current?.close).toHaveBeenCalledTimes(1);
   });
 
+  it('uses the Bottom Sheet timing hook for UI-runtime-safe transitions', () => {
+    const {UNSAFE_getByType} = render(<Sheet />);
+    const modal = UNSAFE_getByType(BottomSheetModal);
+    expect(typeof modal.props.animationConfigs).toBe('function');
+  });
+
   it('passes the top safe-area inset and resolved percentage snap points', () => {
     const {UNSAFE_getByType} = render(<Sheet snapPoints={['50%']} />);
 

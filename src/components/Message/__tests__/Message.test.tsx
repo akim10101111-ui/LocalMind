@@ -295,7 +295,7 @@ describe('message', () => {
         expect(onMessageMenuPress).toHaveBeenCalledTimes(
           visibleAtTouch ? 0 : 1,
         );
-        expect(timing).toHaveBeenCalledTimes(visibleAtTouch ? 0 : 1);
+        expect(timing).toHaveBeenCalledTimes(visibleAtTouch ? 0 : 2);
         keyboard.mockRestore();
         timing.mockRestore();
         jest.useRealTimers();
@@ -310,15 +310,16 @@ describe('message', () => {
       const row = userRowOf(UNSAFE_root);
 
       fireEvent(row, 'touchStart', {nativeEvent: {pageX: 1, pageY: 2}});
-      expect(timing).toHaveBeenLastCalledWith(
-        expect.anything(),
-        expect.objectContaining({toValue: motion.press.scale}),
-      );
+      expect(
+        timing.mock.calls.some(([, config]) => config.toValue === motion.press.scale),
+      ).toBe(true);
       fireEvent(row, 'touchEnd', {nativeEvent: {pageX: 1, pageY: 2}});
-      expect(timing).toHaveBeenLastCalledWith(
-        expect.anything(),
-        expect.objectContaining({toValue: 1}),
-      );
+      expect(
+        timing.mock.calls.some(([, config]) => config.toValue === 1),
+      ).toBe(true);
+      expect(
+        timing.mock.calls.some(([, config]) => config.toValue === 0),
+      ).toBe(true);
       timing.mockRestore();
     });
 

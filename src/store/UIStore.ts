@@ -13,7 +13,6 @@ import {
   INITIAL_ONBOARDING_STATE,
   type OnboardingState,
   type OnboardingStep,
-  type TopicKey,
 } from './onboarding/types';
 
 export class UIStore {
@@ -66,11 +65,6 @@ export class UIStore {
   // lifetime.
   hasCompletedOnboarding: boolean = false;
 
-  // Frozen at onboarding completion; consumed by future Homepage
-  // pal-suggestion surfaces. Never re-edited after the single write in
-  // `completeOnboarding`.
-  onboardingTopicsSnapshot: TopicKey[] = [];
-
   // Per-session, in-memory only. Reset on completion. Not persisted.
   onboardingState: OnboardingState = {...INITIAL_ONBOARDING_STATE};
 
@@ -116,7 +110,6 @@ export class UIStore {
         '_language',
         'toolCompatWarnedModels',
         'hasCompletedOnboarding',
-        'onboardingTopicsSnapshot',
       ],
       storage: AsyncStorage,
     });
@@ -190,30 +183,9 @@ export class UIStore {
     });
   }
 
-  setOnboardingTopic(key: TopicKey | null) {
-    runInAction(() => {
-      this.onboardingState.selectedTopic = key;
-    });
-  }
-
-  setOnboardingModelId(modelId: string | null) {
-    runInAction(() => {
-      this.onboardingState.selectedModelId = modelId;
-    });
-  }
-
-  completeOnboarding({
-    topic,
-    modelId: _modelId,
-  }: {
-    topic: TopicKey | null;
-    modelId: string | null;
-  }) {
+  completeOnboarding() {
     runInAction(() => {
       this.hasCompletedOnboarding = true;
-      // Persisted snapshot stays as `TopicKey[]` for multi-tag headroom.
-      // Derive from the new scalar: null → [], else [topic].
-      this.onboardingTopicsSnapshot = topic === null ? [] : [topic];
       this.onboardingState = {...INITIAL_ONBOARDING_STATE};
     });
   }
@@ -222,14 +194,12 @@ export class UIStore {
   resetOnboarding() {
     runInAction(() => {
       this.hasCompletedOnboarding = false;
-      this.onboardingTopicsSnapshot = [];
       this.onboardingState = {...INITIAL_ONBOARDING_STATE};
     });
   }
 
-  // User-triggered replay (About → Show intro again). Re-enters the flow
-  // without nuking the persisted topic snapshot; the user's next finish
-  // will overwrite it. Distinct from `resetOnboarding` (dev/E2E nuke).
+  // User-triggered replay (About → Show intro again). Re-enters the
+  // current two-step welcome flow without changing other app preferences.
   replayOnboarding() {
     runInAction(() => {
       this.hasCompletedOnboarding = false;

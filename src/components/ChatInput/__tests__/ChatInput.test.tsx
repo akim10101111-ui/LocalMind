@@ -1,4 +1,4 @@
-import {fireEvent, waitFor} from '@testing-library/react-native';
+import {act, fireEvent, waitFor} from '@testing-library/react-native';
 import * as React from 'react';
 import {ScrollView, Alert, TextInput, StyleSheet} from 'react-native';
 import {launchImageLibrary} from 'react-native-image-picker';
@@ -84,7 +84,7 @@ describe('input', () => {
     expect(textInput.props).toHaveProperty('value', 'text');
   });
 
-  it('retries cloud model discovery when send is pressed offline and preserves the draft', () => {
+  it('retries cloud model discovery when send is pressed offline and preserves the draft', async () => {
     const previousModelId = modelStore.activeModelId;
     runInAction(() => {
       modelStore.activeModelId = undefined;
@@ -114,8 +114,10 @@ describe('input', () => {
 
       // Once reconnection succeeds, the preserved draft must be sendable
       // immediately; the offline attempt must not leave a stale debounce lock.
-      runInAction(() => {
-        modelStore.activeModelId = 'reconnected-model';
+      await act(async () => {
+        runInAction(() => {
+          modelStore.activeModelId = 'reconnected-model';
+        });
       });
       fireEvent.press(
         getByLabelText(l10n.en.components.sendButton.accessibilityLabel),
@@ -146,7 +148,7 @@ describe('input', () => {
     });
     expect(StyleSheet.flatten(textInput.props.style).height).toBe(212);
     expect(StyleSheet.flatten(composerInputArea.props.style).height).toBe(212);
-    expect(StyleSheet.flatten(composerRow.props.style).height).toBe(226);
+    expect(StyleSheet.flatten(composerRow.props.style).height).toBe(230);
     expect(textInput.props.scrollEnabled).toBe(false);
 
     fireEvent(textInput, 'contentSizeChange', {
@@ -157,7 +159,7 @@ describe('input', () => {
       StyleSheet.flatten(textInput.props.style).height,
     );
     expect(StyleSheet.flatten(composerRow.props.style).height).toBe(
-      StyleSheet.flatten(composerInputArea.props.style).height + 14,
+      StyleSheet.flatten(composerInputArea.props.style).height + 18,
     );
     expect(textInput.props.scrollEnabled).toBe(true);
   });
@@ -551,7 +553,7 @@ describe('input', () => {
   });
 
   it('shows plus button for image upload when showImageUpload is true', () => {
-    expect.assertions(1);
+    expect.assertions(2);
     const onSendPress = jest.fn();
     const {getByLabelText} = render(
       <UserContext.Provider value={user}>
@@ -568,6 +570,9 @@ describe('input', () => {
 
     const plusButton = getByLabelText(attachmentButtonLabel());
     expect(plusButton).toBeDefined();
+    expect(StyleSheet.flatten(plusButton.props.style)).toEqual(
+      expect.objectContaining({width: 52, height: 52, borderRadius: 26}),
+    );
   });
 
   it('does not show plus button when showImageUpload is false', () => {

@@ -536,7 +536,7 @@ describe('chat', () => {
       [
         'an assistant row',
         answer,
-        [menuLabels.regenerate, menuLabels.regenerateWith],
+        [menuLabels.regenerate],
       ],
       ['a user row', textMessage, [menuLabels.edit]],
     ])(
@@ -617,7 +617,6 @@ describe('chat', () => {
         [
           labels.copy,
           labels.regenerate,
-          labels.regenerateWith,
           labels.reportContent,
         ],
       ],
@@ -636,7 +635,7 @@ describe('chat', () => {
           steps: [{content: 'answer'}],
           metadata: {copyable: true},
         },
-        [labels.regenerate, labels.regenerateWith, labels.reportContent],
+        [labels.regenerate, labels.reportContent],
       ],
     ])('lists the items for %s', (_row, message, expected) => {
       const {shown} = openMenuFor(message as MessageType.Any);
@@ -701,7 +700,6 @@ describe('chat', () => {
 
       for (const label of [
         labels.regenerate,
-        labels.regenerateWith,
         labels.reportContent,
       ]) {
         expect(isItemDisabled(items, label)).toBe(false);

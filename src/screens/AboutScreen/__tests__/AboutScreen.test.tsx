@@ -23,11 +23,10 @@ describe('AboutScreen', () => {
     jest.clearAllMocks();
   });
 
-  it('renders the SoRa brand and onboarding tour without provider disclosure', () => {
+  it('renders Ondrix branding and app info without provider disclosure', () => {
     const {getByText, queryByText} = render(<AboutScreen />);
 
-    expect(getByText('SoRa')).toBeTruthy();
-    expect(getByText(/Ливиу Обухов Лилиановичь/)).toBeTruthy();
+    expect(getByText('Ondrix')).toBeTruthy();
     expect(queryByText(/Z\.A\.I|GLM-4|Space-Z|space-z\.ai/i)).toBeNull();
     expect(getByText(l10n.en.about.description)).toBeTruthy();
     expect(getByText('v1.0.0 (100)')).toBeTruthy();

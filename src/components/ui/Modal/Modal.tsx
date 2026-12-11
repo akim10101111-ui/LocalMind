@@ -1,4 +1,4 @@
-import React, {useEffect, useRef, useState} from 'react';
+import React, {useEffect, useLayoutEffect, useRef, useState} from 'react';
 import {useReducedMotion} from 'react-native-reanimated';
 import {Animated, Easing, View} from 'react-native';
 import {Portal} from 'react-native-paper';
@@ -55,7 +55,7 @@ const ModalBase: React.FC<ModalProps> = ({
     onDismissRef.current = onDismiss;
   }, [onDismiss]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     progress.stopAnimation();
 
     if (isVisible) {
@@ -68,15 +68,14 @@ const ModalBase: React.FC<ModalProps> = ({
         progress.setValue(1);
         return undefined;
       }
-      const frame = requestAnimationFrame(() => {
-        Animated.timing(progress, {
-          toValue: 1,
-          duration: motion.surface.enter,
-          easing: Easing.out(Easing.cubic),
-          useNativeDriver: true,
-        }).start();
+      const animation = Animated.timing(progress, {
+        toValue: 1,
+        duration: motion.surface.enter,
+        easing: Easing.out(Easing.cubic),
+        useNativeDriver: true,
       });
-      return () => cancelAnimationFrame(frame);
+      animation.start();
+      return () => animation.stop();
     }
 
     if (!isMounted) {

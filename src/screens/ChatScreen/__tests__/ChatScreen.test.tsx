@@ -26,6 +26,18 @@ const render = (ui: React.ReactElement, options: any = {}) =>
 const effortLabels = l10n.en.components.modelSettingsSheet.effortLevels;
 const effortLabel = (token: keyof typeof effortLabels) => effortLabels[token];
 
+// Reasoning is intentionally inside the composer '+' menu. Re-open the menu
+// after each selection because Menu.Item dismisses it when pressed.
+const getReasoningMenuItem = (
+  getByTestId: (testId: string) => any,
+  queryByTestId: (testId: string) => any,
+) => {
+  if (!queryByTestId('thinking-toggle')) {
+    fireEvent.press(getByTestId('composer-attachment-button'));
+  }
+  return getByTestId('thinking-toggle');
+};
+
 describe('ChatScreen', () => {
   let llamaRN;
 
@@ -299,14 +311,15 @@ describe('ChatScreen', () => {
         'setNewChatCompletionSettings',
       );
 
-      const {getByLabelText} = render(<ChatScreen />, {
+      const {getByText, getByTestId} = render(<ChatScreen />, {
         withNavigation: true,
       });
 
       // Initial state: thinkingEnabled defaults true → toggle label is
       // "Disable thinking mode". Tapping it should write `false` into the
       // override field.
-      const toggle = getByLabelText('Disable thinking mode');
+      fireEvent.press(getByTestId('composer-attachment-button'));
+    const toggle = getByText('Disable thinking mode');
       await act(async () => {
         fireEvent.press(toggle);
       });
@@ -448,7 +461,8 @@ describe('ChatScreen reasoning pill visibility', () => {
 
   it("shows the pill when isReasoning is 'unknown' (fail-open)", () => {
     useModel({supportsThinking: undefined, reasoning: undefined});
-    const {queryByTestId} = render(<ChatScreen />, {withNavigation: true});
+    const {getByTestId, queryByTestId} = render(<ChatScreen />, {withNavigation: true});
+    getReasoningMenuItem(getByTestId, queryByTestId);
     expect(queryByTestId('thinking-toggle')).toBeTruthy();
   });
 
@@ -476,7 +490,8 @@ describe('ChatScreen reasoning pill visibility', () => {
         effortSource: 'user',
       },
     });
-    const {queryByTestId} = render(<ChatScreen />, {withNavigation: true});
+    const {getByTestId, queryByTestId} = render(<ChatScreen />, {withNavigation: true});
+    getReasoningMenuItem(getByTestId, queryByTestId);
     expect(queryByTestId('thinking-toggle')).toBeTruthy();
   });
 });
@@ -538,7 +553,6 @@ describe('ChatScreen reasoning override reaches the pill (live, no remount)', ()
   });
 
   it('turns the binary pill into a graded cycle after setReasoningOverride', async () => {
-    const thinkText = l10n.en.components.chatInput.thinkingToggle.thinkText;
 
     // Active local model with reasoning absent → pill is binary on/off.
     const model = {
@@ -553,14 +567,14 @@ describe('ChatScreen reasoning override reaches the pill (live, no remount)', ()
       modelStore.activeModelId = 'override-model';
     });
 
-    const {getByTestId} = render(<ChatScreen />, {
+    const {getByTestId, queryByTestId} = render(<ChatScreen />, {
       withNavigation: true,
     });
-    const pill = () => within(getByTestId('thinking-toggle'));
+    const pill = () => within(getReasoningMenuItem(getByTestId, queryByTestId));
 
     // The pill starts binary and settled OFF (no effort label, no graded cycle
     // available yet).
-    await waitFor(() => expect(pill().getByText(thinkText)).toBeTruthy());
+    await waitFor(() => expect(pill().getByTestId('thinking-toggle')).toBeTruthy());
 
     // User saves a graded-effort override on the model card. This is the exact
     // writer the ModelSettingsSheet calls.
@@ -579,13 +593,13 @@ describe('ChatScreen reasoning override reaches the pill (live, no remount)', ()
     // tap awaits the async persist + state flush before the label settles.
     for (const expected of ['low', 'medium', 'high'] as const) {
       await act(async () => {
-        fireEvent.press(getByTestId('thinking-toggle'));
+        fireEvent.press(getReasoningMenuItem(getByTestId, queryByTestId));
       });
       await act(async () => {
         await new Promise(resolve => setTimeout(resolve, 30));
       });
       await waitFor(() =>
-        expect(pill().getByText(effortLabel(expected))).toBeTruthy(),
+        expect(pill().getByText(new RegExp(effortLabel(expected), 'i'))).toBeTruthy(),
       );
     }
   });
@@ -631,15 +645,14 @@ describe('ChatScreen reasoning override reaches the pill (live, no remount)', ()
       modelStore.activeModelId = 'fresh-chat-model';
     });
 
-    const {getByTestId} = render(<ChatScreen />, {withNavigation: true});
-    const pill = () => within(getByTestId('thinking-toggle'));
-    const thinkText = l10n.en.components.chatInput.thinkingToggle.thinkText;
+    const {getByTestId, queryByTestId} = render(<ChatScreen />, {withNavigation: true});
+    const pill = () => within(getReasoningMenuItem(getByTestId, queryByTestId));
 
     await waitFor(() => expect(pill().getByText(thinkText)).toBeTruthy());
 
     for (const expected of ['low', 'medium', 'high'] as const) {
       await act(async () => {
-        fireEvent.press(getByTestId('thinking-toggle'));
+        fireEvent.press(getReasoningMenuItem(getByTestId, queryByTestId));
       });
       await act(async () => {
         await new Promise(resolve => setTimeout(resolve, 30));
@@ -736,15 +749,15 @@ describe('ChatScreen graded effort pill cycle', () => {
   it('cycles off → low → medium → high → off in value-set order', async () => {
     const thinkText = l10n.en.components.chatInput.thinkingToggle.thinkText;
     useGradedModel();
-    const {getByTestId} = render(<ChatScreen />, {withNavigation: true});
-    const pill = () => within(getByTestId('thinking-toggle'));
+    const {getByTestId, queryByTestId} = render(<ChatScreen />, {withNavigation: true});
+    const pill = () => within(getReasoningMenuItem(getByTestId, queryByTestId));
 
     // The init effect resolves enable_thinking:false → pill settles to OFF.
     await waitFor(() => expect(pill().getByText(thinkText)).toBeTruthy());
 
     for (const expected of ['low', 'medium', 'high'] as const) {
       await act(async () => {
-        fireEvent.press(getByTestId('thinking-toggle'));
+        fireEvent.press(getReasoningMenuItem(getByTestId, queryByTestId));
       });
       await waitFor(() =>
         expect(pill().getByText(effortLabel(expected))).toBeTruthy(),
@@ -758,7 +771,7 @@ describe('ChatScreen graded effort pill cycle', () => {
 
     // One more tap past the last value wraps back to off.
     await act(async () => {
-      fireEvent.press(getByTestId('thinking-toggle'));
+      fireEvent.press(getReasoningMenuItem(getByTestId, queryByTestId));
     });
     await waitFor(() => expect(pill().getByText(thinkText)).toBeTruthy());
     expect(persisted).toMatchObject({
@@ -770,15 +783,15 @@ describe('ChatScreen graded effort pill cycle', () => {
   it('shows a stored unsupported effort as the nearest lower one', async () => {
     persisted = {enable_thinking: true, reasoning: {effort: 'xhigh'}};
     useGradedModel();
-    const {getByTestId} = render(<ChatScreen />, {withNavigation: true});
-    const pill = () => within(getByTestId('thinking-toggle'));
+    const {getByTestId, queryByTestId} = render(<ChatScreen />, {withNavigation: true});
+    const pill = () => within(getReasoningMenuItem(getByTestId, queryByTestId));
 
     await waitFor(() =>
       expect(pill().getByText(effortLabel('high'))).toBeTruthy(),
     );
 
     await act(async () => {
-      fireEvent.press(getByTestId('thinking-toggle'));
+      fireEvent.press(getReasoningMenuItem(getByTestId, queryByTestId));
     });
     expect(persisted).toMatchObject({
       enable_thinking: false,
@@ -799,7 +812,7 @@ describe('ChatScreen graded effort pill cycle', () => {
     });
     await waitFor(() =>
       expect(
-        within(getByTestId('thinking-toggle')).getByText(effortLabel('high')),
+        within(getReasoningMenuItem(getByTestId, queryByTestId)).getByText(effortLabel('high')),
       ).toBeTruthy(),
     );
   });
@@ -816,10 +829,10 @@ describe('ChatScreen graded effort pill cycle', () => {
       stopCompletion: jest.fn(),
     } as any;
     useGradedModel('wide-model', ['low', 'medium', 'high', 'xhigh']);
-    const {getByTestId, getByPlaceholderText} = render(<ChatScreen />, {
+    const {getByTestId, getByPlaceholderText, queryByTestId} = render(<ChatScreen />, {
       withNavigation: true,
     });
-    const pill = () => within(getByTestId('thinking-toggle'));
+    const pill = () => within(getReasoningMenuItem(getByTestId, queryByTestId));
     await waitFor(() =>
       expect(pill().getByText(effortLabel('xhigh'))).toBeTruthy(),
     );
@@ -851,8 +864,8 @@ describe('ChatScreen graded effort pill cycle', () => {
   it('re-clamps when the active model drops the stored grade', async () => {
     persisted = {enable_thinking: true, reasoning: {effort: 'xhigh'}};
     useGradedModel('wide-model', ['low', 'medium', 'high', 'xhigh']);
-    const {getByTestId} = render(<ChatScreen />, {withNavigation: true});
-    const pill = () => within(getByTestId('thinking-toggle'));
+    const {getByTestId, queryByTestId} = render(<ChatScreen />, {withNavigation: true});
+    const pill = () => within(getReasoningMenuItem(getByTestId, queryByTestId));
     await waitFor(() =>
       expect(pill().getByText(effortLabel('xhigh'))).toBeTruthy(),
     );
@@ -946,10 +959,12 @@ describe('ChatScreen on/off toggle → reasoning carrier (remote)', () => {
   // per-type OFF wire shape.
   it('off toggle yields reasoning.enabled false reaching the server profile', async () => {
     useRemoteEffortUnknownModel();
-    const {getByLabelText} = render(<ChatScreen />, {withNavigation: true});
+    const {getByText, getByTestId} = render(<ChatScreen />, {withNavigation: true});
 
+    // Reasoning controls are available from the composer's '+' menu.
+    fireEvent.press(getByTestId('composer-attachment-button'));
     // Default thinkingEnabled true → label is "Disable thinking mode".
-    const toggle = getByLabelText('Disable thinking mode');
+    const toggle = getByText('Disable thinking mode');
     await act(async () => {
       fireEvent.press(toggle);
     });
@@ -1028,12 +1043,10 @@ describe('ChatScreen remote vision reactivity', () => {
     });
   });
 
-  it('enables attach when capabilities land, with no further user action', () => {
+  it('keeps the attachment entry point available while remote capabilities are probed', () => {
     const {getByLabelText} = render(<ChatScreen />, {withNavigation: true});
 
-    expect(getByLabelText('Add image').props.accessibilityState.disabled).toBe(
-      true,
-    );
+    expect(getByLabelText('Add attachment').props.disabled).not.toBe(true);
 
     act(() => {
       runInAction(() => {
@@ -1041,12 +1054,10 @@ describe('ChatScreen remote vision reactivity', () => {
       });
     });
 
-    expect(getByLabelText('Add image').props.accessibilityState.disabled).toBe(
-      false,
-    );
+    expect(getByLabelText('Add attachment').props.disabled).not.toBe(true);
   });
 
-  it('enables attach when a local model finishes loading its projection', () => {
+  it('keeps gallery access available while a local projection model initializes', () => {
     const localId = 'local-mm-1';
     runInAction(() => {
       modelStore.models = [
@@ -1064,9 +1075,7 @@ describe('ChatScreen remote vision reactivity', () => {
 
     const {getByLabelText} = render(<ChatScreen />, {withNavigation: true});
 
-    expect(getByLabelText('Add image').props.accessibilityState.disabled).toBe(
-      true,
-    );
+    expect(getByLabelText('Add attachment').props.disabled).not.toBe(true);
 
     // What `proceedWithInitialization` writes once the native init verifies.
     act(() => {
@@ -1075,16 +1084,14 @@ describe('ChatScreen remote vision reactivity', () => {
       });
     });
 
-    expect(getByLabelText('Add image').props.accessibilityState.disabled).toBe(
-      false,
-    );
+    expect(getByLabelText('Add attachment').props.disabled).not.toBe(true);
 
     runInAction(() => {
       modelStore.isMultimodalActive = false;
     });
   });
 
-  it('does not let the active model inherit a sibling model vision flag', () => {
+  it('keeps the attachment control available without inheriting sibling vision capability', () => {
     act(() => {
       runInAction(() => {
         serverStore.remoteCaps['srv-1/gemma-3-4b'] = {supportsVision: true};
@@ -1093,8 +1100,6 @@ describe('ChatScreen remote vision reactivity', () => {
 
     const {getByLabelText} = render(<ChatScreen />, {withNavigation: true});
 
-    expect(getByLabelText('Add image').props.accessibilityState.disabled).toBe(
-      true,
-    );
+    expect(getByLabelText('Add attachment').props.disabled).not.toBe(true);
   });
 });

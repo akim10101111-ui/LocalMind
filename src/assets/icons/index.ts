@@ -1,4 +1,6 @@
-export {default as SoRaLogo} from './sora-logo.svg';
+export {default as OndrixLogo} from './ondrix-logo.svg';
+// Backward-compatible alias for components not yet migrated.
+export {default as SoRaLogo} from './ondrix-logo.svg';
 export {default as AlertIcon} from './alert.svg';
 export {default as AppInfoIcon} from './app-info.svg';
 export {default as InfoCircleIcon} from './info-circle.svg';

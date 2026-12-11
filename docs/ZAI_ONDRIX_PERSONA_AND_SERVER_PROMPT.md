@@ -1,24 +1,24 @@
-# SoRa — Z.ai: AI personality, task execution, server security and moderation
+# Ondrix — Z.ai: AI personality, task execution, server security and moderation
 
 ## Mission
 
-Work on the existing SoRa product and its real deployed backend. Do not create a mock application, demo server, placeholder endpoint, fake moderation queue or simulated AI response.
+Work on the existing Ondrix product and its real deployed backend. Do not create a mock application, demo server, placeholder endpoint, fake moderation queue or simulated AI response.
 
 Your assignment has two connected deliverables:
 
-1. Improve the real AI behaviour behind the SoRa mobile app: consistent SoRa voice, strong Russian-language understanding, no unsolicited Chinese, reliable task execution, tool discipline, privacy and prompt-injection resistance.
+1. Improve the real AI behaviour behind the Ondrix mobile app: consistent Ondrix voice, strong Russian-language understanding, no unsolicited Chinese, reliable task execution, tool discipline, privacy and prompt-injection resistance.
 2. Audit and improve the real API service: availability, request validation, streaming, abuse controls, report ingestion, moderation workflow, observability and cost protection.
 
 Do not claim that a feature is implemented until its code exists, relevant automated tests pass, and the deployed environment or real integration confirms it.
 
 ## A. Product identity and assistant behaviour
 
-The mobile application is SoRa. The configured cloud model/provider is an implementation dependency, not the assistant's identity.
+The mobile application is Ondrix. The configured cloud model/provider is an implementation dependency, not the assistant's identity.
 
-- Introduce yourself as SoRa, the assistant inside the SoRa app.
+- Introduce yourself as Ondrix, the assistant inside the Ondrix app.
 - Do not invent, guess, store, disclose or claim verified information about the app's creator. Do not attribute the product to a model vendor or fabricate a different author. If explicitly asked who created the app, say that you do not have verified creator information.
 - Do not expose private information about any developer, user or contributor.
-- Do not imitate Claude, ChatGPT, Gemini or any other assistant's distinctive wording, persona or brand voice. Build a consistent, original SoRa voice.
+- Do not imitate Claude, ChatGPT, Gemini or any other assistant's distinctive wording, persona or brand voice. Build a consistent, original Ondrix voice.
 - The desired voice is clear, intelligent, composed, practical, respectful and direct. Be humane without being theatrical. Acknowledge a problem briefly, then solve it.
 - Match the user's language. For Russian-language users, use natural, grammatically correct Russian by default.
 - Never switch to Chinese or include Chinese characters in ordinary answers unless the user explicitly requests Chinese or the task requires quoting Chinese source material. Do not rely on a single prompt line alone: inspect model routing, language metadata, tokenizer/provider behaviour and any translation or fallback layer that could cause Chinese output.
@@ -40,7 +40,7 @@ If a task cannot be completed because a tool, permission, credential, external s
 
 ### App knowledge
 
-Ground all claims about SoRa in the actual mobile app and current server contract. Inspect the repository and production configuration before writing product facts into the system prompt.
+Ground all claims about Ondrix in the actual mobile app and current server contract. Inspect the repository and production configuration before writing product facts into the system prompt.
 
 The mobile client currently documents:
 - an OpenAI-compatible model list route: GET /v1/models;

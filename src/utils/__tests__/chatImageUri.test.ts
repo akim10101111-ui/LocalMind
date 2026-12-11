@@ -121,6 +121,18 @@ describe('persistChatImage', () => {
     );
   });
 
+  it('copies a VisionCamera file URI directly into persistent app documents', async () => {
+    const sourcePath = `${CACHE}/camera/photo.jpg`;
+    const copyFile = jest.spyOn(RNFS, 'copyFile').mockResolvedValue(undefined);
+    const result = await persistChatImage(`file://${sourcePath}`, 'camera.jpg');
+
+    expect(copyFile).toHaveBeenCalledTimes(1);
+    const destinationPath = copyFile.mock.calls[0][1];
+    expect(destinationPath.startsWith(`${DOCUMENTS}/sora_chat_image_`)).toBe(true);
+    expect(destinationPath.endsWith('.jpg')).toBe(true);
+    expect(result).toBe(`file://${destinationPath}`);
+    expect(mockedKeepLocalCopy).not.toHaveBeenCalled();
+  });
   it('does not copy an image that is already in SoRa documents', async () => {
     const uri = `file://${DOCUMENTS}/sora_chat_image_123_ab12cd.jpg`;
     await expect(persistChatImage(uri)).resolves.toBe(uri);

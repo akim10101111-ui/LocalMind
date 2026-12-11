@@ -101,84 +101,38 @@ describe('UIStore', () => {
       uiStore.resetOnboarding();
     });
 
-    it('defaults hasCompletedOnboarding=false on a fresh store', () => {
+    it('defaults to the first welcome screen on a fresh install', () => {
       expect(uiStore.hasCompletedOnboarding).toBe(false);
-      expect(uiStore.onboardingTopicsSnapshot).toEqual([]);
-      expect(uiStore.onboardingState).toEqual({
-        currentStep: 1,
-        selectedTopic: null,
-        selectedModelId: null,
-      });
+      expect(uiStore.onboardingState).toEqual({currentStep: 1});
     });
 
-    it('setOnboardingStep updates currentStep', () => {
-      uiStore.setOnboardingStep(3);
-      expect(uiStore.onboardingState.currentStep).toBe(3);
+    it('tracks only the two active onboarding steps', () => {
+      uiStore.setOnboardingStep(2);
+      expect(uiStore.onboardingState.currentStep).toBe(2);
     });
 
-    it('setOnboardingTopic overwrites the single selection', () => {
-      uiStore.setOnboardingTopic('smartchat');
-      expect(uiStore.onboardingState.selectedTopic).toBe('smartchat');
-      uiStore.setOnboardingTopic('coding');
-      expect(uiStore.onboardingState.selectedTopic).toBe('coding');
-      uiStore.setOnboardingTopic(null);
-      expect(uiStore.onboardingState.selectedTopic).toBeNull();
-    });
+    it('completes onboarding and resets the current step', () => {
+      uiStore.setOnboardingStep(2);
+      uiStore.completeOnboarding();
 
-    it('setOnboardingModelId writes the picked id (or null)', () => {
-      uiStore.setOnboardingModelId('model-a');
-      expect(uiStore.onboardingState.selectedModelId).toBe('model-a');
-      uiStore.setOnboardingModelId(null);
-      expect(uiStore.onboardingState.selectedModelId).toBeNull();
-    });
-
-    it('completeOnboarding flips the flag, derives snapshot, resets state', () => {
-      uiStore.setOnboardingStep(5);
-      uiStore.setOnboardingTopic('coding');
-      uiStore.setOnboardingModelId('model-a');
-      uiStore.completeOnboarding({
-        topic: 'coding',
-        modelId: 'model-a',
-      });
       expect(uiStore.hasCompletedOnboarding).toBe(true);
-      expect(uiStore.onboardingTopicsSnapshot).toEqual(['coding']);
-      expect(uiStore.onboardingState).toEqual({
-        currentStep: 1,
-        selectedTopic: null,
-        selectedModelId: null,
-      });
+      expect(uiStore.onboardingState).toEqual({currentStep: 1});
     });
 
-    it('completeOnboarding with null topic writes an empty snapshot (Skip / else path)', () => {
-      uiStore.completeOnboarding({topic: null, modelId: null});
-      expect(uiStore.hasCompletedOnboarding).toBe(true);
-      expect(uiStore.onboardingTopicsSnapshot).toEqual([]);
-    });
-
-    it('resetOnboarding returns to the clean state', () => {
-      uiStore.completeOnboarding({topic: 'smartchat', modelId: 'm'});
+    it('resetOnboarding returns to the first-run state', () => {
+      uiStore.completeOnboarding();
       uiStore.resetOnboarding();
+
       expect(uiStore.hasCompletedOnboarding).toBe(false);
-      expect(uiStore.onboardingTopicsSnapshot).toEqual([]);
-      expect(uiStore.onboardingState).toEqual({
-        currentStep: 1,
-        selectedTopic: null,
-        selectedModelId: null,
-      });
+      expect(uiStore.onboardingState).toEqual({currentStep: 1});
     });
 
-    it('replayOnboarding re-enters the flow but keeps the topic snapshot', () => {
-      uiStore.completeOnboarding({topic: 'coding', modelId: 'm'});
+    it('replayOnboarding re-enters the two-step welcome flow', () => {
+      uiStore.completeOnboarding();
       uiStore.replayOnboarding();
+
       expect(uiStore.hasCompletedOnboarding).toBe(false);
-      // Snapshot from prior completion survives so a Skip mid-replay
-      // doesn't wipe the user's existing topic preference.
-      expect(uiStore.onboardingTopicsSnapshot).toEqual(['coding']);
-      expect(uiStore.onboardingState).toEqual({
-        currentStep: 1,
-        selectedTopic: null,
-        selectedModelId: null,
-      });
+      expect(uiStore.onboardingState).toEqual({currentStep: 1});
     });
   });
 });

@@ -593,10 +593,10 @@ function buildRasterOutputs(trees) {
       ).asPng();
     }
   }
-  // Keep the native iOS launch mark and Play Store metadata icon in sync
+  // Keep the native Ondrix launch mark and Play Store metadata icon in sync
   // with the exact same source artwork as the Android launcher.
   const markSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 112 112">${trees.foregroundLight.svg.children.map(child => markup(child)).join('')}</svg>`;
-  outputs['ios/PocketPal/Images.xcassets/SoRaLaunchMark.imageset/SoRaLaunchMark.png'] =
+  outputs['ios/PocketPal/Images.xcassets/OndrixLaunchMark.imageset/OndrixLaunchMark.png'] =
     render(Resvg, markSvg, 432).asPng();
   outputs['fastlane/metadata/android/en-US/images/icon.png'] = render(
     Resvg,
@@ -725,7 +725,7 @@ function generate({root = REPO_ROOT, previewDir} = {}) {
   const outputs = {...buildTextOutputs(sources), ...buildRasterOutputs(trees)};
   const previews = previewDir ? buildPreviews(trees) : {};
   // Old drawable-nodpi PNGs shadowed the generated vector resources and
-  // kept the retired robot logo visible in Android's installer and launcher.
+  // could leave outdated launcher artwork visible on Android devices.
   for (const relative of DUPLICATE_DRAWABLES) {
     const duplicate = path.join(root, relative);
     if (fs.existsSync(duplicate)) {

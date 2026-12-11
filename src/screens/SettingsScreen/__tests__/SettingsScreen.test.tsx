@@ -4,9 +4,9 @@ import {SettingsScreen} from '../SettingsScreen';
 import {searchProviderStore, uiStore, userMemoryStore} from '../../../store';
 
 const render = (ui: React.ReactElement) =>
-  baseRender(ui, {withSafeArea: true, withNavigation: true});
+  baseRender(ui, {withSafeArea: true, withNavigation: true, withBottomSheetProvider: true});
 
-describe('SoRa SettingsScreen', () => {
+describe('Ondrix SettingsScreen', () => {
   beforeEach(() => {
     searchProviderStore.setActiveProvider('you');
     searchProviderStore.setConsent(false);
@@ -34,7 +34,33 @@ describe('SoRa SettingsScreen', () => {
     expect(getByText(uiStore.language === 'ru' ? 'Поиск в интернете' : 'Internet search')).toBeTruthy();
     expect(queryByText(/Подключение|Проверить соединение|Connection status|Check connection/i)).toBeNull();
     expect(queryByTestId('sora-check-connection')).toBeNull();
+    expect(getByTestId('settings-privacy-open')).toBeTruthy();
+    expect(getByTestId('settings-rules-open')).toBeTruthy();
     expect(queryByText(/https?:\/\/|API URL|Server URL|GLM-4|Space-Z|Z\.A\.I/i)).toBeNull();
+  });
+
+  it('opens readable privacy and rules sheets', () => {
+    const {getByTestId, getByText} = render(<SettingsScreen />);
+
+    fireEvent.press(getByTestId('settings-privacy-open'));
+    expect(getByTestId('settings-privacy-content')).toBeTruthy();
+    expect(
+      getByText(
+        uiStore.language === 'ru'
+          ? /История диалогов и сохранённая память хранятся локально/
+          : /Chat history and saved memory are stored locally/,
+      ),
+    ).toBeTruthy();
+
+    fireEvent.press(getByTestId('settings-rules-open'));
+    expect(getByTestId('settings-rules-content')).toBeTruthy();
+    expect(
+      getByText(
+        uiStore.language === 'ru'
+          ? /соблюдайте применимое законодательство/
+          : /comply with applicable law/,
+      ),
+    ).toBeTruthy();
   });
 
   it('can disable and re-enable local memory without deleting saved facts', () => {
@@ -69,10 +95,9 @@ describe('SoRa SettingsScreen', () => {
     expect(uiStore.colorScheme).toBe(original === 'dark' ? 'light' : 'dark');
     uiStore.setColorScheme(original);
   });
-});
-
 
   it('shows the biometric app lock preference', () => {
     const {getByTestId} = render(<SettingsScreen />);
     expect(getByTestId('sora-app-lock-enabled')).toBeTruthy();
   });
+});
