@@ -1,43 +1,12 @@
 /**
- * Onboarding types — closed union of topic keys shown on the topic chip
- * grid and the in-memory state shape for the onboarding flow.
- *
- * `OnboardingState` lives inside `UIStore` (single store; per-session,
- * not persisted) — see `UIStore.onboardingState`. `hasCompletedOnboarding`
- * and `onboardingTopicsSnapshot` are persisted there too.
- *
- * `TopicKey` remains only to safely deserialize the topic preference written
- * by earlier app versions. The current Ondrix welcome flow does not ask users
- * to choose a topic or model.
+ * Active Ondrix onboarding state: the welcome screen and legal-consent screen.
  */
-
-export type TopicKey =
-  | 'smartchat'
-  | 'coding'
-  | 'education'
-  | 'roleplay'
-  | 'creative_writing'
-  | 'else';
-
-export const TOPIC_KEYS: readonly TopicKey[] = [
-  'smartchat',
-  'coding',
-  'education',
-  'roleplay',
-  'creative_writing',
-  'else',
-] as const;
-
 export type OnboardingStep = 1 | 2;
 
 export interface OnboardingState {
   currentStep: OnboardingStep;
-  selectedTopic: TopicKey | null;
-  selectedModelId: string | null;
 }
 
 export const INITIAL_ONBOARDING_STATE: OnboardingState = {
   currentStep: 1,
-  selectedTopic: null,
-  selectedModelId: null,
 };
