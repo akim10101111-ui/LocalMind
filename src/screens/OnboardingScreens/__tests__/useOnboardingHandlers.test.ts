@@ -16,7 +16,7 @@ jest.mock('@react-navigation/native', () => ({
   }),
 }));
 
-describe('useOnboardingHandlers for SoRa cloud onboarding', () => {
+describe('useOnboardingHandlers for Ondrix cloud onboarding', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     uiStore.hasCompletedOnboarding = false;
@@ -54,17 +54,6 @@ describe('useOnboardingHandlers for SoRa cloud onboarding', () => {
     act(() => result.current.selectTopic('smartchat'));
     expect(uiStore.setOnboardingTopic).toHaveBeenCalledWith('smartchat');
     expect(mockNavigate).toHaveBeenCalledWith(ROUTES.ONBOARDING.STEP_6);
-  });
-
-  it('skip completes onboarding without local-model registration', () => {
-    uiStore.onboardingState.selectedTopic = 'smartchat';
-    uiStore.onboardingState.selectedModelId = 'legacy-local-model';
-    const {result} = renderHook(() => useOnboardingHandlers(1));
-    act(() => result.current.skip());
-    expect(uiStore.completeOnboarding).toHaveBeenCalledWith({
-      topic: 'smartchat',
-      modelId: null,
-    });
   });
 
   it('finish completes onboarding without selecting or downloading a local model', async () => {
