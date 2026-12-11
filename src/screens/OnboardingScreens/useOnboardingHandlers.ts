@@ -41,10 +41,7 @@ export const useOnboardingHandlers = (step: OnboardingStep) => {
     finishingRef.current = true;
     setIsFinishing(true);
     try {
-      uiStore.completeOnboarding({
-        topic: null,
-        modelId: null,
-      });
+      uiStore.completeOnboarding();
     } finally {
       finishingRef.current = false;
       setIsFinishing(false);
