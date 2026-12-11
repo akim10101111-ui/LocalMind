@@ -94,10 +94,10 @@ jobs:
 
           launch_screen = (root / "ios/PocketPal/LaunchScreen.storyboard").read_text()
           launch_generator = (root / "scripts/generate-app-icons.js").read_text()
-          launch_asset = root / "ios/PocketPal/Images.xcassets/SoRaLaunchMark.imageset/SoRaLaunchMark.png"
-          assert 'image="SoRaLaunchMark"' in launch_screen
+          launch_asset = root / "ios/PocketPal/Images.xcassets/OndrixLaunchMark.imageset/OndrixLaunchMark.png"
+          assert 'image="OndrixLaunchMark"' in launch_screen
           assert "LocalMindLaunchMark" not in launch_screen + launch_generator
-          assert launch_asset.is_file(), "SoRa launch artwork was not generated"
+          assert launch_asset.is_file(), "Ondrix launch artwork was not generated"
 
           android = (root / "android/app/src/main/java/com/pocketpalai/MainActivity.kt").read_text()
           ios = (root / "ios/PocketPal/AppDelegate.swift").read_text()
