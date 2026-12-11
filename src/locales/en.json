@@ -561,13 +561,13 @@
   },
   "about": {
     "screenTitle": "App Info",
-    "description": "SoRa is your personal AI assistant with cloud-powered replies. Your chat history is saved in the app on your device.",
+    "description": "Ondrix is your personal AI assistant with cloud-powered replies. Chat history is saved on your device.",
     "supportProject": "Feedback and suggestions",
-    "supportProjectDescription": "Found a bug or have an idea? Send feedback to help improve SoRa.",
+    "supportProjectDescription": "Found a bug or have an idea? Send feedback to help improve Ondrix.",
     "versionCopiedTitle": "Version copied",
     "versionCopiedDescription": "Version information has been copied to clipboard",
     "tour": "Tour",
-    "tourDescription": "Replay the welcome screens to see what SoRa offers.",
+    "tourDescription": "Replay the welcome screens to learn what Ondrix offers.",
     "showIntroButton": "Show intro again",
     "openSourceNotices": "Open-source notices",
     "phononNoticesCredit": "Phonon voice model and voices by Gradium, licensed under Apache-2.0. Built on Pocket TTS and the Mimi codec by Kyutai."
