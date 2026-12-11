@@ -20,11 +20,7 @@ describe('useOnboardingHandlers for Ondrix cloud onboarding', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     uiStore.hasCompletedOnboarding = false;
-    uiStore.onboardingState = {
-      currentStep: 1,
-      selectedTopic: null,
-      selectedModelId: null,
-    };
+    uiStore.onboardingState = {currentStep: 1};
     (uiStore.completeOnboarding as jest.Mock) = jest.fn();
     (uiStore.setOnboardingStep as jest.Mock) = jest.fn();
   });
@@ -46,16 +42,12 @@ describe('useOnboardingHandlers for Ondrix cloud onboarding', () => {
     expect(mockGoBack).toHaveBeenCalledTimes(1);
   });
 
-  it('finish completes onboarding without selecting or downloading a local model', async () => {
-    uiStore.onboardingState.selectedModelId = 'legacy-local-model';
+  it('finish completes the active welcome and consent flow', async () => {
     const {result} = renderHook(() => useOnboardingHandlers(1));
     await act(async () => {
       await result.current.finish();
     });
-    expect(uiStore.completeOnboarding).toHaveBeenCalledWith({
-      topic: null,
-      modelId: null,
-    });
+    expect(uiStore.completeOnboarding).toHaveBeenCalledTimes(1);
     expect(result.current.isFinishing).toBe(false);
   });
 });
