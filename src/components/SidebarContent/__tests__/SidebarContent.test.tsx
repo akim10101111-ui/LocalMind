@@ -54,10 +54,10 @@ const DrawerStatusNavigator = () => (
 );
 
 describe('SidebarContent Component', () => {
-  it('shows SoRa navigation without retired Pals and Plus sections', () => {
+  it('shows Ondrix navigation without retired Pals and Plus sections', () => {
     const {getByText, getByTestId, queryByText, queryByTestId} = render(<TestNavigator />);
 
-    expect(getByText('SoRa')).toBeTruthy();
+    expect(getByText('Ondrix')).toBeTruthy();
     expect(getByTestId('sidebar-new-chat')).toBeTruthy();
     expect(getByTestId('sidebar-search-toggle')).toBeTruthy();
     expect(queryByTestId('sidebar-search-input')).toBeNull();
