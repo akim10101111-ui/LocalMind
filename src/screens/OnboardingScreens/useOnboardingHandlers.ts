@@ -64,12 +64,5 @@ export const useOnboardingHandlers = (step: OnboardingStep) => {
     }
   }, []);
 
-  const skip = useCallback(() => {
-    uiStore.completeOnboarding({
-      topic: uiStore.onboardingState.selectedTopic,
-      modelId: null,
-    });
-  }, []);
-
-  return {l10n, next, goBack, skip, finish, selectTopic, isFinishing};
+  return {l10n, next, goBack, finish, selectTopic, isFinishing};
 };
