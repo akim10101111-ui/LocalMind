@@ -4,7 +4,6 @@ import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {observer} from 'mobx-react';
 
 import {Stepper} from '../../../../components/ui';
-import {useTheme} from '../../../../hooks';
 import {createStyles} from './styles';
 
 export type OnboardingChromeStep = 'splash' | 1 | 2 | 3 | 4 | 5 | 6 | null;
@@ -22,9 +21,8 @@ export type OnboardingChromeStep = 'splash' | 1 | 2 | 3 | 4 | 5 | 6 | null;
  */
 export const OnboardingTopChrome: React.FC<{step: OnboardingChromeStep}> =
   observer(({step}) => {
-    const theme = useTheme();
     const insets = useSafeAreaInsets();
-    const styles = createStyles(theme, insets.top);
+    const styles = createStyles(insets.top);
 
     if (step === null || step === 'splash') {
       return null;
