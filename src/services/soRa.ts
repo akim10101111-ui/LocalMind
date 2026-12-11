@@ -160,9 +160,14 @@ async function initializeSoRaInternal(): Promise<void> {
     await modelStore.selectModel(model);
   }
 
+  // Reuse and rename the existing SoRa assistant on upgraded installs.
+  // This preserves the assistant ID referenced by older conversations.
   let assistant =
     palStore.pals.find(
       item => item.source === 'local' && item.name === 'Ondrix',
+    ) ??
+    palStore.pals.find(
+      item => item.source === 'local' && item.name === 'SoRa',
     ) ??
     palStore.pals.find(item => item.source === 'local' && item.name === 'Pip');
 
