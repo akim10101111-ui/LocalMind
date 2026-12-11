@@ -271,7 +271,7 @@ export const ChatCameraSheet: React.FC<ChatCameraSheetProps> = ({
           <View style={styles.captureHint}>
             <Text
               variant="bodySmall"
-              style={{color: theme.colors.onSurfaceVariant}}>
+              style={{color: '#FFFFFFCC'}}>
               {isRu ? 'Снимок будет добавлен в сообщение' : 'The photo will be attached to your message'}
             </Text>
           </View>
@@ -305,7 +305,7 @@ export const ChatCameraSheet: React.FC<ChatCameraSheetProps> = ({
           <View style={styles.captureHint}>
             <Text
               variant="bodySmall"
-              style={{color: theme.colors.onSurfaceVariant}}>
+              style={{color: '#FFFFFF99'}}>
               {isRu ? 'До 1600 пикселей' : 'Up to 1600 pixels'}
             </Text>
           </View>
@@ -337,6 +337,9 @@ const styles = StyleSheet.create({
     right: 8,
     flexDirection: 'row',
     justifyContent: 'space-between',
+    padding: 4,
+    borderRadius: 28,
+    backgroundColor: '#00000044',
   },
   statusOverlay: {
     ...StyleSheet.absoluteFill,
@@ -354,7 +357,11 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   captureControls: {
-    minHeight: 88,
+    minHeight: 100,
+    paddingHorizontal: 10,
+    paddingVertical: 8,
+    borderRadius: 26,
+    backgroundColor: '#17191BCC',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
