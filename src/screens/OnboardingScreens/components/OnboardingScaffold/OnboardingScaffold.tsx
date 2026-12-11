@@ -7,16 +7,16 @@ import {createStyles} from './styles';
 
 export type OnboardingScaffoldProps = {
   /** 1-based screen index used for the testID. */
-  step: 1 | 2 | 3 | 4 | 5 | 6;
-  /** Top-left slot — screen-5 in-header Back chevron (only consumer). */
+  step: 1 | 2;
+  /** Optional top-left control. */
   topLeft?: React.ReactNode;
   /** Hero visual block rendered between the header band and content. */
   illustration?: React.ReactNode;
   /** Eyebrow, title, body and optional step content. */
   content: React.ReactNode;
-  /** Bottom bar (Back + primary). Null on screen 5. */
+  /** Bottom action bar. */
   bottomBar?: React.ReactNode;
-  /** Centered layout for screens 1–4, top-anchored layout for screens 5–6. */
+  /** Centered welcome or top-anchored consent layout. */
   layout?: 'centered' | 'top';
 };
 
