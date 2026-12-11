@@ -34,10 +34,10 @@ describe('useOnboardingHandlers for Ondrix cloud onboarding', () => {
     expect(uiStore.setOnboardingStep).toHaveBeenCalledWith(1);
   });
 
-  it('routes the first onboarding step to the cloud-ready screen', () => {
+  it('routes the first onboarding step to the legal consent screen', () => {
     const {result} = renderHook(() => useOnboardingHandlers(1));
     act(() => result.current.next());
-    expect(mockNavigate).toHaveBeenCalledWith(ROUTES.ONBOARDING.MODEL_SETUP);
+    expect(mockNavigate).toHaveBeenCalledWith(ROUTES.ONBOARDING.LEGAL_CONSENT);
   });
 
   it('supports back navigation when a previous screen exists', () => {
