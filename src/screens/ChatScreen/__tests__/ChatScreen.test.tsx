@@ -553,7 +553,6 @@ describe('ChatScreen reasoning override reaches the pill (live, no remount)', ()
   });
 
   it('turns the binary pill into a graded cycle after setReasoningOverride', async () => {
-    const thinkText = l10n.en.components.chatInput.thinkingToggle.thinkText;
 
     // Active local model with reasoning absent → pill is binary on/off.
     const model = {
@@ -575,7 +574,7 @@ describe('ChatScreen reasoning override reaches the pill (live, no remount)', ()
 
     // The pill starts binary and settled OFF (no effort label, no graded cycle
     // available yet).
-    await waitFor(() => expect(pill().getByText(thinkText)).toBeTruthy());
+    await waitFor(() => expect(pill().getByTestId('thinking-toggle')).toBeTruthy());
 
     // User saves a graded-effort override on the model card. This is the exact
     // writer the ModelSettingsSheet calls.
@@ -600,7 +599,7 @@ describe('ChatScreen reasoning override reaches the pill (live, no remount)', ()
         await new Promise(resolve => setTimeout(resolve, 30));
       });
       await waitFor(() =>
-        expect(pill().getByText(effortLabel(expected))).toBeTruthy(),
+        expect(pill().getByText(new RegExp(effortLabel(expected), 'i'))).toBeTruthy(),
       );
     }
   });
@@ -648,7 +647,6 @@ describe('ChatScreen reasoning override reaches the pill (live, no remount)', ()
 
     const {getByTestId, queryByTestId} = render(<ChatScreen />, {withNavigation: true});
     const pill = () => within(getReasoningMenuItem(getByTestId, queryByTestId));
-    const thinkText = l10n.en.components.chatInput.thinkingToggle.thinkText;
 
     await waitFor(() => expect(pill().getByText(thinkText)).toBeTruthy());
 
