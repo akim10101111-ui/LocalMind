@@ -1,13 +1,11 @@
-import React, {useCallback, useContext} from 'react';
+import React, {useContext} from 'react';
 import {View} from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {observer} from 'mobx-react';
 
 import {Stepper} from '../../../../components/ui';
 import {useTheme} from '../../../../hooks';
-import {uiStore} from '../../../../store';
 import {L10nContext} from '../../../../utils';
-import {OnboardingSkipButton} from '../OnboardingSkipButton';
 import {createStyles} from './styles';
 
 export type OnboardingChromeStep = 'splash' | 1 | 2 | 3 | 4 | 5 | 6 | null;
@@ -20,7 +18,7 @@ export type OnboardingChromeStep = 'splash' | 1 | 2 | 3 | 4 | 5 | 6 | null;
  *
  * Per-step contract:
  *   - splash / unknown → hidden
- *   - 1..2             → Stepper(current=N) + Skip (the complete SoRa cloud intro)
+ *   - 1..2             → Stepper(current=N); legal consent on step 2 is mandatory
  *   - legacy local-model steps are not mounted by the active app
  */
 export const OnboardingTopChrome: React.FC<{step: OnboardingChromeStep}> =
@@ -31,24 +29,11 @@ export const OnboardingTopChrome: React.FC<{step: OnboardingChromeStep}> =
     const l10n = useContext(L10nContext);
     const t = l10n.onboarding;
 
-    const onSkip = useCallback(() => {
-      uiStore.completeOnboarding({
-        topic: uiStore.onboardingState.selectedTopic,
-        modelId: null,
-      });
-    }, []);
-
     if (step === null || step === 'splash') {
       return null;
     }
 
     const showStepper = step === 1 || step === 2;
-    let topRight: React.ReactNode = null;
-    if (step >= 1 && step <= 5) {
-      topRight = <OnboardingSkipButton label={t.skip} onPress={onSkip} />;
-    } else if (step === 6) {
-      topRight = <OnboardingSkipButton label={t.skipForNow} onPress={onSkip} />;
-    }
 
     return (
       <View pointerEvents="box-none" style={styles.root}>
@@ -61,9 +46,6 @@ export const OnboardingTopChrome: React.FC<{step: OnboardingChromeStep}> =
                 style={styles.stepperOverride}
               />
             </View>
-          ) : null}
-          {topRight ? (
-            <View style={styles.topRightSlot}>{topRight}</View>
           ) : null}
         </View>
       </View>
