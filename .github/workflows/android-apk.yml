@@ -332,7 +332,13 @@ jobs:
           test "$ASR_SHA" = "c577b9a86e7e048a0b7eada054f4dd79a56bbfa911fbdacf900ac5b567cbb7d9" || { echo "::error::Bundled Whisper model SHA-256 mismatch."; exit 1; }
           mkdir -p release
           sha256sum "$APK" | tee release/Ondrix-APK-SHA256.txt
-          printf 'package=ai.localmind.app\\nversionCode=197\\nversionName=1.25.1\\nabi=arm64-v8a\\nsignerSha256=%s\\n' "$ACTUAL_CERT_SHA256" > release/Ondrix-APK-INFO.txt
+          VERSION_CODE="$(printf '%s\\n' "$BADGING" | sed -n "s/.*versionCode='\\([^']*\\)'.*/\\1/p" | head -n 1)"
+          VERSION_NAME="$(printf '%s\\n' "$BADGING" | sed -n "s/.*versionName='\\([^']*\\)'.*/\\1/p" | head -n 1)"
+          if [ -z "$VERSION_CODE" ] || [ -z "$VERSION_NAME" ]; then
+            echo "::error::Could not read the app version from the verified APK."
+            exit 1
+          fi
+          printf 'package=ai.localmind.app\\nversionCode=%s\\nversionName=%s\\nabi=arm64-v8a\\nsignerSha256=%s\\n' "$VERSION_CODE" "$VERSION_NAME" "$ACTUAL_CERT_SHA256" > release/Ondrix-APK-INFO.txt
           ls -lh "$APK" release/Ondrix-APK-SHA256.txt release/Ondrix-APK-INFO.txt
 
       - name: Package verified APK as ZIP for Claude
