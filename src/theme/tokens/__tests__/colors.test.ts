@@ -38,6 +38,7 @@ describe('design-token colors', () => {
     expect(darkColors.background).toBe('#0A0A0A');
     expect(darkColors.surfaceContainerLowest).toBe('#151515');
     expect(darkColors.primary).toBe('#FFFFFF');
+    expect(darkColors.onPrimary).toBe('#000000');
     expect(darkColors.onSurface).toBe('#FFFFFF');
     expect(darkColors.text).toBe('#FFFFFF');
     expect(darkColors.surface).toBe('#151515');
