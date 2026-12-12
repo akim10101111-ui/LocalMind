@@ -120,7 +120,9 @@ it('shows first-run onboarding after hydration and mounts the drawer after conse
     uiStore.completeOnboarding();
   });
 
-  expect(result.getByText('Настройки')).toBeTruthy();
+  expect(
+    result.getByText(uiStore.language === 'ru' ? 'Настройки' : 'Settings'),
+  ).toBeTruthy();
   expect(result.queryByText('Модели')).toBeNull();
 });
 
