@@ -678,14 +678,11 @@ export const ChatInput = observer(
     const thinkingMenuLabel =
       supportsEffort && effortValues.length > 0
         ? isThinkingEnabled
-          ? t(thinkingToggleLabels.cycleEffort, {
-              level:
-                localizedEffort ??
-                effortLevelLabels[
-                  effortValues[0] as keyof typeof effortLevelLabels
-                ] ??
-                effortValues[0],
-            })
+          ? localizedEffort ??
+            effortLevelLabels[
+              effortValues[0] as keyof typeof effortLevelLabels
+            ] ??
+            effortValues[0]
           : thinkingToggleLabels.thinkText
         : isThinkingEnabled
           ? thinkingToggleLabels.disableThinking
