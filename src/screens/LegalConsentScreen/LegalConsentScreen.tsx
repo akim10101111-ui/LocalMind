@@ -104,18 +104,16 @@ export const LegalConsentScreen: React.FC = () => {
 
             <Pressable
               accessibilityRole="checkbox"
+              accessibilityLabel={
+                isRu
+                  ? 'Согласие с политикой и правилами'
+                  : 'Agree to privacy and usage rules'
+              }
               accessibilityState={{checked: accepted}}
               onPress={() => setAccepted(value => !value)}
               style={styles.consentRow}
               testID="onboarding-consent-checkbox">
-              <Checkbox
-                status={accepted ? 'checked' : 'unchecked'}
-                accessibilityLabel={
-                  isRu
-                    ? 'Согласие с политикой и правилами'
-                    : 'Agree to privacy and usage rules'
-                }
-              />
+              <Checkbox status={accepted ? 'checked' : 'unchecked'} />
               <Text style={[styles.consentText, {color: theme.colors.onSurface}]}>
                 {isRu
                   ? 'Я ознакомился(лась) с конфиденциальностью и правилами и согласен(на) продолжить.'
