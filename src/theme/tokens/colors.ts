@@ -114,7 +114,7 @@ const DARK_ERROR = '#FF9A87';
 
 export const darkColors: TokenColors = {
   primary: DARK_PRIMARY,
-  onPrimary: '#FFFFFF',
+  onPrimary: '#000000',
   primaryContainer: '#262626',
   onPrimaryContainer: '#FFFFFF',
   secondary: DARK_PRIMARY,
