@@ -79,7 +79,7 @@ export const ChatScreen: React.FC = observer(() => {
   const thinkingSupported =
     !!modelStore.activeModel && reasoningCapability.isReasoning !== 'no';
 
-  const [thinkingEnabled, setThinkingEnabled] = useState(true);
+  const [thinkingEnabled, setThinkingEnabled] = useState(false);
   const [storedEffort, setStoredEffort] = useState<string | undefined>(
     undefined,
   );
