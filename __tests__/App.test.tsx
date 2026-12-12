@@ -13,7 +13,7 @@ jest.useFakeTimers(); // Mock all timers
 // Note: import explicitly to use the types shipped with jest.
 import {it} from '@jest/globals';
 
-import {act, fireEvent, render} from '@testing-library/react-native';
+import {act, render} from '@testing-library/react-native';
 
 // Hydration gate test plumbing — see __mocks__/external/mobx-persist-store.js.
 // __setHydrated() flips the controllable mock; we restore the default
@@ -98,7 +98,7 @@ describe('navigation bar appearance', () => {
   });
 });
 
-it('shows first-run onboarding after hydration and mounts the drawer after consent', () => {
+it('shows first-run onboarding after hydration and mounts the main app after consent', () => {
   // Pending hydration: splash mounts, nothing below.
   __setHydrated(false);
   const result = render(<App />);
@@ -120,10 +120,8 @@ it('shows first-run onboarding after hydration and mounts the drawer after conse
     uiStore.completeOnboarding();
   });
 
-  fireEvent.press(result.getByLabelText('Open drawer'));
-  expect(
-    result.getByText(uiStore.language === 'ru' ? 'Настройки' : 'Settings'),
-  ).toBeTruthy();
+  expect(result.getByTestId('menu-button')).toBeTruthy();
+  expect(result.queryByTestId('hydration-splash')).toBeNull();
   expect(result.queryByText('Модели')).toBeNull();
 });
 
