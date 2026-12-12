@@ -48,7 +48,6 @@ import {
 
 import {MessageType, ModelOrigin} from '../../utils/types';
 import {L10nContext, UserContext} from '../../utils';
-import {t} from '../../locales';
 
 import {SendButton} from '../SendButton/SendButton';
 import {StopButton} from '../StopButton/StopButton';
