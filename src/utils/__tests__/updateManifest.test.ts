@@ -7,7 +7,7 @@ import {
 
 const validManifest = {
   version: '1.25.2',
-  title: 'SoRa 1.25.2',
+  title: 'Ondrix 1.25.2',
   notes: ['Исправления ошибок и улучшения интерфейса.'],
   downloadUrl: APP_UPDATE_APK_URL,
 };
