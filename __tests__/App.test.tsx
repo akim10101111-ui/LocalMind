@@ -120,7 +120,7 @@ it('shows first-run onboarding after hydration and mounts the drawer after conse
     uiStore.completeOnboarding();
   });
 
-  fireEvent.press(result.getByTestId('menu-button'));
+  fireEvent.press(result.getByLabelText('Open drawer'));
   expect(
     result.getByText(uiStore.language === 'ru' ? 'Настройки' : 'Settings'),
   ).toBeTruthy();
