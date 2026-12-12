@@ -7,7 +7,7 @@ jest.mock('react-native/Libraries/Utilities/Appearance', () => ({
 
 describe('UIStore', () => {
   beforeEach(() => {
-    uiStore.setColorScheme('light');
+    uiStore.setColorScheme('dark');
     uiStore.setAutoNavigateToChat(true);
     uiStore.setDisplayMemUsage(false);
     uiStore.setValue('modelsScreen', 'filters', []);
@@ -24,7 +24,7 @@ describe('UIStore', () => {
       },
     });
     expect(uiStore.autoNavigatetoChat).toBe(true);
-    expect(uiStore.colorScheme).toBe('light');
+    expect(uiStore.colorScheme).toBe('dark');
     expect(uiStore.displayMemUsage).toBe(false);
   });
 
