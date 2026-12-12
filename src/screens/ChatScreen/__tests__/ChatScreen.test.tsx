@@ -471,7 +471,7 @@ describe('ChatScreen reasoning pill visibility', () => {
 
   it("shows the pill when isReasoning is 'unknown' (fail-open)", () => {
     useModel({supportsThinking: undefined, reasoning: undefined});
-    const {getByTestId, queryByTestId} = render(<ChatScreen />, {withNavigation: true});
+    const {getByTestId} = render(<ChatScreen />, {withNavigation: true});
     getReasoningMenuItem(getByTestId);
     expect(queryByTestId('thinking-toggle')).toBeTruthy();
   });
@@ -577,7 +577,7 @@ describe('ChatScreen reasoning override reaches the pill (live, no remount)', ()
       modelStore.activeModelId = 'override-model';
     });
 
-    const {getByTestId, queryByTestId} = render(<ChatScreen />, {
+    const {getByTestId} = render(<ChatScreen />, {
       withNavigation: true,
     });
     const pill = () => within(getReasoningMenuItem(getByTestId));
@@ -655,7 +655,7 @@ describe('ChatScreen reasoning override reaches the pill (live, no remount)', ()
       modelStore.activeModelId = 'fresh-chat-model';
     });
 
-    const {getByTestId, queryByTestId} = render(<ChatScreen />, {withNavigation: true});
+    const {getByTestId} = render(<ChatScreen />, {withNavigation: true});
     const pill = () => within(getReasoningMenuItem(getByTestId));
 
     await waitFor(() => expect(pill().getByTestId('thinking-toggle')).toBeTruthy());
@@ -759,7 +759,7 @@ describe('ChatScreen graded effort pill cycle', () => {
   it('cycles off → low → medium → high → off in value-set order', async () => {
     const thinkText = l10n.en.components.chatInput.thinkingToggle.thinkText;
     useGradedModel();
-    const {getByTestId, queryByTestId} = render(<ChatScreen />, {withNavigation: true});
+    const {getByTestId} = render(<ChatScreen />, {withNavigation: true});
     const pill = () => within(getReasoningMenuItem(getByTestId));
 
     // The init effect resolves enable_thinking:false → pill settles to OFF.
@@ -839,7 +839,7 @@ describe('ChatScreen graded effort pill cycle', () => {
       stopCompletion: jest.fn(),
     } as any;
     useGradedModel('wide-model', ['low', 'medium', 'high', 'xhigh']);
-    const {getByTestId, getByPlaceholderText, queryByTestId} = render(<ChatScreen />, {
+    const {getByTestId, getByPlaceholderText} = render(<ChatScreen />, {
       withNavigation: true,
     });
     const pill = () => within(getReasoningMenuItem(getByTestId));
