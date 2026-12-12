@@ -90,7 +90,7 @@ android {
         applicationId "ai.localmind.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 540
+        versionCode 541
         versionName "1.25.3"
         missingDimensionStrategy 'parallelization', 'standard'
         ndk {
