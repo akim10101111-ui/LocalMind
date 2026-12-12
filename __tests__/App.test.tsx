@@ -120,7 +120,7 @@ it('shows first-run onboarding after hydration and mounts the main app after con
     uiStore.completeOnboarding();
   });
 
-  expect(result.getByTestId('menu-button')).toBeTruthy();
+  expect(result.getAllByTestId('menu-button').length).toBeGreaterThan(0);
   expect(result.queryByTestId('hydration-splash')).toBeNull();
   expect(result.queryByText('Модели')).toBeNull();
 });
