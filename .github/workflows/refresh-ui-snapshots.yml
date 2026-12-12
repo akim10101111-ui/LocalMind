@@ -1,4 +1,4 @@
-name: Refresh Ondrix UI snapshots after TypeScript test fix
+name: Refresh Ondrix UI snapshots latest only
 
 on:
   push:
@@ -12,7 +12,7 @@ permissions:
 
 concurrency:
   group: ondrix-snapshot-refresh
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   refresh:
