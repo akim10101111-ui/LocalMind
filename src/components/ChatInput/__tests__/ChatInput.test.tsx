@@ -1160,8 +1160,8 @@ describe('input', () => {
       expect(
         getByText(
           uiStore.language === 'ru'
-            ? 'Подключаем SoRa…'
-            : 'Connecting to SoRa…',
+            ? 'Подключаем Ondrix…'
+            : 'Connecting to Ondrix…',
         ),
       ).toBeTruthy();
 
