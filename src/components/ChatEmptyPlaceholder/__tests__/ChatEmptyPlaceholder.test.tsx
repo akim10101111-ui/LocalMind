@@ -16,7 +16,7 @@ jest.mock('../../../store', () => ({
 }));
 
 jest.mock('../../../assets/icons', () => ({
-  SoRaLogo: 'SoRaLogo',
+  OndrixLogo: 'OndrixLogo',
 }));
 
 describe('ChatEmptyPlaceholder', () => {
