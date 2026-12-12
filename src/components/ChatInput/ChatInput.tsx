@@ -694,11 +694,11 @@ export const ChatInput = observer(
     const connectionNotice =
       serverStore.error
         ? uiStore.language === 'ru'
-          ? 'Нет соединения с SoRa. Проверьте интернет.'
-          : 'SoRa is offline. Check your internet connection.'
+          ? 'Нет соединения с Ondrix. Проверьте интернет.'
+          : 'Ondrix is offline. Check your internet connection.'
         : uiStore.language === 'ru'
-          ? 'Подключаем SoRa…'
-          : 'Connecting to SoRa…';
+          ? 'Подключаем Ondrix…'
+          : 'Connecting to Ondrix…';
 
     return (
       <>
