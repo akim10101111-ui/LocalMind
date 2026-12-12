@@ -28,16 +28,21 @@ const effortLabel = (token: keyof typeof effortLabels) => effortLabels[token];
 const effortMenuLabel = (token: keyof typeof effortLabels) =>
   `${uiStore.language === 'ru' ? 'Уровень рассуждений' : 'Reasoning effort'}: ${effortLabel(token)}`;
 
-// Reasoning is intentionally inside the composer '+' menu. Re-open the menu
-// after each selection because Menu.Item dismisses it when pressed.
-const getReasoningMenuItem = (
-  getByTestId: (testId: string) => any,
-  queryByTestId: (testId: string) => any,
-) => {
-  if (!queryByTestId('thinking-toggle')) {
+// Reasoning is intentionally inside the composer '+' menu. The native
+// Paper menu keeps hidden children mounted during its exit transition, so a
+// query for the item does not reliably tell us whether the menu is open.
+// Track visibility from the actual user actions and reopen after each pick.
+const reasoningMenuOpen = new WeakMap<(testId: string) => any, boolean>();
+const getReasoningMenuItem = (getByTestId: (testId: string) => any) => {
+  if (!reasoningMenuOpen.get(getByTestId)) {
     fireEvent.press(getByTestId('composer-attachment-button'));
+    reasoningMenuOpen.set(getByTestId, true);
   }
   return getByTestId('thinking-toggle');
+};
+const pressReasoningMenuItem = (getByTestId: (testId: string) => any) => {
+  pressReasoningMenuItem(getByTestId);
+  reasoningMenuOpen.set(getByTestId, false);
 };
 
 describe('ChatScreen', () => {
@@ -467,7 +472,7 @@ describe('ChatScreen reasoning pill visibility', () => {
   it("shows the pill when isReasoning is 'unknown' (fail-open)", () => {
     useModel({supportsThinking: undefined, reasoning: undefined});
     const {getByTestId, queryByTestId} = render(<ChatScreen />, {withNavigation: true});
-    getReasoningMenuItem(getByTestId, queryByTestId);
+    getReasoningMenuItem(getByTestId);
     expect(queryByTestId('thinking-toggle')).toBeTruthy();
   });
 
@@ -496,7 +501,7 @@ describe('ChatScreen reasoning pill visibility', () => {
       },
     });
     const {getByTestId, queryByTestId} = render(<ChatScreen />, {withNavigation: true});
-    getReasoningMenuItem(getByTestId, queryByTestId);
+    getReasoningMenuItem(getByTestId);
     expect(queryByTestId('thinking-toggle')).toBeTruthy();
   });
 });
@@ -575,7 +580,7 @@ describe('ChatScreen reasoning override reaches the pill (live, no remount)', ()
     const {getByTestId, queryByTestId} = render(<ChatScreen />, {
       withNavigation: true,
     });
-    const pill = () => within(getReasoningMenuItem(getByTestId, queryByTestId));
+    const pill = () => within(getReasoningMenuItem(getByTestId));
 
     // The pill starts binary and settled OFF (no effort label, no graded cycle
     // available yet).
@@ -598,7 +603,7 @@ describe('ChatScreen reasoning override reaches the pill (live, no remount)', ()
     // tap awaits the async persist + state flush before the label settles.
     for (const expected of ['low', 'medium', 'high'] as const) {
       await act(async () => {
-        fireEvent.press(getReasoningMenuItem(getByTestId, queryByTestId));
+        pressReasoningMenuItem(getByTestId);
       });
       await act(async () => {
         await new Promise(resolve => setTimeout(resolve, 30));
@@ -651,13 +656,13 @@ describe('ChatScreen reasoning override reaches the pill (live, no remount)', ()
     });
 
     const {getByTestId, queryByTestId} = render(<ChatScreen />, {withNavigation: true});
-    const pill = () => within(getReasoningMenuItem(getByTestId, queryByTestId));
+    const pill = () => within(getReasoningMenuItem(getByTestId));
 
     await waitFor(() => expect(pill().getByTestId('thinking-toggle')).toBeTruthy());
 
     for (const expected of ['low', 'medium', 'high'] as const) {
       await act(async () => {
-        fireEvent.press(getReasoningMenuItem(getByTestId, queryByTestId));
+        pressReasoningMenuItem(getByTestId);
       });
       await act(async () => {
         await new Promise(resolve => setTimeout(resolve, 30));
@@ -755,14 +760,14 @@ describe('ChatScreen graded effort pill cycle', () => {
     const thinkText = l10n.en.components.chatInput.thinkingToggle.thinkText;
     useGradedModel();
     const {getByTestId, queryByTestId} = render(<ChatScreen />, {withNavigation: true});
-    const pill = () => within(getReasoningMenuItem(getByTestId, queryByTestId));
+    const pill = () => within(getReasoningMenuItem(getByTestId));
 
     // The init effect resolves enable_thinking:false → pill settles to OFF.
     await waitFor(() => expect(pill().getByText(thinkText)).toBeTruthy());
 
     for (const expected of ['low', 'medium', 'high'] as const) {
       await act(async () => {
-        fireEvent.press(getReasoningMenuItem(getByTestId, queryByTestId));
+        pressReasoningMenuItem(getByTestId);
       });
       await waitFor(() =>
         expect(pill().getByText(effortMenuLabel(expected))).toBeTruthy(),
@@ -776,7 +781,7 @@ describe('ChatScreen graded effort pill cycle', () => {
 
     // One more tap past the last value wraps back to off.
     await act(async () => {
-      fireEvent.press(getReasoningMenuItem(getByTestId, queryByTestId));
+      pressReasoningMenuItem(getByTestId);
     });
     await waitFor(() => expect(pill().getByText(thinkText)).toBeTruthy());
     expect(persisted).toMatchObject({
@@ -789,14 +794,14 @@ describe('ChatScreen graded effort pill cycle', () => {
     persisted = {enable_thinking: true, reasoning: {effort: 'xhigh'}};
     useGradedModel();
     const {getByTestId, queryByTestId} = render(<ChatScreen />, {withNavigation: true});
-    const pill = () => within(getReasoningMenuItem(getByTestId, queryByTestId));
+    const pill = () => within(getReasoningMenuItem(getByTestId));
 
     await waitFor(() =>
       expect(pill().getByText(effortMenuLabel('high'))).toBeTruthy(),
     );
 
     await act(async () => {
-      fireEvent.press(getReasoningMenuItem(getByTestId, queryByTestId));
+      pressReasoningMenuItem(getByTestId);
     });
     expect(persisted).toMatchObject({
       enable_thinking: false,
@@ -817,7 +822,7 @@ describe('ChatScreen graded effort pill cycle', () => {
     });
     await waitFor(() =>
       expect(
-        within(getReasoningMenuItem(getByTestId, queryByTestId)).getByText(effortMenuLabel('high')),
+        within(getReasoningMenuItem(getByTestId)).getByText(effortMenuLabel('high')),
       ).toBeTruthy(),
     );
   });
@@ -837,7 +842,7 @@ describe('ChatScreen graded effort pill cycle', () => {
     const {getByTestId, getByPlaceholderText, queryByTestId} = render(<ChatScreen />, {
       withNavigation: true,
     });
-    const pill = () => within(getReasoningMenuItem(getByTestId, queryByTestId));
+    const pill = () => within(getReasoningMenuItem(getByTestId));
     await waitFor(() =>
       expect(pill().getByText(effortMenuLabel('xhigh'))).toBeTruthy(),
     );
@@ -870,7 +875,7 @@ describe('ChatScreen graded effort pill cycle', () => {
     persisted = {enable_thinking: true, reasoning: {effort: 'xhigh'}};
     useGradedModel('wide-model', ['low', 'medium', 'high', 'xhigh']);
     const {getByTestId, queryByTestId} = render(<ChatScreen />, {withNavigation: true});
-    const pill = () => within(getReasoningMenuItem(getByTestId, queryByTestId));
+    const pill = () => within(getReasoningMenuItem(getByTestId));
     await waitFor(() =>
       expect(pill().getByText(effortMenuLabel('xhigh'))).toBeTruthy(),
     );
