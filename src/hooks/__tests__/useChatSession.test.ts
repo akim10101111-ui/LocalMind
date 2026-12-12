@@ -2,6 +2,7 @@ import {LlamaContext} from 'llama.rn';
 import {AccessibilityInfo} from 'react-native';
 import {renderHook, act, waitFor} from '@testing-library/react-native';
 import {runInAction} from 'mobx';
+import * as RNFS from '@dr.pogodin/react-native-fs';
 
 import {textMessage} from '../../../jest/fixtures';
 import {sessionFixtures} from '../../../jest/fixtures/chatSessions';
@@ -865,6 +866,7 @@ describe('useChatSession', () => {
   });
 
   it('sends an image on a remote model whose probe reported vision', async () => {
+    jest.spyOn(RNFS, 'stat').mockResolvedValueOnce({size: 1024} as any);
     runInAction(() => {
       modelStore.models = [
         {
