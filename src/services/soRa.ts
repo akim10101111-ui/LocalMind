@@ -59,8 +59,17 @@ const mergeSoRaSystemPrompt = (existing: string | undefined): string => {
     markerIndex >= 0
       ? current.slice(0, markerIndex).trim()
       : current;
+  // Strip explicit personal profile / creator-attribution lines from
+  // legacy custom prompts without embedding anyone's real name in source.
   const sanitizedPrefix = customPrefix
-    .replace(/Ливиу\s+Обухов\s+Лилиановичь/giu, '')
+    .split(/\r?\n/)
+    .filter(
+      line =>
+        !/^\s*(?:my name is|меня зовут|creator(?:'s)? name|author(?:'s)? name|developer(?:'s)? name|имя создателя|имя автора|имя разработчика)\s*[:—-]?/iu.test(
+          line,
+        ),
+    )
+    .join('\n')
     .trim();
 
   return sanitizedPrefix

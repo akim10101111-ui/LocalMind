@@ -4,7 +4,7 @@ describe('Ondrix assistant persona', () => {
   it('identifies Ondrix without supplying an unverified creator identity', () => {
     expect(SORA_PERSONA_PROMPT).toContain('You are Ondrix');
     expect(SORA_PERSONA_PROMPT).toContain('no verified creator attribution');
-    expect(SORA_PERSONA_PROMPT).not.toContain('Ливиу Обухов Лилиановичь');
+    expect(SORA_PERSONA_PROMPT).not.toMatch(/(?:my name is|меня зовут)\s+[^\n]+/iu);
   });
 
   it('sets Russian-first language and excludes unsolicited Chinese output', () => {
