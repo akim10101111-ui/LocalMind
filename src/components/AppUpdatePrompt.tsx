@@ -2,7 +2,6 @@ import React from 'react';
 import {
   ActivityIndicator,
   Linking,
-  NativeModules,
   Platform,
   ScrollView,
   StyleSheet,
@@ -33,15 +32,7 @@ export const AppUpdatePrompt = () => {
   const [error, setError] = React.useState(false);
 
   React.useEffect(() => {
-    const buildInfo = NativeModules.SoRaBuildInfo as
-      | {isDebugBuild?: boolean}
-      | undefined;
-    if (
-      !shouldCheckForAndroidUpdate(
-        Platform.OS,
-        buildInfo?.isDebugBuild,
-      )
-    ) {
+    if (!shouldCheckForAndroidUpdate(Platform.OS)) {
       return;
     }
 
@@ -109,12 +100,12 @@ export const AppUpdatePrompt = () => {
             <Text style={styles.icon}>✦</Text>
           </View>
           <View style={styles.eyebrowWrap}>
-            <Text style={styles.eyebrow}>SORA · UPDATE</Text>
+            <Text style={styles.eyebrow}>ONDRIX · UPDATE</Text>
             <View style={styles.badge}>
               <Text style={styles.badgeText}>{isRu ? 'НОВАЯ ВЕРСИЯ' : 'NEW VERSION'}</Text>
             </View>
           </View>
-          <Text style={styles.title}>{update?.title || (isRu ? 'SoRa стала лучше' : 'SoRa just got better')}</Text>
+          <Text style={styles.title}>{update?.title || (isRu ? 'Ondrix обновился' : 'Ondrix just got better')}</Text>
           <Text style={styles.subtitle}>
             {isRu
               ? `Доступно обновление ${update?.version}. Посмотри, что изменилось.`
