@@ -198,7 +198,7 @@ describe('buildTextOutputs', () => {
     ).toBe(adaptive);
     expect(
       outputs['android/app/src/main/res/values/ic_launcher_background.xml'],
-    ).toContain('<color name="ic_launcher_background">#080C10</color>');
+    ).toContain('<color name="ic_launcher_background">#000000</color>');
   });
 
   it('writes Contents.json in Xcode single-size form', () => {
@@ -659,7 +659,7 @@ describe('committed Ondrix launcher icon sources', () => {
 
   it('uses the Ondrix accent mark consistently across foreground variants', () => {
     const source = readCommittedSource('foregroundDark');
-    expect(source).toContain('fill="#E97649"');
+    expect(source).toContain('fill="#D97757"');
     expect(pathGeometry(source)).toEqual(
       pathGeometry(readCommittedSource('foregroundLight')),
     );
