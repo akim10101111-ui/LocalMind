@@ -176,7 +176,6 @@ jobs:
           set -euo pipefail
           python3 - <<'PY'
           from pathlib import Path
-          import re
 
           root = Path("node_modules/@react-native/gradle-plugin")
           files = list(root.rglob("build.gradle.kts"))
@@ -185,32 +184,40 @@ jobs:
 
           removed = 0
           for path in files:
-              source = path.read_text()
-              updated, count = re.subn(
-                  r'(?m)^\\s*alias\\(libs\\.plugins\\.ktfmt\\)(?:\\.apply\\(true\\))?\\s*\\n?',
-                  "// Optional ktfmt formatter omitted in app CI; formatting is not part of the application build.\\n",
-                  source,
-              )
-              removed += count
+              lines = path.read_text().splitlines()
+              output = []
+              skipping_task = False
+              brace_depth = 0
 
-              if path == root / "build.gradle.kts":
-                  updated = re.sub(
-                      r'(?ms)^tasks\\.named\\("ktfmtCheck"\\)\\s*\\{.*?^\\}\\s*\\n?',
-                      "",
-                      updated,
-                  )
-                  updated = re.sub(
-                      r'(?ms)^tasks\\.named\\("ktfmtFormat"\\)\\s*\\{.*?^\\}\\s*\\n?',
-                      "",
-                      updated,
-                  )
-                  updated = re.sub(
-                      r'(?m)^allprojects \\{ tasks\\.withType<com\\.ncorti\\.ktfmt\\.gradle\\.tasks\\.KtfmtCheckTask>\\(\\) \\{ enabled = false \\} \\}\\s*\\n?',
-                      "",
-                      updated,
-                  )
+              for line in lines:
+                  stripped = line.strip()
+                  if not skipping_task and (
+                      stripped.startswith('tasks.named("ktfmtCheck")')
+                      or stripped.startswith('tasks.named("ktfmtFormat")')
+                  ):
+                      brace_depth = line.count("{") - line.count("}")
+                      skipping_task = brace_depth > 0
+                      continue
 
-              path.write_text(updated)
+                  if skipping_task:
+                      brace_depth += line.count("{") - line.count("}")
+                      if brace_depth <= 0:
+                          skipping_task = False
+                      continue
+
+                  if "allprojects { tasks.withType<com.ncorti.ktfmt.gradle.tasks.KtfmtCheckTask>" in line:
+                      continue
+
+                  if "alias(libs.plugins.ktfmt)" in line:
+                      removed += 1
+                      output.append("// Optional ktfmt formatting plugin omitted in app CI.")
+                      continue
+
+                  output.append(line)
+
+              if skipping_task:
+                  raise SystemExit(f"Unclosed ktfmt task block in {path}")
+              path.write_text("\n".join(output) + "\n")
 
           remaining = []
           for path in root.rglob("build.gradle.kts"):
