@@ -1,5 +1,5 @@
 import React from 'react';
-import {fireEvent, render as baseRender} from '../../../../jest/test-utils';
+import {act, fireEvent, render as baseRender} from '../../../../jest/test-utils';
 import {SettingsScreen} from '../SettingsScreen';
 import {asrStore, searchProviderStore, ttsStore, uiStore, userMemoryStore} from '../../../store';
 
@@ -67,14 +67,20 @@ describe('Ondrix SettingsScreen', () => {
   it('persists voice output and dictation preferences', () => {
     const {getByTestId} = render(<SettingsScreen />);
 
-    fireEvent(getByTestId('sora-tts-enabled'), 'valueChange', true);
+    const ttsSwitch = getByTestId('sora-tts-enabled');
+    const asrSwitch = getByTestId('sora-asr-enabled');
+
+    expect(ttsSwitch.props.onValueChange).toEqual(expect.any(Function));
+    expect(asrSwitch.props.onValueChange).toEqual(expect.any(Function));
+
+    act(() => ttsSwitch.props.onValueChange(true));
     expect(ttsStore.userTTSOverride).toBe(true);
-    fireEvent(getByTestId('sora-tts-enabled'), 'valueChange', false);
+    act(() => ttsSwitch.props.onValueChange(false));
     expect(ttsStore.userTTSOverride).toBe(false);
 
-    fireEvent(getByTestId('sora-asr-enabled'), 'valueChange', false);
+    act(() => asrSwitch.props.onValueChange(false));
     expect(asrStore.userASROverride).toBe(false);
-    fireEvent(getByTestId('sora-asr-enabled'), 'valueChange', true);
+    act(() => asrSwitch.props.onValueChange(true));
     expect(asrStore.userASROverride).toBe(true);
   });
 
