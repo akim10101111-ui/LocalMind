@@ -166,7 +166,7 @@ export const ChatCameraSheet: React.FC<ChatCameraSheetProps> = ({
         <View
           style={[
             styles.preview,
-            {backgroundColor: '#08090B', borderColor: theme.colors.outlineVariant},
+            {backgroundColor: '#000000', borderColor: theme.colors.outlineVariant},
           ]}>
           {isVisible && hasPermission && device ? (
             <Camera
@@ -232,8 +232,8 @@ export const ChatCameraSheet: React.FC<ChatCameraSheetProps> = ({
                       : 'flash'
                 }
                 mode="contained"
-                containerColor="#202124B8"
-                iconColor="#FFFFFF"
+                containerColor="#D9775726"
+                iconColor="#FFE3D8"
                 disabled={!device.hasFlash || position === 'front' || isCapturing}
                 onPress={toggleFlash}
                 accessibilityLabel={
@@ -280,7 +280,7 @@ export const ChatCameraSheet: React.FC<ChatCameraSheetProps> = ({
               style={[
                 styles.shutterRing,
                 {
-                  borderColor: theme.colors.onSurface,
+                  borderColor: theme.colors.primary,
                 },
                 !(isInitialized && !isCapturing) && styles.shutterRingInactive,
               ]}>
@@ -288,7 +288,7 @@ export const ChatCameraSheet: React.FC<ChatCameraSheetProps> = ({
                 icon="circle"
                 size={48}
                 iconColor="#FFFFFF"
-                containerColor="#FFFFFF22"
+                containerColor="#FFFFFF18"
                 disabled={!isInitialized || isCapturing}
                 onPress={handleCapture}
                 accessibilityLabel={isRu ? 'Сделать снимок' : 'Take photo'}
@@ -361,7 +361,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 8,
     borderRadius: 26,
-    backgroundColor: '#17191BCC',
+    backgroundColor: '#000000D9',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
