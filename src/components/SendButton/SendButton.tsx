@@ -55,7 +55,6 @@ export const SendButton = ({
 
 const styles = StyleSheet.create({
   sendButton: {
-    marginLeft: 2,
     // Minimum 44pt touch target for comfortable one-handed use.
     width: 44,
     height: 44,
