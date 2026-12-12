@@ -254,8 +254,8 @@ export const ChatCameraSheet: React.FC<ChatCameraSheetProps> = ({
               <IconButton
                 icon="camera-flip"
                 mode="contained"
-                containerColor="#202124B8"
-                iconColor="#FFFFFF"
+                containerColor="#FFFFFF22"
+                iconColor="#FFE3D8"
                 disabled={isCapturing}
                 onPress={handleSwitchCamera}
                 accessibilityLabel={
