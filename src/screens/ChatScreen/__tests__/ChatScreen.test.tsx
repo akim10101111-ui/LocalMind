@@ -648,7 +648,7 @@ describe('ChatScreen reasoning override reaches the pill (live, no remount)', ()
     const {getByTestId, queryByTestId} = render(<ChatScreen />, {withNavigation: true});
     const pill = () => within(getReasoningMenuItem(getByTestId, queryByTestId));
 
-    await waitFor(() => expect(getByTestId('thinking-toggle')).toBeTruthy());
+    await waitFor(() => expect(pill().getByTestId('thinking-toggle')).toBeTruthy());
 
     for (const expected of ['low', 'medium', 'high'] as const) {
       await act(async () => {
