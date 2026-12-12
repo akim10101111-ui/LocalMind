@@ -35,6 +35,16 @@ describe('AboutScreen', () => {
     expect(queryByText(l10n.en.feedback.shareThoughtsButton)).toBeNull();
   });
 
+  it('opens privacy policy and rules from About', () => {
+    const {getByTestId, getByText} = render(<AboutScreen />);
+    fireEvent.press(getByTestId('about-open-privacy'));
+    expect(getByTestId('about-privacy-content')).toBeTruthy();
+    expect(getByText(/Chat history and saved memory are stored locally/)).toBeTruthy();
+    fireEvent.press(getByTestId('about-open-rules'));
+    expect(getByTestId('about-rules-content')).toBeTruthy();
+    expect(getByText(/comply with applicable law/)).toBeTruthy();
+  });
+
   it('copies version to clipboard when the version button is pressed', () => {
     const {getByText} = render(<AboutScreen />);
     fireEvent.press(getByText('v1.0.0 (100)'));
