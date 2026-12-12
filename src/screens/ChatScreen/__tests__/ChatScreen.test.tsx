@@ -25,6 +25,8 @@ const render = (ui: React.ReactElement, options: any = {}) =>
 // token ('low'); map the token through the same table the component uses.
 const effortLabels = l10n.en.components.modelSettingsSheet.effortLevels;
 const effortLabel = (token: keyof typeof effortLabels) => effortLabels[token];
+const effortMenuLabel = (token: keyof typeof effortLabels) =>
+  `Reasoning effort: ${effortLabel(token)}`;
 
 // Reasoning is intentionally inside the composer '+' menu. Re-open the menu
 // after each selection because Menu.Item dismisses it when pressed.
@@ -319,7 +321,10 @@ describe('ChatScreen', () => {
       // "Disable thinking mode". Tapping it should write `false` into the
       // override field.
       fireEvent.press(getByTestId('composer-attachment-button'));
-    const toggle = getByText('Disable thinking mode');
+      await waitFor(() =>
+        expect(getByText('Disable thinking mode')).toBeTruthy(),
+      );
+      const toggle = getByText('Disable thinking mode');
       await act(async () => {
         fireEvent.press(toggle);
       });
@@ -599,7 +604,7 @@ describe('ChatScreen reasoning override reaches the pill (live, no remount)', ()
         await new Promise(resolve => setTimeout(resolve, 30));
       });
       await waitFor(() =>
-        expect(pill().getByText(new RegExp(effortLabel(expected), 'i'))).toBeTruthy(),
+        expect(pill().getByText(new RegExp(effortMenuLabel(expected), 'i'))).toBeTruthy(),
       );
     }
   });
@@ -658,7 +663,7 @@ describe('ChatScreen reasoning override reaches the pill (live, no remount)', ()
         await new Promise(resolve => setTimeout(resolve, 30));
       });
       await waitFor(() =>
-        expect(pill().getByText(effortLabel(expected))).toBeTruthy(),
+        expect(pill().getByText(effortMenuLabel(expected))).toBeTruthy(),
       );
     }
   });
@@ -760,7 +765,7 @@ describe('ChatScreen graded effort pill cycle', () => {
         fireEvent.press(getReasoningMenuItem(getByTestId, queryByTestId));
       });
       await waitFor(() =>
-        expect(pill().getByText(effortLabel(expected))).toBeTruthy(),
+        expect(pill().getByText(effortMenuLabel(expected))).toBeTruthy(),
       );
       // The chosen effort is persisted onto the reasoning carrier intent.
       expect(persisted).toMatchObject({
@@ -787,7 +792,7 @@ describe('ChatScreen graded effort pill cycle', () => {
     const pill = () => within(getReasoningMenuItem(getByTestId, queryByTestId));
 
     await waitFor(() =>
-      expect(pill().getByText(effortLabel('high'))).toBeTruthy(),
+      expect(pill().getByText(effortMenuLabel('high'))).toBeTruthy(),
     );
 
     await act(async () => {
@@ -812,7 +817,7 @@ describe('ChatScreen graded effort pill cycle', () => {
     });
     await waitFor(() =>
       expect(
-        within(getReasoningMenuItem(getByTestId, queryByTestId)).getByText(effortLabel('high')),
+        within(getReasoningMenuItem(getByTestId, queryByTestId)).getByText(effortMenuLabel('high')),
       ).toBeTruthy(),
     );
   });
@@ -834,14 +839,14 @@ describe('ChatScreen graded effort pill cycle', () => {
     });
     const pill = () => within(getReasoningMenuItem(getByTestId, queryByTestId));
     await waitFor(() =>
-      expect(pill().getByText(effortLabel('xhigh'))).toBeTruthy(),
+      expect(pill().getByText(effortMenuLabel('xhigh'))).toBeTruthy(),
     );
 
     await act(async () => {
       useGradedModel();
     });
     await waitFor(() =>
-      expect(pill().getByText(effortLabel('high'))).toBeTruthy(),
+      expect(pill().getByText(effortMenuLabel('high'))).toBeTruthy(),
     );
 
     await act(async () => {
@@ -867,7 +872,7 @@ describe('ChatScreen graded effort pill cycle', () => {
     const {getByTestId, queryByTestId} = render(<ChatScreen />, {withNavigation: true});
     const pill = () => within(getReasoningMenuItem(getByTestId, queryByTestId));
     await waitFor(() =>
-      expect(pill().getByText(effortLabel('xhigh'))).toBeTruthy(),
+      expect(pill().getByText(effortMenuLabel('xhigh'))).toBeTruthy(),
     );
 
     await act(async () => {
@@ -880,7 +885,7 @@ describe('ChatScreen graded effort pill cycle', () => {
       });
     });
     await waitFor(() =>
-      expect(pill().getByText(effortLabel('high'))).toBeTruthy(),
+      expect(pill().getByText(effortMenuLabel('high'))).toBeTruthy(),
     );
   });
 });
@@ -964,6 +969,9 @@ describe('ChatScreen on/off toggle → reasoning carrier (remote)', () => {
     // Reasoning controls are available from the composer's '+' menu.
     fireEvent.press(getByTestId('composer-attachment-button'));
     // Default thinkingEnabled true → label is "Disable thinking mode".
+    await waitFor(() =>
+      expect(getByText('Disable thinking mode')).toBeTruthy(),
+    );
     const toggle = getByText('Disable thinking mode');
     await act(async () => {
       fireEvent.press(toggle);
