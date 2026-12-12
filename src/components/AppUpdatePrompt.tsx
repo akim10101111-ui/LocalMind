@@ -190,7 +190,7 @@ const createStyles = (colors: any) =>
       width: 58,
       height: 58,
       borderRadius: 20,
-      backgroundColor: colors.primaryContainer || '#34302B',
+      backgroundColor: colors.primaryContainer || '#222222',
       alignItems: 'center',
       justifyContent: 'center',
       alignSelf: 'center',
@@ -198,7 +198,7 @@ const createStyles = (colors: any) =>
     },
     icon: {
       fontSize: 30,
-      color: colors.primary || '#D97757',
+      color: colors.primary || '#FFFFFF',
     },
     eyebrowWrap: {
       flexDirection: 'row',
@@ -215,7 +215,7 @@ const createStyles = (colors: any) =>
     },
     badge: {
       borderRadius: 7,
-      backgroundColor: colors.primaryContainer || '#34302B',
+      backgroundColor: colors.primaryContainer || '#222222',
       paddingHorizontal: 8,
       paddingVertical: 4,
     },
@@ -223,10 +223,10 @@ const createStyles = (colors: any) =>
       fontSize: 9,
       fontWeight: '800',
       letterSpacing: 0.5,
-      color: colors.primary || '#D97757',
+      color: colors.primary || '#FFFFFF',
     },
     title: {
-      color: colors.onSurface || '#F5F3EF',
+      color: colors.onSurface || '#FFFFFF',
       fontSize: 26,
       lineHeight: 32,
       fontWeight: '700',
@@ -234,7 +234,7 @@ const createStyles = (colors: any) =>
       letterSpacing: -0.7,
     },
     subtitle: {
-      color: colors.onSurfaceVariant || '#A8A49D',
+      color: colors.onSurfaceVariant || '#A0A0A0',
       fontSize: 14,
       lineHeight: 21,
       textAlign: 'center',
@@ -259,11 +259,11 @@ const createStyles = (colors: any) =>
       height: 7,
       borderRadius: 4,
       marginTop: 7,
-      backgroundColor: colors.primary || '#D97757',
+      backgroundColor: colors.primary || '#FFFFFF',
     },
     note: {
       flex: 1,
-      color: colors.onSurface || '#F5F3EF',
+      color: colors.onSurface || '#FFFFFF',
       fontSize: 13,
       lineHeight: 20,
     },
@@ -276,7 +276,7 @@ const createStyles = (colors: any) =>
       marginBottom: 16,
     },
     downloadInfoText: {
-      color: colors.onSurfaceVariant || '#A8A49D',
+      color: colors.onSurfaceVariant || '#A0A0A0',
       fontSize: 11,
       lineHeight: 17,
       textAlign: 'center',
@@ -290,7 +290,7 @@ const createStyles = (colors: any) =>
     primaryButton: {
       minHeight: 52,
       borderRadius: 16,
-      backgroundColor: colors.primary || '#D97757',
+      backgroundColor: colors.primary || '#FFFFFF',
       alignItems: 'center',
       justifyContent: 'center',
       paddingHorizontal: 16,
@@ -307,12 +307,12 @@ const createStyles = (colors: any) =>
       marginTop: 5,
     },
     cancelText: {
-      color: colors.onSurface || '#F5F3EF',
+      color: colors.onSurface || '#FFFFFF',
       fontSize: 14,
       fontWeight: '600',
     },
     footer: {
-      color: colors.onSurfaceVariant || '#A8A49D',
+      color: colors.onSurfaceVariant || '#A0A0A0',
       fontSize: 10,
       textAlign: 'center',
       marginTop: 5,
