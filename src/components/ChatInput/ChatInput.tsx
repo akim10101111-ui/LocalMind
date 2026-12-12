@@ -671,17 +671,17 @@ export const ChatInput = observer(
         : reasoningEffort;
     const promptLabelHeight = isVideoCapable ? 22 : 0;
     const composerInputAreaHeight = measuredInputHeight + promptLabelHeight;
-    const composerRowHeight = Math.max(66, composerInputAreaHeight + 18);
+    const composerRowHeight = Math.max(58, composerInputAreaHeight + 14);
 
     const thinkingToggleLabels = l10n.components.chatInput.thinkingToggle;
     const thinkingMenuLabel =
       supportsEffort && effortValues.length > 0
         ? isThinkingEnabled
-          ? localizedEffort ??
-            effortLevelLabels[
-              effortValues[0] as keyof typeof effortLevelLabels
-            ] ??
-            effortValues[0]
+          ? `${uiStore.language === 'ru' ? 'Уровень рассуждений' : 'Reasoning effort'}: ${localizedEffort ??
+              effortLevelLabels[
+                effortValues[0] as keyof typeof effortLevelLabels
+              ] ??
+              effortValues[0]}`
           : thinkingToggleLabels.thinkText
         : isThinkingEnabled
           ? thinkingToggleLabels.disableThinking
@@ -802,7 +802,7 @@ export const ChatInput = observer(
                             : 'Add attachment'
                         }
                         accessibilityRole="button">
-                        <PlusIcon width={25} height={25} stroke={plusColor} />
+                        <PlusIcon width={22} height={22} stroke={plusColor} />
                       </TouchableOpacity>
                     }>
                     {showImageUpload && (
