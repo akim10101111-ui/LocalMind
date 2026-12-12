@@ -1,4 +1,4 @@
-name: Refresh Ondrix UI snapshots after contrast correction
+name: Refresh Ondrix UI snapshots after recursion fix
 
 on:
   push:
