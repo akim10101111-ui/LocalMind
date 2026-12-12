@@ -1046,7 +1046,7 @@ describe('ChatScreen remote vision reactivity', () => {
   it('keeps the attachment entry point available while remote capabilities are probed', () => {
     const {getByLabelText} = render(<ChatScreen />, {withNavigation: true});
 
-    expect(getByLabelText('Add attachment').props.disabled).not.toBe(true);
+    expect(getByTestId('composer-attachment-button').props.disabled).not.toBe(true);
 
     act(() => {
       runInAction(() => {
@@ -1054,7 +1054,7 @@ describe('ChatScreen remote vision reactivity', () => {
       });
     });
 
-    expect(getByLabelText('Add attachment').props.disabled).not.toBe(true);
+    expect(getByTestId('composer-attachment-button').props.disabled).not.toBe(true);
   });
 
   it('keeps gallery access available while a local projection model initializes', () => {
@@ -1075,7 +1075,7 @@ describe('ChatScreen remote vision reactivity', () => {
 
     const {getByLabelText} = render(<ChatScreen />, {withNavigation: true});
 
-    expect(getByLabelText('Add attachment').props.disabled).not.toBe(true);
+    expect(getByTestId('composer-attachment-button').props.disabled).not.toBe(true);
 
     // What `proceedWithInitialization` writes once the native init verifies.
     act(() => {
@@ -1084,7 +1084,7 @@ describe('ChatScreen remote vision reactivity', () => {
       });
     });
 
-    expect(getByLabelText('Add attachment').props.disabled).not.toBe(true);
+    expect(getByTestId('composer-attachment-button').props.disabled).not.toBe(true);
 
     runInAction(() => {
       modelStore.isMultimodalActive = false;
@@ -1100,6 +1100,6 @@ describe('ChatScreen remote vision reactivity', () => {
 
     const {getByLabelText} = render(<ChatScreen />, {withNavigation: true});
 
-    expect(getByLabelText('Add attachment').props.disabled).not.toBe(true);
+    expect(getByTestId('composer-attachment-button').props.disabled).not.toBe(true);
   });
 });
