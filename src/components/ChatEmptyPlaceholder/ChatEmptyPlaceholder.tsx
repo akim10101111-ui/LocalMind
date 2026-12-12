@@ -3,7 +3,7 @@ import {AccessibilityInfo, Animated} from 'react-native';
 import {observer} from 'mobx-react';
 import {Text} from 'react-native-paper';
 
-import {SoRaLogo} from '../../assets/icons';
+import {OndrixLogo} from '../../assets/icons';
 import {useTheme} from '../../hooks';
 import {uiStore} from '../../store';
 import {createStyles} from './styles';
@@ -109,10 +109,10 @@ export const ChatEmptyPlaceholder = observer(
           },
         ]}>
         <Animated.View style={{transform: [{scale: logoPulse}]}}>
-          <SoRaLogo
+          <OndrixLogo
             width={76}
             height={76}
-            accessibilityLabel="SoRa"
+            accessibilityLabel="Ondrix"
             accessibilityRole="image"
           />
         </Animated.View>
