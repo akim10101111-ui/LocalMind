@@ -56,8 +56,9 @@ const styles = StyleSheet.create({
   stopButton: {
     marginLeft: 8,
     // Minimum 44pt touch target for accessibility
-    minHeight: 44,
-    minWidth: 44,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
     justifyContent: 'center',
     alignItems: 'center',
   },
