@@ -1,4 +1,4 @@
-name: Refresh Ondrix UI snapshots after recursion fix
+name: Refresh Ondrix UI snapshots after final settings assertions
 
 on:
   push:
