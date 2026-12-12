@@ -96,7 +96,7 @@ export const ChatScreen: React.FC = observer(() => {
       .getCurrentCompletionSettings()
       .then(settings => {
         if (!cancelled) {
-          setThinkingEnabled(settings.enable_thinking ?? true);
+          setThinkingEnabled(settings.enable_thinking ?? false);
           setStoredEffort(settings.reasoning?.effort);
         }
       })
