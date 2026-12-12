@@ -170,6 +170,67 @@ jobs:
           sed -n '1,45p' "$FILE"
           sed -n '1,45p' node_modules/@react-native/gradle-plugin/settings.gradle.kts
 
+      - name: Disable optional ktfmt formatter in React Native Gradle build
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          root = Path("node_modules/@react-native/gradle-plugin")
+          files = list(root.rglob("build.gradle.kts"))
+          if not files:
+              raise SystemExit("React Native Gradle plugin build files were not found.")
+
+          removed = 0
+          for path in files:
+              source = path.read_text()
+              updated, count = re.subn(
+                  r'(?m)^\\s*alias\\(libs\\.plugins\\.ktfmt\\)(?:\\.apply\\(true\\))?\\s*\\n?',
+                  "// Optional ktfmt formatter omitted in app CI; formatting is not part of the application build.\\n",
+                  source,
+              )
+              removed += count
+
+              if path == root / "build.gradle.kts":
+                  updated = re.sub(
+                      r'(?ms)^tasks\\.named\\("ktfmtCheck"\\)\\s*\\{.*?^\\}\\s*\\n?',
+                      "",
+                      updated,
+                  )
+                  updated = re.sub(
+                      r'(?ms)^tasks\\.named\\("ktfmtFormat"\\)\\s*\\{.*?^\\}\\s*\\n?',
+                      "",
+                      updated,
+                  )
+                  updated = re.sub(
+                      r'(?m)^allprojects \\{ tasks\\.withType<com\\.ncorti\\.ktfmt\\.gradle\\.tasks\\.KtfmtCheckTask>\\(\\) \\{ enabled = false \\} \\}\\s*\\n?',
+                      "",
+                      updated,
+                  )
+
+              path.write_text(updated)
+
+          remaining = []
+          for path in root.rglob("build.gradle.kts"):
+              source = path.read_text()
+              if "alias(libs.plugins.ktfmt)" in source:
+                  remaining.append(str(path))
+              if path == root / "build.gradle.kts" and (
+                  'tasks.named("ktfmtCheck")' in source
+                  or 'tasks.named("ktfmtFormat")' in source
+                  or "KtfmtCheckTask" in source
+              ):
+                  remaining.append(str(path) + " (ktfmt task reference)")
+
+          if remaining:
+              raise SystemExit("ktfmt references remain: " + ", ".join(remaining))
+          if removed < 1:
+              raise SystemExit("Expected the optional ktfmt plugin declaration was not found.")
+          print(f"Disabled {removed} optional ktfmt plugin declaration(s) in {root}.")
+          PY
+
       - name: Restore enriched Markdown native assets
         run: INIT_CWD="$GITHUB_WORKSPACE" node node_modules/react-native-enriched-markdown/postinstall.mjs
 
