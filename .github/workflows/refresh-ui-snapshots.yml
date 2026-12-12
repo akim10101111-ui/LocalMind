@@ -1,4 +1,4 @@
-name: Refresh Ondrix UI snapshots after localization test fixes
+name: Refresh Ondrix UI snapshots after menu interaction test fixes
 
 on:
   push:
