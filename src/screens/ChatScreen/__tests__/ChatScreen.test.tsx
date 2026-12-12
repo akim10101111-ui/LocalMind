@@ -11,7 +11,7 @@ import {
 } from '../../../../jest/test-utils';
 import {ChatScreen} from '../ChatScreen';
 
-import {chatSessionStore, modelStore, serverStore} from '../../../store';
+import {chatSessionStore, modelStore, serverStore, uiStore} from '../../../store';
 
 import {l10n} from '../../../locales';
 import {mockLlamaContextParams} from '../../../../jest/fixtures/models';
@@ -26,7 +26,7 @@ const render = (ui: React.ReactElement, options: any = {}) =>
 const effortLabels = l10n.en.components.modelSettingsSheet.effortLevels;
 const effortLabel = (token: keyof typeof effortLabels) => effortLabels[token];
 const effortMenuLabel = (token: keyof typeof effortLabels) =>
-  `Reasoning effort: ${effortLabel(token)}`;
+  `${uiStore.language === 'ru' ? 'Уровень рассуждений' : 'Reasoning effort'}: ${effortLabel(token)}`;
 
 // Reasoning is intentionally inside the composer '+' menu. Re-open the menu
 // after each selection because Menu.Item dismisses it when pressed.
