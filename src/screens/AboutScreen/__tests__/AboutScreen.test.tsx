@@ -3,6 +3,7 @@ import {Alert} from 'react-native';
 import {render as baseRender, fireEvent} from '../../../../jest/test-utils';
 import {AboutScreen} from '../AboutScreen';
 import {l10n} from '../../../locales';
+import {uiStore} from '../../../store';
 
 const render = (ui: React.ReactElement, options: any = {}) =>
   baseRender(ui, {withBottomSheetProvider: true, ...options});
@@ -39,10 +40,22 @@ describe('AboutScreen', () => {
     const {getByTestId, getByText} = render(<AboutScreen />);
     fireEvent.press(getByTestId('about-open-privacy'));
     expect(getByTestId('about-privacy-content')).toBeTruthy();
-    expect(getByText(/Chat history and saved memory are stored locally/)).toBeTruthy();
+    expect(
+      getByText(
+        uiStore.language === 'ru'
+          ? /История диалогов и сохранённая память хранятся локально/
+          : /Chat history and saved memory are stored locally/,
+      ),
+    ).toBeTruthy();
     fireEvent.press(getByTestId('about-open-rules'));
     expect(getByTestId('about-rules-content')).toBeTruthy();
-    expect(getByText(/comply with applicable law/)).toBeTruthy();
+    expect(
+      getByText(
+        uiStore.language === 'ru'
+          ? /соблюдайте применимое законодательство/
+          : /comply with applicable law/,
+      ),
+    ).toBeTruthy();
   });
 
   it('copies version to clipboard when the version button is pressed', () => {
