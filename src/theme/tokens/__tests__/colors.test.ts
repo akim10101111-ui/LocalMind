@@ -6,10 +6,10 @@
 import {lightColors, darkColors} from '../colors';
 import {brightenHexColor} from '../../../utils/colorUtils';
 
-describe('twelve-percent palette lift', () => {
-  it('lifts each RGB channel toward white by twelve percent', () => {
-    expect(brightenHexColor('#000000', 0.12)).toBe('#1f1f1f');
-    expect(brightenHexColor('#D97757', 0.12)).toBe('#de876b');
+describe('twenty-seven-percent palette lift', () => {
+  it('lifts each RGB channel toward white by twenty-seven percent', () => {
+    expect(brightenHexColor('#000000', 0.27)).toBe('#454545');
+    expect(brightenHexColor('#111111', 0.27)).toBe('#515151');
   });
 
   it('clamps the lift amount and keeps unsupported formats unchanged', () => {
@@ -35,11 +35,13 @@ describe('design-token colors', () => {
   });
 
   it('uses a pure-black and orange dark foundation with white text', () => {
-    expect(darkColors.background).toBe('#000000');
-    expect(darkColors.surfaceContainerLowest).toBe('#000000');
-    expect(darkColors.primary).toBe('#D97757');
+    expect(darkColors.background).toBe('#0A0A0A');
+    expect(darkColors.surfaceContainerLowest).toBe('#151515');
+    expect(darkColors.primary).toBe('#FFFFFF');
     expect(darkColors.onSurface).toBe('#FFFFFF');
     expect(darkColors.text).toBe('#FFFFFF');
+    expect(darkColors.surface).toBe('#151515');
+    expect(darkColors.accent.peach).not.toMatch(/D97757|F4E0D4|A66A50/i);
   });
 
   describe('statusLoaded', () => {
