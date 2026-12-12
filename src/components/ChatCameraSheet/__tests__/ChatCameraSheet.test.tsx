@@ -107,6 +107,32 @@ describe('ChatCameraSheet', () => {
     });
   });
 
+  it('keeps the compact camera open and shows an inline error when capture fails', async () => {
+    mockTakePhoto.mockRejectedValueOnce(new Error('camera capture failed'));
+    const onCapture = jest.fn();
+    const onClose = jest.fn();
+    const {getByTestId, getByText} = render(
+      <ChatCameraSheet isVisible onClose={onClose} onCapture={onCapture} />,
+    );
+
+    await waitFor(() => {
+      expect(getByTestId('sora-camera-capture').props.accessibilityState?.disabled).not.toBe(true);
+    });
+    fireEvent.press(getByTestId('sora-camera-capture'));
+
+    await waitFor(() => {
+      expect(
+        getByText(
+          uiStore.language === 'ru'
+            ? 'Не удалось сделать снимок. Попробуйте ещё раз.'
+            : 'Could not capture the photo. Please try again.',
+        ),
+      ).toBeTruthy();
+    });
+    expect(onCapture).not.toHaveBeenCalled();
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
   it('cycles the rear flash through off, auto and on with clear labels', async () => {
     const {getByTestId} = render(
       <ChatCameraSheet
