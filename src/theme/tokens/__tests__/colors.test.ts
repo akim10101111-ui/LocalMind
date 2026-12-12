@@ -34,7 +34,7 @@ describe('design-token colors', () => {
     });
   });
 
-  it('uses a pure-black and orange dark foundation with white text', () => {
+  it('uses a charcoal monochrome foundation with white text', () => {
     expect(darkColors.background).toBe('#0A0A0A');
     expect(darkColors.surfaceContainerLowest).toBe('#151515');
     expect(darkColors.primary).toBe('#FFFFFF');
