@@ -1,7 +1,7 @@
 import React from 'react';
 import {fireEvent, render as baseRender} from '../../../../jest/test-utils';
 import {SettingsScreen} from '../SettingsScreen';
-import {searchProviderStore, uiStore, userMemoryStore} from '../../../store';
+import {asrStore, searchProviderStore, ttsStore, uiStore, userMemoryStore} from '../../../store';
 
 const render = (ui: React.ReactElement) =>
   baseRender(ui, {withSafeArea: true, withNavigation: true, withBottomSheetProvider: true});
@@ -62,6 +62,20 @@ describe('Ondrix SettingsScreen', () => {
           : /comply with applicable law/,
       ),
     ).toBeTruthy();
+  });
+
+  it('persists voice output and dictation preferences', () => {
+    const {getByTestId} = render(<SettingsScreen />);
+
+    fireEvent(getByTestId('sora-tts-enabled'), 'valueChange', true);
+    expect(ttsStore.userTTSOverride).toBe(true);
+    fireEvent(getByTestId('sora-tts-enabled'), 'valueChange', false);
+    expect(ttsStore.userTTSOverride).toBe(false);
+
+    fireEvent(getByTestId('sora-asr-enabled'), 'valueChange', false);
+    expect(asrStore.userASROverride).toBe(false);
+    fireEvent(getByTestId('sora-asr-enabled'), 'valueChange', true);
+    expect(asrStore.userASROverride).toBe(true);
   });
 
   it('can disable and re-enable local memory without deleting saved facts', () => {
