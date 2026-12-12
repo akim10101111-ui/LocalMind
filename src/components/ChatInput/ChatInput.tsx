@@ -677,7 +677,16 @@ export const ChatInput = observer(
     const thinkingToggleLabels = l10n.components.chatInput.thinkingToggle;
     const thinkingMenuLabel =
       supportsEffort && effortValues.length > 0
-        ? t(thinkingToggleLabels.cycleEffort, {level: localizedEffort ?? ''})
+        ? isThinkingEnabled
+          ? t(thinkingToggleLabels.cycleEffort, {
+              level:
+                localizedEffort ??
+                effortLevelLabels[
+                  effortValues[0] as keyof typeof effortLevelLabels
+                ] ??
+                effortValues[0],
+            })
+          : thinkingToggleLabels.thinkText
         : isThinkingEnabled
           ? thinkingToggleLabels.disableThinking
           : thinkingToggleLabels.enableThinking;
