@@ -571,7 +571,7 @@ describe('input', () => {
     const plusButton = getByLabelText(attachmentButtonLabel());
     expect(plusButton).toBeDefined();
     expect(StyleSheet.flatten(plusButton.props.style)).toEqual(
-      expect.objectContaining({width: 52, height: 52, borderRadius: 26}),
+      expect.objectContaining({width: 44, height: 44, borderRadius: 22}),
     );
   });
 
