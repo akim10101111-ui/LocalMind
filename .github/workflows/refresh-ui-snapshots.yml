@@ -1,0 +1,62 @@
+name: Refresh Ondrix UI snapshots
+
+on:
+  push:
+    branches:
+      - ondrix/ui-fixes-pass2
+    paths:
+      - .github/workflows/refresh-ui-snapshots.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ondrix-snapshot-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    name: Refresh and commit UI snapshots
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      CI: "true"
+      NODE_OPTIONS: "--max-old-space-size=4096"
+    steps:
+      - name: Checkout latest Ondrix branch
+        uses: actions/checkout@v4
+        with:
+          ref: ondrix/ui-fixes-pass2
+          persist-credentials: true
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: yarn
+          cache-dependency-path: yarn.lock
+
+      - name: Install Yarn Classic
+        run: npm install --global yarn@1.22.22
+
+      - name: Install dependencies
+        run: |
+          yarn install --frozen-lockfile --ignore-scripts --network-timeout 600000
+          npx patch-package --error-on-fail
+
+      - name: Refresh snapshots without skipping assertions
+        run: yarn jest --runInBand --coverage=false --updateSnapshot
+
+      - name: Commit refreshed snapshot files
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "All UI snapshots already match the current monochrome theme."
+            exit 0
+          fi
+          git commit -m "test: refresh UI snapshots for monochrome palette"
+          git push origin HEAD:refs/heads/ondrix/ui-fixes-pass2
