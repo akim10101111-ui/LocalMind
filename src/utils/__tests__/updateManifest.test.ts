@@ -12,12 +12,10 @@ const validManifest = {
   downloadUrl: APP_UPDATE_APK_URL,
 };
 
-describe('Android debug APK updater eligibility', () => {
-  it('only enables the debug APK updater in Android debug builds', () => {
-    expect(shouldCheckForAndroidUpdate('android', true)).toBe(true);
-    expect(shouldCheckForAndroidUpdate('android', false)).toBe(false);
-    expect(shouldCheckForAndroidUpdate('android', undefined)).toBe(false);
-    expect(shouldCheckForAndroidUpdate('ios', true)).toBe(false);
+describe('Android updater eligibility', () => {
+  it('checks both debug and installed Android builds, but not iOS', () => {
+    expect(shouldCheckForAndroidUpdate('android')).toBe(true);
+    expect(shouldCheckForAndroidUpdate('ios')).toBe(false);
   });
 });
 
