@@ -158,13 +158,13 @@ export const SettingsScreen: React.FC = observer(() => {
               <View style={styles.rowCopy}>
                 <Text style={styles.rowTitle}>{isRu ? 'Тема Ondrix' : 'Ondrix theme'}</Text>
                 <Text style={styles.rowDescription}>
-                  {isRu ? 'Чёрный фон, белый текст и оранжевые акценты.' : 'Pure black, white text and orange accents.'}
+                  {isRu ? 'Чёрно-белая палитра с более мягкими уровнями яркости.' : 'A brighter monochrome palette with clear contrast.'}
                 </Text>
               </View>
               <View
-                accessibilityLabel={isRu ? 'Чёрная тема с оранжевым акцентом' : 'Black theme with orange accent'}
+                accessibilityLabel={isRu ? 'Чёрно-белая тема' : 'Monochrome theme'}
                 accessibilityRole="image"
-                style={{width: 14, height: 14, borderRadius: 7, backgroundColor: theme.colors.primary}}
+                style={{width: 14, height: 14, borderRadius: 7, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#777777'}}
               />
             </View>
             <Divider style={styles.divider} />
