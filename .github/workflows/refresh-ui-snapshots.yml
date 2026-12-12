@@ -1,4 +1,4 @@
-name: Refresh Ondrix UI snapshots
+name: Refresh Ondrix UI snapshots after functional test fixes
 
 on:
   push:
