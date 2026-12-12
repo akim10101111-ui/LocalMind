@@ -156,16 +156,15 @@ export const SettingsScreen: React.FC = observer(() => {
           <View style={styles.group}>
             <View style={styles.row}>
               <View style={styles.rowCopy}>
-                <Text style={styles.rowTitle}>{isRu ? 'Тёмная тема' : 'Dark theme'}</Text>
+                <Text style={styles.rowTitle}>{isRu ? 'Тема Ondrix' : 'Ondrix theme'}</Text>
                 <Text style={styles.rowDescription}>
-                  {isRu ? 'Комфортное оформление с тёмным фоном.' : 'A comfortable dark appearance.'}
+                  {isRu ? 'Чёрный фон, белый текст и оранжевые акценты.' : 'Pure black, white text and orange accents.'}
                 </Text>
               </View>
-              <Switch
-                accessibilityLabel={isRu ? 'Тёмная тема' : 'Dark theme'}
-                testID="sora-dark-mode"
-                value={uiStore.colorScheme === 'dark'}
-                onValueChange={value => uiStore.setColorScheme(value ? 'dark' : 'light')}
+              <View
+                accessibilityLabel={isRu ? 'Чёрная тема с оранжевым акцентом' : 'Black theme with orange accent'}
+                accessibilityRole="image"
+                style={{width: 14, height: 14, borderRadius: 7, backgroundColor: theme.colors.primary}}
               />
             </View>
             <Divider style={styles.divider} />
