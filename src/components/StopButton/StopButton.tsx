@@ -54,7 +54,6 @@ export const StopButton = ({
 
 const styles = StyleSheet.create({
   stopButton: {
-    marginLeft: 8,
     // Minimum 44pt touch target for accessibility
     width: 44,
     height: 44,
