@@ -22,6 +22,7 @@ import {createStyles} from './styles';
 import {L10nContext} from '../../utils';
 import {uiStore} from '../../store';
 import {reflowNotice} from './reflowNotice';
+import {LegalDocumentSheet, type LegalDocument} from '../../components/LegalDocumentSheet/LegalDocumentSheet';
 
 const ChevronRightButtonIcon = ({color}: {color: string}) => (
   <ChevronRightIcon stroke={color} />
@@ -33,15 +34,30 @@ export const AboutScreen: React.FC = () => {
   const styles = createStyles(theme, insets);
   const l10n = useContext(L10nContext);
   const [showNotices, setShowNotices] = useState(false);
+  const [legalDocument, setLegalDocument] = useState<LegalDocument | null>(null);
   const noticeSections = useMemo(() => phononNotices.map(reflowNotice), []);
 
   const legalLinks: {
-    id: 'notices';
+    id: 'privacy' | 'rules' | 'notices';
     label: string;
     role: 'button';
     onPress: () => void;
     testID?: string;
   }[] = [
+    {
+      id: 'privacy',
+      label: uiStore.language === 'ru' ? 'Конфиденциальность' : 'Privacy',
+      role: 'button',
+      onPress: () => setLegalDocument('privacy'),
+      testID: 'about-open-privacy',
+    },
+    {
+      id: 'rules',
+      label: uiStore.language === 'ru' ? 'Правила' : 'Rules',
+      role: 'button',
+      onPress: () => setLegalDocument('rules'),
+      testID: 'about-open-rules',
+    },
     {
       id: 'notices',
       label: l10n.about.openSourceNotices,
@@ -134,6 +150,13 @@ export const AboutScreen: React.FC = () => {
         </View>
       </ScrollView>
 
+
+      <LegalDocumentSheet
+        document={legalDocument}
+        language={uiStore.language}
+        onClose={() => setLegalDocument(null)}
+        testIDPrefix="about"
+      />
 
       <Sheet
         title={l10n.about.openSourceNotices}
