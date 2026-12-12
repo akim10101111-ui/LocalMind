@@ -41,7 +41,7 @@ const getReasoningMenuItem = (getByTestId: (testId: string) => any) => {
   return getByTestId('thinking-toggle');
 };
 const pressReasoningMenuItem = (getByTestId: (testId: string) => any) => {
-  pressReasoningMenuItem(getByTestId);
+  fireEvent.press(getReasoningMenuItem(getByTestId));
   reasoningMenuOpen.set(getByTestId, false);
 };
 
