@@ -292,7 +292,7 @@ const createStyles = (theme: Theme) =>
 const splashStyles = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: '#08090B',
+    backgroundColor: '#000000',
   },
 });
 
