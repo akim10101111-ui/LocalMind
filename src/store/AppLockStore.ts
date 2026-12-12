@@ -9,8 +9,8 @@ const SECRET = 'sora-biometric-lock-confirmation-v1';
 
 const authenticationPrompt = () =>
   uiStore.language === 'ru'
-    ? {title: 'Разблокировать SoRa', subtitle: 'Подтверди личность, чтобы открыть приложение', cancel: 'Отмена'}
-    : {title: 'Unlock SoRa', subtitle: 'Authenticate to open the app', cancel: 'Cancel'};
+    ? {title: 'Разблокировать Ondrix', subtitle: 'Подтверди личность, чтобы открыть приложение', cancel: 'Отмена'}
+    : {title: 'Unlock Ondrix', subtitle: 'Authenticate to open the app', cancel: 'Cancel'};
 
 export class AppLockStore {
   enabled = false;
