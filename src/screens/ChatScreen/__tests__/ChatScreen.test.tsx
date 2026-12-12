@@ -471,7 +471,7 @@ describe('ChatScreen reasoning pill visibility', () => {
 
   it("shows the pill when isReasoning is 'unknown' (fail-open)", () => {
     useModel({supportsThinking: undefined, reasoning: undefined});
-    const {getByTestId} = render(<ChatScreen />, {withNavigation: true});
+    const {getByTestId, queryByTestId} = render(<ChatScreen />, {withNavigation: true});
     getReasoningMenuItem(getByTestId);
     expect(queryByTestId('thinking-toggle')).toBeTruthy();
   });
