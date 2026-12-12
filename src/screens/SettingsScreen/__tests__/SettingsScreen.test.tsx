@@ -23,7 +23,8 @@ describe('Ondrix SettingsScreen', () => {
     expect(getByText(uiStore.language === 'ru' ? 'Внешний вид' : 'Appearance')).toBeTruthy();
     expect(getByText(uiStore.language === 'ru' ? 'Голос и диктовка' : 'Voice')).toBeTruthy();
     expect(getByText(uiStore.language === 'ru' ? 'История и память' : 'History and memory')).toBeTruthy();
-    expect(getByTestId('sora-dark-mode')).toBeTruthy();
+    expect(getByText(uiStore.language === 'ru' ? 'Тема Ondrix' : 'Ondrix theme')).toBeTruthy();
+    expect(queryByTestId('sora-dark-mode')).toBeNull();
     expect(getByTestId('sora-tts-enabled')).toBeTruthy();
     expect(getByTestId('sora-asr-enabled')).toBeTruthy();
     expect(getByTestId('sora-memory-enabled')).toBeTruthy();
@@ -86,14 +87,6 @@ describe('Ondrix SettingsScreen', () => {
 
     fireEvent(getByTestId('sora-web-search-enabled'), 'valueChange', false);
     expect(searchProviderStore.canSearch).toBe(false);
-  });
-
-  it('binds the dark theme switch to the persisted UI preference', () => {
-    const original = uiStore.colorScheme;
-    const {getByTestId} = render(<SettingsScreen />);
-    fireEvent(getByTestId('sora-dark-mode'), 'valueChange', original !== 'dark');
-    expect(uiStore.colorScheme).toBe(original === 'dark' ? 'light' : 'dark');
-    uiStore.setColorScheme(original);
   });
 
   it('shows the biometric app lock preference', () => {
