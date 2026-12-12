@@ -899,10 +899,16 @@ describe('useChatSession', () => {
     const sent = (modelStore.engine!.completion as jest.Mock).mock
       .calls[0][0] as {messages: Array<{role: string; content: any}>};
     const lastUser = [...sent.messages].reverse().find(m => m.role === 'user')!;
-    expect(lastUser.content).toEqual(
-      expect.arrayContaining([
-        {type: 'image_url', image_url: {url: 'file:///photo.jpg'}},
-      ]),
+    const attachedImage = Array.isArray(lastUser.content)
+      ? lastUser.content.find((part: any) => part.type === 'image_url')
+      : undefined;
+    expect(attachedImage?.image_url.url).toMatch(
+      /^data:image\/jpeg;base64,/,
+    );
+    expect(RNFS.copyFile).toHaveBeenCalled();
+    expect(RNFS.readFile).toHaveBeenCalledWith(
+      expect.stringContaining('/sora_chat_image_'),
+      'base64',
     );
 
     const warnings = (uiStore.setChatWarning as jest.Mock).mock.calls;
