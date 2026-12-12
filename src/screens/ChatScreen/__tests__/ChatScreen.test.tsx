@@ -1044,7 +1044,7 @@ describe('ChatScreen remote vision reactivity', () => {
   });
 
   it('keeps the attachment entry point available while remote capabilities are probed', () => {
-    const {getByLabelText} = render(<ChatScreen />, {withNavigation: true});
+    const {getByTestId} = render(<ChatScreen />, {withNavigation: true});
 
     expect(getByTestId('composer-attachment-button').props.disabled).not.toBe(true);
 
@@ -1073,7 +1073,7 @@ describe('ChatScreen remote vision reactivity', () => {
       modelStore.isMultimodalActive = false;
     });
 
-    const {getByLabelText} = render(<ChatScreen />, {withNavigation: true});
+    const {getByTestId} = render(<ChatScreen />, {withNavigation: true});
 
     expect(getByTestId('composer-attachment-button').props.disabled).not.toBe(true);
 
@@ -1098,7 +1098,7 @@ describe('ChatScreen remote vision reactivity', () => {
       });
     });
 
-    const {getByLabelText} = render(<ChatScreen />, {withNavigation: true});
+    const {getByTestId} = render(<ChatScreen />, {withNavigation: true});
 
     expect(getByTestId('composer-attachment-button').props.disabled).not.toBe(true);
   });
