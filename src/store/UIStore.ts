@@ -1,5 +1,3 @@
-import {Appearance} from 'react-native';
-
 import {makePersistable} from 'mobx-persist-store';
 import {makeAutoObservable, runInAction} from 'mobx';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -33,9 +31,9 @@ export class UIStore {
   // This is a flag to auto-navigate to the chat page after loading a model
   autoNavigatetoChat = true;
 
-  //colorScheme = useColorScheme();
-  colorScheme: 'light' | 'dark' =
-    Appearance.getColorScheme() === 'dark' ? 'dark' : 'light';
+  // Ondrix uses a consistent pure-black theme across devices.
+  // The legacy persisted light preference is intentionally no longer read.
+  colorScheme: 'light' | 'dark' = 'dark';
 
   // Current selected language (default to English)
   _language: AvailableLanguage = 'ru';
@@ -103,7 +101,6 @@ export class UIStore {
       name: 'UIStore',
       properties: [
         'pageStates',
-        'colorScheme',
         'autoNavigatetoChat',
         'displayMemUsage',
         'benchmarkShareDialog',
