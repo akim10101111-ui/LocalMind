@@ -36,7 +36,7 @@ export const createStyles = ({theme}: {theme: Theme}) =>
       ...theme.fonts.bodyMedium,
     },
     experimentalNotice: {
-      backgroundColor: theme.colors.errorContainer,
+      backgroundColor: theme.colors.surfaceVariant,
       borderRadius: 12,
       paddingHorizontal: 14,
       paddingVertical: 9,
