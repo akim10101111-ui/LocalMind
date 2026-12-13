@@ -1,4 +1,5 @@
 import {RenderHtmlEngine} from './RenderHtmlEngine';
+import {CreateWebsiteEngine} from './CreateWebsiteEngine';
 import {CalculateEngine} from './CalculateEngine';
 import {DatetimeEngine} from './DatetimeEngine';
 import {WebSearchEngine} from './WebSearchEngine';
@@ -15,6 +16,7 @@ export {TalentRegistry, talentRegistry} from './TalentRegistry';
 export {TalentUIRegistry, talentUIRegistry} from './TalentUIRegistry';
 export type {TalentUI} from './TalentUIRegistry';
 export {RenderHtmlEngine} from './RenderHtmlEngine';
+export {CreateWebsiteEngine} from './CreateWebsiteEngine';
 export {CalculateEngine} from './CalculateEngine';
 export {DatetimeEngine} from './DatetimeEngine';
 export {WebSearchEngine} from './WebSearchEngine';
@@ -60,6 +62,7 @@ export function registerDefaultTalents(): void {
     return;
   }
   talentRegistry.register(new RenderHtmlEngine());
+  talentRegistry.register(new CreateWebsiteEngine());
   talentRegistry.register(new CalculateEngine());
   talentRegistry.register(new DatetimeEngine());
   const searchAccess = createSearchAccess();

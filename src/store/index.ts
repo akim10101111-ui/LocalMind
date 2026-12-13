@@ -11,6 +11,7 @@ export * from './RouterStore';
 export * from './TTSStore';
 export * from './ASRStore';
 export * from './SearchProviderStore';
+export * from './PluginStore';
 export * from './LocalApiServerStore';
 export * from './UserMemoryStore';
 export * from './AppLockStore';

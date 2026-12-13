@@ -19,6 +19,7 @@ import {
   ttsStore,
   uiStore,
   userMemoryStore,
+  pluginStore,
 } from '../store';
 import type {GenerationLease} from '../store/generationLease';
 import type {PersistedTurnTimings} from '../utils/completionTypes';
@@ -1058,7 +1059,10 @@ export const useChatSession = (
 
     // Allowed talent names for this Pal. The runner rejects any
     // tool call whose function.name isn't in this list.
-    const palTalents = (pal?.pact?.talents ?? []).map(t => t.name);
+    await pluginStore.ready;
+    const palTalents = (pal?.pact?.talents ?? [])
+      .map(talent => talent.name)
+      .filter(name => pluginStore.isEnabled(name));
 
     const completionStartTime = Date.now();
     const timeToFirstTokenMs: {value: number | null} = {value: null};

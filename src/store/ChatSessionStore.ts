@@ -18,6 +18,7 @@ import {defaultCompletionParams} from '../utils/completionSettingsVersions';
 import {derivedText} from '../utils/chat';
 import {palStore} from './PalStore';
 import {deriveToolSchemas} from '../services/talents';
+import {pluginStore} from './PluginStore';
 import {AgentUiState, initialAgentUiState} from '../services/agent';
 
 /**
@@ -1569,6 +1570,7 @@ class ChatSessionStore {
     sessionId?: string,
     palId?: string,
   ): Promise<CompletionParams> {
+    await pluginStore.ready;
     // Start with system defaults
     let resolvedSettings: CompletionParams = {...defaultCompletionSettings};
 
@@ -1592,8 +1594,10 @@ class ChatSessionStore {
       }
 
       // Inject tool schemas from pact.talents (PACT → completionSettings.tools)
-      const talentNames = pal?.pact?.talents?.map(t => t.name);
-      if (talentNames && talentNames.length > 0) {
+      const talentNames = (pal?.pact?.talents ?? [])
+        .map(talent => talent.name)
+        .filter(name => pluginStore.isEnabled(name));
+      if (talentNames.length > 0) {
         const tools = deriveToolSchemas(talentNames);
         if (tools.length > 0) {
           resolvedSettings = {
