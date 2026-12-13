@@ -1,7 +1,8 @@
 import React from 'react';
 import {act, fireEvent, render as baseRender} from '../../../../jest/test-utils';
 import {SettingsScreen} from '../SettingsScreen';
-import {asrStore, pluginStore, searchProviderStore, ttsStore, uiStore, userMemoryStore} from '../../../store';
+import {asrStore, searchProviderStore, ttsStore, uiStore, userMemoryStore} from '../../../store';
+import {pluginStore} from '../../../store/PluginStore';
 
 const render = (ui: React.ReactElement) =>
   baseRender(ui, {withSafeArea: true, withNavigation: true, withBottomSheetProvider: true});

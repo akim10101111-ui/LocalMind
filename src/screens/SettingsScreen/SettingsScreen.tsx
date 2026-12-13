@@ -14,10 +14,10 @@ import {
   ttsStore,
   uiStore,
   searchProviderStore,
-  pluginStore,
   userMemoryStore,
   appLockStore,
 } from '../../store';
+import {pluginStore} from '../../store/PluginStore';
 import {ROUTES} from '../../utils/navigationConstants';
 
 export const SettingsScreen: React.FC = observer(() => {

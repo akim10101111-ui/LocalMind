@@ -12,10 +12,10 @@ import {observer} from 'mobx-react';
 
 import {useTheme} from '../../hooks';
 import {
-  pluginStore,
   searchProviderStore,
   uiStore,
 } from '../../store';
+import {pluginStore} from '../../store/PluginStore';
 import {SearchProviderKeySheet} from '../../components/SearchProviderKeySheet';
 import {MotionTouchableOpacity} from '../../components/ui/primitives/MotionTouchableOpacity';
 import type {SearchProviderId} from '../../services/search/types';

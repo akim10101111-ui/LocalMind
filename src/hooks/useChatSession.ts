@@ -19,8 +19,8 @@ import {
   ttsStore,
   uiStore,
   userMemoryStore,
-  pluginStore,
 } from '../store';
+import {pluginStore} from '../store/PluginStore';
 import type {GenerationLease} from '../store/generationLease';
 import type {PersistedTurnTimings} from '../utils/completionTypes';
 import {

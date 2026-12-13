@@ -1,7 +1,8 @@
 import React from 'react';
 import {fireEvent, render, waitFor} from '../../../../jest/test-utils';
 import {PluginsScreen} from '../PluginsScreen';
-import {pluginStore, searchProviderStore} from '../../../store';
+import {searchProviderStore} from '../../../store';
+import {pluginStore} from '../../../store/PluginStore';
 
 describe('PluginsScreen', () => {
   beforeEach(async () => {

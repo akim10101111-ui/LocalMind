@@ -15,6 +15,7 @@ import {
   RenderHtmlEngine,
   CalculateEngine,
   DatetimeEngine,
+  CreateWebsiteEngine,
 } from '../index';
 import type {TalentEngine, TalentResult, ToolDefinition} from '../types';
 
@@ -24,6 +25,7 @@ describe('PACT vocabulary audit', () => {
       new RenderHtmlEngine(),
       new CalculateEngine(),
       new DatetimeEngine(),
+      new CreateWebsiteEngine(),
     ];
 
     it.each(engines.map(e => [e.name, e]))(
@@ -92,10 +94,12 @@ describe('PACT vocabulary audit', () => {
     it('registers render_html, calculate, datetime, web_search, read_url', () => {
       registerDefaultTalents();
       expect(talentRegistry.has('render_html')).toBe(true);
+      expect(talentRegistry.has('create_website')).toBe(true);
       expect(talentRegistry.has('calculate')).toBe(true);
       expect(talentRegistry.has('datetime')).toBe(true);
       expect(talentRegistry.has('web_search')).toBe(true);
       expect(talentRegistry.has('read_url')).toBe(true);
+      expect(talentRegistry.has('create_website')).toBe(true);
     });
 
     it('engines retrieved by name are executable', async () => {
@@ -126,7 +130,7 @@ describe('PACT vocabulary audit', () => {
 
     it('returns ToolDefinition array for all registered engines', () => {
       const schemas = deriveToolSchemas();
-      expect(schemas).toHaveLength(8);
+      expect(schemas).toHaveLength(9);
       const names = schemas.map(s => s.function.name);
       expect(names).toContain('render_html');
       expect(names).toContain('calculate');
