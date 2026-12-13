@@ -304,7 +304,17 @@ export function useVoiceCapture(
           asrStore.setError('mic_unavailable');
         }
       }, ASR_NO_AUDIO_MS);
-    })();
+    })().catch(err => {
+      // Native recorder/model readiness can reject before the recording state
+      // is entered. Never leave the composer stuck in requesting_perm.
+      if (session !== sessionRef.current) {
+        return;
+      }
+      console.warn('[useVoiceCapture] capture startup failed:', err);
+      teardownCapture();
+      segmenterRef.current = null;
+      asrStore.setError('transcribe_failed');
+    });
   }, [finish, teardownCapture, transcribeSegment]);
   startRef.current = start;
 
