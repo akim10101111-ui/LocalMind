@@ -70,15 +70,17 @@ describe('Ondrix SettingsScreen', () => {
     const ttsSwitch = getByTestId('sora-tts-enabled');
     const asrSwitch = getByTestId('sora-asr-enabled');
 
-    fireEvent(ttsSwitch, 'valueChange', true);
-    expect(ttsStore.userTTSOverride).toBe(true);
-    fireEvent(ttsSwitch, 'valueChange', false);
-    expect(ttsStore.userTTSOverride).toBe(false);
+    const initialTTS = ttsStore.userTTSOverride ?? ttsStore.deviceMeetsMemory;
+    fireEvent.press(ttsSwitch);
+    expect(ttsStore.userTTSOverride).toBe(!initialTTS);
+    fireEvent.press(ttsSwitch);
+    expect(ttsStore.userTTSOverride).toBe(initialTTS);
 
-    fireEvent(asrSwitch, 'valueChange', false);
-    expect(asrStore.userASROverride).toBe(false);
-    fireEvent(asrSwitch, 'valueChange', true);
-    expect(asrStore.userASROverride).toBe(true);
+    const initialASR = asrStore.userASROverride ?? asrStore.deviceSupported;
+    fireEvent.press(asrSwitch);
+    expect(asrStore.userASROverride).toBe(!initialASR);
+    fireEvent.press(asrSwitch);
+    expect(asrStore.userASROverride).toBe(initialASR);
   });
 
   it('can disable and re-enable local memory without deleting saved facts', () => {
