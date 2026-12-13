@@ -67,8 +67,8 @@ describe('Ondrix SettingsScreen', () => {
   it('persists voice output and dictation preferences', () => {
     const {getByTestId} = render(<SettingsScreen />);
 
-    const ttsSwitch = getByTestId('sora-tts-enabled');
-    const asrSwitch = getByTestId('sora-asr-enabled');
+    expect(getByTestId('sora-tts-enabled')).toBeTruthy();
+    expect(getByTestId('sora-asr-enabled')).toBeTruthy();
 
     const initialTTS = ttsStore.userTTSOverride ?? ttsStore.deviceMeetsMemory;
     act(() => ttsStore.setUserTTSOverride(!initialTTS));
