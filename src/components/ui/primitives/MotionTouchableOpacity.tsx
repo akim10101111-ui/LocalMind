@@ -22,12 +22,16 @@ export const MotionTouchableOpacity = forwardRef<
   TouchableOpacityProps
 >(({style, onPressIn, onPressOut, ...props}, ref) => {
   const {
+    scale,
     animatedStyle,
     onPressIn: animatePressIn,
     onPressOut: animatePressOut,
   } = useSynchronizedPress();
   const flattenedStyle = StyleSheet.flatten(style);
   const {transform: existingTransform, ...baseStyle} = flattenedStyle ?? {};
+  const preservedTransforms = Array.isArray(existingTransform)
+    ? existingTransform
+    : [];
 
   return (
     <AnimatedTouchableOpacity
@@ -37,10 +41,7 @@ export const MotionTouchableOpacity = forwardRef<
       style={[
         baseStyle,
         {
-          transform: [
-            ...(existingTransform ?? []),
-            ...animatedStyle.transform,
-          ],
+          transform: [...preservedTransforms, {scale}],
         },
       ]}
       onPressIn={event => {
