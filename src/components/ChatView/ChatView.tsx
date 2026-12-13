@@ -1120,12 +1120,11 @@ export const ChatView = observer(
               scrollToBottomAnimatedStyle,
               // eslint-disable-next-line react-native/no-inline-styles
               {
-                // position: 'absolute',
-                right: 8,
-                bottom:
-                  bottomComponentHeight +
-                  40 /* button height */ +
-                  20 /* padding */,
+                position: 'absolute',
+                right: 14,
+                bottom: bottomComponentHeight + insets.bottom + 22, // composer height + safe area + 12dp breathing room
+                zIndex: 20,
+                elevation: 4,
               },
             ]}>
             <KeyboardStickyView offset={{closed: 0, opened: insets.bottom}}>
