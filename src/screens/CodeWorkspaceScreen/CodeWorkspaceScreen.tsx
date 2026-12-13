@@ -107,16 +107,20 @@ export const CodeWorkspaceScreen: React.FC = observer(() => {
         if (isCurrentCodeSession || isUncreatedCodeChat) {
           const saved = previousContext.current;
           previousContext.current = null;
-          chatSessionStore.resetActiveSession();
-          if (
-            saved?.sessionId &&
-            chatSessionStore.sessions.some(
-              session => session.id === saved.sessionId,
-            )
-          ) {
-            void chatSessionStore.setActiveSession(saved.sessionId);
-          } else {
-            void chatSessionStore.setActivePal(saved?.newChatPalId);
+          // If Code was opened directly from its own history, preserve that
+          // selected conversation instead of resetting it on route exit.
+          if (saved) {
+            chatSessionStore.resetActiveSession();
+            if (
+              saved.sessionId &&
+              chatSessionStore.sessions.some(
+                session => session.id === saved.sessionId,
+              )
+            ) {
+              void chatSessionStore.setActiveSession(saved.sessionId);
+            } else {
+              void chatSessionStore.setActivePal(saved.newChatPalId);
+            }
           }
         } else {
           // A history row was selected while the drawer was open. Respect that

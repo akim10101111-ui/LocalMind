@@ -1597,16 +1597,16 @@ class ChatSessionStore {
       const talentNames = (pal?.pact?.talents ?? [])
         .map(talent => talent.name)
         .filter(name => pluginStore.isEnabled(name));
-      if (talentNames.length > 0) {
-        const tools = deriveToolSchemas(talentNames);
-        if (tools.length > 0) {
-          resolvedSettings = {
-            ...resolvedSettings,
-            tools,
-          };
-        }
+      const tools = deriveToolSchemas(talentNames);
+      if (tools.length > 0) {
+        resolvedSettings = {
+          ...resolvedSettings,
+          tools,
+        };
+      } else {
+        const {tools: _disabledTools, ...withoutDisabledTools} = resolvedSettings;
+        resolvedSettings = withoutDisabledTools;
       }
-    }
 
     // No-session-only: apply user's explicit thinking override last so it
     // wins over pal's enable_thinking. Overlays the local enable_thinking flag
@@ -1636,8 +1636,11 @@ class ChatSessionStore {
         // for tool availability.
         const pactTools = resolvedSettings.tools;
         resolvedSettings = session.completionSettings;
-        if (pactTools) {
+        if (pactTools && pactTools.length > 0) {
           resolvedSettings = {...resolvedSettings, tools: pactTools};
+        } else {
+          const {tools: _disabledTools, ...withoutDisabledTools} = resolvedSettings;
+          resolvedSettings = withoutDisabledTools;
         }
       }
     }

@@ -17,8 +17,18 @@ import {chatSessionStore} from '../../../store';
 const ChatScreen = () => <Text>Chat Screen</Text>;
 const ModelsScreen = () => <Text>Models Screen</Text>;
 const SettingsScreen = () => <Text>Settings Screen</Text>;
-const PluginsScreen = () => <Text>Plugins Screen</Text>;
-const CodeScreen = () => <Text>Code Screen</Text>;
+const PluginsScreen = ({navigation}: any) => (
+  <>
+    <Text>Plugins Screen</Text>
+    <Text onPress={() => navigation.openDrawer()}>open-drawer</Text>
+  </>
+);
+const CodeScreen = ({navigation}: any) => (
+  <>
+    <Text>Code Screen</Text>
+    <Text onPress={() => navigation.openDrawer()}>open-drawer</Text>
+  </>
+);
 
 const Drawer = createDrawerNavigator();
 

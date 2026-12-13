@@ -10,7 +10,7 @@ const MAX_FILE_CHARS = 50_000;
 const MAX_PROJECT_CHARS = 180_000;
 
 const safePath = (value: string): boolean => {
-  const path = value.trim().replace(/\\\\/g, '/');
+  const path = value.trim().replace(/\\/g, '/');
   return (
     path.length > 0 &&
     path.length <= 120 &&
@@ -118,7 +118,7 @@ export class CreateWebsiteEngine implements TalentEngine {
         return {type: 'error', summary: errorMessage, errorMessage};
       }
 
-      const path = (rawFile as ProjectFile).path.trim().replace(/\\\\/g, '/');
+      const path = (rawFile as ProjectFile).path.trim().replace(/\\/g, '/');
       const content = (rawFile as ProjectFile).content;
       if (!safePath(path) || seen.has(path)) {
         const errorMessage = `Invalid or duplicate project file path: ${path}`;

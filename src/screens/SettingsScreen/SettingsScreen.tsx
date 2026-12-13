@@ -14,6 +14,7 @@ import {
   ttsStore,
   uiStore,
   searchProviderStore,
+  pluginStore,
   userMemoryStore,
   appLockStore,
 } from '../../store';
@@ -323,8 +324,10 @@ export const SettingsScreen: React.FC = observer(() => {
                 onValueChange={value => {
                   if (value) {
                     searchProviderStore.activateFreeSearch();
+                    pluginStore.setEnabled('web_search', true);
                   } else {
                     searchProviderStore.setConsent(false);
+                    pluginStore.setEnabled('web_search', false);
                   }
                 }}
               />
