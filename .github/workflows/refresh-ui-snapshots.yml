@@ -56,5 +56,5 @@ jobs:
             echo "All UI snapshots already match the current monochrome theme."
             exit 0
           fi
-          git commit -m "test: refresh UI snapshots for monochrome palette"
+          git commit -m "test: refresh UI snapshots for monochrome palette [skip android]"
           git push origin HEAD:refs/heads/ondrix/ui-fixes-pass2
