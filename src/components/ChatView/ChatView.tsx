@@ -265,7 +265,7 @@ export const ChatView = observer(
     // ============ THEME & LOCALIZATION ============
     const l10n = React.useContext(L10nContext);
     const theme = useTheme();
-    const styles = createStyles({theme});
+    const styles = React.useMemo(() => createStyles({theme}), [theme]);
     const insets = useSafeAreaInsets();
     const isFocused = useIsFocused();
 

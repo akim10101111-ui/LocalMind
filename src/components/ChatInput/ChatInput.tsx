@@ -228,7 +228,10 @@ export const ChatInput = observer(
     const isEditMode = chatSessionStore.isEditMode;
     const isStopping = chatSessionStore.isStopping;
 
-    const styles = createStyles({theme, isEditMode, maxInputHeight});
+    const styles = React.useMemo(
+      () => createStyles({theme, isEditMode, maxInputHeight}),
+      [theme, isEditMode, maxInputHeight],
+    );
 
     React.useEffect(() => {
       if (!showCameraSheet) {
@@ -793,9 +796,7 @@ export const ChatInput = observer(
                         testID="composer-attachment-button"
                         style={styles.plusButton}
                         disabled={!isPlusButtonEnabled}
-                        onPress={
-                          isPlusButtonEnabled ? handlePlusButtonPress : () => {}
-                        }
+                        onPress={handlePlusButtonPress}
                         accessibilityLabel={
                           uiStore.language === 'ru'
                             ? 'Добавить вложение'

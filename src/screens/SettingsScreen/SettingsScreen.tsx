@@ -30,10 +30,10 @@ export const SettingsScreen: React.FC = observer(() => {
       StyleSheet.create({
         root: {flex: 1, backgroundColor: theme.colors.background},
         content: {
-          paddingHorizontal: 20,
-          paddingTop: 22,
-          paddingBottom: 40,
-          gap: 20,
+          paddingHorizontal: 18,
+          paddingTop: 18,
+          paddingBottom: 32,
+          gap: 18,
           width: '100%',
           maxWidth: 680,
           alignSelf: 'center',
@@ -53,7 +53,7 @@ export const SettingsScreen: React.FC = observer(() => {
           lineHeight: 20,
           maxWidth: 420,
         },
-        section: {gap: 9},
+        section: {gap: 8},
         sectionTitle: {
           color: theme.colors.onSurfaceVariant,
           fontSize: 12,
@@ -64,15 +64,15 @@ export const SettingsScreen: React.FC = observer(() => {
           textTransform: 'uppercase',
         },
         group: {
-          borderRadius: 22,
-          paddingHorizontal: 18,
+          borderRadius: 20,
+          paddingHorizontal: 16,
           backgroundColor: theme.colors.surface,
           borderWidth: StyleSheet.hairlineWidth,
           borderColor: theme.colors.outlineVariant,
           overflow: 'hidden',
         },
         row: {
-          minHeight: 64,
+          minHeight: 60,
           flexDirection: 'row',
           alignItems: 'center',
           justifyContent: 'space-between',
@@ -152,22 +152,8 @@ export const SettingsScreen: React.FC = observer(() => {
         </View>
 
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>{isRu ? 'Внешний вид' : 'Appearance'}</Text>
+          <Text style={styles.sectionTitle}>{isRu ? 'Основные' : 'General'}</Text>
           <View style={styles.group}>
-            <View style={styles.row}>
-              <View style={styles.rowCopy}>
-                <Text style={styles.rowTitle}>{isRu ? 'Тема Ondrix' : 'Ondrix theme'}</Text>
-                <Text style={styles.rowDescription}>
-                  {isRu ? 'Чёрно-белая палитра с более мягкими уровнями яркости.' : 'A brighter monochrome palette with clear contrast.'}
-                </Text>
-              </View>
-              <View
-                accessibilityLabel={isRu ? 'Чёрно-белая тема' : 'Monochrome theme'}
-                accessibilityRole="image"
-                style={{width: 14, height: 14, borderRadius: 7, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#777777'}}
-              />
-            </View>
-            <Divider style={styles.divider} />
             <View style={styles.row}>
               <View style={styles.rowCopy}>
                 <Text style={styles.rowTitle}>{isRu ? 'Язык приложения' : 'App language'}</Text>

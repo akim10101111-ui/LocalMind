@@ -20,10 +20,10 @@ describe('Ondrix SettingsScreen', () => {
     );
 
     expect(getByText(uiStore.language === 'ru' ? 'Настройки' : 'Settings')).toBeTruthy();
-    expect(getByText(uiStore.language === 'ru' ? 'Внешний вид' : 'Appearance')).toBeTruthy();
+    expect(getByText(uiStore.language === 'ru' ? 'Основные' : 'General')).toBeTruthy();
     expect(getByText(uiStore.language === 'ru' ? 'Голос и диктовка' : 'Voice')).toBeTruthy();
     expect(getByText(uiStore.language === 'ru' ? 'История и память' : 'History and memory')).toBeTruthy();
-    expect(getByText(uiStore.language === 'ru' ? 'Тема Ondrix' : 'Ondrix theme')).toBeTruthy();
+    expect(queryByText(uiStore.language === 'ru' ? 'Тема Ondrix' : 'Ondrix theme')).toBeNull();
     expect(queryByTestId('sora-dark-mode')).toBeNull();
     expect(getByTestId('sora-tts-enabled')).toBeTruthy();
     expect(getByTestId('sora-asr-enabled')).toBeTruthy();
