@@ -17,6 +17,8 @@ import {chatSessionStore} from '../../../store';
 const ChatScreen = () => <Text>Chat Screen</Text>;
 const ModelsScreen = () => <Text>Models Screen</Text>;
 const SettingsScreen = () => <Text>Settings Screen</Text>;
+const PluginsScreen = () => <Text>Plugins Screen</Text>;
+const CodeScreen = () => <Text>Code Screen</Text>;
 
 const Drawer = createDrawerNavigator();
 
@@ -30,6 +32,8 @@ const TestNavigator = () => (
       <Drawer.Screen name="Chat" component={ChatScreen} />
       <Drawer.Screen name="Models" component={ModelsScreen} />
       <Drawer.Screen name="Settings" component={SettingsScreen} />
+      <Drawer.Screen name="Plugins" component={PluginsScreen} />
+      <Drawer.Screen name="Code" component={CodeScreen} />
     </Drawer.Navigator>
   </NavigationContainer>
 );
@@ -62,6 +66,8 @@ describe('SidebarContent Component', () => {
     expect(getByTestId('sidebar-search-toggle')).toBeTruthy();
     expect(queryByTestId('sidebar-search-input')).toBeNull();
     expect(getByTestId('sidebar-settings')).toBeTruthy();
+    expect(getByTestId('sidebar-plugins')).toBeTruthy();
+    expect(getByTestId('sidebar-code')).toBeTruthy();
     expect(queryByTestId('drawer-item-chat')).toBeNull();
     expect(queryByText('Pals')).toBeNull();
     expect(queryByText('PocketPal Plus')).toBeNull();
@@ -84,6 +90,17 @@ describe('SidebarContent Component', () => {
     expect(getByText('Session 2')).toBeTruthy();
     expect(getByTestId('sidebar-session-title-session-1').props.numberOfLines).toBe(2);
     expect(getByTestId('sidebar-session-title-session-2').props.numberOfLines).toBe(2);
+  });
+
+  it('opens the plugins and code sections from the top of the sidebar', async () => {
+    const {getByTestId, getByText} = render(<TestNavigator />);
+
+    fireEvent.press(getByTestId('sidebar-plugins'));
+    await waitFor(() => expect(getByText('Plugins Screen')).toBeTruthy());
+
+    fireEvent.press(getByText('open-drawer'));
+    fireEvent.press(getByTestId('sidebar-code'));
+    await waitFor(() => expect(getByText('Code Screen')).toBeTruthy());
   });
 
   it('starts a fresh chat from the sidebar action', async () => {

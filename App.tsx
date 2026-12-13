@@ -50,6 +50,8 @@ import {ChatScreen} from './src/screens/ChatScreen/ChatScreen';
 import {AppLockOverlay} from './src/components/AppLockOverlay';
 import {AppUpdatePrompt} from './src/components/AppUpdatePrompt';
 import {SettingsScreen} from './src/screens/SettingsScreen/SettingsScreen';
+import {PluginsScreen} from './src/screens/PluginsScreen/PluginsScreen';
+import {CodeWorkspaceScreen} from './src/screens/CodeWorkspaceScreen/CodeWorkspaceScreen';
 import {AboutScreen} from './src/screens/AboutScreen/AboutScreen';
 import {OnboardingStack} from './src/screens/OnboardingScreens/OnboardingStack';
 
@@ -229,6 +231,19 @@ const App = observer(() => {
                             headerStyle: styles.headerWithoutDivider,
                             title: currentL10n.screenTitles.appInfo,
                           }}
+                        />
+                        <Drawer.Screen
+                          name={ROUTES.PLUGINS}
+                          component={gestureHandlerRootHOC(PluginsScreen)}
+                          options={{
+                            headerStyle: styles.headerWithoutDivider,
+                            title: uiStore.language === 'ru' ? 'Плагины' : 'Plugins',
+                          }}
+                        />
+                        <Drawer.Screen
+                          name={ROUTES.CODE}
+                          component={gestureHandlerRootHOC(CodeWorkspaceScreen)}
+                          options={{headerShown: false}}
                         />
                         {/* E2E-only benchmark screen; hidden from the drawer. */}
                         {__E2E__ && (

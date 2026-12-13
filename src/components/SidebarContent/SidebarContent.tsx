@@ -9,7 +9,7 @@ import {useSafeAreaInsets} from 'react-native-safe-area-context';
 
 import {useTheme} from '../../hooks';
 import {createStyles} from './styles';
-import {chatSessionStore, SessionMetaData, uiStore} from '../../store';
+import {chatSessionStore, palStore, SessionMetaData, uiStore} from '../../store';
 import {Menu} from '../Menu/Menu';
 import {RenameModal} from '../RenameModal/RenameModal';
 import {Checkbox} from '../Checkbox/Checkbox';
@@ -21,6 +21,7 @@ import {
   StarIcon,
   TrashIcon,
   SearchIcon,
+  CodeIcon,
 } from '../../assets/icons';
 import {L10nContext} from '../../utils';
 import {t} from '../../locales';
@@ -369,12 +370,22 @@ export const SidebarContent: React.FC<DrawerContentComponentProps> = observer(
       [props.navigation],
     );
 
+    const routeForSession = React.useCallback((sessionId: string) => {
+      const session = chatSessionStore.sessions.find(
+        item => item.id === sessionId,
+      );
+      const activePal = session?.activePalId
+        ? palStore.pals.find(pal => pal.id === session.activePalId)
+        : undefined;
+      return activePal?.name === 'Ondrix Code' ? ROUTES.CODE : ROUTES.CHAT;
+    }, []);
+
     const handleSessionPress = React.useCallback(
       async (sessionId: string) => {
         await chatSessionStore.setActiveSession(sessionId);
-        navigateTo(ROUTES.CHAT);
+        navigateTo(routeForSession(sessionId));
       },
-      [navigateTo],
+      [navigateTo, routeForSession],
     );
 
     const handleSessionLongPress = React.useCallback(
@@ -387,9 +398,9 @@ export const SidebarContent: React.FC<DrawerContentComponentProps> = observer(
     const handleHistorySearchSelect = React.useCallback(
       async (sessionId: string) => {
         await chatSessionStore.setActiveSession(sessionId);
-        navigateTo(ROUTES.CHAT);
+        navigateTo(routeForSession(sessionId));
       },
-      [navigateTo],
+      [navigateTo, routeForSession],
     );
 
     const handlePressRename = React.useCallback(
@@ -572,9 +583,12 @@ export const SidebarContent: React.FC<DrawerContentComponentProps> = observer(
 
     // List header with main menu items
     const handleNewChat = React.useCallback(() => {
+      const activePal = chatSessionStore.activePalId
+        ? palStore.pals.find(pal => pal.id === chatSessionStore.activePalId)
+        : undefined;
       chatSessionStore.exitSelectionMode();
       chatSessionStore.resetActiveSession();
-      navigateTo(ROUTES.CHAT);
+      navigateTo(activePal?.name === 'Ondrix Code' ? ROUTES.CODE : ROUTES.CHAT);
     }, [navigateTo]);
 
     const ListHeaderComponent = React.useMemo(
@@ -630,12 +644,46 @@ export const SidebarContent: React.FC<DrawerContentComponentProps> = observer(
               </TouchableOpacity>
             </View>
           )}
+          <View style={styles.quickActions}>
+            <TouchableOpacity
+              onPress={() => {
+                chatSessionStore.exitSelectionMode();
+                navigateTo(ROUTES.PLUGINS);
+              }}
+              activeOpacity={0.78}
+              style={styles.quickActionButton}
+              accessibilityRole="button"
+              accessibilityLabel={uiStore.language === 'ru' ? 'Плагины' : 'Plugins'}
+              testID="sidebar-plugins">
+              <View style={styles.quickActionIcon}>
+                <Icon source="puzzle-outline" size={18} color={theme.colors.onSurface} />
+              </View>
+              <Text style={styles.quickActionLabel}>
+                {uiStore.language === 'ru' ? 'Плагины' : 'Plugins'}
+              </Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              onPress={() => {
+                chatSessionStore.exitSelectionMode();
+                navigateTo(ROUTES.CODE);
+              }}
+              activeOpacity={0.78}
+              style={styles.quickActionButton}
+              accessibilityRole="button"
+              accessibilityLabel="Code"
+              testID="sidebar-code">
+              <View style={styles.quickActionIcon}>
+                <CodeIcon width={18} height={18} stroke={theme.colors.onSurface} />
+              </View>
+              <Text style={styles.quickActionLabel}>Code</Text>
+            </TouchableOpacity>
+          </View>
           <Text variant="labelSmall" style={styles.menuSectionTitle}>
             {l10n.components.sidebarContent.historyLabel}
           </Text>
         </View>
       ),
-      [l10n, theme, styles, searchQuery, isSearchOpen],
+      [l10n, theme, styles, searchQuery, isSearchOpen, navigateTo],
     );
 
     return (
