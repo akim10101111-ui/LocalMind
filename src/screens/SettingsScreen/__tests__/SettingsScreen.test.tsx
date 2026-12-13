@@ -8,7 +8,8 @@ const render = (ui: React.ReactElement) =>
   baseRender(ui, {withSafeArea: true, withNavigation: true, withBottomSheetProvider: true});
 
 describe('Ondrix SettingsScreen', () => {
-  beforeEach(() => {
+  beforeEach(async () => {
+    await pluginStore.ready;
     searchProviderStore.setActiveProvider('you');
     searchProviderStore.setConsent(false);
     pluginStore.setEnabled('web_search', false);
