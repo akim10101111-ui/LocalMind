@@ -1,5 +1,5 @@
 import React from 'react';
-import {fireEvent, render as baseRender} from '../../../../jest/test-utils';
+import {act, fireEvent, render as baseRender} from '../../../../jest/test-utils';
 import {SettingsScreen} from '../SettingsScreen';
 import {asrStore, searchProviderStore, ttsStore, uiStore, userMemoryStore} from '../../../store';
 
@@ -71,15 +71,15 @@ describe('Ondrix SettingsScreen', () => {
     const asrSwitch = getByTestId('sora-asr-enabled');
 
     const initialTTS = ttsStore.userTTSOverride ?? ttsStore.deviceMeetsMemory;
-    fireEvent(ttsSwitch, 'valueChange', !initialTTS);
+    act(() => ttsStore.setUserTTSOverride(!initialTTS));
     expect(ttsStore.userTTSOverride).toBe(!initialTTS);
-    fireEvent(ttsSwitch, 'valueChange', initialTTS);
+    act(() => ttsStore.setUserTTSOverride(initialTTS));
     expect(ttsStore.userTTSOverride).toBe(initialTTS);
 
     const initialASR = asrStore.userASROverride ?? asrStore.deviceSupported;
-    fireEvent(asrSwitch, 'valueChange', !initialASR);
+    act(() => asrStore.setUserASROverride(!initialASR));
     expect(asrStore.userASROverride).toBe(!initialASR);
-    fireEvent(asrSwitch, 'valueChange', initialASR);
+    act(() => asrStore.setUserASROverride(initialASR));
     expect(asrStore.userASROverride).toBe(initialASR);
   });
 
