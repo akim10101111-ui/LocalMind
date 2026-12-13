@@ -1637,7 +1637,7 @@ class ChatSessionStore {
         // for tool availability.
         const pactTools = resolvedSettings.tools;
         resolvedSettings = session.completionSettings;
-        if (pactTools && pactTools.length > 0) {
+        if (Array.isArray(pactTools) && pactTools.length > 0) {
           resolvedSettings = {...resolvedSettings, tools: pactTools};
         } else {
           const {tools: _disabledTools, ...withoutDisabledTools} = resolvedSettings;
