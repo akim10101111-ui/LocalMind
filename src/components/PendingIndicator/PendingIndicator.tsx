@@ -25,6 +25,7 @@ const TALENT_LABEL_KEYS: Record<
   'buildingPage' | 'calculating' | 'lookingUpTime'
 > = {
   render_html: 'buildingPage',
+  create_website: 'buildingPage',
   calculate: 'calculating',
   datetime: 'lookingUpTime',
 };

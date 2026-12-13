@@ -58,6 +58,35 @@ export const ChatScreen: React.FC = observer(() => {
   const activePal = activePalId
     ? palStore.pals.find(p => p.id === activePalId)
     : undefined;
+
+  // Give new chats the built-in Ondrix profile by default so connected tools
+  // are available. Never override an existing session or a selected Code Pal.
+  React.useEffect(() => {
+    if (activePalId) {
+      return;
+    }
+    let mounted = true;
+    void palStore.ready
+      .then(async () => {
+        if (!mounted || chatSessionStore.activePalId) {
+          return;
+        }
+        const defaultPal = palStore.pals.find(
+          pal =>
+            (pal.name === 'Ondrix' || pal.name === 'SoRa' || pal.name === 'Pip') &&
+            pal.source === 'local',
+        );
+        if (defaultPal) {
+          await chatSessionStore.setActivePal(defaultPal.id);
+        }
+      })
+      .catch(error => {
+        console.warn('[Ondrix] Could not select the default assistant:', error);
+      });
+    return () => {
+      mounted = false;
+    };
+  }, [activePalId]);
   const isVideoPal = activePal && hasVideoCapability(activePal);
 
   const {handleSendPress, handleStopPress} = useChatSession(

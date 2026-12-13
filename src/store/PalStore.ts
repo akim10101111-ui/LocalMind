@@ -55,6 +55,9 @@ const CODE_TALENTS = [
   ...BUILTIN_CHAT_TALENTS,
 ];
 
+const ONDRIX_SYSTEM_PROMPT =
+  'You are Ondrix, a helpful, capable AI assistant. Reply in the user’s language. Be clear, accurate, thoughtful, and honest about uncertainty. Do not invent facts, sources, or actions.';
+
 class PalStore {
   // Core pals storage
   pals: Pal[] = [];
@@ -315,10 +318,24 @@ class PalStore {
             .filter(name => !currentNames.has(name))
             .map(name => ({name, necessity: 'optional' as const})),
         ];
-        if (mergedTalents.length !== currentTalents.length) {
-          await this.updatePal(existing.id, {
-            pact: {talents: mergedTalents},
-          });
+        const updates: PalUpdate = {
+          pact: {talents: mergedTalents},
+        };
+        if (existing.name !== 'Ondrix') {
+          updates.name = 'Ondrix';
+        }
+        if (!existing.isSystemPromptChanged) {
+          updates.systemPrompt = ONDRIX_SYSTEM_PROMPT;
+          updates.description = 'Твой основной ИИ-помощник Ondrix.';
+        }
+        if (
+          mergedTalents.length !== currentTalents.length ||
+          existing.name !== 'Ondrix' ||
+          (!existing.isSystemPromptChanged &&
+            (existing.systemPrompt !== ONDRIX_SYSTEM_PROMPT ||
+              existing.description !== 'Твой основной ИИ-помощник Ondrix.'))
+        ) {
+          await this.updatePal(existing.id, updates);
         }
         await AsyncStorage.setItem(PIP_SEEDED_KEY, 'true');
         return;
@@ -332,11 +349,9 @@ class PalStore {
 
       const palData: Omit<Pal, 'id' | 'created_at' | 'updated_at'> = {
         type: 'local',
-        name: 'SoRa',
-        description:
-          'Your personal AI assistant, powered by SoRa cloud AI.',
-        systemPrompt:
-          'You are SoRa, a helpful, capable AI assistant. Reply in the user’s language. Be clear, accurate, thoughtful, and honest about uncertainty. Do not invent facts, sources, or actions.',
+        name: 'Ondrix',
+        description: 'Твой основной ИИ-помощник Ondrix.',
+        systemPrompt: ONDRIX_SYSTEM_PROMPT,
         isSystemPromptChanged: false,
         useAIPrompt: false,
         defaultModel: undefined,
