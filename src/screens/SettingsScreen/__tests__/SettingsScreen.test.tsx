@@ -65,21 +65,25 @@ describe('Ondrix SettingsScreen', () => {
   });
 
   it('persists voice output and dictation preferences', () => {
-    const {getByTestId} = render(<SettingsScreen />);
+    const {getByLabelText} = render(<SettingsScreen />);
 
-    const ttsSwitch = getByTestId('sora-tts-enabled');
-    const asrSwitch = getByTestId('sora-asr-enabled');
+    const ttsSwitch = getByLabelText(
+      uiStore.language === 'ru' ? 'Озвучивание ответов' : 'Read replies aloud',
+    );
+    const asrSwitch = getByLabelText(
+      uiStore.language === 'ru' ? 'Голосовой ввод' : 'Voice input',
+    );
 
     const initialTTS = ttsStore.userTTSOverride ?? ttsStore.deviceMeetsMemory;
-    fireEvent(ttsSwitch, 'valueChange', !initialTTS);
+    fireEvent.press(ttsSwitch);
     expect(ttsStore.userTTSOverride).toBe(!initialTTS);
-    fireEvent(ttsSwitch, 'valueChange', initialTTS);
+    fireEvent.press(ttsSwitch);
     expect(ttsStore.userTTSOverride).toBe(initialTTS);
 
     const initialASR = asrStore.userASROverride ?? asrStore.deviceSupported;
-    fireEvent(asrSwitch, 'valueChange', !initialASR);
+    fireEvent.press(asrSwitch);
     expect(asrStore.userASROverride).toBe(!initialASR);
-    fireEvent(asrSwitch, 'valueChange', initialASR);
+    fireEvent.press(asrSwitch);
     expect(asrStore.userASROverride).toBe(initialASR);
   });
 
