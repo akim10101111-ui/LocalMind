@@ -56,22 +56,31 @@ exports[`Tabs — snapshot matrix baseline (variant x size x {default,disabled} 
       onResponderTerminationRequest={[Function]}
       onStartShouldSetResponder={[Function]}
       style={
-        {
-          "alignItems": "center",
-          "backgroundColor": "#E0E0E0",
-          "borderRadius": 20,
-          "flexDirection": "row",
-          "justifyContent": "center",
-          "paddingHorizontal": 16,
-          "paddingVertical": 8,
-        }
+        [
+          {
+            "alignItems": "center",
+            "backgroundColor": "#EAEAEA",
+            "borderRadius": 20,
+            "flexDirection": "row",
+            "justifyContent": "center",
+            "paddingHorizontal": 16,
+            "paddingVertical": 8,
+          },
+          {
+            "transform": [
+              {
+                "scale": 1,
+              },
+            ],
+          },
+        ]
       }
       testID="ui-tab-item-a"
     >
       <Text
         style={
           {
-            "color": "#333333",
+            "color": "#111111",
             "fontFamily": "Inter-Medium",
             "fontSize": 14,
             "fontWeight": "500",
@@ -128,22 +137,31 @@ exports[`Tabs — snapshot matrix baseline (variant x size x {default,disabled} 
       onResponderTerminationRequest={[Function]}
       onStartShouldSetResponder={[Function]}
       style={
-        {
-          "alignItems": "center",
-          "backgroundColor": "transparent",
-          "borderRadius": 20,
-          "flexDirection": "row",
-          "justifyContent": "center",
-          "paddingHorizontal": 16,
-          "paddingVertical": 8,
-        }
+        [
+          {
+            "alignItems": "center",
+            "backgroundColor": "transparent",
+            "borderRadius": 20,
+            "flexDirection": "row",
+            "justifyContent": "center",
+            "paddingHorizontal": 16,
+            "paddingVertical": 8,
+          },
+          {
+            "transform": [
+              {
+                "scale": 1,
+              },
+            ],
+          },
+        ]
       }
       testID="ui-tab-item-b"
     >
       <Text
         style={
           {
-            "color": "#646466",
+            "color": "#6E6B64",
             "fontFamily": "Inter-Medium",
             "fontSize": 14,
             "fontWeight": "500",
@@ -200,22 +218,31 @@ exports[`Tabs — snapshot matrix baseline (variant x size x {default,disabled} 
       onResponderTerminationRequest={[Function]}
       onStartShouldSetResponder={[Function]}
       style={
-        {
-          "alignItems": "center",
-          "backgroundColor": "transparent",
-          "borderRadius": 20,
-          "flexDirection": "row",
-          "justifyContent": "center",
-          "paddingHorizontal": 16,
-          "paddingVertical": 8,
-        }
+        [
+          {
+            "alignItems": "center",
+            "backgroundColor": "transparent",
+            "borderRadius": 20,
+            "flexDirection": "row",
+            "justifyContent": "center",
+            "paddingHorizontal": 16,
+            "paddingVertical": 8,
+          },
+          {
+            "transform": [
+              {
+                "scale": 1,
+              },
+            ],
+          },
+        ]
       }
       testID="ui-tab-item-c"
     >
       <Text
         style={
           {
-            "color": "#646466",
+            "color": "#6E6B64",
             "fontFamily": "Inter-Medium",
             "fontSize": 14,
             "fontWeight": "500",
@@ -299,22 +326,31 @@ exports[`Tabs — snapshot matrix baseline (variant x size x {default,disabled} 
       onResponderTerminationRequest={[Function]}
       onStartShouldSetResponder={[Function]}
       style={
-        {
-          "alignItems": "center",
-          "backgroundColor": "#E0E0E0",
-          "borderRadius": 20,
-          "flexDirection": "row",
-          "justifyContent": "center",
-          "paddingHorizontal": 16,
-          "paddingVertical": 8,
-        }
+        [
+          {
+            "alignItems": "center",
+            "backgroundColor": "#EAEAEA",
+            "borderRadius": 20,
+            "flexDirection": "row",
+            "justifyContent": "center",
+            "paddingHorizontal": 16,
+            "paddingVertical": 8,
+          },
+          {
+            "transform": [
+              {
+                "scale": 1,
+              },
+            ],
+          },
+        ]
       }
       testID="ui-tab-item-a"
     >
       <Text
         style={
           {
-            "color": "#333333",
+            "color": "#111111",
             "fontFamily": "Inter-Medium",
             "fontSize": 14,
             "fontWeight": "500",
@@ -371,22 +407,31 @@ exports[`Tabs — snapshot matrix baseline (variant x size x {default,disabled} 
       onResponderTerminationRequest={[Function]}
       onStartShouldSetResponder={[Function]}
       style={
-        {
-          "alignItems": "center",
-          "backgroundColor": "transparent",
-          "borderRadius": 20,
-          "flexDirection": "row",
-          "justifyContent": "center",
-          "paddingHorizontal": 16,
-          "paddingVertical": 8,
-        }
+        [
+          {
+            "alignItems": "center",
+            "backgroundColor": "transparent",
+            "borderRadius": 20,
+            "flexDirection": "row",
+            "justifyContent": "center",
+            "paddingHorizontal": 16,
+            "paddingVertical": 8,
+          },
+          {
+            "transform": [
+              {
+                "scale": 1,
+              },
+            ],
+          },
+        ]
       }
       testID="ui-tab-item-b"
     >
       <Text
         style={
           {
-            "color": "#646466",
+            "color": "#6E6B64",
             "fontFamily": "Inter-Medium",
             "fontSize": 14,
             "fontWeight": "500",
@@ -443,22 +488,31 @@ exports[`Tabs — snapshot matrix baseline (variant x size x {default,disabled} 
       onResponderTerminationRequest={[Function]}
       onStartShouldSetResponder={[Function]}
       style={
-        {
-          "alignItems": "center",
-          "backgroundColor": "transparent",
-          "borderRadius": 20,
-          "flexDirection": "row",
-          "justifyContent": "center",
-          "paddingHorizontal": 16,
-          "paddingVertical": 8,
-        }
+        [
+          {
+            "alignItems": "center",
+            "backgroundColor": "transparent",
+            "borderRadius": 20,
+            "flexDirection": "row",
+            "justifyContent": "center",
+            "paddingHorizontal": 16,
+            "paddingVertical": 8,
+          },
+          {
+            "transform": [
+              {
+                "scale": 1,
+              },
+            ],
+          },
+        ]
       }
       testID="ui-tab-item-c"
     >
       <Text
         style={
           {
-            "color": "#646466",
+            "color": "#6E6B64",
             "fontFamily": "Inter-Medium",
             "fontSize": 14,
             "fontWeight": "500",
@@ -542,22 +596,31 @@ exports[`Tabs — snapshot matrix baseline (variant x size x {default,disabled} 
       onResponderTerminationRequest={[Function]}
       onStartShouldSetResponder={[Function]}
       style={
-        {
-          "alignItems": "center",
-          "backgroundColor": "#E0E0E0",
-          "borderRadius": 20,
-          "flexDirection": "row",
-          "justifyContent": "center",
-          "paddingHorizontal": 16,
-          "paddingVertical": 8,
-        }
+        [
+          {
+            "alignItems": "center",
+            "backgroundColor": "#EAEAEA",
+            "borderRadius": 20,
+            "flexDirection": "row",
+            "justifyContent": "center",
+            "paddingHorizontal": 16,
+            "paddingVertical": 8,
+          },
+          {
+            "transform": [
+              {
+                "scale": 1,
+              },
+            ],
+          },
+        ]
       }
       testID="ui-tab-item-a"
     >
       <Text
         style={
           {
-            "color": "#333333",
+            "color": "#111111",
             "fontFamily": "Inter-Medium",
             "fontSize": 14,
             "fontWeight": "500",
@@ -614,22 +677,31 @@ exports[`Tabs — snapshot matrix baseline (variant x size x {default,disabled} 
       onResponderTerminationRequest={[Function]}
       onStartShouldSetResponder={[Function]}
       style={
-        {
-          "alignItems": "center",
-          "backgroundColor": "transparent",
-          "borderRadius": 20,
-          "flexDirection": "row",
-          "justifyContent": "center",
-          "paddingHorizontal": 16,
-          "paddingVertical": 8,
-        }
+        [
+          {
+            "alignItems": "center",
+            "backgroundColor": "transparent",
+            "borderRadius": 20,
+            "flexDirection": "row",
+            "justifyContent": "center",
+            "paddingHorizontal": 16,
+            "paddingVertical": 8,
+          },
+          {
+            "transform": [
+              {
+                "scale": 1,
+              },
+            ],
+          },
+        ]
       }
       testID="ui-tab-item-b"
     >
       <Text
         style={
           {
-            "color": "#646466",
+            "color": "#6E6B64",
             "fontFamily": "Inter-Medium",
             "fontSize": 14,
             "fontWeight": "500",
@@ -686,22 +758,31 @@ exports[`Tabs — snapshot matrix baseline (variant x size x {default,disabled} 
       onResponderTerminationRequest={[Function]}
       onStartShouldSetResponder={[Function]}
       style={
-        {
-          "alignItems": "center",
-          "backgroundColor": "transparent",
-          "borderRadius": 20,
-          "flexDirection": "row",
-          "justifyContent": "center",
-          "paddingHorizontal": 16,
-          "paddingVertical": 8,
-        }
+        [
+          {
+            "alignItems": "center",
+            "backgroundColor": "transparent",
+            "borderRadius": 20,
+            "flexDirection": "row",
+            "justifyContent": "center",
+            "paddingHorizontal": 16,
+            "paddingVertical": 8,
+          },
+          {
+            "transform": [
+              {
+                "scale": 1,
+              },
+            ],
+          },
+        ]
       }
       testID="ui-tab-item-c"
     >
       <Text
         style={
           {
-            "color": "#646466",
+            "color": "#6E6B64",
             "fontFamily": "Inter-Medium",
             "fontSize": 14,
             "fontWeight": "500",
@@ -785,22 +866,31 @@ exports[`Tabs — snapshot matrix baseline (variant x size x {default,disabled} 
       onResponderTerminationRequest={[Function]}
       onStartShouldSetResponder={[Function]}
       style={
-        {
-          "alignItems": "center",
-          "backgroundColor": "#E0E0E0",
-          "borderRadius": 20,
-          "flexDirection": "row",
-          "justifyContent": "center",
-          "paddingHorizontal": 16,
-          "paddingVertical": 8,
-        }
+        [
+          {
+            "alignItems": "center",
+            "backgroundColor": "#EAEAEA",
+            "borderRadius": 20,
+            "flexDirection": "row",
+            "justifyContent": "center",
+            "paddingHorizontal": 16,
+            "paddingVertical": 8,
+          },
+          {
+            "transform": [
+              {
+                "scale": 1,
+              },
+            ],
+          },
+        ]
       }
       testID="ui-tab-item-a"
     >
       <Text
         style={
           {
-            "color": "#333333",
+            "color": "#111111",
             "fontFamily": "Inter-Medium",
             "fontSize": 14,
             "fontWeight": "500",
@@ -857,22 +947,31 @@ exports[`Tabs — snapshot matrix baseline (variant x size x {default,disabled} 
       onResponderTerminationRequest={[Function]}
       onStartShouldSetResponder={[Function]}
       style={
-        {
-          "alignItems": "center",
-          "backgroundColor": "transparent",
-          "borderRadius": 20,
-          "flexDirection": "row",
-          "justifyContent": "center",
-          "paddingHorizontal": 16,
-          "paddingVertical": 8,
-        }
+        [
+          {
+            "alignItems": "center",
+            "backgroundColor": "transparent",
+            "borderRadius": 20,
+            "flexDirection": "row",
+            "justifyContent": "center",
+            "paddingHorizontal": 16,
+            "paddingVertical": 8,
+          },
+          {
+            "transform": [
+              {
+                "scale": 1,
+              },
+            ],
+          },
+        ]
       }
       testID="ui-tab-item-b"
     >
       <Text
         style={
           {
-            "color": "#646466",
+            "color": "#6E6B64",
             "fontFamily": "Inter-Medium",
             "fontSize": 14,
             "fontWeight": "500",
@@ -929,22 +1028,31 @@ exports[`Tabs — snapshot matrix baseline (variant x size x {default,disabled} 
       onResponderTerminationRequest={[Function]}
       onStartShouldSetResponder={[Function]}
       style={
-        {
-          "alignItems": "center",
-          "backgroundColor": "transparent",
-          "borderRadius": 20,
-          "flexDirection": "row",
-          "justifyContent": "center",
-          "paddingHorizontal": 16,
-          "paddingVertical": 8,
-        }
+        [
+          {
+            "alignItems": "center",
+            "backgroundColor": "transparent",
+            "borderRadius": 20,
+            "flexDirection": "row",
+            "justifyContent": "center",
+            "paddingHorizontal": 16,
+            "paddingVertical": 8,
+          },
+          {
+            "transform": [
+              {
+                "scale": 1,
+              },
+            ],
+          },
+        ]
       }
       testID="ui-tab-item-c"
     >
       <Text
         style={
           {
-            "color": "#646466",
+            "color": "#6E6B64",
             "fontFamily": "Inter-Medium",
             "fontSize": 14,
             "fontWeight": "500",
@@ -1028,22 +1136,31 @@ exports[`Tabs — snapshot matrix baseline (variant x size x {default,disabled} 
       onResponderTerminationRequest={[Function]}
       onStartShouldSetResponder={[Function]}
       style={
-        {
-          "alignItems": "center",
-          "backgroundColor": "#E0E0E0",
-          "borderRadius": 20,
-          "flexDirection": "row",
-          "justifyContent": "center",
-          "paddingHorizontal": 8,
-          "paddingVertical": 4,
-        }
+        [
+          {
+            "alignItems": "center",
+            "backgroundColor": "#EAEAEA",
+            "borderRadius": 20,
+            "flexDirection": "row",
+            "justifyContent": "center",
+            "paddingHorizontal": 8,
+            "paddingVertical": 4,
+          },
+          {
+            "transform": [
+              {
+                "scale": 1,
+              },
+            ],
+          },
+        ]
       }
       testID="ui-tab-item-a"
     >
       <Text
         style={
           {
-            "color": "#333333",
+            "color": "#111111",
             "fontFamily": "Inter-Medium",
             "fontSize": 12,
             "fontWeight": "500",
@@ -1100,22 +1217,31 @@ exports[`Tabs — snapshot matrix baseline (variant x size x {default,disabled} 
       onResponderTerminationRequest={[Function]}
       onStartShouldSetResponder={[Function]}
       style={
-        {
-          "alignItems": "center",
-          "backgroundColor": "transparent",
-          "borderRadius": 20,
-          "flexDirection": "row",
-          "justifyContent": "center",
-          "paddingHorizontal": 8,
-          "paddingVertical": 4,
-        }
+        [
+          {
+            "alignItems": "center",
+            "backgroundColor": "transparent",
+            "borderRadius": 20,
+            "flexDirection": "row",
+            "justifyContent": "center",
+            "paddingHorizontal": 8,
+            "paddingVertical": 4,
+          },
+          {
+            "transform": [
+              {
+                "scale": 1,
+              },
+            ],
+          },
+        ]
       }
       testID="ui-tab-item-b"
     >
       <Text
         style={
           {
-            "color": "#646466",
+            "color": "#6E6B64",
             "fontFamily": "Inter-Medium",
             "fontSize": 12,
             "fontWeight": "500",
@@ -1172,22 +1298,31 @@ exports[`Tabs — snapshot matrix baseline (variant x size x {default,disabled} 
       onResponderTerminationRequest={[Function]}
       onStartShouldSetResponder={[Function]}
       style={
-        {
-          "alignItems": "center",
-          "backgroundColor": "transparent",
-          "borderRadius": 20,
-          "flexDirection": "row",
-          "justifyContent": "center",
-          "paddingHorizontal": 8,
-          "paddingVertical": 4,
-        }
+        [
+          {
+            "alignItems": "center",
+            "backgroundColor": "transparent",
+            "borderRadius": 20,
+            "flexDirection": "row",
+            "justifyContent": "center",
+            "paddingHorizontal": 8,
+            "paddingVertical": 4,
+          },
+          {
+            "transform": [
+              {
+                "scale": 1,
+              },
+            ],
+          },
+        ]
       }
       testID="ui-tab-item-c"
     >
       <Text
         style={
           {
-            "color": "#646466",
+            "color": "#6E6B64",
             "fontFamily": "Inter-Medium",
             "fontSize": 12,
             "fontWeight": "500",
@@ -1271,22 +1406,31 @@ exports[`Tabs — snapshot matrix baseline (variant x size x {default,disabled} 
       onResponderTerminationRequest={[Function]}
       onStartShouldSetResponder={[Function]}
       style={
-        {
-          "alignItems": "center",
-          "backgroundColor": "#E0E0E0",
-          "borderRadius": 20,
-          "flexDirection": "row",
-          "justifyContent": "center",
-          "paddingHorizontal": 8,
-          "paddingVertical": 4,
-        }
+        [
+          {
+            "alignItems": "center",
+            "backgroundColor": "#EAEAEA",
+            "borderRadius": 20,
+            "flexDirection": "row",
+            "justifyContent": "center",
+            "paddingHorizontal": 8,
+            "paddingVertical": 4,
+          },
+          {
+            "transform": [
+              {
+                "scale": 1,
+              },
+            ],
+          },
+        ]
       }
       testID="ui-tab-item-a"
     >
       <Text
         style={
           {
-            "color": "#333333",
+            "color": "#111111",
             "fontFamily": "Inter-Medium",
             "fontSize": 12,
             "fontWeight": "500",
@@ -1343,22 +1487,31 @@ exports[`Tabs — snapshot matrix baseline (variant x size x {default,disabled} 
       onResponderTerminationRequest={[Function]}
       onStartShouldSetResponder={[Function]}
       style={
-        {
-          "alignItems": "center",
-          "backgroundColor": "transparent",
-          "borderRadius": 20,
-          "flexDirection": "row",
-          "justifyContent": "center",
-          "paddingHorizontal": 8,
-          "paddingVertical": 4,
-        }
+        [
+          {
+            "alignItems": "center",
+            "backgroundColor": "transparent",
+            "borderRadius": 20,
+            "flexDirection": "row",
+            "justifyContent": "center",
+            "paddingHorizontal": 8,
+            "paddingVertical": 4,
+          },
+          {
+            "transform": [
+              {
+                "scale": 1,
+              },
+            ],
+          },
+        ]
       }
       testID="ui-tab-item-b"
     >
       <Text
         style={
           {
-            "color": "#646466",
+            "color": "#6E6B64",
             "fontFamily": "Inter-Medium",
             "fontSize": 12,
             "fontWeight": "500",
@@ -1415,22 +1568,31 @@ exports[`Tabs — snapshot matrix baseline (variant x size x {default,disabled} 
       onResponderTerminationRequest={[Function]}
       onStartShouldSetResponder={[Function]}
       style={
-        {
-          "alignItems": "center",
-          "backgroundColor": "transparent",
-          "borderRadius": 20,
-          "flexDirection": "row",
-          "justifyContent": "center",
-          "paddingHorizontal": 8,
-          "paddingVertical": 4,
-        }
+        [
+          {
+            "alignItems": "center",
+            "backgroundColor": "transparent",
+            "borderRadius": 20,
+            "flexDirection": "row",
+            "justifyContent": "center",
+            "paddingHorizontal": 8,
+            "paddingVertical": 4,
+          },
+          {
+            "transform": [
+              {
+                "scale": 1,
+              },
+            ],
+          },
+        ]
       }
       testID="ui-tab-item-c"
     >
       <Text
         style={
           {
-            "color": "#646466",
+            "color": "#6E6B64",
             "fontFamily": "Inter-Medium",
             "fontSize": 12,
             "fontWeight": "500",
@@ -1514,22 +1676,31 @@ exports[`Tabs — snapshot matrix baseline (variant x size x {default,disabled} 
       onResponderTerminationRequest={[Function]}
       onStartShouldSetResponder={[Function]}
       style={
-        {
-          "alignItems": "center",
-          "backgroundColor": "#E0E0E0",
-          "borderRadius": 20,
-          "flexDirection": "row",
-          "justifyContent": "center",
-          "paddingHorizontal": 8,
-          "paddingVertical": 4,
-        }
+        [
+          {
+            "alignItems": "center",
+            "backgroundColor": "#EAEAEA",
+            "borderRadius": 20,
+            "flexDirection": "row",
+            "justifyContent": "center",
+            "paddingHorizontal": 8,
+            "paddingVertical": 4,
+          },
+          {
+            "transform": [
+              {
+                "scale": 1,
+              },
+            ],
+          },
+        ]
       }
       testID="ui-tab-item-a"
     >
       <Text
         style={
           {
-            "color": "#333333",
+            "color": "#111111",
             "fontFamily": "Inter-Medium",
             "fontSize": 12,
             "fontWeight": "500",
@@ -1586,22 +1757,31 @@ exports[`Tabs — snapshot matrix baseline (variant x size x {default,disabled} 
       onResponderTerminationRequest={[Function]}
       onStartShouldSetResponder={[Function]}
       style={
-        {
-          "alignItems": "center",
-          "backgroundColor": "transparent",
-          "borderRadius": 20,
-          "flexDirection": "row",
-          "justifyContent": "center",
-          "paddingHorizontal": 8,
-          "paddingVertical": 4,
-        }
+        [
+          {
+            "alignItems": "center",
+            "backgroundColor": "transparent",
+            "borderRadius": 20,
+            "flexDirection": "row",
+            "justifyContent": "center",
+            "paddingHorizontal": 8,
+            "paddingVertical": 4,
+          },
+          {
+            "transform": [
+              {
+                "scale": 1,
+              },
+            ],
+          },
+        ]
       }
       testID="ui-tab-item-b"
     >
       <Text
         style={
           {
-            "color": "#646466",
+            "color": "#6E6B64",
             "fontFamily": "Inter-Medium",
             "fontSize": 12,
             "fontWeight": "500",
@@ -1658,22 +1838,31 @@ exports[`Tabs — snapshot matrix baseline (variant x size x {default,disabled} 
       onResponderTerminationRequest={[Function]}
       onStartShouldSetResponder={[Function]}
       style={
-        {
-          "alignItems": "center",
-          "backgroundColor": "transparent",
-          "borderRadius": 20,
-          "flexDirection": "row",
-          "justifyContent": "center",
-          "paddingHorizontal": 8,
-          "paddingVertical": 4,
-        }
+        [
+          {
+            "alignItems": "center",
+            "backgroundColor": "transparent",
+            "borderRadius": 20,
+            "flexDirection": "row",
+            "justifyContent": "center",
+            "paddingHorizontal": 8,
+            "paddingVertical": 4,
+          },
+          {
+            "transform": [
+              {
+                "scale": 1,
+              },
+            ],
+          },
+        ]
       }
       testID="ui-tab-item-c"
     >
       <Text
         style={
           {
-            "color": "#646466",
+            "color": "#6E6B64",
             "fontFamily": "Inter-Medium",
             "fontSize": 12,
             "fontWeight": "500",
@@ -1757,22 +1946,31 @@ exports[`Tabs — snapshot matrix baseline (variant x size x {default,disabled} 
       onResponderTerminationRequest={[Function]}
       onStartShouldSetResponder={[Function]}
       style={
-        {
-          "alignItems": "center",
-          "backgroundColor": "#E0E0E0",
-          "borderRadius": 20,
-          "flexDirection": "row",
-          "justifyContent": "center",
-          "paddingHorizontal": 8,
-          "paddingVertical": 4,
-        }
+        [
+          {
+            "alignItems": "center",
+            "backgroundColor": "#EAEAEA",
+            "borderRadius": 20,
+            "flexDirection": "row",
+            "justifyContent": "center",
+            "paddingHorizontal": 8,
+            "paddingVertical": 4,
+          },
+          {
+            "transform": [
+              {
+                "scale": 1,
+              },
+            ],
+          },
+        ]
       }
       testID="ui-tab-item-a"
     >
       <Text
         style={
           {
-            "color": "#333333",
+            "color": "#111111",
             "fontFamily": "Inter-Medium",
             "fontSize": 12,
             "fontWeight": "500",
@@ -1829,22 +2027,31 @@ exports[`Tabs — snapshot matrix baseline (variant x size x {default,disabled} 
       onResponderTerminationRequest={[Function]}
       onStartShouldSetResponder={[Function]}
       style={
-        {
-          "alignItems": "center",
-          "backgroundColor": "transparent",
-          "borderRadius": 20,
-          "flexDirection": "row",
-          "justifyContent": "center",
-          "paddingHorizontal": 8,
-          "paddingVertical": 4,
-        }
+        [
+          {
+            "alignItems": "center",
+            "backgroundColor": "transparent",
+            "borderRadius": 20,
+            "flexDirection": "row",
+            "justifyContent": "center",
+            "paddingHorizontal": 8,
+            "paddingVertical": 4,
+          },
+          {
+            "transform": [
+              {
+                "scale": 1,
+              },
+            ],
+          },
+        ]
       }
       testID="ui-tab-item-b"
     >
       <Text
         style={
           {
-            "color": "#646466",
+            "color": "#6E6B64",
             "fontFamily": "Inter-Medium",
             "fontSize": 12,
             "fontWeight": "500",
@@ -1901,22 +2108,31 @@ exports[`Tabs — snapshot matrix baseline (variant x size x {default,disabled} 
       onResponderTerminationRequest={[Function]}
       onStartShouldSetResponder={[Function]}
       style={
-        {
-          "alignItems": "center",
-          "backgroundColor": "transparent",
-          "borderRadius": 20,
-          "flexDirection": "row",
-          "justifyContent": "center",
-          "paddingHorizontal": 8,
-          "paddingVertical": 4,
-        }
+        [
+          {
+            "alignItems": "center",
+            "backgroundColor": "transparent",
+            "borderRadius": 20,
+            "flexDirection": "row",
+            "justifyContent": "center",
+            "paddingHorizontal": 8,
+            "paddingVertical": 4,
+          },
+          {
+            "transform": [
+              {
+                "scale": 1,
+              },
+            ],
+          },
+        ]
       }
       testID="ui-tab-item-c"
     >
       <Text
         style={
           {
-            "color": "#646466",
+            "color": "#6E6B64",
             "fontFamily": "Inter-Medium",
             "fontSize": 12,
             "fontWeight": "500",
@@ -2000,20 +2216,29 @@ exports[`Tabs — snapshot matrix baseline (variant x size x {default,disabled} 
       onResponderTerminationRequest={[Function]}
       onStartShouldSetResponder={[Function]}
       style={
-        {
-          "alignItems": "center",
-          "flexDirection": "row",
-          "justifyContent": "center",
-          "paddingHorizontal": 16,
-          "paddingVertical": 8,
-        }
+        [
+          {
+            "alignItems": "center",
+            "flexDirection": "row",
+            "justifyContent": "center",
+            "paddingHorizontal": 16,
+            "paddingVertical": 8,
+          },
+          {
+            "transform": [
+              {
+                "scale": 1,
+              },
+            ],
+          },
+        ]
       }
       testID="ui-tab-item-a"
     >
       <Text
         style={
           {
-            "color": "#333333",
+            "color": "#111111",
             "fontFamily": "Inter-Medium",
             "fontSize": 14,
             "fontWeight": "500",
@@ -2027,7 +2252,7 @@ exports[`Tabs — snapshot matrix baseline (variant x size x {default,disabled} 
         pointerEvents="none"
         style={
           {
-            "backgroundColor": "#333333",
+            "backgroundColor": "#111111",
             "bottom": 0,
             "height": 1.5,
             "left": 0,
@@ -2070,20 +2295,29 @@ exports[`Tabs — snapshot matrix baseline (variant x size x {default,disabled} 
       onResponderTerminationRequest={[Function]}
       onStartShouldSetResponder={[Function]}
       style={
-        {
-          "alignItems": "center",
-          "flexDirection": "row",
-          "justifyContent": "center",
-          "paddingHorizontal": 16,
-          "paddingVertical": 8,
-        }
+        [
+          {
+            "alignItems": "center",
+            "flexDirection": "row",
+            "justifyContent": "center",
+            "paddingHorizontal": 16,
+            "paddingVertical": 8,
+          },
+          {
+            "transform": [
+              {
+                "scale": 1,
+              },
+            ],
+          },
+        ]
       }
       testID="ui-tab-item-b"
     >
       <Text
         style={
           {
-            "color": "#646466",
+            "color": "#6E6B64",
             "fontFamily": "Inter-Medium",
             "fontSize": 14,
             "fontWeight": "500",
@@ -2140,20 +2374,29 @@ exports[`Tabs — snapshot matrix baseline (variant x size x {default,disabled} 
       onResponderTerminationRequest={[Function]}
       onStartShouldSetResponder={[Function]}
       style={
-        {
-          "alignItems": "center",
-          "flexDirection": "row",
-          "justifyContent": "center",
-          "paddingHorizontal": 16,
-          "paddingVertical": 8,
-        }
+        [
+          {
+            "alignItems": "center",
+            "flexDirection": "row",
+            "justifyContent": "center",
+            "paddingHorizontal": 16,
+            "paddingVertical": 8,
+          },
+          {
+            "transform": [
+              {
+                "scale": 1,
+              },
+            ],
+          },
+        ]
       }
       testID="ui-tab-item-c"
     >
       <Text
         style={
           {
-            "color": "#646466",
+            "color": "#6E6B64",
             "fontFamily": "Inter-Medium",
             "fontSize": 14,
             "fontWeight": "500",
@@ -2237,20 +2480,29 @@ exports[`Tabs — snapshot matrix baseline (variant x size x {default,disabled} 
       onResponderTerminationRequest={[Function]}
       onStartShouldSetResponder={[Function]}
       style={
-        {
-          "alignItems": "center",
-          "flexDirection": "row",
-          "justifyContent": "center",
-          "paddingHorizontal": 16,
-          "paddingVertical": 8,
-        }
+        [
+          {
+            "alignItems": "center",
+            "flexDirection": "row",
+            "justifyContent": "center",
+            "paddingHorizontal": 16,
+            "paddingVertical": 8,
+          },
+          {
+            "transform": [
+              {
+                "scale": 1,
+              },
+            ],
+          },
+        ]
       }
       testID="ui-tab-item-a"
     >
       <Text
         style={
           {
-            "color": "#333333",
+            "color": "#111111",
             "fontFamily": "Inter-Medium",
             "fontSize": 14,
             "fontWeight": "500",
@@ -2264,7 +2516,7 @@ exports[`Tabs — snapshot matrix baseline (variant x size x {default,disabled} 
         pointerEvents="none"
         style={
           {
-            "backgroundColor": "#333333",
+            "backgroundColor": "#111111",
             "bottom": 0,
             "height": 1.5,
             "left": 0,
@@ -2307,20 +2559,29 @@ exports[`Tabs — snapshot matrix baseline (variant x size x {default,disabled} 
       onResponderTerminationRequest={[Function]}
       onStartShouldSetResponder={[Function]}
       style={
-        {
-          "alignItems": "center",
-          "flexDirection": "row",
-          "justifyContent": "center",
-          "paddingHorizontal": 16,
-          "paddingVertical": 8,
-        }
+        [
+          {
+            "alignItems": "center",
+            "flexDirection": "row",
+            "justifyContent": "center",
+            "paddingHorizontal": 16,
+            "paddingVertical": 8,
+          },
+          {
+            "transform": [
+              {
+                "scale": 1,
+              },
+            ],
+          },
+        ]
       }
       testID="ui-tab-item-b"
     >
       <Text
         style={
           {
-            "color": "#646466",
+            "color": "#6E6B64",
             "fontFamily": "Inter-Medium",
             "fontSize": 14,
             "fontWeight": "500",
@@ -2377,20 +2638,29 @@ exports[`Tabs — snapshot matrix baseline (variant x size x {default,disabled} 
       onResponderTerminationRequest={[Function]}
       onStartShouldSetResponder={[Function]}
       style={
-        {
-          "alignItems": "center",
-          "flexDirection": "row",
-          "justifyContent": "center",
-          "paddingHorizontal": 16,
-          "paddingVertical": 8,
-        }
+        [
+          {
+            "alignItems": "center",
+            "flexDirection": "row",
+            "justifyContent": "center",
+            "paddingHorizontal": 16,
+            "paddingVertical": 8,
+          },
+          {
+            "transform": [
+              {
+                "scale": 1,
+              },
+            ],
+          },
+        ]
       }
       testID="ui-tab-item-c"
     >
       <Text
         style={
           {
-            "color": "#646466",
+            "color": "#6E6B64",
             "fontFamily": "Inter-Medium",
             "fontSize": 14,
             "fontWeight": "500",
@@ -2474,20 +2744,29 @@ exports[`Tabs — snapshot matrix baseline (variant x size x {default,disabled} 
       onResponderTerminationRequest={[Function]}
       onStartShouldSetResponder={[Function]}
       style={
-        {
-          "alignItems": "center",
-          "flexDirection": "row",
-          "justifyContent": "center",
-          "paddingHorizontal": 16,
-          "paddingVertical": 8,
-        }
+        [
+          {
+            "alignItems": "center",
+            "flexDirection": "row",
+            "justifyContent": "center",
+            "paddingHorizontal": 16,
+            "paddingVertical": 8,
+          },
+          {
+            "transform": [
+              {
+                "scale": 1,
+              },
+            ],
+          },
+        ]
       }
       testID="ui-tab-item-a"
     >
       <Text
         style={
           {
-            "color": "#333333",
+            "color": "#111111",
             "fontFamily": "Inter-Medium",
             "fontSize": 14,
             "fontWeight": "500",
@@ -2501,7 +2780,7 @@ exports[`Tabs — snapshot matrix baseline (variant x size x {default,disabled} 
         pointerEvents="none"
         style={
           {
-            "backgroundColor": "#333333",
+            "backgroundColor": "#111111",
             "bottom": 0,
             "height": 1.5,
             "left": 0,
@@ -2544,20 +2823,29 @@ exports[`Tabs — snapshot matrix baseline (variant x size x {default,disabled} 
       onResponderTerminationRequest={[Function]}
       onStartShouldSetResponder={[Function]}
       style={
-        {
-          "alignItems": "center",
-          "flexDirection": "row",
-          "justifyContent": "center",
-          "paddingHorizontal": 16,
-          "paddingVertical": 8,
-        }
+        [
+          {
+            "alignItems": "center",
+            "flexDirection": "row",
+            "justifyContent": "center",
+            "paddingHorizontal": 16,
+            "paddingVertical": 8,
+          },
+          {
+            "transform": [
+              {
+                "scale": 1,
+              },
+            ],
+          },
+        ]
       }
       testID="ui-tab-item-b"
     >
       <Text
         style={
           {
-            "color": "#646466",
+            "color": "#6E6B64",
             "fontFamily": "Inter-Medium",
             "fontSize": 14,
             "fontWeight": "500",
@@ -2614,20 +2902,29 @@ exports[`Tabs — snapshot matrix baseline (variant x size x {default,disabled} 
       onResponderTerminationRequest={[Function]}
       onStartShouldSetResponder={[Function]}
       style={
-        {
-          "alignItems": "center",
-          "flexDirection": "row",
-          "justifyContent": "center",
-          "paddingHorizontal": 16,
-          "paddingVertical": 8,
-        }
+        [
+          {
+            "alignItems": "center",
+            "flexDirection": "row",
+            "justifyContent": "center",
+            "paddingHorizontal": 16,
+            "paddingVertical": 8,
+          },
+          {
+            "transform": [
+              {
+                "scale": 1,
+              },
+            ],
+          },
+        ]
       }
       testID="ui-tab-item-c"
     >
       <Text
         style={
           {
-            "color": "#646466",
+            "color": "#6E6B64",
             "fontFamily": "Inter-Medium",
             "fontSize": 14,
             "fontWeight": "500",
@@ -2711,20 +3008,29 @@ exports[`Tabs — snapshot matrix baseline (variant x size x {default,disabled} 
       onResponderTerminationRequest={[Function]}
       onStartShouldSetResponder={[Function]}
       style={
-        {
-          "alignItems": "center",
-          "flexDirection": "row",
-          "justifyContent": "center",
-          "paddingHorizontal": 16,
-          "paddingVertical": 8,
-        }
+        [
+          {
+            "alignItems": "center",
+            "flexDirection": "row",
+            "justifyContent": "center",
+            "paddingHorizontal": 16,
+            "paddingVertical": 8,
+          },
+          {
+            "transform": [
+              {
+                "scale": 1,
+              },
+            ],
+          },
+        ]
       }
       testID="ui-tab-item-a"
     >
       <Text
         style={
           {
-            "color": "#333333",
+            "color": "#111111",
             "fontFamily": "Inter-Medium",
             "fontSize": 14,
             "fontWeight": "500",
@@ -2738,7 +3044,7 @@ exports[`Tabs — snapshot matrix baseline (variant x size x {default,disabled} 
         pointerEvents="none"
         style={
           {
-            "backgroundColor": "#333333",
+            "backgroundColor": "#111111",
             "bottom": 0,
             "height": 1.5,
             "left": 0,
@@ -2781,20 +3087,29 @@ exports[`Tabs — snapshot matrix baseline (variant x size x {default,disabled} 
       onResponderTerminationRequest={[Function]}
       onStartShouldSetResponder={[Function]}
       style={
-        {
-          "alignItems": "center",
-          "flexDirection": "row",
-          "justifyContent": "center",
-          "paddingHorizontal": 16,
-          "paddingVertical": 8,
-        }
+        [
+          {
+            "alignItems": "center",
+            "flexDirection": "row",
+            "justifyContent": "center",
+            "paddingHorizontal": 16,
+            "paddingVertical": 8,
+          },
+          {
+            "transform": [
+              {
+                "scale": 1,
+              },
+            ],
+          },
+        ]
       }
       testID="ui-tab-item-b"
     >
       <Text
         style={
           {
-            "color": "#646466",
+            "color": "#6E6B64",
             "fontFamily": "Inter-Medium",
             "fontSize": 14,
             "fontWeight": "500",
@@ -2851,20 +3166,29 @@ exports[`Tabs — snapshot matrix baseline (variant x size x {default,disabled} 
       onResponderTerminationRequest={[Function]}
       onStartShouldSetResponder={[Function]}
       style={
-        {
-          "alignItems": "center",
-          "flexDirection": "row",
-          "justifyContent": "center",
-          "paddingHorizontal": 16,
-          "paddingVertical": 8,
-        }
+        [
+          {
+            "alignItems": "center",
+            "flexDirection": "row",
+            "justifyContent": "center",
+            "paddingHorizontal": 16,
+            "paddingVertical": 8,
+          },
+          {
+            "transform": [
+              {
+                "scale": 1,
+              },
+            ],
+          },
+        ]
       }
       testID="ui-tab-item-c"
     >
       <Text
         style={
           {
-            "color": "#646466",
+            "color": "#6E6B64",
             "fontFamily": "Inter-Medium",
             "fontSize": 14,
             "fontWeight": "500",
@@ -2948,20 +3272,29 @@ exports[`Tabs — snapshot matrix baseline (variant x size x {default,disabled} 
       onResponderTerminationRequest={[Function]}
       onStartShouldSetResponder={[Function]}
       style={
-        {
-          "alignItems": "center",
-          "flexDirection": "row",
-          "justifyContent": "center",
-          "paddingHorizontal": 8,
-          "paddingVertical": 4,
-        }
+        [
+          {
+            "alignItems": "center",
+            "flexDirection": "row",
+            "justifyContent": "center",
+            "paddingHorizontal": 8,
+            "paddingVertical": 4,
+          },
+          {
+            "transform": [
+              {
+                "scale": 1,
+              },
+            ],
+          },
+        ]
       }
       testID="ui-tab-item-a"
     >
       <Text
         style={
           {
-            "color": "#333333",
+            "color": "#111111",
             "fontFamily": "Inter-Medium",
             "fontSize": 12,
             "fontWeight": "500",
@@ -2975,7 +3308,7 @@ exports[`Tabs — snapshot matrix baseline (variant x size x {default,disabled} 
         pointerEvents="none"
         style={
           {
-            "backgroundColor": "#333333",
+            "backgroundColor": "#111111",
             "bottom": 0,
             "height": 1.5,
             "left": 0,
@@ -3018,20 +3351,29 @@ exports[`Tabs — snapshot matrix baseline (variant x size x {default,disabled} 
       onResponderTerminationRequest={[Function]}
       onStartShouldSetResponder={[Function]}
       style={
-        {
-          "alignItems": "center",
-          "flexDirection": "row",
-          "justifyContent": "center",
-          "paddingHorizontal": 8,
-          "paddingVertical": 4,
-        }
+        [
+          {
+            "alignItems": "center",
+            "flexDirection": "row",
+            "justifyContent": "center",
+            "paddingHorizontal": 8,
+            "paddingVertical": 4,
+          },
+          {
+            "transform": [
+              {
+                "scale": 1,
+              },
+            ],
+          },
+        ]
       }
       testID="ui-tab-item-b"
     >
       <Text
         style={
           {
-            "color": "#646466",
+            "color": "#6E6B64",
             "fontFamily": "Inter-Medium",
             "fontSize": 12,
             "fontWeight": "500",
@@ -3088,20 +3430,29 @@ exports[`Tabs — snapshot matrix baseline (variant x size x {default,disabled} 
       onResponderTerminationRequest={[Function]}
       onStartShouldSetResponder={[Function]}
       style={
-        {
-          "alignItems": "center",
-          "flexDirection": "row",
-          "justifyContent": "center",
-          "paddingHorizontal": 8,
-          "paddingVertical": 4,
-        }
+        [
+          {
+            "alignItems": "center",
+            "flexDirection": "row",
+            "justifyContent": "center",
+            "paddingHorizontal": 8,
+            "paddingVertical": 4,
+          },
+          {
+            "transform": [
+              {
+                "scale": 1,
+              },
+            ],
+          },
+        ]
       }
       testID="ui-tab-item-c"
     >
       <Text
         style={
           {
-            "color": "#646466",
+            "color": "#6E6B64",
             "fontFamily": "Inter-Medium",
             "fontSize": 12,
             "fontWeight": "500",
@@ -3185,20 +3536,29 @@ exports[`Tabs — snapshot matrix baseline (variant x size x {default,disabled} 
       onResponderTerminationRequest={[Function]}
       onStartShouldSetResponder={[Function]}
       style={
-        {
-          "alignItems": "center",
-          "flexDirection": "row",
-          "justifyContent": "center",
-          "paddingHorizontal": 8,
-          "paddingVertical": 4,
-        }
+        [
+          {
+            "alignItems": "center",
+            "flexDirection": "row",
+            "justifyContent": "center",
+            "paddingHorizontal": 8,
+            "paddingVertical": 4,
+          },
+          {
+            "transform": [
+              {
+                "scale": 1,
+              },
+            ],
+          },
+        ]
       }
       testID="ui-tab-item-a"
     >
       <Text
         style={
           {
-            "color": "#333333",
+            "color": "#111111",
             "fontFamily": "Inter-Medium",
             "fontSize": 12,
             "fontWeight": "500",
@@ -3212,7 +3572,7 @@ exports[`Tabs — snapshot matrix baseline (variant x size x {default,disabled} 
         pointerEvents="none"
         style={
           {
-            "backgroundColor": "#333333",
+            "backgroundColor": "#111111",
             "bottom": 0,
             "height": 1.5,
             "left": 0,
@@ -3255,20 +3615,29 @@ exports[`Tabs — snapshot matrix baseline (variant x size x {default,disabled} 
       onResponderTerminationRequest={[Function]}
       onStartShouldSetResponder={[Function]}
       style={
-        {
-          "alignItems": "center",
-          "flexDirection": "row",
-          "justifyContent": "center",
-          "paddingHorizontal": 8,
-          "paddingVertical": 4,
-        }
+        [
+          {
+            "alignItems": "center",
+            "flexDirection": "row",
+            "justifyContent": "center",
+            "paddingHorizontal": 8,
+            "paddingVertical": 4,
+          },
+          {
+            "transform": [
+              {
+                "scale": 1,
+              },
+            ],
+          },
+        ]
       }
       testID="ui-tab-item-b"
     >
       <Text
         style={
           {
-            "color": "#646466",
+            "color": "#6E6B64",
             "fontFamily": "Inter-Medium",
             "fontSize": 12,
             "fontWeight": "500",
@@ -3325,20 +3694,29 @@ exports[`Tabs — snapshot matrix baseline (variant x size x {default,disabled} 
       onResponderTerminationRequest={[Function]}
       onStartShouldSetResponder={[Function]}
       style={
-        {
-          "alignItems": "center",
-          "flexDirection": "row",
-          "justifyContent": "center",
-          "paddingHorizontal": 8,
-          "paddingVertical": 4,
-        }
+        [
+          {
+            "alignItems": "center",
+            "flexDirection": "row",
+            "justifyContent": "center",
+            "paddingHorizontal": 8,
+            "paddingVertical": 4,
+          },
+          {
+            "transform": [
+              {
+                "scale": 1,
+              },
+            ],
+          },
+        ]
       }
       testID="ui-tab-item-c"
     >
       <Text
         style={
           {
-            "color": "#646466",
+            "color": "#6E6B64",
             "fontFamily": "Inter-Medium",
             "fontSize": 12,
             "fontWeight": "500",
@@ -3422,20 +3800,29 @@ exports[`Tabs — snapshot matrix baseline (variant x size x {default,disabled} 
       onResponderTerminationRequest={[Function]}
       onStartShouldSetResponder={[Function]}
       style={
-        {
-          "alignItems": "center",
-          "flexDirection": "row",
-          "justifyContent": "center",
-          "paddingHorizontal": 8,
-          "paddingVertical": 4,
-        }
+        [
+          {
+            "alignItems": "center",
+            "flexDirection": "row",
+            "justifyContent": "center",
+            "paddingHorizontal": 8,
+            "paddingVertical": 4,
+          },
+          {
+            "transform": [
+              {
+                "scale": 1,
+              },
+            ],
+          },
+        ]
       }
       testID="ui-tab-item-a"
     >
       <Text
         style={
           {
-            "color": "#333333",
+            "color": "#111111",
             "fontFamily": "Inter-Medium",
             "fontSize": 12,
             "fontWeight": "500",
@@ -3449,7 +3836,7 @@ exports[`Tabs — snapshot matrix baseline (variant x size x {default,disabled} 
         pointerEvents="none"
         style={
           {
-            "backgroundColor": "#333333",
+            "backgroundColor": "#111111",
             "bottom": 0,
             "height": 1.5,
             "left": 0,
@@ -3492,20 +3879,29 @@ exports[`Tabs — snapshot matrix baseline (variant x size x {default,disabled} 
       onResponderTerminationRequest={[Function]}
       onStartShouldSetResponder={[Function]}
       style={
-        {
-          "alignItems": "center",
-          "flexDirection": "row",
-          "justifyContent": "center",
-          "paddingHorizontal": 8,
-          "paddingVertical": 4,
-        }
+        [
+          {
+            "alignItems": "center",
+            "flexDirection": "row",
+            "justifyContent": "center",
+            "paddingHorizontal": 8,
+            "paddingVertical": 4,
+          },
+          {
+            "transform": [
+              {
+                "scale": 1,
+              },
+            ],
+          },
+        ]
       }
       testID="ui-tab-item-b"
     >
       <Text
         style={
           {
-            "color": "#646466",
+            "color": "#6E6B64",
             "fontFamily": "Inter-Medium",
             "fontSize": 12,
             "fontWeight": "500",
@@ -3562,20 +3958,29 @@ exports[`Tabs — snapshot matrix baseline (variant x size x {default,disabled} 
       onResponderTerminationRequest={[Function]}
       onStartShouldSetResponder={[Function]}
       style={
-        {
-          "alignItems": "center",
-          "flexDirection": "row",
-          "justifyContent": "center",
-          "paddingHorizontal": 8,
-          "paddingVertical": 4,
-        }
+        [
+          {
+            "alignItems": "center",
+            "flexDirection": "row",
+            "justifyContent": "center",
+            "paddingHorizontal": 8,
+            "paddingVertical": 4,
+          },
+          {
+            "transform": [
+              {
+                "scale": 1,
+              },
+            ],
+          },
+        ]
       }
       testID="ui-tab-item-c"
     >
       <Text
         style={
           {
-            "color": "#646466",
+            "color": "#6E6B64",
             "fontFamily": "Inter-Medium",
             "fontSize": 12,
             "fontWeight": "500",
@@ -3659,20 +4064,29 @@ exports[`Tabs — snapshot matrix baseline (variant x size x {default,disabled} 
       onResponderTerminationRequest={[Function]}
       onStartShouldSetResponder={[Function]}
       style={
-        {
-          "alignItems": "center",
-          "flexDirection": "row",
-          "justifyContent": "center",
-          "paddingHorizontal": 8,
-          "paddingVertical": 4,
-        }
+        [
+          {
+            "alignItems": "center",
+            "flexDirection": "row",
+            "justifyContent": "center",
+            "paddingHorizontal": 8,
+            "paddingVertical": 4,
+          },
+          {
+            "transform": [
+              {
+                "scale": 1,
+              },
+            ],
+          },
+        ]
       }
       testID="ui-tab-item-a"
     >
       <Text
         style={
           {
-            "color": "#333333",
+            "color": "#111111",
             "fontFamily": "Inter-Medium",
             "fontSize": 12,
             "fontWeight": "500",
@@ -3686,7 +4100,7 @@ exports[`Tabs — snapshot matrix baseline (variant x size x {default,disabled} 
         pointerEvents="none"
         style={
           {
-            "backgroundColor": "#333333",
+            "backgroundColor": "#111111",
             "bottom": 0,
             "height": 1.5,
             "left": 0,
@@ -3729,20 +4143,29 @@ exports[`Tabs — snapshot matrix baseline (variant x size x {default,disabled} 
       onResponderTerminationRequest={[Function]}
       onStartShouldSetResponder={[Function]}
       style={
-        {
-          "alignItems": "center",
-          "flexDirection": "row",
-          "justifyContent": "center",
-          "paddingHorizontal": 8,
-          "paddingVertical": 4,
-        }
+        [
+          {
+            "alignItems": "center",
+            "flexDirection": "row",
+            "justifyContent": "center",
+            "paddingHorizontal": 8,
+            "paddingVertical": 4,
+          },
+          {
+            "transform": [
+              {
+                "scale": 1,
+              },
+            ],
+          },
+        ]
       }
       testID="ui-tab-item-b"
     >
       <Text
         style={
           {
-            "color": "#646466",
+            "color": "#6E6B64",
             "fontFamily": "Inter-Medium",
             "fontSize": 12,
             "fontWeight": "500",
@@ -3799,20 +4222,29 @@ exports[`Tabs — snapshot matrix baseline (variant x size x {default,disabled} 
       onResponderTerminationRequest={[Function]}
       onStartShouldSetResponder={[Function]}
       style={
-        {
-          "alignItems": "center",
-          "flexDirection": "row",
-          "justifyContent": "center",
-          "paddingHorizontal": 8,
-          "paddingVertical": 4,
-        }
+        [
+          {
+            "alignItems": "center",
+            "flexDirection": "row",
+            "justifyContent": "center",
+            "paddingHorizontal": 8,
+            "paddingVertical": 4,
+          },
+          {
+            "transform": [
+              {
+                "scale": 1,
+              },
+            ],
+          },
+        ]
       }
       testID="ui-tab-item-c"
     >
       <Text
         style={
           {
-            "color": "#646466",
+            "color": "#6E6B64",
             "fontFamily": "Inter-Medium",
             "fontSize": 12,
             "fontWeight": "500",
@@ -3896,20 +4328,29 @@ exports[`Tabs — snapshot matrix non-Latin font-fallback canary (canaryVariant 
       onResponderTerminationRequest={[Function]}
       onStartShouldSetResponder={[Function]}
       style={
-        {
-          "alignItems": "center",
-          "flexDirection": "row",
-          "justifyContent": "center",
-          "paddingHorizontal": 8,
-          "paddingVertical": 4,
-        }
+        [
+          {
+            "alignItems": "center",
+            "flexDirection": "row",
+            "justifyContent": "center",
+            "paddingHorizontal": 8,
+            "paddingVertical": 4,
+          },
+          {
+            "transform": [
+              {
+                "scale": 1,
+              },
+            ],
+          },
+        ]
       }
       testID="ui-tab-item-a"
     >
       <Text
         style={
           {
-            "color": "#333333",
+            "color": "#111111",
             "fontFamily": "Inter-Medium",
             "fontSize": 12,
             "fontWeight": "500",
@@ -3923,7 +4364,7 @@ exports[`Tabs — snapshot matrix non-Latin font-fallback canary (canaryVariant 
         pointerEvents="none"
         style={
           {
-            "backgroundColor": "#333333",
+            "backgroundColor": "#111111",
             "bottom": 0,
             "height": 1.5,
             "left": 0,
@@ -3966,20 +4407,29 @@ exports[`Tabs — snapshot matrix non-Latin font-fallback canary (canaryVariant 
       onResponderTerminationRequest={[Function]}
       onStartShouldSetResponder={[Function]}
       style={
-        {
-          "alignItems": "center",
-          "flexDirection": "row",
-          "justifyContent": "center",
-          "paddingHorizontal": 8,
-          "paddingVertical": 4,
-        }
+        [
+          {
+            "alignItems": "center",
+            "flexDirection": "row",
+            "justifyContent": "center",
+            "paddingHorizontal": 8,
+            "paddingVertical": 4,
+          },
+          {
+            "transform": [
+              {
+                "scale": 1,
+              },
+            ],
+          },
+        ]
       }
       testID="ui-tab-item-b"
     >
       <Text
         style={
           {
-            "color": "#646466",
+            "color": "#6E6B64",
             "fontFamily": "Inter-Medium",
             "fontSize": 12,
             "fontWeight": "500",
@@ -4036,20 +4486,29 @@ exports[`Tabs — snapshot matrix non-Latin font-fallback canary (canaryVariant 
       onResponderTerminationRequest={[Function]}
       onStartShouldSetResponder={[Function]}
       style={
-        {
-          "alignItems": "center",
-          "flexDirection": "row",
-          "justifyContent": "center",
-          "paddingHorizontal": 8,
-          "paddingVertical": 4,
-        }
+        [
+          {
+            "alignItems": "center",
+            "flexDirection": "row",
+            "justifyContent": "center",
+            "paddingHorizontal": 8,
+            "paddingVertical": 4,
+          },
+          {
+            "transform": [
+              {
+                "scale": 1,
+              },
+            ],
+          },
+        ]
       }
       testID="ui-tab-item-c"
     >
       <Text
         style={
           {
-            "color": "#646466",
+            "color": "#6E6B64",
             "fontFamily": "Inter-Medium",
             "fontSize": 12,
             "fontWeight": "500",
