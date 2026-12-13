@@ -154,21 +154,45 @@ jobs:
           if "foojay-resolver-convention" in p.read_text():
               raise SystemExit("Foojay resolver declaration remains.")
           PY
-          # Use Google's Maven Central mirror for plugin transitive dependencies too.
+          # Mirror every Maven Central declaration inside the included React Native Gradle build.
+          # The included build has its own repositories; android/build.gradle alone does not cover it.
           python3 - <<'PY'
           from pathlib import Path
-          p = Path("node_modules/@react-native/gradle-plugin/settings.gradle.kts")
-          s = p.read_text()
-          marker = "repositories {"
-          mirror = 'repositories {\n    maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2/") }'
-          if "maven-central.storage-download.googleapis.com" not in s:
-              if marker not in s:
-                  raise SystemExit("Could not locate pluginManagement repositories block for Maven mirror.")
-              s = s.replace(marker, mirror, 1)
-              p.write_text(s)
+          import re
+
+          root = Path("node_modules/@react-native/gradle-plugin")
+          files = sorted(set(root.rglob("*.gradle.kts")) | set(root.rglob("*.gradle")))
+          if not files:
+              raise SystemExit("React Native Gradle plugin build files were not found for Maven mirror injection.")
+
+          changed = []
+          for path in files:
+              source = path.read_text()
+              kotlin_dsl = path.name.endswith(".gradle.kts")
+              mirror = (
+                  'maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2/") }'
+                  if kotlin_dsl else
+                  'maven { url "https://maven-central.storage-download.googleapis.com/maven2/" }'
+              )
+              lines = source.splitlines()
+              output = []
+              for line in lines:
+                  match = re.match(r"^(\\s*)mavenCentral\\(\\)\\s*$", line)
+                  if match and not any("maven-central.storage-download.googleapis.com" in previous for previous in output[-2:]):
+                      output.append(match.group(1) + mirror)
+                  output.append(line)
+              updated = "\\n".join(output) + ("\\n" if source.endswith("\\n") else "")
+              if updated != source:
+                  path.write_text(updated)
+                  changed.append(str(path))
+
+          if not changed:
+              raise SystemExit("No Maven Central declarations were updated in the React Native Gradle plugin.")
+          print("Injected Google Maven mirror before Maven Central in:")
+          print("\\n".join(changed))
           PY
-          sed -n '1,45p' "$FILE"
-          sed -n '1,45p' node_modules/@react-native/gradle-plugin/settings.gradle.kts
+          sed -n '1,65p' "$FILE"
+          sed -n '1,65p' node_modules/@react-native/gradle-plugin/settings.gradle.kts
 
       - name: Disable optional ktfmt formatter in React Native Gradle build
         shell: bash

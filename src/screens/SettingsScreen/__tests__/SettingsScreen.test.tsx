@@ -75,15 +75,15 @@ describe('Ondrix SettingsScreen', () => {
     );
 
     const initialTTS = ttsStore.userTTSOverride ?? ttsStore.deviceMeetsMemory;
-    fireEvent.press(ttsSwitch);
+    fireEvent(ttsSwitch, 'valueChange', !initialTTS);
     expect(ttsStore.userTTSOverride).toBe(!initialTTS);
-    fireEvent.press(ttsSwitch);
+    fireEvent(ttsSwitch, 'valueChange', initialTTS);
     expect(ttsStore.userTTSOverride).toBe(initialTTS);
 
     const initialASR = asrStore.userASROverride ?? asrStore.deviceSupported;
-    fireEvent.press(asrSwitch);
+    fireEvent(asrSwitch, 'valueChange', !initialASR);
     expect(asrStore.userASROverride).toBe(!initialASR);
-    fireEvent.press(asrSwitch);
+    fireEvent(asrSwitch, 'valueChange', initialASR);
     expect(asrStore.userASROverride).toBe(initialASR);
   });
 
