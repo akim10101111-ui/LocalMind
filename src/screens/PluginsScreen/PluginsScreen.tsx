@@ -17,6 +17,7 @@ import {
   uiStore,
 } from '../../store';
 import {SearchProviderKeySheet} from '../../components/SearchProviderKeySheet';
+import {MotionTouchableOpacity} from '../../components/ui/primitives/MotionTouchableOpacity';
 import type {SearchProviderId} from '../../services/search/types';
 
 interface BuiltinPlugin {
@@ -253,19 +254,23 @@ export const PluginsScreen: React.FC = observer(() => {
                         ? isRu ? 'Готов к подключению' : 'Ready to connect'
                         : isRu ? 'Требуется ключ' : 'API key required'}
                   </Text>
-                  <Text
+                  <MotionTouchableOpacity
                     onPress={() =>
                       isActive
                         ? disconnectSearch()
                         : connectProvider(provider.id)
                     }
                     accessibilityRole="button"
-                    style={isActive ? styles.disconnectButton : styles.connectButton}
+                    accessibilityLabel={
+                      isRu ? 'Подключить ' + searchProviderStore.providers.find(p => p.id === provider.id)?.label : 'Connect ' + searchProviderStore.providers.find(p => p.id === provider.id)?.label
+                    }
                     testID={`plugin-provider-connect-${provider.id}`}>
-                    {isActive
-                      ? isRu ? 'Отключить' : 'Disconnect'
-                      : isRu ? 'Подключить' : 'Connect'}
-                  </Text>
+                    <Text style={isActive ? styles.disconnectButton : styles.connectButton}>
+                      {isActive
+                        ? isRu ? 'Отключить' : 'Disconnect'
+                        : isRu ? 'Подключить' : 'Connect'}
+                    </Text>
+                  </MotionTouchableOpacity>
                 </View>
               </View>
             );
@@ -304,15 +309,19 @@ export const PluginsScreen: React.FC = observer(() => {
                       ? isRu ? 'Подключено' : 'Connected'
                       : isRu ? 'Не подключено' : 'Not connected'}
                   </Text>
-                  <Text
+                  <MotionTouchableOpacity
                     onPress={() => pluginStore.setManyEnabled(plugin.names, !enabled)}
                     accessibilityRole="button"
-                    style={enabled ? styles.disconnectButton : styles.connectButton}
+                    accessibilityLabel={
+                      isRu ? 'Изменить подключение ' + plugin.titleRu : 'Toggle ' + plugin.titleEn
+                    }
                     testID={`plugin-connect-${plugin.id}`}>
-                    {enabled
-                      ? isRu ? 'Отключить' : 'Disconnect'
-                      : isRu ? 'Подключить' : 'Connect'}
-                  </Text>
+                    <Text style={enabled ? styles.disconnectButton : styles.connectButton}>
+                      {enabled
+                        ? isRu ? 'Отключить' : 'Disconnect'
+                        : isRu ? 'Подключить' : 'Connect'}
+                    </Text>
+                  </MotionTouchableOpacity>
                 </View>
               </View>
             );

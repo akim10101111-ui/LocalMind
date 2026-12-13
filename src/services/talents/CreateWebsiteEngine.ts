@@ -25,13 +25,20 @@ const injectBeforeClosing = (
   tag: 'head' | 'body',
   addition: string,
 ): string => {
-  const expression = new RegExp(`</${tag}\\s*>`, 'i');
+  const expression = new RegExp('</' + tag + '\\s*>', 'i');
   if (expression.test(html)) {
-    return html.replace(expression, `${addition}\\n</${tag}>`);
+    return html.replace(expression, addition + '\n</' + tag + '>');
   }
-  return tag === 'head'
-    ? html.replace(/<html[^>]*>/i, match => `${match}\\n<head>${addition}</head>`)
-    : `${html}\\n${addition}`;
+  if (tag === 'head') {
+    return html.replace(
+      /<html[^>]*>/i,
+      match => match + '\n<head>' + addition + '</head>',
+    );
+  }
+  const closingHtml = /<\/html\s*>/i;
+  return closingHtml.test(html)
+    ? html.replace(closingHtml, addition + '\n</html>')
+    : html + '\n' + addition;
 };
 
 const buildPreviewDocument = (
@@ -39,47 +46,70 @@ const buildPreviewDocument = (
   files: ProjectFile[],
 ): string => {
   let html = source;
+
   const styles = files
     .filter(file => /\.css$/i.test(file.path))
     .map(
       file =>
-        `<style data-project-file="${file.path.replace(/"/g, '')}">\\n${file.content}\\n</style>`,
+        '<style data-project-file="' +
+        file.path +
+        '">\n' +
+        file.content +
+        '\n</style>',
     )
-    .join('\\n');
+    .join('\n');
+
   const scripts = files
     .filter(file => /\.js$/i.test(file.path))
     .map(
       file =>
-        `<script data-project-file="${file.path.replace(/"/g, '')}">\\n${file.content}\\n</script>`,
+        '<script data-project-file="' +
+        file.path +
+        '">\n' +
+        file.content +
+        '\n</script>',
     )
-    .join('\\n');
+    .join('\n');
 
-  // Files are bundled locally. Remove relative file references so the WebView
-  // never attempts to load an external or missing asset.
+  // Relative local resources are bundled below, not fetched by the WebView.
   html = html.replace(
-    /<link[^>]+href=["'](?!https?:|data:)[^"']+\\.css[^"']*["'][^>]*>/gi,
+    /<link\b[^>]*href=["'](?!https?:|data:)[^"']+\.css(?:\?[^"']*)?["'][^>]*>/gi,
     '',
   );
   html = html.replace(
-    /<script[^>]+src=["'](?!https?:|data:)[^"']+["'][^>]*>\\s*<\\/script>/gi,
+    /<script\b[^>]*src=["'](?!https?:|data:)[^"']+["'][^>]*>\s*<\/script>/gi,
     '',
   );
 
   const csp =
-    "<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline' 'unsafe-eval'; img-src data:; font-src data:\" />";
+    '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'unsafe-inline\' \'unsafe-eval\'; img-src data:; font-src data:" />';
   const viewport =
     '<meta name="viewport" content="width=device-width, initial-scale=1" />';
-  const headContent = `${csp}\\n${viewport}\\n<style>html,body{margin:0;min-height:100%;max-width:100%;}*{box-sizing:border-box;}img,svg,video,canvas{max-width:100%;height:auto;}</style>\\n${styles}`;
+  const headContent = [
+    csp,
+    viewport,
+    '<style>html,body{margin:0;min-height:100%;max-width:100%;}*{box-sizing:border-box;}img,svg,video,canvas{max-width:100%;height:auto;}</style>',
+    styles,
+  ]
+    .filter(Boolean)
+    .join('\n');
+
   if (/<head[^>]*>/i.test(html)) {
-    html = html.replace(/<head[^>]*>/i, match => `${match}\\n${headContent}`);
+    html = html.replace(/<head[^>]*>/i, match => match + '\n' + headContent);
   } else if (/<html[^>]*>/i.test(html)) {
     html = html.replace(
       /<html[^>]*>/i,
-      match => `${match}\\n<head>${headContent}</head>`,
+      match => match + '\n<head>' + headContent + '</head>',
     );
   } else {
-    html = `<!doctype html><html><head>${headContent}</head><body>${html}</body></html>`;
+    html =
+      '<!doctype html><html><head>' +
+      headContent +
+      '</head><body>' +
+      html +
+      '</body></html>';
   }
+
   return scripts ? injectBeforeClosing(html, 'body', scripts) : html;
 };
 
@@ -99,7 +129,7 @@ export class CreateWebsiteEngine implements TalentEngine {
     const rawFiles = Array.isArray(args.files) ? args.files : [];
 
     if (rawFiles.length === 0 || rawFiles.length > MAX_FILES) {
-      const errorMessage = `files must contain between 1 and ${MAX_FILES} files`;
+      const errorMessage = 'files must contain between 1 and ' + MAX_FILES + ' files';
       return {type: 'error', summary: errorMessage, errorMessage};
     }
 
@@ -121,16 +151,17 @@ export class CreateWebsiteEngine implements TalentEngine {
       const path = (rawFile as ProjectFile).path.trim().replace(/\\/g, '/');
       const content = (rawFile as ProjectFile).content;
       if (!safePath(path) || seen.has(path)) {
-        const errorMessage = `Invalid or duplicate project file path: ${path}`;
+        const errorMessage = 'Invalid or duplicate project file path: ' + path;
         return {type: 'error', summary: errorMessage, errorMessage};
       }
       if (content.length > MAX_FILE_CHARS) {
-        const errorMessage = `Project file is too large: ${path}`;
+        const errorMessage = 'Project file is too large: ' + path;
         return {type: 'error', summary: errorMessage, errorMessage};
       }
       totalChars += content.length;
       if (totalChars > MAX_PROJECT_CHARS) {
-        const errorMessage = 'The generated project exceeds the 180,000 character limit';
+        const errorMessage =
+          'The generated project exceeds the 180,000 character limit';
         return {type: 'error', summary: errorMessage, errorMessage};
       }
       seen.add(path);
@@ -139,7 +170,8 @@ export class CreateWebsiteEngine implements TalentEngine {
 
     const entry = files.find(file => file.path === entryFile);
     if (!entry || !/\.html?$/i.test(entry.path)) {
-      const errorMessage = `Entry file "${entryFile}" must exist and be an HTML file`;
+      const errorMessage =
+        'Entry file "' + entryFile + '" must exist and be an HTML file';
       return {type: 'error', summary: errorMessage, errorMessage};
     }
 
@@ -151,11 +183,11 @@ export class CreateWebsiteEngine implements TalentEngine {
       files,
       html,
       summary: [
-        `[create_website SUCCESS] Created the website project "${title}".`,
-        `Entry: ${entryFile}`,
-        `Files: ${files.map(file => file.path).join(', ')}`,
+        '[create_website SUCCESS] Created the website project "' + title + '".',
+        'Entry: ' + entryFile,
+        'Files: ' + files.map(file => file.path).join(', '),
         'A runnable website preview is available in the chat. The user can inspect every file and open the preview.',
-      ].join('\\n'),
+      ].join('\n'),
     };
   }
 
