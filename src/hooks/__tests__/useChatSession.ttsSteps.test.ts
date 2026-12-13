@@ -78,16 +78,11 @@ function scriptCompletion(steps: ScriptedStep[]) {
 }
 
 async function offerSearchTool() {
-  await pluginStore.ready;
+  // Both stores hydrate asynchronously. Wait before seeding fixture state so
+  // their initial database reads cannot overwrite the Pal or plugin grants.
+  await Promise.all([pluginStore.ready, palStore.ready]);
   pluginStore.setEnabled('web_search', true);
   talentRegistry.register(searchTalent);
-  const settings = await chatSessionStore.getCurrentCompletionSettings();
-  (
-    chatSessionStore.getCurrentCompletionSettings as jest.Mock
-  ).mockResolvedValueOnce({
-    ...settings,
-    tools: [searchTalent.toToolDefinition()],
-  });
   palStore.pals = [
     {
       id: 'pal-1',
@@ -113,6 +108,14 @@ async function offerSearchTool() {
       activePalId: 'pal-1',
     } as any,
   ];
+  chatSessionStore.activeSessionId = 'session-1';
+  const settings = await chatSessionStore.getCurrentCompletionSettings();
+  (
+    chatSessionStore.getCurrentCompletionSettings as jest.Mock
+  ).mockResolvedValueOnce({
+    ...settings,
+    tools: [searchTalent.toToolDefinition()],
+  });
 }
 
 async function runTurn() {

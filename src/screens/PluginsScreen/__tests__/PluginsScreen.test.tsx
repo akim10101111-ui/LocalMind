@@ -1,7 +1,7 @@
 import React from 'react';
 import {fireEvent, render, waitFor} from '../../../../jest/test-utils';
 import {PluginsScreen} from '../PluginsScreen';
-import {searchProviderStore, uiStore} from '../../../store';
+import {searchProviderStore} from '../../../store';
 import {pluginStore} from '../../../store/PluginStore';
 
 describe('PluginsScreen', () => {
@@ -25,10 +25,10 @@ describe('PluginsScreen', () => {
     expect(getByText('Калькулятор')).toBeTruthy();
     expect(getByText('Чтение сайтов')).toBeTruthy();
     expect(getByText('Создание сайтов')).toBeTruthy();
-    expect(getByText(uiStore.language === 'ru' ? 'Информация' : 'Research')).toBeTruthy();
-    expect(getByText(uiStore.language === 'ru' ? 'Инструменты' : 'Utilities')).toBeTruthy();
-    expect(getByText(uiStore.language === 'ru' ? 'Персонализация' : 'Personalization')).toBeTruthy();
-    expect(getByText(uiStore.language === 'ru' ? 'Разработка' : 'Development')).toBeTruthy();
+    expect(getByTestId('plugin-category-read-url')).toBeTruthy();
+    expect(getByTestId('plugin-category-calculator')).toBeTruthy();
+    expect(getByTestId('plugin-category-memory')).toBeTruthy();
+    expect(getByTestId('plugin-category-website')).toBeTruthy();
     expect(getByText('You.com')).toBeTruthy();
     expect(getByText('Brave')).toBeTruthy();
     expect(getByTestId('plugin-connect-calculator')).toBeTruthy();

@@ -302,7 +302,9 @@ export const PluginsScreen: React.FC = observer(() => {
                       {isRu ? plugin.descriptionRu : plugin.descriptionEn}
                     </Text>
                     <View style={styles.categoryBadge}>
-                      <Text style={styles.categoryBadgeText}>
+                      <Text
+                        style={styles.categoryBadgeText}
+                        testID={`plugin-category-${plugin.id}`}>
                         {isRu ? plugin.categoryRu : plugin.categoryEn}
                       </Text>
                     </View>
