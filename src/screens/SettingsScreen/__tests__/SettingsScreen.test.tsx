@@ -73,14 +73,14 @@ describe('Ondrix SettingsScreen', () => {
     expect(ttsSwitch.props.onValueChange).toEqual(expect.any(Function));
     expect(asrSwitch.props.onValueChange).toEqual(expect.any(Function));
 
-    act(() => ttsSwitch.props.onValueChange(true));
+    fireEvent(ttsSwitch, 'valueChange', true);
     expect(ttsStore.userTTSOverride).toBe(true);
-    act(() => ttsSwitch.props.onValueChange(false));
+    fireEvent(ttsSwitch, 'valueChange', false);
     expect(ttsStore.userTTSOverride).toBe(false);
 
-    act(() => asrSwitch.props.onValueChange(false));
+    fireEvent(asrSwitch, 'valueChange', false);
     expect(asrStore.userASROverride).toBe(false);
-    act(() => asrSwitch.props.onValueChange(true));
+    fireEvent(asrSwitch, 'valueChange', true);
     expect(asrStore.userASROverride).toBe(true);
   });
 

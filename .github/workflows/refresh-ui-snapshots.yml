@@ -4,8 +4,6 @@ on:
   push:
     branches:
       - ondrix/ui-fixes-pass2
-    paths:
-      - .github/workflows/refresh-ui-snapshots.yml
 
 permissions:
   contents: write
