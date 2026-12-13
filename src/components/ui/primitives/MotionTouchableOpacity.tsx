@@ -9,58 +9,49 @@ import {
 
 import {useSynchronizedPress} from '../../../hooks/useSynchronizedPress';
 
+const AnimatedTouchableOpacity =
+  Animated.createAnimatedComponent(TouchableOpacity);
+
 /**
- * Native touchable with the shared SoRa press/release timing contract.
- * Animation lives on a wrapper so the touchable keeps its native style,
- * measurement and accessibility types untouched (notably for menu anchors).
+ * Native touchable with lightweight native-driver feedback.
+ * Animate the touch target itself instead of adding a native wrapper
+ * around every button and drawer row.
  */
 export const MotionTouchableOpacity = forwardRef<
   HostInstance,
   TouchableOpacityProps
 >(({style, onPressIn, onPressOut, ...props}, ref) => {
-  // The animation wrapper participates in layout too. Forward layout-only
-  // dimensions so flex children do not collapse to their intrinsic content width.
-  const layout = StyleSheet.flatten(style);
-  const wrapperLayoutStyle = {
-    flex: layout?.flex,
-    flexGrow: layout?.flexGrow,
-    flexShrink: layout?.flexShrink,
-    flexBasis: layout?.flexBasis,
-    alignSelf: layout?.alignSelf,
-    width: layout?.width,
-    height: layout?.height,
-    minWidth: layout?.minWidth,
-    maxWidth: layout?.maxWidth,
-    minHeight: layout?.minHeight,
-    maxHeight: layout?.maxHeight,
-  };
-
   const {
     animatedStyle,
     onPressIn: animatePressIn,
     onPressOut: animatePressOut,
   } = useSynchronizedPress();
+  const flattenedStyle = StyleSheet.flatten(style);
+  const {transform: existingTransform, ...baseStyle} = flattenedStyle ?? {};
 
   return (
-    <Animated.View
-      collapsable={false}
-      style={{...wrapperLayoutStyle, ...animatedStyle}}
-      pointerEvents="box-none">
-      <TouchableOpacity
-        {...props}
-        ref={ref}
-        activeOpacity={1}
-        style={style}
-        onPressIn={event => {
-          animatePressIn();
-          onPressIn?.(event);
-        }}
-        onPressOut={event => {
-          animatePressOut();
-          onPressOut?.(event);
-        }}
-      />
-    </Animated.View>
+    <AnimatedTouchableOpacity
+      {...props}
+      ref={ref}
+      activeOpacity={1}
+      style={[
+        baseStyle,
+        {
+          transform: [
+            ...(existingTransform ?? []),
+            ...animatedStyle.transform,
+          ],
+        },
+      ]}
+      onPressIn={event => {
+        animatePressIn();
+        onPressIn?.(event);
+      }}
+      onPressOut={event => {
+        animatePressOut();
+        onPressOut?.(event);
+      }}
+    />
   );
 });
 

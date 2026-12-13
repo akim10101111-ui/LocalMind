@@ -1,5 +1,5 @@
 import React from 'react';
-import {Animated, StyleSheet, Text, View} from 'react-native';
+import {StyleSheet, Text, View} from 'react-native';
 import {fireEvent} from '@testing-library/react-native';
 
 import {render} from '../../../../../jest/test-utils';
@@ -38,21 +38,22 @@ describe('MotionTouchableOpacity', () => {
     expect(onPress).not.toHaveBeenCalled();
   });
 
-  it('forwards flex sizing to the animation wrapper', () => {
-    const {UNSAFE_getByType} = render(
+  it('preserves flex sizing on the animated touch target', () => {
+    const {getByTestId} = render(
       <View style={{flexDirection: 'row', width: 320}}>
-        <MotionTouchableOpacity style={{flex: 1}}>
+        <MotionTouchableOpacity testID="motion-touch" style={{flex: 1}}>
           <Text>Full-width row</Text>
         </MotionTouchableOpacity>
       </View>,
     );
 
-    const wrapper = UNSAFE_getByType(Animated.View);
-    expect(StyleSheet.flatten(wrapper.props.style)?.flex).toBe(1);
+    expect(
+      StyleSheet.flatten(getByTestId('motion-touch').props.style)?.flex,
+    ).toBe(1);
   });
 
-  it('accepts existing style transforms without replacing layout styles', () => {
-    const {getByTestId, UNSAFE_getByType} = render(
+  it('preserves caller transforms and adds the press scale transform', () => {
+    const {getByTestId} = render(
       <MotionTouchableOpacity
         testID="motion-touch"
         style={{width: 64, height: 48, transform: [{rotate: '4deg'}]}}>
@@ -60,12 +61,12 @@ describe('MotionTouchableOpacity', () => {
       </MotionTouchableOpacity>,
     );
 
-    const touchableStyle = getByTestId('motion-touch').props.style;
+    const touchableStyle = StyleSheet.flatten(
+      getByTestId('motion-touch').props.style,
+    );
     expect(touchableStyle.width).toBe(64);
     expect(touchableStyle.height).toBe(48);
-    expect(touchableStyle.transform).toEqual([{rotate: '4deg'}]);
-
-    const animationStyle = UNSAFE_getByType(Animated.View).props.style;
-    expect(animationStyle.transform[0]).toHaveProperty('scale');
+    expect(touchableStyle.transform?.[0]).toEqual({rotate: '4deg'});
+    expect(touchableStyle.transform?.[1]).toHaveProperty('scale');
   });
 });

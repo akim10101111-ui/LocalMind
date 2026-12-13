@@ -7,28 +7,28 @@
  */
 export const motion = {
   duration: {
-    instant: 100,
-    fast: 160,
-    standard: 260,
-    emphasized: 360,
+    instant: 80,
+    fast: 140,
+    standard: 200,
+    emphasized: 280,
   },
   press: {
-    scale: 0.975,
-    downDuration: 90,
-    // Release and surface entrance finish together; never outlast the UI.
-    upDuration: 320,
+    scale: 0.985,
+    downDuration: 70,
+    // Short release keeps controls responsive without racing the surface.
+    upDuration: 200,
   },
   surface: {
-    enter: 320,
-    exit: 280,
+    enter: 200,
+    exit: 180,
   },
   navigation: {
-    open: 320,
-    close: 280,
+    open: 200,
+    close: 180,
   },
   paperAnimationScale: 1.2,
   entrance: {
-    fromOpacity: 0.92,
+    fromOpacity: 0.96,
     toOpacity: 1,
   },
 } as const;
