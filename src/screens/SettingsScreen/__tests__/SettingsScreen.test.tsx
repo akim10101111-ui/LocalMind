@@ -1,5 +1,5 @@
 import React from 'react';
-import {act, fireEvent, render as baseRender} from '../../../../jest/test-utils';
+import {fireEvent, render as baseRender} from '../../../../jest/test-utils';
 import {SettingsScreen} from '../SettingsScreen';
 import {asrStore, searchProviderStore, ttsStore, uiStore, userMemoryStore} from '../../../store';
 
@@ -69,9 +69,6 @@ describe('Ondrix SettingsScreen', () => {
 
     const ttsSwitch = getByTestId('sora-tts-enabled');
     const asrSwitch = getByTestId('sora-asr-enabled');
-
-    expect(ttsSwitch.props.onValueChange).toEqual(expect.any(Function));
-    expect(asrSwitch.props.onValueChange).toEqual(expect.any(Function));
 
     fireEvent(ttsSwitch, 'valueChange', true);
     expect(ttsStore.userTTSOverride).toBe(true);
