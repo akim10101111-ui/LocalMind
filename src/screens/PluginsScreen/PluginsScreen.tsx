@@ -301,6 +301,11 @@ export const PluginsScreen: React.FC = observer(() => {
                     <Text style={styles.cardDescription}>
                       {isRu ? plugin.descriptionRu : plugin.descriptionEn}
                     </Text>
+                    <View style={styles.categoryBadge}>
+                      <Text style={styles.categoryBadgeText}>
+                        {isRu ? plugin.categoryRu : plugin.categoryEn}
+                      </Text>
+                    </View>
                   </View>
                 </View>
                 <View style={styles.cardFooter}>
@@ -480,6 +485,22 @@ const createStyles = (theme: ReturnType<typeof useTheme>) =>
       flex: 1,
       minWidth: 0,
       gap: 4,
+    },
+    categoryBadge: {
+      alignSelf: 'flex-start',
+      marginTop: 4,
+      paddingHorizontal: 8,
+      paddingVertical: 4,
+      borderRadius: 8,
+      backgroundColor: theme.colors.surfaceVariant,
+      borderWidth: StyleSheet.hairlineWidth,
+      borderColor: theme.colors.outlineVariant,
+    },
+    categoryBadgeText: {
+      color: theme.colors.onSurfaceVariant,
+      fontSize: 10,
+      fontWeight: '700',
+      letterSpacing: 0.15,
     },
     cardTitle: {
       color: theme.colors.onSurface,

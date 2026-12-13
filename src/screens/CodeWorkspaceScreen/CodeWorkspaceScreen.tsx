@@ -1,5 +1,6 @@
 import React, {useCallback, useRef, useState} from 'react';
 import {ActivityIndicator, StyleSheet, Text, View} from 'react-native';
+import {Icon} from 'react-native-paper';
 import {useFocusEffect} from '@react-navigation/native';
 import {observer} from 'mobx-react';
 
@@ -157,10 +158,97 @@ export const CodeWorkspaceScreen: React.FC = observer(() => {
     );
   }
 
-  return <ChatScreen />;
+  return (
+    <View style={styles.workspace} testID="ondrix-code-workspace">
+      <View style={styles.workspaceHeader}>
+        <View style={styles.workspaceIcon}>
+          <Icon source="code-braces" size={21} color={theme.colors.onSurface} />
+        </View>
+        <View style={styles.workspaceCopy}>
+          <Text style={styles.workspaceTitle}>Ondrix Code</Text>
+          <Text style={styles.workspaceDescription}>
+            {isRu
+              ? 'Сайты из нескольких файлов · предпросмотр в чате'
+              : 'Multi-file websites · preview right in chat'}
+          </Text>
+        </View>
+        <View style={styles.previewBadge}>
+          <Icon source="eye-outline" size={13} color={theme.colors.onSurface} />
+          <Text style={styles.previewBadgeText}>PREVIEW</Text>
+        </View>
+      </View>
+      <View style={styles.chatArea}>
+        <ChatScreen />
+      </View>
+    </View>
+  );
 });
 
 const styles = StyleSheet.create({
+  workspace: {
+    flex: 1,
+    backgroundColor: '#090909',
+  },
+  workspaceHeader: {
+    minHeight: 66,
+    marginHorizontal: 12,
+    marginTop: 8,
+    marginBottom: 4,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    borderRadius: 17,
+    backgroundColor: '#141414',
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: '#303030',
+  },
+  workspaceIcon: {
+    width: 40,
+    height: 40,
+    borderRadius: 13,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#202020',
+  },
+  workspaceCopy: {
+    flex: 1,
+    minWidth: 0,
+    gap: 2,
+  },
+  workspaceTitle: {
+    color: '#FFFFFF',
+    fontSize: 14,
+    fontWeight: '700',
+    letterSpacing: -0.2,
+  },
+  workspaceDescription: {
+    color: '#A3A3A3',
+    fontSize: 10,
+    lineHeight: 14,
+  },
+  previewBadge: {
+    minHeight: 27,
+    paddingHorizontal: 8,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    borderRadius: 9,
+    backgroundColor: '#222222',
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: '#3A3A3A',
+  },
+  previewBadgeText: {
+    color: '#E8E8E8',
+    fontSize: 9,
+    fontWeight: '800',
+    letterSpacing: 0.4,
+  },
+  chatArea: {
+    flex: 1,
+    minHeight: 0,
+  },
   state: {
     flex: 1,
     alignItems: 'center',
