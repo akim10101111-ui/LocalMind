@@ -177,11 +177,11 @@ jobs:
               lines = source.splitlines()
               output = []
               for line in lines:
-                  match = re.match(r"^(\\s*)mavenCentral\\(\\)\\s*$", line)
+                  match = re.match(r"^(\s*)mavenCentral\(\)\s*$", line)
                   if match and not any("maven-central.storage-download.googleapis.com" in previous for previous in output[-2:]):
                       output.append(match.group(1) + mirror)
                   output.append(line)
-              updated = "\\n".join(output) + ("\\n" if source.endswith("\\n") else "")
+              updated = "\n".join(output) + ("\n" if source.endswith("\n") else "")
               if updated != source:
                   path.write_text(updated)
                   changed.append(str(path))
@@ -189,7 +189,7 @@ jobs:
           if not changed:
               raise SystemExit("No Maven Central declarations were updated in the React Native Gradle plugin.")
           print("Injected Google Maven mirror before Maven Central in:")
-          print("\\n".join(changed))
+          print("\n".join(changed))
           PY
           sed -n '1,65p' "$FILE"
           sed -n '1,65p' node_modules/@react-native/gradle-plugin/settings.gradle.kts
