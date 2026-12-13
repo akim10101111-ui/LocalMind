@@ -232,8 +232,8 @@ export const ChatCameraSheet: React.FC<ChatCameraSheetProps> = ({
                       : 'flash'
                 }
                 mode="contained"
-                containerColor="#D9775726"
-                iconColor="#FFE3D8"
+                containerColor={theme.colors.surfaceVariant}
+                iconColor={theme.colors.onSurface}
                 disabled={!device.hasFlash || position === 'front' || isCapturing}
                 onPress={toggleFlash}
                 accessibilityLabel={
@@ -254,8 +254,8 @@ export const ChatCameraSheet: React.FC<ChatCameraSheetProps> = ({
               <IconButton
                 icon="camera-flip"
                 mode="contained"
-                containerColor="#FFFFFF22"
-                iconColor="#FFE3D8"
+                containerColor={theme.colors.surfaceVariant}
+                iconColor={theme.colors.onSurface}
                 disabled={isCapturing}
                 onPress={handleSwitchCamera}
                 accessibilityLabel={
@@ -280,7 +280,7 @@ export const ChatCameraSheet: React.FC<ChatCameraSheetProps> = ({
               style={[
                 styles.shutterRing,
                 {
-                  borderColor: theme.colors.primary,
+                  borderColor: theme.colors.onSurface,
                 },
                 !(isInitialized && !isCapturing) && styles.shutterRingInactive,
               ]}>
@@ -298,7 +298,7 @@ export const ChatCameraSheet: React.FC<ChatCameraSheetProps> = ({
             {isCapturing ? (
               <ActivityIndicator
                 style={styles.captureProgress}
-                color={theme.colors.primary}
+                color={theme.colors.onSurface}
               />
             ) : null}
           </View>
