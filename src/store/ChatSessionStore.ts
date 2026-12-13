@@ -82,6 +82,12 @@ export const defaultCompletionSettings = {...defaultCompletionParams};
 delete defaultCompletionSettings.prompt;
 delete defaultCompletionSettings.stop;
 
+const omitDisabledTools = (settings: CompletionParams): CompletionParams => {
+  const copy = {...settings};
+  Reflect.deleteProperty(copy, 'tools');
+  return copy;
+};
+
 class ChatSessionStore {
   sessions: SessionMetaData[] = [];
   activeSessionId: string | null = null;
@@ -1604,8 +1610,7 @@ class ChatSessionStore {
           tools,
         };
       } else {
-        const {tools: _disabledTools, ...withoutDisabledTools} = resolvedSettings;
-        resolvedSettings = withoutDisabledTools;
+        resolvedSettings = omitDisabledTools(resolvedSettings);
       }
     }
 
@@ -1640,8 +1645,7 @@ class ChatSessionStore {
         if (Array.isArray(pactTools) && pactTools.length > 0) {
           resolvedSettings = {...resolvedSettings, tools: pactTools};
         } else {
-          const {tools: _disabledTools, ...withoutDisabledTools} = resolvedSettings;
-          resolvedSettings = withoutDisabledTools;
+          resolvedSettings = omitDisabledTools(resolvedSettings);
         }
       }
     }
