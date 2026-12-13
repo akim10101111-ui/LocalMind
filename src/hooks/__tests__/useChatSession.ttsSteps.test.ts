@@ -9,6 +9,7 @@ import {
 
 import {useChatSession} from '../useChatSession';
 import {chatSessionStore, modelStore, palStore, ttsStore} from '../../store';
+import {pluginStore} from '../../store/PluginStore';
 import {derivedText} from '../../utils/chat';
 import {talentRegistry} from '../../services/talents';
 import type {AgentStep, AgentToolCall, MessageType} from '../../utils/types';
@@ -77,6 +78,8 @@ function scriptCompletion(steps: ScriptedStep[]) {
 }
 
 async function offerSearchTool() {
+  await pluginStore.ready;
+  pluginStore.setEnabled('web_search', true);
   talentRegistry.register(searchTalent);
   const settings = await chatSessionStore.getCurrentCompletionSettings();
   (
@@ -211,6 +214,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  pluginStore.setEnabled('web_search', false);
   (ttsStore as any).userTTSOverride = null;
   (ttsStore as any).autoSpeakEnabled = false;
   (ttsStore as any).voiceOutputActive = false;
