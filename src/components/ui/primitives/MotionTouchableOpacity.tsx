@@ -23,7 +23,6 @@ export const MotionTouchableOpacity = forwardRef<
 >(({style, onPressIn, onPressOut, ...props}, ref) => {
   const {
     scale,
-    animatedStyle,
     onPressIn: animatePressIn,
     onPressOut: animatePressOut,
   } = useSynchronizedPress();
