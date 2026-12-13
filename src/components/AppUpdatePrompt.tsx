@@ -39,8 +39,12 @@ export const AppUpdatePrompt = () => {
     let active = true;
     const checkForUpdate = async () => {
       try {
-        const response = await fetch(MANIFEST_URL, {
-          headers: {Accept: 'application/json'},
+        const response = await fetch(`${MANIFEST_URL}?t=${Date.now()}`, {
+          headers: {
+            Accept: 'application/json',
+            'Cache-Control': 'no-cache',
+            Pragma: 'no-cache',
+          },
         });
         if (!response.ok) {
           throw new Error('Update manifest request failed');

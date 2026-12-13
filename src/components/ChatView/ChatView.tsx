@@ -1121,10 +1121,14 @@ export const ChatView = observer(
               // eslint-disable-next-line react-native/no-inline-styles
               {
                 position: 'absolute',
-                right: 14,
-                bottom: bottomComponentHeight + insets.bottom + 22, // composer height + safe area + 12dp breathing room
+                right: insets.right + 14,
+                bottom: bottomComponentHeight + insets.bottom + 14,
+                width: 42,
+                height: 42,
+                alignItems: 'center',
+                justifyContent: 'center',
                 zIndex: 20,
-                elevation: 4,
+                elevation: 2,
               },
             ]}>
             <KeyboardStickyView offset={{closed: 0, opened: insets.bottom}}>
@@ -1134,7 +1138,7 @@ export const ChatView = observer(
                 <Icon
                   name="chevron-down"
                   size={20}
-                  color={theme.colors.onPrimary}
+                  color={theme.colors.onSurface}
                 />
               </TouchableOpacity>
             </KeyboardStickyView>
@@ -1158,6 +1162,7 @@ export const ChatView = observer(
         isStreaming,
         scrollToBottomAnimatedStyle,
         insets.bottom,
+        insets.right,
         scrollToBottom,
         theme.colors.onPrimary,
         isFollowingLatest,

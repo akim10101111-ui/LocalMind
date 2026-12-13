@@ -29,8 +29,6 @@ export const createStyles = ({theme}: {theme: Theme}) =>
       width: 170,
     },
     scrollToBottomButton: {
-      position: 'absolute',
-      right: 14,
       backgroundColor: theme.colors.surface,
       width: 42,
       height: 42,
