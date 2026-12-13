@@ -1121,14 +1121,14 @@ export const ChatView = observer(
               // eslint-disable-next-line react-native/no-inline-styles
               {
                 position: 'absolute',
-                right: insets.right + 14,
-                bottom: bottomComponentHeight + insets.bottom + 14,
-                width: 42,
-                height: 42,
+                right: Math.max(14, insets.right + 16),
+                bottom: Math.max(14, bottomComponentHeight + insets.bottom + 16),
+                width: 40,
+                height: 40,
                 alignItems: 'center',
                 justifyContent: 'center',
                 zIndex: 20,
-                elevation: 2,
+                elevation: 1,
               },
             ]}>
             <KeyboardStickyView offset={{closed: 0, opened: insets.bottom}}>

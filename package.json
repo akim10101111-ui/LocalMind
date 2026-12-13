@@ -1,6 +1,6 @@
 {
   "name": "ondrix",
-  "version": "1.25.6",
+  "version": "1.25.8",
   "private": true,
   "scripts": {
     "prepare": "husky",

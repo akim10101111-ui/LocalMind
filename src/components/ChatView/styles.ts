@@ -30,9 +30,9 @@ export const createStyles = ({theme}: {theme: Theme}) =>
     },
     scrollToBottomButton: {
       backgroundColor: theme.colors.surface,
-      width: 42,
-      height: 42,
-      borderRadius: 21,
+      width: 40,
+      height: 40,
+      borderRadius: 20,
       borderWidth: StyleSheet.hairlineWidth,
       borderColor: theme.colors.outlineVariant,
       justifyContent: 'center',
