@@ -303,10 +303,6 @@ class PalStore {
    */
   private async initializePipPal(): Promise<void> {
     try {
-      if ((await AsyncStorage.getItem(PIP_SEEDED_KEY)) === 'true') {
-        return;
-      }
-
       const existing = this.pals.find(
         p => (p.name === 'SoRa' || p.name === 'Pip' || p.name === 'Ondrix') && p.source === 'local',
       );
@@ -325,6 +321,12 @@ class PalStore {
           });
         }
         await AsyncStorage.setItem(PIP_SEEDED_KEY, 'true');
+        return;
+      }
+
+      // Respect an intentional deletion after the one-time seed, but always
+      // migrate an existing assistant's PACT before marking it seeded.
+      if ((await AsyncStorage.getItem(PIP_SEEDED_KEY)) === 'true') {
         return;
       }
 

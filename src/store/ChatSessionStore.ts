@@ -1607,6 +1607,7 @@ class ChatSessionStore {
         const {tools: _disabledTools, ...withoutDisabledTools} = resolvedSettings;
         resolvedSettings = withoutDisabledTools;
       }
+    }
 
     // No-session-only: apply user's explicit thinking override last so it
     // wins over pal's enable_thinking. Overlays the local enable_thinking flag

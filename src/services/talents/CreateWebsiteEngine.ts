@@ -40,14 +40,14 @@ const buildPreviewDocument = (
 ): string => {
   let html = source;
   const styles = files
-    .filter(file => /\\.css$/i.test(file.path))
+    .filter(file => /\.css$/i.test(file.path))
     .map(
       file =>
         `<style data-project-file="${file.path.replace(/"/g, '')}">\\n${file.content}\\n</style>`,
     )
     .join('\\n');
   const scripts = files
-    .filter(file => /\\.js$/i.test(file.path))
+    .filter(file => /\.js$/i.test(file.path))
     .map(
       file =>
         `<script data-project-file="${file.path.replace(/"/g, '')}">\\n${file.content}\\n</script>`,
@@ -138,7 +138,7 @@ export class CreateWebsiteEngine implements TalentEngine {
     }
 
     const entry = files.find(file => file.path === entryFile);
-    if (!entry || !/\\.html?$/i.test(entry.path)) {
+    if (!entry || !/\.html?$/i.test(entry.path)) {
       const errorMessage = `Entry file "${entryFile}" must exist and be an HTML file`;
       return {type: 'error', summary: errorMessage, errorMessage};
     }
