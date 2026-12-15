@@ -424,6 +424,7 @@ jobs:
           test "$ASR_SHA" = "c577b9a86e7e048a0b7eada054f4dd79a56bbfa911fbdacf900ac5b567cbb7d9" || { echo "::error::Bundled Whisper model SHA-256 mismatch."; exit 1; }
           mkdir -p release
           cp "$APK" release/Ondrix-Android-ARM64.apk
+          cp "$APK" release/app-prod-debug.apk
           cp update.json release/update.json
           sha256sum "$APK" | tee release/Ondrix-APK-SHA256.txt
           VERSION_CODE="$(printf '%s\\n' "$BADGING" | sed -n "s/.*versionCode='\\([^']*\\)'.*/\\1/p" | head -n 1)"
@@ -548,7 +549,7 @@ jobs:
           if gh release view android-apk-latest >/dev/null 2>&1; then
             while IFS= read -r asset; do
               case "$asset" in
-                app-prod-debug.apk|Ondrix-Android-APK.zip|SoRa-Android-APK.zip)
+                Ondrix-Android-APK.zip|SoRa-Android-APK.zip)
                   gh release delete-asset android-apk-latest "$asset" --yes
                   ;;
               esac
@@ -564,6 +565,7 @@ jobs:
           body: |
             Latest verified Ondrix 64-bit Android APK. Includes the bundled offline Whisper base model. This build targets ARM64 devices.
             Download Ondrix-Android-ARM64.apk directly. It is a standalone APK and does not need ZIP extraction.
+            The stable app-prod-debug.apk asset is retained so already-installed versions can update safely.
             Version: ${{ github.event.head_commit.message }}
             Changes: update.json from this source revision.
             Built from commit ${{ github.sha }}.
@@ -573,6 +575,7 @@ jobs:
           overwrite_files: true
           files: |
             release/Ondrix-Android-ARM64.apk
+            release/app-prod-debug.apk
             release/Ondrix-Full-Improved-Source.zip
             release/update.json
             release/Ondrix-APK-INFO.txt
