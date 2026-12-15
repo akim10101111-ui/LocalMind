@@ -110,6 +110,7 @@ export const MicButton: React.FC<MicButtonProps> = observer(
     if (asrStore.isSelectedTierReady) {
       return (
         <Pressable
+          hitSlop={2}
           style={[styles.button, variantStyle, style]}
           onPress={handleStart}
           disabled={disabled}
@@ -124,6 +125,7 @@ export const MicButton: React.FC<MicButtonProps> = observer(
     return (
       <>
         <Pressable
+          hitSlop={2}
           style={[styles.button, variantStyle, style]}
           onPress={() => setSetupOpen(true)}
           accessibilityRole="button"
