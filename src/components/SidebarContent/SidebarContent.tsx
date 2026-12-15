@@ -4,12 +4,12 @@ import {MotionTouchableOpacity as TouchableOpacity} from '../ui/primitives/Motio
 import {observer} from 'mobx-react';
 import {Divider, Icon, Text} from 'react-native-paper';
 import {GestureHandlerRootView} from 'react-native-gesture-handler';
-import {DrawerContentComponentProps} from '@react-navigation/drawer';
+import {DrawerContentComponentProps, useDrawerStatus} from '@react-navigation/drawer';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 
 import {useTheme} from '../../hooks';
 import {createStyles} from './styles';
-import {chatSessionStore, palStore, SessionMetaData, uiStore} from '../../store';
+import {chatSessionStore, SessionMetaData, uiStore} from '../../store';
 import {Menu} from '../Menu/Menu';
 import {RenameModal} from '../RenameModal/RenameModal';
 import {Checkbox} from '../Checkbox/Checkbox';
@@ -21,7 +21,7 @@ import {
   StarIcon,
   TrashIcon,
   SearchIcon,
-  CodeIcon,
+  OndrixLogo,
 } from '../../assets/icons';
 import {L10nContext} from '../../utils';
 import {t} from '../../locales';
@@ -325,7 +325,15 @@ export const SidebarContent: React.FC<DrawerContentComponentProps> = observer(
     const styles = React.useMemo(() => createStyles(theme), [theme]);
     const l10n = useContext(L10nContext);
     const insets = useSafeAreaInsets();
+    const drawerStatus = useDrawerStatus();
+    const [pendingRoute, setPendingRoute] = useState<string | null>(null);
 
+    useEffect(() => {
+      if (drawerStatus === 'closed' && pendingRoute) {
+        setPendingRoute(null);
+        props.navigation.navigate(pendingRoute);
+      }
+    }, [drawerStatus, pendingRoute, props.navigation]);
     // Search the recent chat list without changing saved session metadata.
     // Defer expensive section filtering while keystrokes are arriving. This keeps
     // the drawer/input responsive when the archive contains many saved chats.
@@ -361,31 +369,22 @@ export const SidebarContent: React.FC<DrawerContentComponentProps> = observer(
       setMenuVisible(null);
     }, []);
 
-    // The drawer router closes the drawer only when the focused route changes.
+    // Finish closing the drawer before mounting the destination screen.
+    // This keeps the drawer animation and screen transition from competing.
     const navigateTo = React.useCallback(
       (route: string) => {
-        props.navigation.navigate(route);
+        setPendingRoute(route);
         props.navigation.closeDrawer();
       },
       [props.navigation],
     );
 
-    const routeForSession = React.useCallback((sessionId: string) => {
-      const session = chatSessionStore.sessions.find(
-        item => item.id === sessionId,
-      );
-      const activePal = session?.activePalId
-        ? palStore.pals.find(pal => pal.id === session.activePalId)
-        : undefined;
-      return activePal?.name === 'Ondrix Code' ? ROUTES.CODE : ROUTES.CHAT;
-    }, []);
-
     const handleSessionPress = React.useCallback(
       async (sessionId: string) => {
         await chatSessionStore.setActiveSession(sessionId);
-        navigateTo(routeForSession(sessionId));
+        navigateTo(ROUTES.CHAT);
       },
-      [navigateTo, routeForSession],
+      [navigateTo],
     );
 
     const handleSessionLongPress = React.useCallback(
@@ -398,9 +397,9 @@ export const SidebarContent: React.FC<DrawerContentComponentProps> = observer(
     const handleHistorySearchSelect = React.useCallback(
       async (sessionId: string) => {
         await chatSessionStore.setActiveSession(sessionId);
-        navigateTo(routeForSession(sessionId));
+        navigateTo(ROUTES.CHAT);
       },
-      [navigateTo, routeForSession],
+      [navigateTo],
     );
 
     const handlePressRename = React.useCallback(
@@ -583,12 +582,9 @@ export const SidebarContent: React.FC<DrawerContentComponentProps> = observer(
 
     // List header with main menu items
     const handleNewChat = React.useCallback(() => {
-      const activePal = chatSessionStore.activePalId
-        ? palStore.pals.find(pal => pal.id === chatSessionStore.activePalId)
-        : undefined;
       chatSessionStore.exitSelectionMode();
       chatSessionStore.resetActiveSession();
-      navigateTo(activePal?.name === 'Ondrix Code' ? ROUTES.CODE : ROUTES.CHAT);
+      navigateTo(ROUTES.CHAT);
     }, [navigateTo]);
 
     const ListHeaderComponent = React.useMemo(
@@ -632,7 +628,10 @@ export const SidebarContent: React.FC<DrawerContentComponentProps> = observer(
             </View>
           ) : (
             <View style={styles.headerRow}>
-              <Text style={styles.brandTitle}>Ondrix</Text>
+              <View style={styles.brandIdentity}>
+                <OndrixLogo width={36} height={36} accessibilityLabel="Ondrix" accessibilityRole="image" />
+                <Text style={styles.brandTitle}>Ondrix</Text>
+              </View>
               <TouchableOpacity
                 onPress={() => setIsSearchOpen(true)}
                 activeOpacity={0.72}
@@ -644,40 +643,6 @@ export const SidebarContent: React.FC<DrawerContentComponentProps> = observer(
               </TouchableOpacity>
             </View>
           )}
-          <View style={styles.quickActions}>
-            <TouchableOpacity
-              onPress={() => {
-                chatSessionStore.exitSelectionMode();
-                navigateTo(ROUTES.PLUGINS);
-              }}
-              activeOpacity={0.78}
-              style={styles.quickActionButton}
-              accessibilityRole="button"
-              accessibilityLabel={uiStore.language === 'ru' ? 'Плагины' : 'Plugins'}
-              testID="sidebar-plugins">
-              <View style={styles.quickActionIcon}>
-                <Icon source="puzzle-outline" size={18} color={theme.colors.onSurface} />
-              </View>
-              <Text style={styles.quickActionLabel}>
-                {uiStore.language === 'ru' ? 'Плагины' : 'Plugins'}
-              </Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              onPress={() => {
-                chatSessionStore.exitSelectionMode();
-                navigateTo(ROUTES.CODE);
-              }}
-              activeOpacity={0.78}
-              style={styles.quickActionButton}
-              accessibilityRole="button"
-              accessibilityLabel="Code"
-              testID="sidebar-code">
-              <View style={styles.quickActionIcon}>
-                <CodeIcon width={18} height={18} stroke={theme.colors.onSurface} />
-              </View>
-              <Text style={styles.quickActionLabel}>Code</Text>
-            </TouchableOpacity>
-          </View>
           <Text variant="labelSmall" style={styles.menuSectionTitle}>
             {l10n.components.sidebarContent.historyLabel}
           </Text>
