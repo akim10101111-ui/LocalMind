@@ -8,7 +8,7 @@ export type UpdateManifest = {
 // Keep the updater pinned to the APK published by this repository. A remote
 // manifest is data, not permission to open an arbitrary URL or HTTP download.
 export const APP_UPDATE_APK_URL =
-  'https://github.com/akim10101111-ui/LocalMind/releases/download/android-apk-latest/app-prod-debug.apk';
+  'https://github.com/akim10101111-ui/LocalMind/releases/download/android-apk-latest/Ondrix-Android-ARM64.apk';
 
 export const shouldCheckForAndroidUpdate = (platform: string): boolean =>
   platform === 'android';
