@@ -104,10 +104,19 @@ export const SettingsScreen: React.FC = observer(() => {
           textAlign: 'right',
         },
         action: {
+          minHeight: 40,
           alignSelf: 'flex-start',
           marginTop: 3,
           marginBottom: 8,
           borderRadius: 12,
+          justifyContent: 'center',
+          paddingHorizontal: 10,
+        },
+        legalAction: {
+          minHeight: 44,
+          minWidth: 64,
+          justifyContent: 'center',
+          paddingHorizontal: 10,
         },
         footer: {
           color: theme.colors.onSurfaceVariant,
@@ -254,7 +263,7 @@ export const SettingsScreen: React.FC = observer(() => {
               textColor={theme.colors.error}
               contentStyle={{justifyContent: 'flex-start'}}
               style={styles.action}
-              testID="sora-memory-clear">
+              testID="ondrix-memory-clear">
               {isRu ? 'Очистить память' : 'Clear memory'}
             </Button>
           </View>
@@ -348,7 +357,7 @@ export const SettingsScreen: React.FC = observer(() => {
                 <Text style={styles.rowTitle}>{isRu ? 'Конфиденциальность' : 'Privacy'}</Text>
                 <Text style={styles.rowDescription}>{isRu ? 'Что приложение хранит и отправляет.' : 'What the app stores and sends.'}</Text>
               </View>
-              <Button mode="text" compact onPress={() => setLegalDocument('privacy')} testID="settings-privacy-open">{isRu ? 'Просмотреть' : 'Read'}</Button>
+              <Button mode="text" compact onPress={() => setLegalDocument('privacy')} testID="settings-privacy-open" style={styles.legalAction}>{isRu ? 'Просмотреть' : 'Read'}</Button>
             </View>
             <Divider style={styles.divider} />
             <View style={styles.row}>
@@ -356,7 +365,7 @@ export const SettingsScreen: React.FC = observer(() => {
                 <Text style={styles.rowTitle}>{isRu ? 'Правила использования' : 'Terms of use'}</Text>
                 <Text style={styles.rowDescription}>{isRu ? 'Основные условия безопасного использования.' : 'Basic conditions for responsible use.'}</Text>
               </View>
-              <Button mode="text" compact onPress={() => setLegalDocument('rules')} testID="settings-rules-open">{isRu ? 'Просмотреть' : 'Read'}</Button>
+              <Button mode="text" compact onPress={() => setLegalDocument('rules')} testID="settings-rules-open" style={styles.legalAction}>{isRu ? 'Просмотреть' : 'Read'}</Button>
             </View>
           </View>
         </View>
@@ -375,7 +384,8 @@ export const SettingsScreen: React.FC = observer(() => {
                 mode="text"
                 compact
                 onPress={() => navigation.navigate(ROUTES.APP_INFO)}
-                textColor={theme.colors.primary}>
+                textColor={theme.colors.primary}
+                style={styles.legalAction}>
                 {isRu ? 'Открыть' : 'Open'}
               </Button>
             </View>
