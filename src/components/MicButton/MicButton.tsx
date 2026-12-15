@@ -53,9 +53,9 @@ export const MicButton: React.FC<MicButtonProps> = observer(
     const variantStyle =
       variant === 'waveform'
         ? {
-            width: 44,
-            height: 44,
-            borderRadius: 22,
+            width: 40,
+            height: 40,
+            borderRadius: 20,
             marginLeft: 0,
             backgroundColor: theme.colors.surfaceVariant,
           }
@@ -90,6 +90,7 @@ export const MicButton: React.FC<MicButtonProps> = observer(
     if (Platform.OS === 'android') {
       return (
         <Pressable
+          hitSlop={2}
           style={[styles.button, variantStyle, style]}
           onPress={handleStart}
           disabled={disabled}
