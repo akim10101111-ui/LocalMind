@@ -794,6 +794,7 @@ export const ChatInput = observer(
                     anchor={
                       <TouchableOpacity
                         testID="composer-attachment-button"
+                        hitSlop={2}
                         style={styles.plusButton}
                         disabled={!isPlusButtonEnabled}
                         onPress={handlePlusButtonPress}
