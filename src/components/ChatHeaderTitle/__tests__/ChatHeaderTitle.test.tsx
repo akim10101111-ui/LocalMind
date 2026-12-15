@@ -3,23 +3,26 @@ import {render} from '../../../../jest/test-utils';
 import {ChatHeaderTitle} from '../ChatHeaderTitle';
 import {chatSessionStore, modelStore} from '../../../store';
 import {runInAction} from 'mobx';
-import {basicModel, downloadedModel} from '../../../../jest/fixtures/models';
+import {basicModel} from '../../../../jest/fixtures/models';
 
 describe('ChatHeaderTitle', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-  });
-
-  it('renders "Chat" when no active session exists', () => {
     runInAction(() => {
       chatSessionStore.resetActiveSession();
       chatSessionStore.sessions = [];
+      modelStore.models = [basicModel];
+      modelStore.setActiveModel(basicModel.id);
     });
-    const {getByText} = render(<ChatHeaderTitle />);
-    expect(getByText('Chat')).toBeTruthy();
   });
 
-  it('renders session title when active session exists', () => {
+  it('renders only the chat title when no session exists', () => {
+    const {getByText, queryByText} = render(<ChatHeaderTitle />);
+    expect(getByText('Chat')).toBeTruthy();
+    expect(queryByText('basic model')).toBeNull();
+  });
+
+  it('renders the active session title', () => {
     const mockSession = {
       id: '123',
       title: 'Test Session',
@@ -33,37 +36,13 @@ describe('ChatHeaderTitle', () => {
       });
     });
 
-    const {getByText} = render(<ChatHeaderTitle />);
+    const {getByText, queryByText} = render(<ChatHeaderTitle />);
     expect(getByText('Test Session')).toBeTruthy();
+    expect(queryByText('basic model')).toBeNull();
   });
 
-  it('renders model name when active model exists', () => {
-    runInAction(() => {
-      modelStore.models = [basicModel];
-      modelStore.setActiveModel(basicModel.id);
-    });
-
-    const {getByText} = render(<ChatHeaderTitle />);
-    expect(getByText('basic model')).toBeTruthy();
-  });
-
-  it('updates when active model changes', () => {
-    // Initial model
-    runInAction(() => {
-      modelStore.models = [basicModel];
-      modelStore.setActiveModel(basicModel.id);
-    });
-
-    const {getByText, rerender} = render(<ChatHeaderTitle />);
-    expect(getByText('basic model')).toBeTruthy();
-
-    // Change model
-    runInAction(() => {
-      modelStore.models = [downloadedModel];
-      modelStore.setActiveModel(downloadedModel.id);
-    });
-
-    rerender(<ChatHeaderTitle />);
-    expect(getByText('downloaded model')).toBeTruthy();
+  it('does not expose the selected model name as a chat-header subtitle', () => {
+    const {queryByText} = render(<ChatHeaderTitle />);
+    expect(queryByText('basic model')).toBeNull();
   });
 });
