@@ -21,7 +21,6 @@ import {
   StarIcon,
   TrashIcon,
   SearchIcon,
-  OndrixLogo,
 } from '../../assets/icons';
 import {L10nContext} from '../../utils';
 import {t} from '../../locales';
@@ -633,10 +632,6 @@ export const SidebarContent: React.FC<DrawerContentComponentProps> = observer(
             </View>
           ) : (
             <View style={styles.headerRow}>
-              <View style={styles.brandIdentity}>
-                <OndrixLogo width={36} height={36} accessibilityLabel="Ondrix" accessibilityRole="image" />
-                <Text style={styles.brandTitle}>Ondrix</Text>
-              </View>
               <TouchableOpacity
                 onPress={() => setIsSearchOpen(true)}
                 activeOpacity={0.72}
