@@ -72,10 +72,10 @@ describe('ChatCameraSheet', () => {
 
     expect(getByTestId('mock-camera-sheet')).toBeTruthy();
     expect(getByText(uiStore.language === 'ru' ? 'Сфотографировать' : 'Take a photo')).toBeTruthy();
-    expect(await waitFor(() => getByTestId('sora-live-camera'))).toBeTruthy();
+    expect(await waitFor(() => getByTestId('ondrix-live-camera'))).toBeTruthy();
     await waitFor(() => {
       expect(
-        getByTestId('sora-camera-capture').props.accessibilityState?.disabled,
+        getByTestId('ondrix-camera-capture').props.accessibilityState?.disabled,
       ).not.toBe(true);
     });
   });
@@ -88,12 +88,12 @@ describe('ChatCameraSheet', () => {
     );
 
     await waitFor(() => {
-      expect(getByTestId('sora-live-camera')).toBeTruthy();
+      expect(getByTestId('ondrix-live-camera')).toBeTruthy();
       expect(
-        getByTestId('sora-camera-capture').props.accessibilityState?.disabled,
+        getByTestId('ondrix-camera-capture').props.accessibilityState?.disabled,
       ).not.toBe(true);
     });
-    fireEvent.press(getByTestId('sora-camera-capture'));
+    fireEvent.press(getByTestId('ondrix-camera-capture'));
 
     await waitFor(() => {
       expect(mockTakePhoto).toHaveBeenCalledWith({
@@ -116,9 +116,9 @@ describe('ChatCameraSheet', () => {
     );
 
     await waitFor(() => {
-      expect(getByTestId('sora-camera-capture').props.accessibilityState?.disabled).not.toBe(true);
+      expect(getByTestId('ondrix-camera-capture').props.accessibilityState?.disabled).not.toBe(true);
     });
-    fireEvent.press(getByTestId('sora-camera-capture'));
+    fireEvent.press(getByTestId('ondrix-camera-capture'));
 
     await waitFor(() => {
       expect(
@@ -142,7 +142,7 @@ describe('ChatCameraSheet', () => {
       />,
     );
 
-    const flash = getByTestId('sora-camera-flash');
+    const flash = getByTestId('ondrix-camera-flash');
     const labels =
       uiStore.language === 'ru'
         ? {
@@ -173,12 +173,12 @@ describe('ChatCameraSheet', () => {
       />,
     );
 
-    fireEvent.press(getByTestId('sora-camera-switch'));
+    fireEvent.press(getByTestId('ondrix-camera-switch'));
     await waitFor(() => {
-      expect(getByTestId('sora-live-camera').props.accessibilityLabel).toBe('front');
+      expect(getByTestId('ondrix-live-camera').props.accessibilityLabel).toBe('front');
     });
     expect(
-      getByTestId('sora-camera-flash').props.accessibilityState?.disabled,
+      getByTestId('ondrix-camera-flash').props.accessibilityState?.disabled,
     ).toBe(true);
   });
 
@@ -191,9 +191,9 @@ describe('ChatCameraSheet', () => {
       />,
     );
 
-    await waitFor(() => getByTestId('sora-live-camera'));
-    fireEvent.press(getByTestId('sora-camera-switch'));
-    await waitFor(() => expect(getByTestId('sora-live-camera').props.accessibilityLabel).toBe('front'));
+    await waitFor(() => getByTestId('ondrix-live-camera'));
+    fireEvent.press(getByTestId('ondrix-camera-switch'));
+    await waitFor(() => expect(getByTestId('ondrix-live-camera').props.accessibilityLabel).toBe('front'));
   });
 
   it('shows an in-app permission action when camera access is denied', async () => {
@@ -207,7 +207,7 @@ describe('ChatCameraSheet', () => {
     );
 
     expect(getByText(uiStore.language === 'ru' ? 'Разрешите доступ к камере, чтобы сделать снимок.' : 'Allow camera access to take a photo.')).toBeTruthy();
-    expect(getByTestId('sora-camera-request-permission')).toBeTruthy();
+    expect(getByTestId('ondrix-camera-request-permission')).toBeTruthy();
     await waitFor(() => {
       expect(mockRequestCameraPermission).toHaveBeenCalledTimes(1);
     });
