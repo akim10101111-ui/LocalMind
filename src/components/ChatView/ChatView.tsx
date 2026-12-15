@@ -86,8 +86,6 @@ import {ChatHeader} from '../ChatHeader/ChatHeader';
 import {ChatEmptyPlaceholder} from '../ChatEmptyPlaceholder/ChatEmptyPlaceholder';
 import {VideoPalEmptyPlaceholder} from '../VideoPalEmptyPlaceholder/VideoPalEmptyPlaceholder';
 import {ContentReportSheet} from '../ContentReportSheet/ContentReportSheet';
-import {GreetingBubble} from '../GreetingBubble/GreetingBubble';
-import {SuggestedPromptsRow} from '../SuggestedPromptsRow/SuggestedPromptsRow';
 import {
   AlertIcon,
   CopyIcon,
@@ -468,14 +466,6 @@ export const ChatView = observer(
     const inputContainerAnimatedStyle = useAnimatedStyle(() => ({
       transform: [{translateY: -keyboardOcclusion.value}],
       paddingBottom: isKeyboardVisible.value ? 0 : insets.bottom,
-    }));
-
-    // Suggested-prompts overlay shares the input's keyboard translation but
-    // must NOT inherit paddingBottom (which the input uses to clear the
-    // home indicator). Applying it here would create a large empty gap
-    // between the chips and the input when the keyboard is closed.
-    const suggestedPromptsAnimatedStyle = useAnimatedStyle(() => ({
-      transform: [{translateY: -keyboardOcclusion.value}],
     }));
 
     // ============ SCROLL TRACKING & SCROLL-TO-BOTTOM ============
@@ -1009,14 +999,9 @@ export const ChatView = observer(
       }
 
       return (
-        <>
-          {activePal?.greeting?.text && modelStore.activeModelId ? (
-            <GreetingBubble text={activePal.greeting.text} />
-          ) : null}
-          <ChatEmptyPlaceholder
-            bottomComponentHeight={bottomComponentHeight}
-          />
-        </>
+        <ChatEmptyPlaceholder
+          bottomComponentHeight={bottomComponentHeight}
+        />
       );
     }, [bottomComponentHeight, activePal]);
 
@@ -1255,30 +1240,6 @@ export const ChatView = observer(
                   }}
                 />
             </Reanimated.View>
-
-            {/* Suggested prompts — float above the input container, share
-                its keyboard-tracking transform so they rise together but
-                render as a sibling (no shared background / rounded top). */}
-            {messages.length === 0 &&
-            !isStreaming &&
-            modelStore.activeModelId !== undefined &&
-            activePal?.greeting?.suggestedPrompts &&
-            activePal.greeting.suggestedPrompts.length > 0 ? (
-              <Reanimated.View
-                pointerEvents="box-none"
-                style={[
-                  styles.suggestedPromptsOverlay,
-                  suggestedPromptsAnimatedStyle,
-                  {bottom: chatInputHeight.height},
-                ]}>
-                <SuggestedPromptsRow
-                  prompts={activePal.greeting.suggestedPrompts}
-                  onSelect={prompt =>
-                    wrappedOnSendPress({type: 'text', text: prompt})
-                  }
-                />
-              </Reanimated.View>
-            ) : null}
 
           </Reanimated.View>
 
