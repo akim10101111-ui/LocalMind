@@ -7,6 +7,12 @@ describe('Ondrix assistant persona', () => {
     expect(SORA_PERSONA_PROMPT).not.toMatch(/(?:my name is|меня зовут)\s+[^\n]+/iu);
   });
 
+  it('requires complete, checked answers and honest verification claims', () => {
+    expect(SORA_PERSONA_PROMPT).toContain('complete the task rather than circling around it');
+    expect(SORA_PERSONA_PROMPT).toContain('check assumptions, arithmetic, units, edge cases and consistency');
+    expect(SORA_PERSONA_PROMPT).toContain('clearly label anything that has not been tested or verified');
+  });
+
   it('sets Russian-first language and excludes unsolicited Chinese output', () => {
     expect(SORA_PERSONA_PROMPT).toContain('Russian-first app');
     expect(SORA_PERSONA_PROMPT).toContain('Do not answer in Chinese');
