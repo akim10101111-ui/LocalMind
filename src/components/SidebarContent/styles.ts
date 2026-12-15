@@ -97,21 +97,7 @@ export const createStyles = (theme: MD3Theme) =>
       marginBottom: 10,
       flexDirection: 'row',
       alignItems: 'center',
-      justifyContent: 'space-between',
-    },
-    brandIdentity: {
-      minWidth: 0,
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: 10,
-    },
-    brandTitle: {
-      color: theme.colors.onSurface,
-      fontFamily: 'Inter-SemiBold',
-      fontSize: 27,
-      lineHeight: 34,
-      fontWeight: '600',
-      letterSpacing: -0.7,
+      justifyContent: 'flex-end',
     },
     searchButton: {
       width: 44,
