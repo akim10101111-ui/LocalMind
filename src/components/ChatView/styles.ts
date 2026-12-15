@@ -43,13 +43,6 @@ export const createStyles = ({theme}: {theme: Theme}) =>
       shadowRadius: 0,
       elevation: 0,
     },
-    suggestedPromptsOverlay: {
-      position: 'absolute',
-      left: 0,
-      right: 0,
-      zIndex: 9,
-      backgroundColor: 'transparent',
-    },
     inputContainer: {
       borderRadius: theme.borders.inputBorderRadius,
       position: 'absolute',
