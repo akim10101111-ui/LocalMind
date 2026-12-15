@@ -50,6 +50,7 @@ const LogoDot: React.FC<LogoDotProps> = ({delay}) => {
           Animated.timing(opacity, {toValue: 0.25, duration: 360, easing: Easing.inOut(Easing.ease), useNativeDriver: true}),
           Animated.timing(scale, {toValue: 0.72, duration: 360, easing: Easing.inOut(Easing.ease), useNativeDriver: true}),
         ]),
+        Animated.delay(360 - delay),
       ]),
     );
     pulse.start();
