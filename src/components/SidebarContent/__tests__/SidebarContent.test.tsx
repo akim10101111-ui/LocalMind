@@ -54,7 +54,7 @@ const DrawerStatusNavigator = () => (
 
 describe('SidebarContent Component', () => {
   it('shows a clean history sidebar without brand artwork or retired sections', () => {
-    const {getByText, getByTestId, queryByText, queryByTestId} = render(<TestNavigator />);
+    const {getByTestId, queryByText, queryByTestId} = render(<TestNavigator />);
 
     expect(queryByText('Ondrix')).toBeNull();
     expect(getByTestId('sidebar-new-chat')).toBeTruthy();
