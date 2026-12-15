@@ -32,10 +32,9 @@ const TALENT_LABEL_KEYS: Record<
 
 interface LogoDotProps {
   delay: number;
-  theme: Theme;
 }
 
-const LogoDot: React.FC<LogoDotProps> = ({delay, theme}) => {
+const LogoDot: React.FC<LogoDotProps> = ({delay}) => {
   const opacity = useRef(new Animated.Value(0.25)).current;
   const scale = useRef(new Animated.Value(0.72)).current;
 
@@ -57,20 +56,29 @@ const LogoDot: React.FC<LogoDotProps> = ({delay, theme}) => {
     return () => pulse.stop();
   }, [opacity, scale, delay]);
 
-  return <Animated.View style={{width: 3.5, height: 3.5, borderRadius: 2, backgroundColor: '#FF8A3D', opacity, transform: [{scale}]}} />;
+  return (
+    <Animated.View
+      style={[styles.logoDot, {opacity, transform: [{scale}]}]}
+    />
+  );
 };
 
 const OndrixThinkingMark: React.FC<{theme: Theme}> = ({theme}) => (
-  <View testID="ondrix-thinking-mark" style={{width: 30, height: 27, justifyContent: 'space-between', alignItems: 'center'}}>
-    <View style={{height: 17, flexDirection: 'row', alignItems: 'flex-end', gap: 4}}>
-      <View style={{width: 4, height: 11, backgroundColor: theme.colors.onSurface, borderRadius: 1}} />
-      <View style={{width: 4, height: 17, backgroundColor: theme.colors.onSurface, borderRadius: 1}} />
-      <View style={{width: 4, height: 11, backgroundColor: theme.colors.onSurface, borderRadius: 1}} />
+  <View
+    testID="ondrix-thinking-mark"
+    accessible
+    accessibilityRole="image"
+    accessibilityLabel="Ondrix is thinking"
+    style={styles.thinkingMark}>
+    <View style={styles.logoBars}>
+      <View style={[styles.logoBar, styles.logoBarShort, {backgroundColor: theme.colors.onSurface}]} />
+      <View style={[styles.logoBar, styles.logoBarTall, {backgroundColor: theme.colors.onSurface}]} />
+      <View style={[styles.logoBar, styles.logoBarShort, {backgroundColor: theme.colors.onSurface}]} />
     </View>
-    <View style={{flexDirection: 'row', alignItems: 'center', gap: 4}}>
-      <LogoDot delay={0} theme={theme} />
-      <LogoDot delay={180} theme={theme} />
-      <LogoDot delay={360} theme={theme} />
+    <View style={styles.logoDotRow}>
+      <LogoDot delay={0} />
+      <LogoDot delay={180} />
+      <LogoDot delay={360} />
     </View>
   </View>
 );
