@@ -59,6 +59,7 @@ const LogoDot: React.FC<LogoDotProps> = ({delay}) => {
 
   return (
     <Animated.View
+      testID="ondrix-thinking-dot"
       style={[styles.logoDot, {opacity, transform: [{scale}]}]}
     />
   );
@@ -72,8 +73,8 @@ const OndrixThinkingMark: React.FC<{theme: Theme}> = ({theme}) => (
     accessibilityLabel="Ondrix is thinking"
     style={styles.thinkingMark}>
     <View style={styles.logoBars}>
-      <View style={[styles.logoBar, styles.logoBarShort, {backgroundColor: theme.colors.onSurface}]} />
-      <View style={[styles.logoBar, styles.logoBarTall, {backgroundColor: theme.colors.onSurface}]} />
+      <View testID="ondrix-thinking-bar" style={[styles.logoBar, styles.logoBarShort, {backgroundColor: theme.colors.onSurface}]} />
+      <View testID="ondrix-thinking-bar" style={[styles.logoBar, styles.logoBarTall, {backgroundColor: theme.colors.onSurface}]} />
       <View style={[styles.logoBar, styles.logoBarShort, {backgroundColor: theme.colors.onSurface}]} />
     </View>
     <View style={styles.logoDotRow}>
