@@ -11,6 +11,7 @@ on:
       - '**/*.spec.ts'
       - '**/*.spec.tsx'
       - '**/*.snap'
+      - '.github/workflows/sora-quality.yml'
   workflow_dispatch:
 
 permissions:
