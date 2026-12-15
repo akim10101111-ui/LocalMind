@@ -46,6 +46,7 @@ const LoadingDot: React.FC<LoadingDotProps> = ({delay}) => {
             useNativeDriver: true,
           }),
         ]),
+        Animated.delay(360 - delay),
       ]),
     );
 
