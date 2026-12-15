@@ -452,8 +452,8 @@ export const ChatView = observer(
     // the chat surface is the IME inset minus the safe-area bottom inset. One
     // expression, correct on every API level — there is no version fork (the
     // API ≤ 29 under-reservation is handled by the clamp, not a branch). The
-    // input translate, the suggested-prompts overlay, and the inverted-list
-    // bottom spacer all derive from THIS value so they never disagree.
+    // input translate and inverted-list bottom spacer share THIS value,
+    // keeping keyboard movement synchronized across platforms.
     const keyboardOcclusion = useDerivedValue(() =>
       Math.max(0, Math.abs(keyboard.height.value) - insets.bottom),
     );
