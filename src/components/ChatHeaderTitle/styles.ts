@@ -6,7 +6,14 @@ export const styles = StyleSheet.create({
     justifyContent: 'center',
     minHeight: 42,
   },
+  titleRow: {
+    minWidth: 0,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
   title: {
+    flexShrink: 1,
     fontFamily: 'serif',
     fontSize: 18,
     lineHeight: 22,
