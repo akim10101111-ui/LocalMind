@@ -209,10 +209,6 @@ export const ChatInput = observer(
       40,
       Math.min(maxInputHeight, inputContentHeight),
     );
-    // Track which exact draft the hidden text mirror has measured. Invalidate
-    // it after every edit so the initial empty layout cannot disable native
-    // content-size updates for every later draft.
-    const measuredTextValueRef = React.useRef<string | null>(null);
     // State for selected images - use external control when provided
     const [internalSelectedImages, setInternalSelectedImages] = React.useState<
       string[]
@@ -259,8 +255,8 @@ export const ChatInput = observer(
       const previousValue = previousValueRef.current;
       if (value.length === 0) {
         setInputContentHeight(current => current === 40 ? current : 40);
-      } else if (previousValue.length === 0 && value.includes('\\n')) {
-        const estimate = Math.min(maxInputHeight, value.split('\\n').length * 22 + 16);
+      } else if (previousValue.length === 0 && value.includes('\n')) {
+        const estimate = Math.min(maxInputHeight, value.split('\n').length * 22 + 16);
         setInputContentHeight(current => Math.max(current, estimate));
       }
       previousValueRef.current = value;
@@ -872,8 +868,8 @@ export const ChatInput = observer(
                   onChangeText={handleChangeText}
                   onContentSizeChange={event => {
                     const nativeHeight = Math.ceil(event.nativeEvent.contentSize.height + 16);
-                    const explicitLineHeight = value.includes('\\n')
-                      ? Math.min(maxInputHeight, value.split('\\n').length * 22 + 16)
+                    const explicitLineHeight = value.includes('\n')
+                      ? Math.min(maxInputHeight, value.split('\n').length * 22 + 16)
                       : 40;
                     const nextHeight = Math.max(40, Math.min(maxInputHeight, Math.max(nativeHeight, explicitLineHeight)));
                     setInputContentHeight(current =>
