@@ -52,7 +52,7 @@ export const styles = StyleSheet.create({
     width: 3.5,
     height: 3.5,
     borderRadius: 2,
-    backgroundColor: '#FF8A3D',
+    backgroundColor: '#FF6A00',
   },
 });
 
