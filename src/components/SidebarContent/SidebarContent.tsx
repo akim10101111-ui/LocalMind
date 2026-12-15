@@ -653,7 +653,7 @@ export const SidebarContent: React.FC<DrawerContentComponentProps> = observer(
           </Text>
         </View>
       ),
-      [l10n, theme, styles, searchQuery, isSearchOpen, navigateTo],
+      [l10n, theme, styles, searchQuery, isSearchOpen],
     );
 
     return (
