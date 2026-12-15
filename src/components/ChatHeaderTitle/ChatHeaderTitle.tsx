@@ -6,6 +6,7 @@ import {Text} from 'react-native-paper';
 import {styles} from './styles';
 import {chatSessionStore, modelStore, palStore} from '../../store';
 import {L10nContext} from '../../utils';
+import {OndrixLogo} from '../../assets/icons';
 
 export const ChatHeaderTitle: React.FC = observer(() => {
   const l10n = useContext(L10nContext);
@@ -22,12 +23,14 @@ export const ChatHeaderTitle: React.FC = observer(() => {
 
   return (
     <View style={styles.container}>
-      <Text numberOfLines={1} style={styles.title}>
-        {activeSession?.title ||
-          (isCodeWorkspace
-            ? 'Ondrix Code'
-            : l10n.components.chatHeaderTitle.defaultTitle)}
-      </Text>
+      <View style={styles.titleRow}>
+        <OndrixLogo width={22} height={22} accessibilityLabel="Ondrix" accessibilityRole="image" />
+        <Text numberOfLines={1} style={styles.title}>
+          {activeSession?.title ||
+            (isCodeWorkspace
+              ? 'Ondrix Code'
+              : l10n.components.chatHeaderTitle.defaultTitle)}
+        </Text>
       {activeModel?.name && (
         <Text numberOfLines={1} style={styles.subtitle}>
           {activeModel?.name}
