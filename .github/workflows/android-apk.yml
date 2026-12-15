@@ -557,7 +557,7 @@ jobs:
           if gh release view android-apk-latest >/dev/null 2>&1; then
             while IFS= read -r asset; do
               case "$asset" in
-                Ondrix-Android-APK.zip|SoRa-Android-APK.zip)
+                Ondrix-Android-APK.zip|SoRa-Android-APK.zip|SoRa-Full-Improved-Source.zip)
                   gh release delete-asset android-apk-latest "$asset" --yes
                   ;;
               esac
