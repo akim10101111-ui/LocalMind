@@ -4,6 +4,8 @@ import {observer} from 'mobx-react';
 import {useNavigation} from '@react-navigation/native';
 import {Button, Divider, Switch, Text} from 'react-native-paper';
 import {SafeAreaView} from 'react-native-safe-area-context';
+import {OndrixLogo} from '../../assets/icons';
+import {LegalDocumentSheet, type LegalDocument} from '../../components/LegalDocumentSheet/LegalDocumentSheet';
 
 import {LanguageSelector} from '../../components/LanguageSelector/LanguageSelector';
 import {useTheme} from '../../hooks';
@@ -20,6 +22,7 @@ import {pluginStore} from '../../store/PluginStore';
 import {ROUTES} from '../../utils/navigationConstants';
 
 export const SettingsScreen: React.FC = observer(() => {
+  const [legalDocument, setLegalDocument] = React.useState<LegalDocument | null>(null);
   const theme = useTheme();
   const navigation = useNavigation<any>();
   const isRu = uiStore.language === 'ru';
@@ -37,7 +40,8 @@ export const SettingsScreen: React.FC = observer(() => {
           maxWidth: 680,
           alignSelf: 'center',
         },
-        header: {gap: 6, paddingBottom: 2},
+        header: {flexDirection: 'row', alignItems: 'center', gap: 12, paddingBottom: 2},
+        headerCopy: {flex: 1, minWidth: 0, gap: 6},
         heading: {
           color: theme.colors.onBackground,
           fontFamily: 'Inter-Medium',
@@ -140,14 +144,17 @@ export const SettingsScreen: React.FC = observer(() => {
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}>
         <View style={styles.header}>
-          <Text accessibilityRole="header" style={styles.heading}>
-            {isRu ? 'Настройки' : 'Settings'}
-          </Text>
-          <Text style={styles.intro}>
-            {isRu
-              ? 'Настрой приложение так, как удобно тебе.'
-              : 'Make the app feel right for you.'}
-          </Text>
+          <OndrixLogo width={42} height={42} accessibilityLabel="Ondrix" accessibilityRole="image" />
+          <View style={styles.headerCopy}>
+            <Text accessibilityRole="header" style={styles.heading}>
+              {isRu ? 'Настройки' : 'Settings'}
+            </Text>
+            <Text style={styles.intro}>
+              {isRu
+                ? 'Настрой приложение так, как удобно тебе.'
+                : 'Make the app feel right for you.'}
+            </Text>
+          </View>
         </View>
 
         <View style={styles.section}>
@@ -334,6 +341,27 @@ export const SettingsScreen: React.FC = observer(() => {
         </View>
 
         <View style={styles.section}>
+          <Text style={styles.sectionTitle}>{isRu ? 'Конфиденциальность и правила' : 'Privacy and terms'}</Text>
+          <View style={styles.group}>
+            <View style={styles.row}>
+              <View style={styles.rowCopy}>
+                <Text style={styles.rowTitle}>{isRu ? 'Конфиденциальность' : 'Privacy'}</Text>
+                <Text style={styles.rowDescription}>{isRu ? 'Что приложение хранит и отправляет.' : 'What the app stores and sends.'}</Text>
+              </View>
+              <Button mode="text" compact onPress={() => setLegalDocument('privacy')} testID="settings-privacy-open">{isRu ? 'Просмотреть' : 'Read'}</Button>
+            </View>
+            <Divider style={styles.divider} />
+            <View style={styles.row}>
+              <View style={styles.rowCopy}>
+                <Text style={styles.rowTitle}>{isRu ? 'Правила использования' : 'Terms of use'}</Text>
+                <Text style={styles.rowDescription}>{isRu ? 'Основные условия безопасного использования.' : 'Basic conditions for responsible use.'}</Text>
+              </View>
+              <Button mode="text" compact onPress={() => setLegalDocument('rules')} testID="settings-rules-open">{isRu ? 'Просмотреть' : 'Read'}</Button>
+            </View>
+          </View>
+        </View>
+
+        <View style={styles.section}>
           <Text style={styles.sectionTitle}>{isRu ? 'О приложении' : 'About'}</Text>
           <View style={styles.group}>
             <View style={styles.row}>
@@ -358,6 +386,12 @@ export const SettingsScreen: React.FC = observer(() => {
           {isRu ? 'Ondrix · Твои настройки остаются под твоим контролем.' : 'Ondrix · Your preferences stay under your control.'}
         </Text>
       </ScrollView>
+      <LegalDocumentSheet
+        document={legalDocument}
+        language={uiStore.language}
+        onClose={() => setLegalDocument(null)}
+        testIDPrefix="settings"
+      />
     </SafeAreaView>
   );
 });
