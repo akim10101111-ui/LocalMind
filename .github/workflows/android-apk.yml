@@ -423,6 +423,8 @@ jobs:
           ASR_SHA="$(unzip -p "$APK" "$ASR_ASSET" | sha256sum | cut -d' ' -f1)"
           test "$ASR_SHA" = "c577b9a86e7e048a0b7eada054f4dd79a56bbfa911fbdacf900ac5b567cbb7d9" || { echo "::error::Bundled Whisper model SHA-256 mismatch."; exit 1; }
           mkdir -p release
+          cp "$APK" release/Ondrix-Android-ARM64.apk
+          cp update.json release/update.json
           sha256sum "$APK" | tee release/Ondrix-APK-SHA256.txt
           VERSION_CODE="$(printf '%s\\n' "$BADGING" | sed -n "s/.*versionCode='\\([^']*\\)'.*/\\1/p" | head -n 1)"
           VERSION_NAME="$(printf '%s\\n' "$BADGING" | sed -n "s/.*versionName='\\([^']*\\)'.*/\\1/p" | head -n 1)"
@@ -432,19 +434,6 @@ jobs:
           fi
           printf 'package=ai.localmind.app\\nversionCode=%s\\nversionName=%s\\nabi=arm64-v8a\\nsignerSha256=%s\\n' "$VERSION_CODE" "$VERSION_NAME" "$ACTUAL_CERT_SHA256" > release/Ondrix-APK-INFO.txt
           ls -lh "$APK" release/Ondrix-APK-SHA256.txt release/Ondrix-APK-INFO.txt
-
-      - name: Package verified APK as ZIP for Claude
-        if: success()
-        shell: bash
-        run: |
-          set -euo pipefail
-          APK="android/app/build/outputs/apk/prod/debug/app-prod-debug.apk"
-          test -s "$APK"
-          mkdir -p release
-          zip -j -q release/Ondrix-Android-APK.zip "$APK"
-          cp update.json release/update.json
-          unzip -t release/Ondrix-Android-APK.zip
-          ls -lh release/Ondrix-Android-APK.zip
 
       - name: Package complete Ondrix source project without secrets or APK
         if: success()
@@ -550,6 +539,22 @@ jobs:
           unzip -t release/Ondrix-Full-Improved-Source.zip
           ls -lh release/Ondrix-Full-Improved-Source.zip
 
+      - name: Remove legacy APK archives from the release
+        if: success()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          if gh release view android-apk-latest >/dev/null 2>&1; then
+            while IFS= read -r asset; do
+              case "$asset" in
+                app-prod-debug.apk|Ondrix-Android-APK.zip|SoRa-Android-APK.zip)
+                  gh release delete-asset android-apk-latest "$asset" --yes
+                  ;;
+              esac
+            done < <(gh release view android-apk-latest --json assets --jq '.assets[].name')
+          fi
+
       - name: Publish direct APK download
         if: success()
         uses: softprops/action-gh-release@v2
@@ -566,10 +571,11 @@ jobs:
           make_latest: false
           overwrite_files: true
           files: |
-            android/app/build/outputs/apk/prod/debug/app-prod-debug.apk
-            release/Ondrix-Android-APK.zip
+            release/Ondrix-Android-ARM64.apk
             release/Ondrix-Full-Improved-Source.zip
             release/update.json
+            release/Ondrix-APK-INFO.txt
+            release/Ondrix-APK-SHA256.txt
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
