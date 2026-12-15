@@ -31,7 +31,7 @@ describe('Ondrix SettingsScreen', () => {
     expect(getByTestId('sora-tts-enabled')).toBeTruthy();
     expect(getByTestId('sora-asr-enabled')).toBeTruthy();
     expect(getByTestId('sora-memory-enabled')).toBeTruthy();
-    expect(getByTestId('sora-memory-clear')).toBeTruthy();
+    expect(getByTestId('ondrix-memory-clear')).toBeTruthy();
     expect(getByTestId('sora-web-search-enabled')).toBeTruthy();
     expect(queryByTestId('sora-benchmark-open')).toBeNull();
     expect(queryByText(/Производительность|Performance/i)).toBeNull();
