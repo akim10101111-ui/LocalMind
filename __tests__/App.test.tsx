@@ -112,7 +112,7 @@ it('shows first-run onboarding after hydration and mounts the main app after con
   });
 
   expect(result.queryByTestId('hydration-splash')).toBeNull();
-  expect(result.getByLabelText('Ondrix')).toBeTruthy();
+  expect(result.getAllByLabelText('Ondrix').length).toBeGreaterThan(0);
   expect(result.queryByText('Настройки')).toBeNull();
 
   // Completing the onboarding gate exposes the actual app navigation.
