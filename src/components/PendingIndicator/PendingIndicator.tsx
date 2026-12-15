@@ -75,7 +75,7 @@ const OndrixThinkingMark: React.FC<{theme: Theme}> = ({theme}) => (
     <View style={styles.logoBars}>
       <View testID="ondrix-thinking-bar" style={[styles.logoBar, styles.logoBarShort, {backgroundColor: theme.colors.onSurface}]} />
       <View testID="ondrix-thinking-bar" style={[styles.logoBar, styles.logoBarTall, {backgroundColor: theme.colors.onSurface}]} />
-      <View style={[styles.logoBar, styles.logoBarShort, {backgroundColor: theme.colors.onSurface}]} />
+      <View testID="ondrix-thinking-bar" style={[styles.logoBar, styles.logoBarShort, {backgroundColor: theme.colors.onSurface}]} />
     </View>
     <View style={styles.logoDotRow}>
       <LogoDot delay={0} />
