@@ -9,7 +9,7 @@ import {useSafeAreaInsets} from 'react-native-safe-area-context';
 
 import {useTheme} from '../../hooks';
 import {createStyles} from './styles';
-import {chatSessionStore, SessionMetaData, uiStore} from '../../store';
+import {chatSessionStore, palStore, SessionMetaData, uiStore} from '../../store';
 import {Menu} from '../Menu/Menu';
 import {RenameModal} from '../RenameModal/RenameModal';
 import {Checkbox} from '../Checkbox/Checkbox';
@@ -581,9 +581,14 @@ export const SidebarContent: React.FC<DrawerContentComponentProps> = observer(
     );
 
     // List header with main menu items
-    const handleNewChat = React.useCallback(() => {
+    const handleNewChat = React.useCallback(async () => {
       chatSessionStore.exitSelectionMode();
       chatSessionStore.resetActiveSession();
+      await palStore.ready;
+      const defaultAssistant = palStore.pals.find(
+        pal => pal.name === 'Ondrix' && pal.source === 'local',
+      );
+      await chatSessionStore.setActivePal(defaultAssistant?.id);
       navigateTo(ROUTES.CHAT);
     }, [navigateTo]);
 
