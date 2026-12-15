@@ -53,10 +53,10 @@ const DrawerStatusNavigator = () => (
 );
 
 describe('SidebarContent Component', () => {
-  it('shows Ondrix navigation without retired Pals and Plus sections', () => {
+  it('shows a clean history sidebar without brand artwork or retired sections', () => {
     const {getByText, getByTestId, queryByText, queryByTestId} = render(<TestNavigator />);
 
-    expect(getByText('Ondrix')).toBeTruthy();
+    expect(queryByText('Ondrix')).toBeNull();
     expect(getByTestId('sidebar-new-chat')).toBeTruthy();
     expect(getByTestId('sidebar-search-toggle')).toBeTruthy();
     expect(queryByTestId('sidebar-search-input')).toBeNull();
