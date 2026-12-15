@@ -563,6 +563,7 @@ jobs:
           name: Ondrix Android APK
           body: |
             Latest verified Ondrix 64-bit Android APK. Includes the bundled offline Whisper base model. This build targets ARM64 devices.
+            Download Ondrix-Android-ARM64.apk directly. It is a standalone APK and does not need ZIP extraction.
             Version: ${{ github.event.head_commit.message }}
             Changes: update.json from this source revision.
             Built from commit ${{ github.sha }}.
@@ -579,13 +580,12 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Upload APK and build diagnostics
+      - name: Upload build diagnostics (APK is published separately)
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: Ondrix-Android-ARM64
+          name: Ondrix-Build-Diagnostics
           path: |
-            android/app/build/outputs/apk/prod/debug/app-prod-debug.apk
             android/android-build.log
             android-payload-report.txt
           if-no-files-found: warn
