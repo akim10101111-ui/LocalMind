@@ -301,6 +301,7 @@ describe('ChatView empty chat state', () => {
     });
   });
 
+  // Keep the idle chat free of pal-specific banners and suggestion chips.
   it('keeps the empty chat clean without unsolicited greetings or prompt chips', () => {
     const {queryByTestId, queryByText} = renderWithPal();
     expect(queryByTestId('suggested-prompts-row')).toBeNull();
