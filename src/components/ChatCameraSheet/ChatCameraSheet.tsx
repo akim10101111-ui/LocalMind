@@ -55,7 +55,7 @@ export const ChatCameraSheet: React.FC<ChatCameraSheetProps> = ({
         setCameraError('');
       }
     } catch (error) {
-      console.warn('[SoRa Camera] Permission request failed:', error);
+      console.warn('[Ondrix Camera] Permission request failed:', error);
       setPermissionDenied(true);
     }
   }, [requestPermission]);
@@ -78,7 +78,7 @@ export const ChatCameraSheet: React.FC<ChatCameraSheetProps> = ({
 
   const handleCameraError = useCallback(
     (error: unknown) => {
-      console.warn('[SoRa Camera] Preview failed:', error);
+      console.warn('[Ondrix Camera] Preview failed:', error);
       setCameraError(
         isRu
           ? 'Не удалось запустить камеру. Закройте её и попробуйте ещё раз.'
@@ -104,7 +104,7 @@ export const ChatCameraSheet: React.FC<ChatCameraSheetProps> = ({
       await onCapture(`file://${photo.path}`);
       onClose();
     } catch (error) {
-      console.warn('[SoRa Camera] Photo capture failed:', error);
+      console.warn('[Ondrix Camera] Photo capture failed:', error);
       setCameraError(
         isRu
           ? 'Не удалось сделать снимок. Попробуйте ещё раз.'
@@ -183,7 +183,7 @@ export const ChatCameraSheet: React.FC<ChatCameraSheetProps> = ({
                 setIsInitialized(true);
               }}
               onError={handleCameraError}
-              testID="sora-live-camera"
+              testID="ondrix-live-camera"
             />
           ) : null}
 
@@ -195,7 +195,7 @@ export const ChatCameraSheet: React.FC<ChatCameraSheetProps> = ({
                   styles.statusText,
                   {color: theme.colors.onSurfaceVariant},
                 ]}
-                testID="sora-camera-status">
+                testID="ondrix-camera-status">
                 {cameraStatus}
               </Text>
               {!hasPermission ? (
@@ -205,7 +205,7 @@ export const ChatCameraSheet: React.FC<ChatCameraSheetProps> = ({
                     onPress={requestCameraAccess}
                     buttonColor={theme.colors.primary}
                     textColor={theme.colors.onPrimary}
-                    testID="sora-camera-request-permission">
+                    testID="ondrix-camera-request-permission">
                     {isRu ? 'Разрешить камеру' : 'Allow camera'}
                   </Button>
                   {permissionDenied ? (
@@ -249,7 +249,7 @@ export const ChatCameraSheet: React.FC<ChatCameraSheetProps> = ({
                         ? 'Flash auto'
                         : 'Flash on'
                 }
-                testID="sora-camera-flash"
+                testID="ondrix-camera-flash"
               />
               <IconButton
                 icon="camera-flip"
@@ -261,7 +261,7 @@ export const ChatCameraSheet: React.FC<ChatCameraSheetProps> = ({
                 accessibilityLabel={
                   isRu ? 'Переключить камеру' : 'Switch camera'
                 }
-                testID="sora-camera-switch"
+                testID="ondrix-camera-switch"
               />
             </View>
           ) : null}
@@ -292,7 +292,7 @@ export const ChatCameraSheet: React.FC<ChatCameraSheetProps> = ({
                 disabled={!isInitialized || isCapturing}
                 onPress={handleCapture}
                 accessibilityLabel={isRu ? 'Сделать снимок' : 'Take photo'}
-                testID="sora-camera-capture"
+                testID="ondrix-camera-capture"
               />
             </View>
             {isCapturing ? (
