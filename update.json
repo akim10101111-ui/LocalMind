@@ -7,5 +7,5 @@
     "Исправлены и проверены сценарии загрузки: APK публикуется отдельным файлом без распаковки архива.",
     "Сохранены история чатов, конфиденциальность и правила использования."
   ],
-  "downloadUrl": "https://github.com/akim10101111-ui/LocalMind/releases/download/android-apk-latest/Ondrix-Android-ARM64.apk"
+  "downloadUrl": "https://github.com/akim10101111-ui/LocalMind/releases/download/android-apk-latest/app-prod-debug.apk"
 }
