@@ -7,9 +7,11 @@ import {PendingIndicator} from '../PendingIndicator';
 
 describe('PendingIndicator', () => {
   it('renders the Ondrix animated logo instead of the legacy dot row', () => {
-    const {getByTestId} = render(<PendingIndicator />);
+    const {getByTestId, getAllByTestId} = render(<PendingIndicator />);
     expect(getByTestId('pending-indicator')).toBeTruthy();
     expect(getByTestId('ondrix-thinking-mark')).toBeTruthy();
+    expect(getAllByTestId('ondrix-thinking-bar')).toHaveLength(3);
+    expect(getAllByTestId('ondrix-thinking-dot')).toHaveLength(3);
   });
 
   it('renders no suffix when no tool call is in progress', () => {
