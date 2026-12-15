@@ -90,8 +90,8 @@ android {
         applicationId "ai.localmind.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 546
-        versionName "1.25.8"
+        versionCode 547
+        versionName "1.25.9"
         missingDimensionStrategy 'parallelization', 'standard'
         ndk {
             abiFilters "arm64-v8a"
