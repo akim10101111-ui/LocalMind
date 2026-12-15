@@ -13,6 +13,13 @@ const validManifest = {
 };
 
 describe('Android updater eligibility', () => {
+  it('uses the standalone ARM64 APK asset rather than an archive', () => {
+    expect(APP_UPDATE_APK_URL).toBe(
+      'https://github.com/akim10101111-ui/LocalMind/releases/download/android-apk-latest/Ondrix-Android-ARM64.apk',
+    );
+    expect(APP_UPDATE_APK_URL).toMatch(/\\.apk$/);
+  });
+
   it('checks both debug and installed Android builds, but not iOS', () => {
     expect(shouldCheckForAndroidUpdate('android')).toBe(true);
     expect(shouldCheckForAndroidUpdate('ios')).toBe(false);
