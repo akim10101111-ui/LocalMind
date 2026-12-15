@@ -17,7 +17,7 @@ describe('Android updater eligibility', () => {
     expect(APP_UPDATE_APK_URL).toBe(
       'https://github.com/akim10101111-ui/LocalMind/releases/download/android-apk-latest/app-prod-debug.apk',
     );
-    expect(APP_UPDATE_APK_URL).toMatch(/\\.apk$/);
+    expect(APP_UPDATE_APK_URL).toMatch(/\.apk$/);
   });
 
   it('checks both debug and installed Android builds, but not iOS', () => {
