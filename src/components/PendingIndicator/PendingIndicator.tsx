@@ -159,9 +159,7 @@ export const PendingIndicator: React.FC<PendingIndicatorProps> = ({
 
   return (
     <View style={styles.container} testID="pending-indicator">
-      <Dot delay={0} theme={theme} />
-      <Dot delay={200} theme={theme} />
-      <Dot delay={400} theme={theme} />
+      <OndrixThinkingMark theme={theme} />
       {suffix !== null && (
         <Text style={countStyle} testID="pending-indicator-suffix">
           {suffix}
