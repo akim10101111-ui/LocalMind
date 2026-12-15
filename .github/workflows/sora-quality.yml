@@ -2,7 +2,7 @@ name: Ondrix source checks
 
 on:
   push:
-    branches: [main, 'refactor/cloud-only-cleanup']
+    branches: [main, 'refactor/cloud-only-cleanup', 'ondrix/ui-fixes-pass2']
     paths:
       - "App.tsx"
       - "src/**"
