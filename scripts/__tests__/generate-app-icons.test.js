@@ -659,7 +659,7 @@ describe('committed Ondrix launcher icon sources', () => {
 
   it('uses the Ondrix accent mark consistently across foreground variants', () => {
     const source = readCommittedSource('foregroundDark');
-    expect(source).toContain('fill="#D97757"');
+    expect(source).toContain('fill="#FF8A3D"');
     expect(pathGeometry(source)).toEqual(
       pathGeometry(readCommittedSource('foregroundLight')),
     );
