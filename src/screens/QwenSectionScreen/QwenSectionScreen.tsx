@@ -223,13 +223,6 @@ export const QwenSectionScreen: React.FC<ScreenProps> = ({route, navigation}) =>
             </View>
           )
         ) : (
-            <View style={styles.emptyLibrary}>
-              <View style={styles.emptyLibraryIcon}><Icon source="bookmark-outline" size={28} color={theme.colors.primary} /></View>
-              <Text style={styles.emptyLibraryTitle}>{isRu ? 'Библиотека пока пуста' : 'Your library is empty'}</Text>
-              <Text style={styles.cardDescription}>{isRu ? 'Закрепляй важные диалоги через меню чата — они появятся здесь.' : 'Pin important conversations from the chat menu to keep them here.'}</Text>
-            </View>
-          )
-        ) : (
           <>
             {isCommunity && (
               <View style={styles.noticeCard}>
