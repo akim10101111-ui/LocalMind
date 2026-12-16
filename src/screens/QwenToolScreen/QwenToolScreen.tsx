@@ -64,7 +64,7 @@ export const QwenToolScreen: React.FC<ToolScreenProps> = ({navigation, route}) =
   const startInChat = () => {
     const details = task.trim();
     const prompt = details
-      ? `${promptPrefix.trim()}\\n\\n${isRu ? 'Дополнительные требования:' : 'Additional requirements:'} ${details}`
+      ? `${promptPrefix.trim()}\n\n${isRu ? 'Дополнительные требования:' : 'Additional requirements:'} ${details}`
       : promptPrefix.trim();
     if (!prompt) return;
     chatSessionStore.resetActiveSession();
@@ -81,7 +81,7 @@ export const QwenToolScreen: React.FC<ToolScreenProps> = ({navigation, route}) =
       if (!currentTrimmed) return suggestion;
       return currentTrimmed.includes(suggestion)
         ? current
-        : `${currentTrimmed}\\n${suggestion}`;
+        : `${currentTrimmed}\n${suggestion}`;
     });
   };
 
