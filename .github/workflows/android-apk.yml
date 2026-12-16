@@ -341,7 +341,7 @@ jobs:
             "client": [{
               "client_info": {
                 "mobilesdk_app_id": "1:000000000000:android:0000000000000000",
-                "android_client_info": { "package_name": "ai.localmind.app" }
+                "android_client_info": { "package_name": "ai.localmind.app.qwenpreview" }
               },
               "api_key": [{ "current_key": "localmind-ci-dummy-key" }]
             }]
@@ -419,7 +419,7 @@ jobs:
           AAPT="$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort -V | tail -n 1)"
           test -n "$AAPT"
           BADGING="$("$AAPT" dump badging "$APK")"
-          printf '%s\\n' "$BADGING" | grep -q "package: name='ai.localmind.app'" || { echo "::error::Unexpected or invalid Android package identifier."; exit 1; }
+          printf '%s\\n' "$BADGING" | grep -q "package: name='ai.localmind.app.qwenpreview'" || { echo "::error::Unexpected or invalid Android package identifier."; exit 1; }
           printf '%s\\n' "$BADGING" | grep -q "sdkVersion:'24'" || { echo "::error::Unexpected minimum Android SDK in APK."; exit 1; }
           if unzip -Z1 "$APK" | grep -q '^lib/x86_64/'; then
             echo "::error::x86_64 libraries found in an ARM64-only phone APK."
@@ -442,7 +442,7 @@ jobs:
             echo "::error::Could not read the app version from the verified APK."
             exit 1
           fi
-          printf 'package=ai.localmind.app\\nversionCode=%s\\nversionName=%s\\nabi=arm64-v8a\\nsignerSha256=%s\\n' "$VERSION_CODE" "$VERSION_NAME" "$ACTUAL_CERT_SHA256" > release/Ondrix-APK-INFO.txt
+          printf 'package=ai.localmind.app.qwenpreview\\nversionCode=%s\\nversionName=%s\\nabi=arm64-v8a\\nsignerSha256=%s\\n' "$VERSION_CODE" "$VERSION_NAME" "$ACTUAL_CERT_SHA256" > release/Ondrix-APK-INFO.txt
           ls -lh "$APK" release/Ondrix-APK-SHA256.txt release/Ondrix-APK-INFO.txt
 
       - name: Package complete Ondrix source project without secrets or APK
