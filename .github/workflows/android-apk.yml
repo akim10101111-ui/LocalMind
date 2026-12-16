@@ -293,6 +293,7 @@ jobs:
           test "$(wc -c < "$ASR_ASSET")" -eq 81768585
           ls -lh "$ASR_ASSET"
 
+      # Type-checks the current onboarding tests and every production entry point.
       - name: Lightweight TypeScript check
         run: yarn typecheck
 

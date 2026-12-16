@@ -117,7 +117,7 @@ it('shows first-run onboarding after hydration and mounts the main app after con
 
   // Completing the onboarding gate exposes the actual app navigation.
   act(() => {
-    uiStore.completeOnboarding();
+    uiStore.completeOnboarding({topic: null, modelId: null});
   });
 
   expect(result.getAllByTestId('menu-button').length).toBeGreaterThan(0);
