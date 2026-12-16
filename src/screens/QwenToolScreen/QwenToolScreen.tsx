@@ -25,6 +25,12 @@ const TOOL_BANNERS: Record<string, any> = {
   slides: require('../../assets/qwen/banner_ic_slides_cover.webp'),
   website: require('../../assets/qwen/banner_ic_web_dev_banner.webp'),
   project: require('../../assets/qwen/banner_bg_project_guide.webp'),
+  image: require('../../assets/qwen/ic_bar_image.webp'),
+  'image-edit': require('../../assets/qwen/ic_bar_image_edit.webp'),
+  video: require('../../assets/qwen/ic_bar_video.webp'),
+  travel: require('../../assets/qwen/ic_bar_travel.webp'),
+  code: require('../../assets/qwen/ic_bar_web_dev.webp'),
+  artifacts: require('../../assets/qwen/ic_bar_artifacts.webp'),
 };
 
 const TOOL_SUGGESTIONS: Record<string, string[]> = {
@@ -241,7 +247,7 @@ const createStyles = (theme: ReturnType<typeof useTheme>) =>
     topBarIcon: {width: 36, height: 36, alignItems: 'center', justifyContent: 'center', borderRadius: 12, backgroundColor: theme.colors.primaryContainer},
     content: {paddingHorizontal: 18, paddingTop: 18, paddingBottom: 24, gap: 17},
     hero: {borderRadius: 22, overflow: 'hidden', backgroundColor: theme.colors.surface, borderWidth: StyleSheet.hairlineWidth, borderColor: theme.colors.outlineVariant},
-    heroImage: {width: '100%', height: 178, backgroundColor: theme.colors.surfaceVariant},
+    heroImage: {width: '100%', height: 178, backgroundColor: theme.colors.surfaceVariant, resizeMode: 'contain'},
     heroFallback: {height: 146, alignItems: 'center', justifyContent: 'center', backgroundColor: theme.colors.primaryContainer},
     heroText: {padding: 17, gap: 6},
     eyebrow: {color: theme.colors.primary, fontSize: 10, fontWeight: '800', letterSpacing: 1.15},
