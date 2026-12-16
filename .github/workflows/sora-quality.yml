@@ -2,6 +2,7 @@ name: Ondrix source checks
 
 on:
   push:
+    # The Qwen preview port is validated independently before it is promoted to the APK branch.
     branches: [main, 'refactor/cloud-only-cleanup', 'ondrix/ui-fixes-pass2', 'experiment/qwenchat-design-port', 'experiment/qwenchat-design-followup']
     paths:
       - "App.tsx"
