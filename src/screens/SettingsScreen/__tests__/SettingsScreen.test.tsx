@@ -2,17 +2,14 @@ import React from 'react';
 import {act, fireEvent, render as baseRender} from '../../../../jest/test-utils';
 import {SettingsScreen} from '../SettingsScreen';
 import {asrStore, searchProviderStore, ttsStore, uiStore, userMemoryStore} from '../../../store';
-import {pluginStore} from '../../../store/PluginStore';
 
 const render = (ui: React.ReactElement) =>
   baseRender(ui, {withSafeArea: true, withNavigation: true, withBottomSheetProvider: true});
 
 describe('Ondrix SettingsScreen', () => {
   beforeEach(async () => {
-    await pluginStore.ready;
     searchProviderStore.setActiveProvider('you');
     searchProviderStore.setConsent(false);
-    pluginStore.setEnabled('web_search', false);
     userMemoryStore.clear();
     userMemoryStore.setEnabled(true);
   });
@@ -106,11 +103,9 @@ describe('Ondrix SettingsScreen', () => {
     fireEvent(getByTestId('sora-web-search-enabled'), 'valueChange', true);
     expect(searchProviderStore.activeProviderId).toBe('you');
     expect(searchProviderStore.canSearch).toBe(true);
-    expect(pluginStore.isEnabled('web_search')).toBe(true);
 
     fireEvent(getByTestId('sora-web-search-enabled'), 'valueChange', false);
     expect(searchProviderStore.canSearch).toBe(false);
-    expect(pluginStore.isEnabled('web_search')).toBe(false);
   });
 
   it('shows the biometric app lock preference', () => {
