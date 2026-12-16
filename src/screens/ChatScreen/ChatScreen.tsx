@@ -65,10 +65,6 @@ export const ChatScreen: React.FC<ChatScreenProps> = observer(({route}) => {
     if (routePrompt?.trim()) setShortcutText(routePrompt);
   }, [routePrompt, routePromptId]);
 
-  const handleInitialTextConsumed = React.useCallback(() => {
-    clearPendingMessage();
-    setShortcutText(undefined);
-  }, [clearPendingMessage]);
 
   const activePalId = chatSessionStore.activePalId;
   const activePal = activePalId
@@ -113,6 +109,11 @@ export const ChatScreen: React.FC<ChatScreenProps> = observer(({route}) => {
 
   // Handle deep linking for message prefill
   const {pendingMessage, clearPendingMessage} = usePendingMessage();
+
+  const handleInitialTextConsumed = React.useCallback(() => {
+    clearPendingMessage();
+    setShortcutText(undefined);
+  }, [clearPendingMessage]);
 
   // Resolver is the single source of truth for reasoning capability.
   // Pill is reachable whenever the model is not known to be non-reasoning
