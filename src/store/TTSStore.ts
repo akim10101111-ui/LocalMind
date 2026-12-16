@@ -40,7 +40,6 @@ import {
   pickThinkingPlaceholder,
 } from '../services/tts/thinkingStripper';
 import {chatSessionStore} from './ChatSessionStore';
-import {modelStore} from './ModelStore';
 import {uiStore} from './UIStore';
 
 /**

@@ -52,7 +52,11 @@ describe('PalStore local assistant storage', () => {
   it('creates and stores an assistant after persistence succeeds', async () => {
     const assistant = localPal();
     (palRepository.createPal as jest.Mock).mockResolvedValueOnce(assistant);
-    const {id: _id, created_at: _createdAt, updated_at: _updatedAt, ...data} = assistant;
+    const data = Object.fromEntries(
+      Object.entries(assistant).filter(
+        ([key]) => !['id', 'created_at', 'updated_at'].includes(key),
+      ),
+    ) as Omit<Pal, 'id' | 'created_at' | 'updated_at'>;
     await expect(palStore.createPal(data)).resolves.toEqual(assistant);
     expect(palStore.pals).toContainEqual(assistant);
   });
@@ -64,6 +68,29 @@ describe('PalStore local assistant storage', () => {
     (palRepository.updatePal as jest.Mock).mockResolvedValueOnce(updated);
     await palStore.updatePal(current.id, {name: updated.name});
     expect(palStore.getPalById(current.id)?.name).toBe(updated.name);
+  });
+
+  it('clears the stored greeting and prompt chips when migrating the built-in assistant', async () => {
+    const assistant = localPal({
+      name: 'SoRa',
+      greeting: {
+        text: 'Привет! Я SoRa',
+        suggestedPrompts: ['Создай сайт'],
+      },
+    });
+    palStore.pals = [assistant];
+    (palRepository.updatePal as jest.Mock).mockResolvedValueOnce({
+      ...assistant,
+      name: 'Ondrix',
+      greeting: null,
+    });
+
+    await (palStore as any).initializePipPal();
+
+    expect(palRepository.updatePal).toHaveBeenCalledWith(
+      assistant.id,
+      expect.objectContaining({greeting: null}),
+    );
   });
 
   it('deletes a local assistant only after the repository confirms deletion', async () => {
