@@ -47,7 +47,7 @@ exports[`IconButton — snapshot matrix baseline (variant x size x {default,disa
         [
           {
             "alignItems": "center",
-            "backgroundColor": "#EAEAEA",
+            "backgroundColor": "#EFEDFF",
             "borderRadius": 12,
             "height": 48,
             "justifyContent": "center",
@@ -123,7 +123,7 @@ exports[`IconButton — snapshot matrix baseline (variant x size x {default,disa
         [
           {
             "alignItems": "center",
-            "backgroundColor": "#EAEAEA",
+            "backgroundColor": "#EFEDFF",
             "borderRadius": 12,
             "height": 48,
             "justifyContent": "center",
@@ -199,7 +199,7 @@ exports[`IconButton — snapshot matrix baseline (variant x size x {default,disa
         [
           {
             "alignItems": "center",
-            "backgroundColor": "#fbfbf8",
+            "backgroundColor": "#FAFAFC",
             "borderRadius": 12,
             "height": 48,
             "justifyContent": "center",
@@ -275,7 +275,7 @@ exports[`IconButton — snapshot matrix baseline (variant x size x {default,disa
         [
           {
             "alignItems": "center",
-            "backgroundColor": "#fbfbf8",
+            "backgroundColor": "#FAFAFC",
             "borderRadius": 12,
             "height": 48,
             "justifyContent": "center",
@@ -351,7 +351,7 @@ exports[`IconButton — snapshot matrix baseline (variant x size x {default,disa
         [
           {
             "alignItems": "center",
-            "backgroundColor": "#EAEAEA",
+            "backgroundColor": "#EFEDFF",
             "borderRadius": 8,
             "height": 44,
             "justifyContent": "center",
@@ -427,7 +427,7 @@ exports[`IconButton — snapshot matrix baseline (variant x size x {default,disa
         [
           {
             "alignItems": "center",
-            "backgroundColor": "#EAEAEA",
+            "backgroundColor": "#EFEDFF",
             "borderRadius": 8,
             "height": 44,
             "justifyContent": "center",
@@ -503,7 +503,7 @@ exports[`IconButton — snapshot matrix baseline (variant x size x {default,disa
         [
           {
             "alignItems": "center",
-            "backgroundColor": "#fbfbf8",
+            "backgroundColor": "#FAFAFC",
             "borderRadius": 8,
             "height": 44,
             "justifyContent": "center",
@@ -579,7 +579,7 @@ exports[`IconButton — snapshot matrix baseline (variant x size x {default,disa
         [
           {
             "alignItems": "center",
-            "backgroundColor": "#fbfbf8",
+            "backgroundColor": "#FAFAFC",
             "borderRadius": 8,
             "height": 44,
             "justifyContent": "center",
@@ -655,7 +655,7 @@ exports[`IconButton — snapshot matrix baseline (variant x size x {default,disa
         [
           {
             "alignItems": "center",
-            "backgroundColor": "#EAEAEA",
+            "backgroundColor": "#EFEDFF",
             "borderRadius": 8,
             "height": 40,
             "justifyContent": "center",
@@ -731,7 +731,7 @@ exports[`IconButton — snapshot matrix baseline (variant x size x {default,disa
         [
           {
             "alignItems": "center",
-            "backgroundColor": "#EAEAEA",
+            "backgroundColor": "#EFEDFF",
             "borderRadius": 8,
             "height": 40,
             "justifyContent": "center",
@@ -807,7 +807,7 @@ exports[`IconButton — snapshot matrix baseline (variant x size x {default,disa
         [
           {
             "alignItems": "center",
-            "backgroundColor": "#fbfbf8",
+            "backgroundColor": "#FAFAFC",
             "borderRadius": 8,
             "height": 40,
             "justifyContent": "center",
@@ -883,7 +883,7 @@ exports[`IconButton — snapshot matrix baseline (variant x size x {default,disa
         [
           {
             "alignItems": "center",
-            "backgroundColor": "#fbfbf8",
+            "backgroundColor": "#FAFAFC",
             "borderRadius": 8,
             "height": 40,
             "justifyContent": "center",
@@ -960,7 +960,7 @@ exports[`IconButton — snapshot matrix baseline (variant x size x {default,disa
           {
             "alignItems": "center",
             "backgroundColor": "transparent",
-            "borderColor": "#e4e3de",
+            "borderColor": "#E2E2EB",
             "borderRadius": 12,
             "borderWidth": 1,
             "height": 48,
@@ -1038,7 +1038,7 @@ exports[`IconButton — snapshot matrix baseline (variant x size x {default,disa
           {
             "alignItems": "center",
             "backgroundColor": "transparent",
-            "borderColor": "#e4e3de",
+            "borderColor": "#E2E2EB",
             "borderRadius": 12,
             "borderWidth": 1,
             "height": 48,
@@ -1115,7 +1115,7 @@ exports[`IconButton — snapshot matrix baseline (variant x size x {default,disa
         [
           {
             "alignItems": "center",
-            "backgroundColor": "#fbfbf8",
+            "backgroundColor": "#FAFAFC",
             "borderRadius": 12,
             "height": 48,
             "justifyContent": "center",
@@ -1191,7 +1191,7 @@ exports[`IconButton — snapshot matrix baseline (variant x size x {default,disa
         [
           {
             "alignItems": "center",
-            "backgroundColor": "#fbfbf8",
+            "backgroundColor": "#FAFAFC",
             "borderRadius": 12,
             "height": 48,
             "justifyContent": "center",
@@ -1268,7 +1268,7 @@ exports[`IconButton — snapshot matrix baseline (variant x size x {default,disa
           {
             "alignItems": "center",
             "backgroundColor": "transparent",
-            "borderColor": "#e4e3de",
+            "borderColor": "#E2E2EB",
             "borderRadius": 8,
             "borderWidth": 1,
             "height": 44,
@@ -1346,7 +1346,7 @@ exports[`IconButton — snapshot matrix baseline (variant x size x {default,disa
           {
             "alignItems": "center",
             "backgroundColor": "transparent",
-            "borderColor": "#e4e3de",
+            "borderColor": "#E2E2EB",
             "borderRadius": 8,
             "borderWidth": 1,
             "height": 44,
@@ -1423,7 +1423,7 @@ exports[`IconButton — snapshot matrix baseline (variant x size x {default,disa
         [
           {
             "alignItems": "center",
-            "backgroundColor": "#fbfbf8",
+            "backgroundColor": "#FAFAFC",
             "borderRadius": 8,
             "height": 44,
             "justifyContent": "center",
@@ -1499,7 +1499,7 @@ exports[`IconButton — snapshot matrix baseline (variant x size x {default,disa
         [
           {
             "alignItems": "center",
-            "backgroundColor": "#fbfbf8",
+            "backgroundColor": "#FAFAFC",
             "borderRadius": 8,
             "height": 44,
             "justifyContent": "center",
@@ -1576,7 +1576,7 @@ exports[`IconButton — snapshot matrix baseline (variant x size x {default,disa
           {
             "alignItems": "center",
             "backgroundColor": "transparent",
-            "borderColor": "#e4e3de",
+            "borderColor": "#E2E2EB",
             "borderRadius": 8,
             "borderWidth": 1,
             "height": 40,
@@ -1654,7 +1654,7 @@ exports[`IconButton — snapshot matrix baseline (variant x size x {default,disa
           {
             "alignItems": "center",
             "backgroundColor": "transparent",
-            "borderColor": "#e4e3de",
+            "borderColor": "#E2E2EB",
             "borderRadius": 8,
             "borderWidth": 1,
             "height": 40,
@@ -1731,7 +1731,7 @@ exports[`IconButton — snapshot matrix baseline (variant x size x {default,disa
         [
           {
             "alignItems": "center",
-            "backgroundColor": "#fbfbf8",
+            "backgroundColor": "#FAFAFC",
             "borderRadius": 8,
             "height": 40,
             "justifyContent": "center",
@@ -1807,7 +1807,7 @@ exports[`IconButton — snapshot matrix baseline (variant x size x {default,disa
         [
           {
             "alignItems": "center",
-            "backgroundColor": "#fbfbf8",
+            "backgroundColor": "#FAFAFC",
             "borderRadius": 8,
             "height": 40,
             "justifyContent": "center",
@@ -2035,7 +2035,7 @@ exports[`IconButton — snapshot matrix baseline (variant x size x {default,disa
         [
           {
             "alignItems": "center",
-            "backgroundColor": "#fbfbf8",
+            "backgroundColor": "#FAFAFC",
             "borderRadius": 12,
             "height": 48,
             "justifyContent": "center",
@@ -2111,7 +2111,7 @@ exports[`IconButton — snapshot matrix baseline (variant x size x {default,disa
         [
           {
             "alignItems": "center",
-            "backgroundColor": "#fbfbf8",
+            "backgroundColor": "#FAFAFC",
             "borderRadius": 12,
             "height": 48,
             "justifyContent": "center",
@@ -2339,7 +2339,7 @@ exports[`IconButton — snapshot matrix baseline (variant x size x {default,disa
         [
           {
             "alignItems": "center",
-            "backgroundColor": "#fbfbf8",
+            "backgroundColor": "#FAFAFC",
             "borderRadius": 8,
             "height": 44,
             "justifyContent": "center",
@@ -2415,7 +2415,7 @@ exports[`IconButton — snapshot matrix baseline (variant x size x {default,disa
         [
           {
             "alignItems": "center",
-            "backgroundColor": "#fbfbf8",
+            "backgroundColor": "#FAFAFC",
             "borderRadius": 8,
             "height": 44,
             "justifyContent": "center",
@@ -2643,7 +2643,7 @@ exports[`IconButton — snapshot matrix baseline (variant x size x {default,disa
         [
           {
             "alignItems": "center",
-            "backgroundColor": "#fbfbf8",
+            "backgroundColor": "#FAFAFC",
             "borderRadius": 8,
             "height": 40,
             "justifyContent": "center",
@@ -2719,7 +2719,7 @@ exports[`IconButton — snapshot matrix baseline (variant x size x {default,disa
         [
           {
             "alignItems": "center",
-            "backgroundColor": "#fbfbf8",
+            "backgroundColor": "#FAFAFC",
             "borderRadius": 8,
             "height": 40,
             "justifyContent": "center",
