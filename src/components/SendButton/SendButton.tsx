@@ -41,6 +41,7 @@ export const SendButton = ({
       {...touchableOpacityProps}
       onPress={handlePress}
       activeOpacity={0.82}
+      hitSlop={2}
       style={[styles.sendButton, {backgroundColor: theme.colors.primary}]}>
       {theme.icons?.sendButtonIcon?.() ?? (
         <SendIcon
@@ -55,11 +56,9 @@ export const SendButton = ({
 
 const styles = StyleSheet.create({
   sendButton: {
-    marginLeft: 2,
-    // Minimum 44pt touch target for comfortable one-handed use.
-    width: 44,
-    height: 44,
-    borderRadius: 22,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
     justifyContent: 'center',
     alignItems: 'center',
   },

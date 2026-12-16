@@ -9,6 +9,7 @@ import {
 
 import {useChatSession} from '../useChatSession';
 import {chatSessionStore, modelStore, palStore, ttsStore} from '../../store';
+import {pluginStore} from '../../store/PluginStore';
 import {derivedText} from '../../utils/chat';
 import {talentRegistry} from '../../services/talents';
 import type {AgentStep, AgentToolCall, MessageType} from '../../utils/types';
@@ -77,14 +78,11 @@ function scriptCompletion(steps: ScriptedStep[]) {
 }
 
 async function offerSearchTool() {
+  // Both stores hydrate asynchronously. Wait before seeding fixture state so
+  // their initial database reads cannot overwrite the Pal or plugin grants.
+  await Promise.all([pluginStore.ready, palStore.ready]);
+  pluginStore.setEnabled('web_search', true);
   talentRegistry.register(searchTalent);
-  const settings = await chatSessionStore.getCurrentCompletionSettings();
-  (
-    chatSessionStore.getCurrentCompletionSettings as jest.Mock
-  ).mockResolvedValueOnce({
-    ...settings,
-    tools: [searchTalent.toToolDefinition()],
-  });
   palStore.pals = [
     {
       id: 'pal-1',
@@ -110,6 +108,14 @@ async function offerSearchTool() {
       activePalId: 'pal-1',
     } as any,
   ];
+  chatSessionStore.activeSessionId = 'session-1';
+  const settings = await chatSessionStore.getCurrentCompletionSettings();
+  (
+    chatSessionStore.getCurrentCompletionSettings as jest.Mock
+  ).mockResolvedValueOnce({
+    ...settings,
+    tools: [searchTalent.toToolDefinition()],
+  });
 }
 
 async function runTurn() {
@@ -211,6 +217,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  pluginStore.setEnabled('web_search', false);
   (ttsStore as any).userTTSOverride = null;
   (ttsStore as any).autoSpeakEnabled = false;
   (ttsStore as any).voiceOutputActive = false;

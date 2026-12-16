@@ -117,4 +117,5 @@ module.exports = {
   useBottomSheetModal: () => ({}),
   useBottomSheet: () => ({}),
   useBottomSheetInternal: jest.fn(() => null),
+  useBottomSheetTimingConfigs: jest.fn(() => jest.fn()),
 };

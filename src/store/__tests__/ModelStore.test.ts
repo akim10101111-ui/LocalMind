@@ -2901,7 +2901,7 @@ describe('ModelStore', () => {
       expect(downloadManager.startDownload).toHaveBeenCalledWith(
         expect.objectContaining({id: 'vision-model'}),
         expect.anything(),
-        null,
+        'mockPass',
       );
       expect(modelStore.downloadError).toBeNull();
     });

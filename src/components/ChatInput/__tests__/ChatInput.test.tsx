@@ -1,4 +1,4 @@
-import {fireEvent, waitFor} from '@testing-library/react-native';
+import {act, fireEvent, waitFor} from '@testing-library/react-native';
 import * as React from 'react';
 import {ScrollView, Alert, TextInput, StyleSheet} from 'react-native';
 import {launchImageLibrary} from 'react-native-image-picker';
@@ -84,7 +84,7 @@ describe('input', () => {
     expect(textInput.props).toHaveProperty('value', 'text');
   });
 
-  it('retries cloud model discovery when send is pressed offline and preserves the draft', () => {
+  it('retries cloud model discovery when send is pressed offline and preserves the draft', async () => {
     const previousModelId = modelStore.activeModelId;
     runInAction(() => {
       modelStore.activeModelId = undefined;
@@ -114,8 +114,10 @@ describe('input', () => {
 
       // Once reconnection succeeds, the preserved draft must be sendable
       // immediately; the offline attempt must not leave a stale debounce lock.
-      runInAction(() => {
-        modelStore.activeModelId = 'reconnected-model';
+      await act(async () => {
+        runInAction(() => {
+          modelStore.activeModelId = 'reconnected-model';
+        });
       });
       fireEvent.press(
         getByLabelText(l10n.en.components.sendButton.accessibilityLabel),
@@ -162,121 +164,31 @@ describe('input', () => {
     expect(textInput.props.scrollEnabled).toBe(true);
   });
 
-  it('re-enables Android content-size measurement after the empty composer was laid out', () => {
+  it('grows and shrinks from native content-size events without a hidden mirror', () => {
     const {getByTestId} = render(
       <UserContext.Provider value={user}>
         <ChatInput onSendPress={jest.fn()} sendButtonVisibilityMode="editing" />
       </UserContext.Provider>,
     );
     const textInput = getByTestId('chat-input');
-    const measurement = getByTestId('chat-input-measurement');
 
-    // The initial placeholder measurement must not permanently suppress
-    // later TextInput content-size events.
-    fireEvent(measurement, 'textLayout', {
-      nativeEvent: {lines: [{y: 0, height: 22, width: 280, text: ' '}]},
-    });
     fireEvent.changeText(textInput, 'A'.repeat(600));
     fireEvent(textInput, 'contentSizeChange', {
       nativeEvent: {contentSize: {height: 196, width: 280}},
     });
-
     expect(StyleSheet.flatten(textInput.props.style).height).toBe(212);
     expect(textInput.props.scrollEnabled).toBe(false);
-  });
 
-  it('keeps the complete pasted draft available to the text measurement mirror', () => {
-    const {getByTestId} = render(
-      <UserContext.Provider value={user}>
-        <ChatInput onSendPress={jest.fn()} sendButtonVisibilityMode="editing" />
-      </UserContext.Provider>,
-    );
-    const textInput = getByTestId('chat-input');
-    const draft = 'P'.repeat(6000);
-
-    fireEvent.changeText(textInput, draft);
-
-    expect(getByTestId('chat-input-measurement').props.children).toBe(draft);
-  });
-
-  it('ignores a delayed hidden-text layout event from the previous draft', () => {
-    const {getByTestId} = render(
-      <UserContext.Provider value={user}>
-        <ChatInput onSendPress={jest.fn()} sendButtonVisibilityMode="editing" />
-      </UserContext.Provider>,
-    );
-    const textInput = getByTestId('chat-input');
-    const measurement = getByTestId('chat-input-measurement');
-
-    fireEvent.changeText(textInput, 'older draft');
-    const staleLayoutHandler = measurement.props.onTextLayout;
-
-    fireEvent.changeText(textInput, 'new draft');
-    const heightBeforeStaleEvent = StyleSheet.flatten(
-      getByTestId('chat-input').props.style,
-    ).height;
-
-    staleLayoutHandler({
-      nativeEvent: {
-        lines: [
-          {y: 0, height: 22},
-          {y: 22, height: 22},
-          {y: 44, height: 22},
-          {y: 66, height: 22},
-          {y: 88, height: 22},
-        ],
-      },
-    });
-
-    expect(StyleSheet.flatten(getByTestId('chat-input').props.style).height).toBe(
-      heightBeforeStaleEvent,
-    );
-  });
-
-  it('measures automatic wrapping, caps height, scrolls at the limit and shrinks again', () => {
-    const {getByTestId} = render(
-      <UserContext.Provider value={user}>
-        <ChatInput onSendPress={jest.fn()} sendButtonVisibilityMode="editing" />
-      </UserContext.Provider>,
-    );
-    const textInput = getByTestId('chat-input');
-    const measurement = getByTestId('chat-input-measurement');
-    const emitLines = (count: number) => {
-      fireEvent(measurement, 'textLayout', {
-        nativeEvent: {
-          lines: Array.from({length: count}, (_, index) => ({
-            y: index * 22,
-            height: 22,
-            width: 280,
-            text: 'wrapped line',
-          })),
-        },
-      });
-    };
-
-    // No explicit newlines: line wrapping alone grows the composer.
-    fireEvent.changeText(textInput, 'A'.repeat(600));
-    emitLines(6);
-    expect(StyleSheet.flatten(textInput.props.style).height).toBe(148);
-    expect(textInput.props.scrollEnabled).toBe(false);
-
-    // A late Android measurement from an older one-line layout cannot shrink
-    // the composer after the mirrored Text has measured the current draft.
     fireEvent(textInput, 'contentSizeChange', {
-      nativeEvent: {contentSize: {height: 20, width: 280}},
+      nativeEvent: {contentSize: {height: 900, width: 280}},
     });
-    expect(StyleSheet.flatten(textInput.props.style).height).toBe(148);
-
-    // Long pasted content is bounded by the viewport-aware maximum.
-    emitLines(30);
-    const maximumHeight = StyleSheet.flatten(textInput.props.style).height;
-    expect(maximumHeight).toBeLessThanOrEqual(320);
-    expect(maximumHeight).toBeGreaterThan(148);
+    expect(StyleSheet.flatten(textInput.props.style).height).toBeLessThanOrEqual(320);
     expect(textInput.props.scrollEnabled).toBe(true);
 
-    // Deleting most of the text remeasures the remaining one/two lines.
     fireEvent.changeText(textInput, 'short draft');
-    emitLines(2);
+    fireEvent(textInput, 'contentSizeChange', {
+      nativeEvent: {contentSize: {height: 44, width: 280}},
+    });
     expect(StyleSheet.flatten(textInput.props.style).height).toBe(60);
     expect(textInput.props.scrollEnabled).toBe(false);
   });
@@ -551,7 +463,7 @@ describe('input', () => {
   });
 
   it('shows plus button for image upload when showImageUpload is true', () => {
-    expect.assertions(1);
+    expect.assertions(2);
     const onSendPress = jest.fn();
     const {getByLabelText} = render(
       <UserContext.Provider value={user}>
@@ -568,6 +480,9 @@ describe('input', () => {
 
     const plusButton = getByLabelText(attachmentButtonLabel());
     expect(plusButton).toBeDefined();
+    expect(StyleSheet.flatten(plusButton.props.style)).toEqual(
+      expect.objectContaining({width: 40, height: 40, borderRadius: 20}),
+    );
   });
 
   it('does not show plus button when showImageUpload is false', () => {
@@ -1155,8 +1070,8 @@ describe('input', () => {
       expect(
         getByText(
           uiStore.language === 'ru'
-            ? 'Подключаем SoRa…'
-            : 'Connecting to SoRa…',
+            ? 'Подключаем Ondrix…'
+            : 'Connecting to Ondrix…',
         ),
       ).toBeTruthy();
 

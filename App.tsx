@@ -6,6 +6,7 @@ import {
   View,
   Animated,
   Easing,
+  Text,
 } from 'react-native';
 
 import {observer} from 'mobx-react';
@@ -32,6 +33,7 @@ import {useDeepLinking} from './src/hooks/useDeepLinking';
 import {useNavigationBarAppearance} from './src/hooks/useNavigationBarAppearance';
 import {Theme} from './src/utils/types';
 import {motion} from './src/theme/tokens';
+import {OndrixLogo} from './src/assets/icons';
 
 import {l10n, initLocale} from './src/locales';
 import {AppErrorBoundary} from './src/components/AppErrorBoundary';
@@ -230,6 +232,8 @@ const App = observer(() => {
                             title: currentL10n.screenTitles.appInfo,
                           }}
                         />
+                        
+                        
                         {/* E2E-only benchmark screen; hidden from the drawer. */}
                         {__E2E__ && (
                           <Drawer.Screen
@@ -281,23 +285,29 @@ const createStyles = (theme: Theme) =>
     },
   });
 
-// Neutral background-only hold, rendered until mobx-persist-store has
-// loaded UIStore from AsyncStorage. It is a single full-screen View whose
-// only meaningful property is backgroundColor, resolved from the system
-// color scheme. Deliberately carries NO branding, NO Text, NO
-// SafeAreaProvider, NO insets, and NO spinner: a flat colored View has
-// nothing to match against either native launch surface (iOS has a branded
-// storyboard, Android has no native launch screen), so it cannot diverge
-// from native on any axis and reads simply as "app launching".
+// Branded hold rendered until persisted UI settings finish hydrating.
+// Its mark and black background match the native Ondrix launch artwork.
 const splashStyles = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: '#08090B',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#000000',
+  },
+  title: {
+    marginTop: 18,
+    color: '#FFFFFF',
+    fontSize: 30,
+    fontWeight: '700',
+    letterSpacing: -0.5,
   },
 });
 
 const HydrationHold = () => (
-  <View testID="hydration-splash" style={splashStyles.root} />
+  <View testID="hydration-splash" style={splashStyles.root}>
+    <OndrixLogo width={112} height={112} accessibilityLabel="Ondrix" accessibilityRole="image" />
+    <Text style={splashStyles.title}>Ondrix</Text>
+  </View>
 );
 
 // Wrap the App component with AppWithMigration to show migration UI when

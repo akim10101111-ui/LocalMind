@@ -18,6 +18,7 @@ import {defaultCompletionParams} from '../utils/completionSettingsVersions';
 import {derivedText} from '../utils/chat';
 import {palStore} from './PalStore';
 import {deriveToolSchemas} from '../services/talents';
+import {pluginStore} from './PluginStore';
 import {AgentUiState, initialAgentUiState} from '../services/agent';
 
 /**
@@ -80,6 +81,12 @@ export const NEW_CHAT_DRAFT_KEY = '__new_chat__';
 export const defaultCompletionSettings = {...defaultCompletionParams};
 delete defaultCompletionSettings.prompt;
 delete defaultCompletionSettings.stop;
+
+const omitDisabledTools = (settings: CompletionParams): CompletionParams => {
+  const copy = {...settings};
+  Reflect.deleteProperty(copy, 'tools');
+  return copy;
+};
 
 class ChatSessionStore {
   sessions: SessionMetaData[] = [];
@@ -1569,6 +1576,7 @@ class ChatSessionStore {
     sessionId?: string,
     palId?: string,
   ): Promise<CompletionParams> {
+    await pluginStore.ready;
     // Start with system defaults
     let resolvedSettings: CompletionParams = {...defaultCompletionSettings};
 
@@ -1592,15 +1600,17 @@ class ChatSessionStore {
       }
 
       // Inject tool schemas from pact.talents (PACT → completionSettings.tools)
-      const talentNames = pal?.pact?.talents?.map(t => t.name);
-      if (talentNames && talentNames.length > 0) {
-        const tools = deriveToolSchemas(talentNames);
-        if (tools.length > 0) {
-          resolvedSettings = {
-            ...resolvedSettings,
-            tools,
-          };
-        }
+      const talentNames = (pal?.pact?.talents ?? [])
+        .map(talent => talent.name)
+        .filter(name => pluginStore.isEnabled(name));
+      const tools = deriveToolSchemas(talentNames);
+      if (tools.length > 0) {
+        resolvedSettings = {
+          ...resolvedSettings,
+          tools,
+        };
+      } else {
+        resolvedSettings = omitDisabledTools(resolvedSettings);
       }
     }
 
@@ -1632,8 +1642,10 @@ class ChatSessionStore {
         // for tool availability.
         const pactTools = resolvedSettings.tools;
         resolvedSettings = session.completionSettings;
-        if (pactTools) {
+        if (Array.isArray(pactTools) && pactTools.length > 0) {
           resolvedSettings = {...resolvedSettings, tools: pactTools};
+        } else {
+          resolvedSettings = omitDisabledTools(resolvedSettings);
         }
       }
     }

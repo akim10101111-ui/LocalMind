@@ -130,7 +130,11 @@ class MockTTSStore {
         this.voiceOutputActive = active;
       });
     });
-    this.setUserTTSOverride = jest.fn();
+    this.setUserTTSOverride = jest.fn((value: boolean) => {
+      runInAction(() => {
+        this.userTTSOverride = value;
+      });
+    });
     this.setCurrentVoice = jest.fn();
     this.setSupertonicSteps = jest.fn();
     this.setSupertonicLanguage = jest.fn();

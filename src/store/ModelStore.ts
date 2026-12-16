@@ -49,7 +49,6 @@ import {isModelFilePath} from '../utils/pathGuard';
 import {isDraftOnlyModel} from '../utils/mtp';
 import {getOriginalModelName} from '../utils/formatters';
 import {stopQuietly} from '../utils/stopQuietly';
-import type {OnboardingPalModelEntry} from './onboarding/onboardingPals';
 
 import {downloadManager, DownloadCancelledError} from '../services/downloads';
 import {classify, ClassifyPlatform} from '../services/deviceRules/classify';
@@ -3070,32 +3069,6 @@ class ModelStore {
 
     await this.refreshDownloadStatuses();
     return modelToReturn;
-  };
-
-  /**
-   * Lazy-register a curated onboarding-pal HF entry into `models`.
-   * Single writer for HF-origin onboarding picks; only call site is
-   * `useOnboardingHandlers.finish`. Synthesizes the minimal
-   * `{hfModel, modelFile}` pair and delegates to `addHFModel`, which
-   * provides idempotency. `siblings: []` keeps `isVisionRepo` false so
-   * no projection model materializes (text-only by design).
-   */
-  registerOnboardingPalModel = async (
-    entry: OnboardingPalModelEntry,
-  ): Promise<Model | undefined> => {
-    const modelFile: ModelFile = {
-      rfilename: entry.filename,
-      url: entry.downloadUrl,
-      size: entry.sizeBytes,
-    } as ModelFile;
-    const hfModel: HuggingFaceModel = {
-      id: entry.repo,
-      author: entry.author,
-      url: `https://huggingface.co/${entry.repo}`,
-      specs: {gguf: {total: entry.params}},
-      siblings: [] as ModelFile[],
-    } as HuggingFaceModel;
-    return this.addHFModel(hfModel, modelFile);
   };
 
   removeModelByFullPath = (fullPath: string) => {

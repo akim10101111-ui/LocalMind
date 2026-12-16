@@ -273,11 +273,14 @@ describe('ChatView message menu', () => {
   });
 });
 
-describe('ChatView suggested prompts', () => {
+describe('ChatView empty chat state', () => {
   const pal = {
     id: 'pal',
     name: 'Pal',
-    greeting: {text: '', suggestedPrompts: ['Tell me a joke']},
+    greeting: {
+      text: 'Welcome to your chat',
+      suggestedPrompts: ['Tell me a joke'],
+    },
   } as any;
 
   const renderWithPal = () =>
@@ -298,8 +301,11 @@ describe('ChatView suggested prompts', () => {
     });
   });
 
-  it('shows suggested prompts in an idle chat', () => {
-    const {getByTestId} = renderWithPal();
-    expect(getByTestId('suggested-prompts-row')).toBeTruthy();
+  // Keep the idle chat free of pal-specific banners and suggestion chips.
+  it('keeps the empty chat clean without unsolicited greetings or prompt chips', () => {
+    const {queryByTestId, queryByText} = renderWithPal();
+    expect(queryByTestId('suggested-prompts-row')).toBeNull();
+    expect(queryByText('Welcome to your chat')).toBeNull();
+    expect(queryByText('Tell me a joke')).toBeNull();
   });
 });

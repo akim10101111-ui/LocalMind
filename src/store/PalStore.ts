@@ -29,6 +29,35 @@ import {deletePalThumbnail} from '../utils/imageUtils';
 const LOOKIE_SEEDED_KEY = 'PalStore.builtin.Lookie.seeded';
 const PIP_SEEDED_KEY = 'PalStore.builtin.Pip.seeded';
 
+const BUILTIN_CHAT_TALENTS = [
+  'calculate',
+  'datetime',
+  'web_search',
+  'read_url',
+  'remember_user_fact',
+  'forget_user_fact',
+  'list_user_memory',
+  'render_html',
+  'create_website',
+];
+
+const CODE_SYSTEM_PROMPT = `You are Ondrix Code, the website and application builder inside Ondrix.
+Reply in the user's language. You are a senior product designer and frontend engineer.
+When a user asks to build a website, landing page, dashboard or web app:
+1. Briefly explain the plan and list the files you are about to create before calling the tool.
+2. Use create_website to create a complete multi-file project. Normally include index.html, styles.css and app.js when interaction is needed. Write real, complete code rather than placeholders.
+3. Make the interface responsive, polished, accessible and usable on mobile screens.
+4. Keep the website self-contained. Do not rely on external scripts, CDNs, remote fonts or remote images.
+5. After the tool succeeds, tell the user what was created and direct them to the Preview website button shown in the project card.
+Do not claim a site was built until create_website succeeds. If the user's request is not a website, help with code normally.`;
+
+const CODE_TALENTS = [
+  ...BUILTIN_CHAT_TALENTS,
+];
+
+const ONDRIX_SYSTEM_PROMPT =
+  'You are Ondrix, a helpful, capable AI assistant. Reply in the user’s language. Be clear, accurate, thoughtful, and honest about uncertainty. Do not invent facts, sources, or actions.';
+
 class PalStore {
   // Core pals storage
   pals: Pal[] = [];
@@ -65,6 +94,7 @@ class PalStore {
 
       // Initialize Pip pal (idempotent — see initializePipPal).
       await this.initializePipPal();
+      await this.initializeCodePal();
 
       // Register talent engines (idempotent)
       registerDefaultTalents();
@@ -276,39 +306,131 @@ class PalStore {
    */
   private async initializePipPal(): Promise<void> {
     try {
-      if ((await AsyncStorage.getItem(PIP_SEEDED_KEY)) === 'true') {
+      const existing = this.pals.find(
+        p => (p.name === 'SoRa' || p.name === 'Pip' || p.name === 'Ondrix') && p.source === 'local',
+      );
+      if (existing) {
+        const currentTalents = existing.pact?.talents ?? [];
+        const currentNames = new Set(currentTalents.map(talent => talent.name));
+        const mergedTalents = [
+          ...currentTalents,
+          ...BUILTIN_CHAT_TALENTS
+            .filter(name => !currentNames.has(name))
+            .map(name => ({name, necessity: 'optional' as const})),
+        ];
+        const updates: PalUpdate = {
+          pact: {talents: mergedTalents},
+        };
+        if (existing.greeting !== undefined && existing.greeting !== null) {
+          updates.greeting = null;
+        }
+        if (existing.name !== 'Ondrix') {
+          updates.name = 'Ondrix';
+        }
+        if (!existing.isSystemPromptChanged) {
+          updates.systemPrompt = ONDRIX_SYSTEM_PROMPT;
+          updates.description = 'Твой основной ИИ-помощник Ondrix.';
+        }
+        if (
+          mergedTalents.length !== currentTalents.length ||
+          (existing.greeting !== undefined && existing.greeting !== null) ||
+          existing.name !== 'Ondrix' ||
+          (!existing.isSystemPromptChanged &&
+            (existing.systemPrompt !== ONDRIX_SYSTEM_PROMPT ||
+              existing.description !== 'Твой основной ИИ-помощник Ondrix.'))
+        ) {
+          await this.updatePal(existing.id, updates);
+        }
+        await AsyncStorage.setItem(PIP_SEEDED_KEY, 'true');
         return;
       }
 
-      const existing = this.pals.find(
-        p => (p.name === 'SoRa' || p.name === 'Pip') && p.source === 'local',
-      );
-      if (existing) {
-        await AsyncStorage.setItem(PIP_SEEDED_KEY, 'true');
+      // Respect an intentional deletion after the one-time seed, but always
+      // migrate an existing assistant's PACT before marking it seeded.
+      if ((await AsyncStorage.getItem(PIP_SEEDED_KEY)) === 'true') {
         return;
       }
 
       const palData: Omit<Pal, 'id' | 'created_at' | 'updated_at'> = {
         type: 'local',
-        name: 'SoRa',
-        description:
-          'Your personal AI assistant, powered by SoRa cloud AI.',
-        systemPrompt:
-          'You are SoRa, a helpful, capable AI assistant. Reply in the user’s language. Be clear, accurate, thoughtful, and honest about uncertainty. Do not invent facts, sources, or actions.',
+        name: 'Ondrix',
+        description: 'Твой основной ИИ-помощник Ondrix.',
+        systemPrompt: ONDRIX_SYSTEM_PROMPT,
         isSystemPromptChanged: false,
         useAIPrompt: false,
         defaultModel: undefined,
         parameters: {},
         parameterSchema: [],
-        capabilities: {},
-        color: ['#FF7600', '#090909'],
+        capabilities: {web: true, code: true, tools: true},
+        pact: {
+          talents: BUILTIN_CHAT_TALENTS.map(name => ({
+            name,
+            necessity: 'optional' as const,
+          })),
+        },
+        color: ['#FFFFFF', '#090909'],
         source: 'local',
       };
 
       await this.addPal(palData);
       await AsyncStorage.setItem(PIP_SEEDED_KEY, 'true');
     } catch (error) {
-      console.error('Error initializing SoRa assistant:', error);
+      console.error('Error initializing Ondrix assistant:', error);
+    }
+  }
+
+  /**
+   * Seed a dedicated coding workspace assistant. It is a normal persisted Pal
+   * so its conversations, tools and drafts use the existing chat pipeline.
+   */
+  private async initializeCodePal(): Promise<void> {
+    try {
+      const existing = this.pals.find(
+        pal => pal.name === 'Ondrix Code' && pal.source === 'local',
+      );
+      if (existing) {
+        const currentTalents = existing.pact?.talents ?? [];
+        const names = new Set(currentTalents.map(talent => talent.name));
+        const merged = [
+          ...currentTalents,
+          ...CODE_TALENTS
+            .filter(name => !names.has(name))
+            .map(name => ({name, necessity: 'optional' as const})),
+        ];
+        const updates: PalUpdate = {};
+        if (merged.length !== currentTalents.length) {
+          updates.pact = {talents: merged};
+        }
+        if (existing.greeting !== undefined && existing.greeting !== null) {
+          updates.greeting = null;
+        }
+        if (Object.keys(updates).length > 0) {
+          await this.updatePal(existing.id, updates);
+        }
+        return;
+      }
+
+      await this.addPal({
+        type: 'local',
+        name: 'Ondrix Code',
+        description: 'Создание сайтов и веб-приложений из нескольких файлов с предпросмотром.',
+        systemPrompt: CODE_SYSTEM_PROMPT,
+        isSystemPromptChanged: false,
+        useAIPrompt: false,
+        parameters: {},
+        parameterSchema: [],
+        capabilities: {web: true, code: true, tools: true},
+        pact: {
+          talents: CODE_TALENTS.map(name => ({
+            name,
+            necessity: 'optional' as const,
+          })),
+        },
+        color: ['#FFFFFF', '#090909'],
+        source: 'local',
+      });
+    } catch (error) {
+      console.error('Failed to initialize Ondrix Code:', error);
     }
   }
 }

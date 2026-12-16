@@ -2,7 +2,6 @@ import React from 'react';
 import {
   ActivityIndicator,
   Linking,
-  NativeModules,
   Platform,
   ScrollView,
   StyleSheet,
@@ -33,23 +32,19 @@ export const AppUpdatePrompt = () => {
   const [error, setError] = React.useState(false);
 
   React.useEffect(() => {
-    const buildInfo = NativeModules.SoRaBuildInfo as
-      | {isDebugBuild?: boolean}
-      | undefined;
-    if (
-      !shouldCheckForAndroidUpdate(
-        Platform.OS,
-        buildInfo?.isDebugBuild,
-      )
-    ) {
+    if (!shouldCheckForAndroidUpdate(Platform.OS)) {
       return;
     }
 
     let active = true;
     const checkForUpdate = async () => {
       try {
-        const response = await fetch(MANIFEST_URL, {
-          headers: {Accept: 'application/json'},
+        const response = await fetch(`${MANIFEST_URL}?t=${Date.now()}`, {
+          headers: {
+            Accept: 'application/json',
+            'Cache-Control': 'no-cache',
+            Pragma: 'no-cache',
+          },
         });
         if (!response.ok) {
           throw new Error('Update manifest request failed');
@@ -109,12 +104,12 @@ export const AppUpdatePrompt = () => {
             <Text style={styles.icon}>✦</Text>
           </View>
           <View style={styles.eyebrowWrap}>
-            <Text style={styles.eyebrow}>SORA · UPDATE</Text>
+            <Text style={styles.eyebrow}>ONDRIX · UPDATE</Text>
             <View style={styles.badge}>
               <Text style={styles.badgeText}>{isRu ? 'НОВАЯ ВЕРСИЯ' : 'NEW VERSION'}</Text>
             </View>
           </View>
-          <Text style={styles.title}>{update?.title || (isRu ? 'SoRa стала лучше' : 'SoRa just got better')}</Text>
+          <Text style={styles.title}>{update?.title || (isRu ? 'Ondrix обновился' : 'Ondrix just got better')}</Text>
           <Text style={styles.subtitle}>
             {isRu
               ? `Доступно обновление ${update?.version}. Посмотри, что изменилось.`
@@ -199,7 +194,7 @@ const createStyles = (colors: any) =>
       width: 58,
       height: 58,
       borderRadius: 20,
-      backgroundColor: colors.primaryContainer || '#34302B',
+      backgroundColor: colors.primaryContainer || '#222222',
       alignItems: 'center',
       justifyContent: 'center',
       alignSelf: 'center',
@@ -207,7 +202,7 @@ const createStyles = (colors: any) =>
     },
     icon: {
       fontSize: 30,
-      color: colors.primary || '#D97757',
+      color: colors.primary || '#FFFFFF',
     },
     eyebrowWrap: {
       flexDirection: 'row',
@@ -224,7 +219,7 @@ const createStyles = (colors: any) =>
     },
     badge: {
       borderRadius: 7,
-      backgroundColor: colors.primaryContainer || '#34302B',
+      backgroundColor: colors.primaryContainer || '#222222',
       paddingHorizontal: 8,
       paddingVertical: 4,
     },
@@ -232,10 +227,10 @@ const createStyles = (colors: any) =>
       fontSize: 9,
       fontWeight: '800',
       letterSpacing: 0.5,
-      color: colors.primary || '#D97757',
+      color: colors.primary || '#FFFFFF',
     },
     title: {
-      color: colors.onSurface || '#F5F3EF',
+      color: colors.onSurface || '#FFFFFF',
       fontSize: 26,
       lineHeight: 32,
       fontWeight: '700',
@@ -243,7 +238,7 @@ const createStyles = (colors: any) =>
       letterSpacing: -0.7,
     },
     subtitle: {
-      color: colors.onSurfaceVariant || '#A8A49D',
+      color: colors.onSurfaceVariant || '#A0A0A0',
       fontSize: 14,
       lineHeight: 21,
       textAlign: 'center',
@@ -268,11 +263,11 @@ const createStyles = (colors: any) =>
       height: 7,
       borderRadius: 4,
       marginTop: 7,
-      backgroundColor: colors.primary || '#D97757',
+      backgroundColor: colors.primary || '#FFFFFF',
     },
     note: {
       flex: 1,
-      color: colors.onSurface || '#F5F3EF',
+      color: colors.onSurface || '#FFFFFF',
       fontSize: 13,
       lineHeight: 20,
     },
@@ -285,7 +280,7 @@ const createStyles = (colors: any) =>
       marginBottom: 16,
     },
     downloadInfoText: {
-      color: colors.onSurfaceVariant || '#A8A49D',
+      color: colors.onSurfaceVariant || '#A0A0A0',
       fontSize: 11,
       lineHeight: 17,
       textAlign: 'center',
@@ -299,7 +294,7 @@ const createStyles = (colors: any) =>
     primaryButton: {
       minHeight: 52,
       borderRadius: 16,
-      backgroundColor: colors.primary || '#D97757',
+      backgroundColor: colors.primary || '#FFFFFF',
       alignItems: 'center',
       justifyContent: 'center',
       paddingHorizontal: 16,
@@ -316,12 +311,12 @@ const createStyles = (colors: any) =>
       marginTop: 5,
     },
     cancelText: {
-      color: colors.onSurface || '#F5F3EF',
+      color: colors.onSurface || '#FFFFFF',
       fontSize: 14,
       fontWeight: '600',
     },
     footer: {
-      color: colors.onSurfaceVariant || '#A8A49D',
+      color: colors.onSurfaceVariant || '#A0A0A0',
       fontSize: 10,
       textAlign: 'center',
       marginTop: 5,

@@ -17,20 +17,17 @@ export const createStyles = (theme: Theme, insets: EdgeInsets) =>
       backgroundColor: theme.colors.surface,
       borderRadius: theme.borders.default,
       overflow: 'hidden',
-      shadowColor: theme.colors.shadow,
-      shadowOffset: {
-        width: 0,
-        height: 2,
-      },
-      shadowOpacity: 0.1,
-      shadowRadius: 8,
-      elevation: 4,
+      shadowColor: 'transparent',
+      shadowOffset: {width: 0, height: 0},
+      shadowOpacity: 0,
+      shadowRadius: 0,
+      elevation: 0,
     },
     header: {
       padding: theme.spacing.default * 2,
-      backgroundColor: theme.colors.surfaceContainerHighest,
+      backgroundColor: theme.colors.background,
       borderBottomWidth: 1,
-      borderBottomColor: theme.colors.surfaceVariant,
+      borderBottomColor: theme.colors.outlineVariant,
     },
     headerContent: {
       gap: theme.spacing.default,
@@ -60,7 +57,7 @@ export const createStyles = (theme: Theme, insets: EdgeInsets) =>
       borderRadius: theme.borders.default,
       gap: theme.spacing.default / 2,
       borderWidth: 1,
-      borderColor: theme.colors.surfaceVariant,
+      borderColor: theme.colors.outlineVariant,
     },
     versionText: {
       ...theme.fonts.bodyMedium,
@@ -107,7 +104,7 @@ export const createStyles = (theme: Theme, insets: EdgeInsets) =>
     },
     legalLink: {
       ...theme.fonts.bodySmall,
-      color: theme.colors.onSurfaceVariant,
+      color: theme.colors.primary,
     },
     legalSeparator: {
       ...theme.fonts.bodySmall,

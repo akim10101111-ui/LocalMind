@@ -129,7 +129,7 @@
     "importError": "Failed to import chat sessions. Please check the file format.",
     "internetSearch": {
       "title": "Internet Search",
-      "description": "Let Assistants search the web with their own tools. Bring your own API key — SoRa never holds your keys or routes your queries.",
+      "description": "Let Assistants search the web with their own tools. Bring your own API key — Ondrix never holds your keys or routes your queries.",
       "providerLabel": "Search provider",
       "providerGated": "Coming soon",
       "keyLabel": "API key",
@@ -146,7 +146,7 @@
       "resultCountLabel": "Results per search",
       "resultCountDescription": "Fewer results keep more room in the model's context.",
       "consentTitle": "Searches leave your device",
-      "consentDescription": "When a Assistant searches the web, your query is sent to the selected provider over the internet. When a Assistant reads a page, the URL and page content may instead be sent to a default reader service (r.jina.ai) if the selected provider has no native reader. Keys and queries are never sent to SoRa.",
+      "consentDescription": "When a Assistant searches the web, your query is sent to the selected provider over the internet. When a Assistant reads a page, the URL and page content may instead be sent to a default reader service (r.jina.ai) if the selected provider has no native reader. Keys and queries are never sent to Ondrix.",
       "consentAccept": "I understand",
       "consentRequired": "Accept the disclosure above to set a key and enable search.",
       "consentGivenTitle": "Searching the web is enabled",
@@ -561,23 +561,23 @@
   },
   "about": {
     "screenTitle": "App Info",
-    "description": "SoRa is your personal AI assistant with cloud-powered replies. Your chat history is saved in the app on your device.",
+    "description": "Ondrix is your personal AI assistant with cloud-powered replies. Chat history is saved on your device.",
     "supportProject": "Feedback and suggestions",
-    "supportProjectDescription": "Found a bug or have an idea? Send feedback to help improve SoRa.",
+    "supportProjectDescription": "Found a bug or have an idea? Send feedback to help improve Ondrix.",
     "versionCopiedTitle": "Version copied",
     "versionCopiedDescription": "Version information has been copied to clipboard",
     "tour": "Tour",
-    "tourDescription": "Replay the welcome screens to see what SoRa offers.",
+    "tourDescription": "Replay the welcome screens to learn what Ondrix offers.",
     "showIntroButton": "Show intro again",
     "openSourceNotices": "Open-source notices",
     "phononNoticesCredit": "Phonon voice model and voices by Gradium, licensed under Apache-2.0. Built on Pocket TTS and the Mimi codec by Kyutai."
   },
   "feedback": {
     "title": "Send Feedback",
-    "description": "Your voice matters! Tell us how SoRa is helping you and what we can do to make it even more useful.",
+    "description": "Your voice matters! Tell us how Ondrix is helping you and what we can do to make it even more useful.",
     "shareThoughtsButton": "Sharing your thoughts",
     "useCase": {
-      "label": "What are you using SoRa for?",
+      "label": "What are you using Ondrix for?",
       "placeholder": "e.g., summarization, roleplay, etc."
     },
     "featureRequests": {
@@ -589,7 +589,7 @@
       "placeholder": "Share any other thoughts you may have."
     },
     "usageFrequency": {
-      "label": "How often do you use SoRa? (Optional)",
+      "label": "How often do you use Ondrix? (Optional)",
       "options": {
         "daily": "Daily",
         "weekly": "Weekly",
@@ -684,7 +684,7 @@
     },
     "chatEmptyPlaceholder": {
       "noModelsTitle": "No Models Available",
-      "noModelsDescription": "Download a model to start chatting with SoRa",
+      "noModelsDescription": "Download a model to start chatting with Ondrix",
       "noModelsButton": "Download Model",
       "activateModelTitle": "Activate Model To Get Started",
       "activateModelDescription": "Select the model and download it. After downloading, tap Load next to the model and start chatting.",
@@ -706,7 +706,7 @@
     },
     "contentReportSheet": {
       "title": "Report Content",
-      "privacyNote": "To review your report, SoRa will receive the selected assistant reply, the report category, and your note. Do not include personal data that is not needed for the review.",
+      "privacyNote": "To review your report, Ondrix will receive the selected assistant reply, the report category, and your note. Do not include personal data that is not needed for the review.",
       "categoryLabel": "Report Category",
       "selectCategory": "Select a category",
       "categories": {
@@ -735,7 +735,7 @@
     },
     "modelErrorReportSheet": {
       "title": "Report Model Loading Issue",
-      "privacyNote": "Help us improve SoRa by sharing details about this error. Review below what will be shared - you can deselect any items you prefer not to include.",
+      "privacyNote": "Help us improve Ondrix by sharing details about this error. Review below what will be shared - you can deselect any items you prefer not to include.",
       "errorMessage": "Error message",
       "modelInfo": "Model Information",
       "modelName": "Name",
@@ -753,7 +753,7 @@
       "submit": "Submit Report",
       "success": {
         "title": "Report Submitted",
-        "message": "Thank you for helping us improve SoRa. Your report will help us fix this issue."
+        "message": "Thank you for helping us improve Ondrix. Your report will help us fix this issue."
       },
       "error": {
         "title": "Report Failed",
@@ -1132,7 +1132,7 @@
   },
   "camera": {
     "permissionTitle": "Camera Permission Required",
-    "permissionMessage": "SoRa needs camera access to analyze images",
+    "permissionMessage": "Ondrix needs camera access to analyze images",
     "requestingPermission": "Requesting camera permission...",
     "noDevice": "No camera device found",
     "errorTitle": "Camera Error",
@@ -1146,7 +1146,7 @@
   },
   "video": {
     "permissionTitle": "Camera Permission Required",
-    "permissionMessage": "SoRa needs camera access for video analysis",
+    "permissionMessage": "Ondrix needs camera access for video analysis",
     "requestingPermission": "Requesting camera permission...",
     "noDevice": "No camera device found",
     "errorTitle": "Camera Error",
@@ -1180,18 +1180,18 @@
   },
   "chat": {
     "conversationReset": "Conversation reset!",
-    "modelNotLoaded": "SoRa is currently unavailable. Check your connection and try again.",
+    "modelNotLoaded": "Ondrix is currently unavailable. Check your connection and try again.",
     "completionFailed": "Completion failed: ",
     "toolCallTruncated": "Tool call cut off — the model likely ran out of room. Try a larger context or a smaller request.",
     "speculativeInitFailed": "This device could not start speculative decoding for this model — most likely there is not enough memory for the draft context. Turn off Speculative decoding under Settings → Advanced Settings and try again.",
-    "loadingModel": "Connecting to SoRa…",
+    "loadingModel": "Connecting to Ondrix…",
     "typeYourMessage": "Type your message here",
     "load": "Load",
     "goToModels": "Check connection",
-    "readyToChat": "You are ready to chat — SoRa connects automatically.",
-    "pleaseLoadModel": "Connecting to SoRa. Please wait.",
+    "readyToChat": "You are ready to chat — Ondrix connects automatically.",
+    "pleaseLoadModel": "Connecting to Ondrix. Please wait.",
     "multimodalNotEnabled": "Multimodal is not enabled for this model. Images will be displayed but not processed by the AI.",
-    "cannotSendWithoutModel": "Could not connect to SoRa. Please try sending your message again.",
+    "cannotSendWithoutModel": "Could not connect to Ondrix. Please try sending your message again.",
     "toolCompatWarning": "This model may not support tool calling. Results may be unreliable.",
     "softCapWarning": "Start a new chat for best performance.",
     "contextWarning": "This conversation is getting long and may soon run out of room.",
@@ -1416,7 +1416,7 @@
     "notSet": "Not set",
     "previewButton": "Preview",
     "stopPreviewButton": "Stop preview",
-    "speakingNotificationTitle": "SoRa is speaking",
+    "speakingNotificationTitle": "Ondrix is speaking",
     "speakingNotificationStop": "Stop",
     "speakingNotificationChannel": "Speech",
     "voicesTitle": "Voices",
@@ -1615,18 +1615,18 @@
     "skip": "Skip",
     "skipForNow": "Skip for now",
     "splash": {
-      "brand": "SoRa"
+      "brand": "Ondrix"
     },
     "screen1": {
-      "title": "Meet SoRa.",
-      "titleAccent": "SoRa.",
+      "title": "Meet Ondrix.",
+      "titleAccent": "Ondrix.",
       "body": "A thoughtful assistant for hard questions, fresh ideas, and everyday tasks. Explore, create, and make sense of things in one conversation.",
       "cta": "Continue",
-      "eyebrow": "Welcome to SoRa"
+      "eyebrow": "Welcome to Ondrix"
     },
     "screen2": {
       "title": "One chat.\nMany ways to help.",
-      "body": "Ask SoRa to explain a topic, shape an idea, draft text, or work through code. Share photos and files, then keep the conversation going with its context intact.",
+      "body": "Ask Ondrix to explain a topic, shape an idea, draft text, or work through code. Share photos and files, then keep the conversation going with its context intact.",
       "highlight": "photos and files",
       "cta": "Next",
       "eyebrow": "What you can do",

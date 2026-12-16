@@ -7,17 +7,22 @@ import {
 
 const validManifest = {
   version: '1.25.2',
-  title: 'SoRa 1.25.2',
+  title: 'Ondrix 1.25.2',
   notes: ['Исправления ошибок и улучшения интерфейса.'],
   downloadUrl: APP_UPDATE_APK_URL,
 };
 
-describe('Android debug APK updater eligibility', () => {
-  it('only enables the debug APK updater in Android debug builds', () => {
-    expect(shouldCheckForAndroidUpdate('android', true)).toBe(true);
-    expect(shouldCheckForAndroidUpdate('android', false)).toBe(false);
-    expect(shouldCheckForAndroidUpdate('android', undefined)).toBe(false);
-    expect(shouldCheckForAndroidUpdate('ios', true)).toBe(false);
+describe('Android updater eligibility', () => {
+  it('keeps the stable APK asset URL for already-installed app versions', () => {
+    expect(APP_UPDATE_APK_URL).toBe(
+      'https://github.com/akim10101111-ui/LocalMind/releases/download/android-apk-latest/app-prod-debug.apk',
+    );
+    expect(APP_UPDATE_APK_URL).toMatch(/\.apk$/);
+  });
+
+  it('checks both debug and installed Android builds, but not iOS', () => {
+    expect(shouldCheckForAndroidUpdate('android')).toBe(true);
+    expect(shouldCheckForAndroidUpdate('ios')).toBe(false);
   });
 });
 

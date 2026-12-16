@@ -1,4 +1,4 @@
-import React, {useContext} from 'react';
+import React, {useContext, useMemo} from 'react';
 import {View} from 'react-native';
 import {Text} from 'react-native-paper';
 import {observer} from 'mobx-react';
@@ -6,7 +6,7 @@ import {observer} from 'mobx-react';
 import {useTheme} from '../../hooks';
 import {createStyles} from './styles';
 import {L10nContext} from '../../utils';
-import {SoRaLogo} from '../../assets/icons';
+import {OndrixLogo} from '../../assets/icons';
 
 interface VideoPalEmptyPlaceholderProps {
   bottomComponentHeight: number;
@@ -16,13 +16,18 @@ export const VideoPalEmptyPlaceholder = observer(
   ({bottomComponentHeight}: VideoPalEmptyPlaceholderProps) => {
     const theme = useTheme();
     const l10n = useContext(L10nContext);
-    const styles = createStyles({theme});
+    const styles = useMemo(() => createStyles({theme}), [theme]);
 
     return (
       <View
         style={[styles.container, {paddingBottom: bottomComponentHeight + 20}]}>
         <View style={styles.logo}>
-          <SoRaLogo width={96} height={96} />
+          <OndrixLogo
+            width={72}
+            height={72}
+            accessibilityLabel="Ondrix"
+            accessibilityRole="image"
+          />
         </View>
 
         <View style={styles.content}>

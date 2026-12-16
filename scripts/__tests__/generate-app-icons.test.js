@@ -198,7 +198,7 @@ describe('buildTextOutputs', () => {
     ).toBe(adaptive);
     expect(
       outputs['android/app/src/main/res/values/ic_launcher_background.xml'],
-    ).toContain('<color name="ic_launcher_background">#080C10</color>');
+    ).toContain('<color name="ic_launcher_background">#000000</color>');
   });
 
   it('writes Contents.json in Xcode single-size form', () => {
@@ -629,7 +629,7 @@ const pathGeometry = source =>
     ([, d]) => d,
   );
 
-describe('committed SoRa launcher icon sources', () => {
+describe('committed Ondrix launcher icon sources', () => {
   it.each(Object.keys(SOURCE_FILES))('%s is valid SVG with the complete mark', key => {
     const source = readCommittedSource(key);
     expect(() => parseSvg(source)).not.toThrow();
@@ -657,9 +657,9 @@ describe('committed SoRa launcher icon sources', () => {
     );
   });
 
-  it('uses the SoRa accent mark consistently across foreground variants', () => {
+  it('uses the Ondrix accent mark consistently across foreground variants', () => {
     const source = readCommittedSource('foregroundDark');
-    expect(source).toContain('fill="#E97649"');
+    expect(source).toContain('fill="#FF8A3D"');
     expect(pathGeometry(source)).toEqual(
       pathGeometry(readCommittedSource('foregroundLight')),
     );
@@ -676,7 +676,7 @@ describe('committed launcher outputs', () => {
     'ios/PocketPal/Images.xcassets/AppIcon.appiconset/AppIcon.png',
     'ios/PocketPal/Images.xcassets/AppIcon.appiconset/AppIcon-dark.png',
     'ios/PocketPal/Images.xcassets/AppIcon.appiconset/AppIcon-tinted.png',
-    'ios/PocketPal/Images.xcassets/SoRaLaunchMark.imageset/SoRaLaunchMark.png',
+    'ios/PocketPal/Images.xcassets/OndrixLaunchMark.imageset/OndrixLaunchMark.png',
   ];
 
   it.each(outputs)('%s is generated and is a valid PNG', relative => {

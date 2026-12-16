@@ -1,6 +1,7 @@
 import {talentUIRegistry} from './TalentUIRegistry';
 import {RenderHtmlTalentUI} from './RenderHtmlTalentUI';
 import {WebSearchTalentUI} from './WebSearchTalentUI';
+import {WebsiteProjectTalentUI} from './WebsiteProjectTalentUI';
 
 let registered = false;
 
@@ -11,6 +12,7 @@ export function registerDefaultTalentUIs(): void {
     return;
   }
   talentUIRegistry.register(new RenderHtmlTalentUI());
+  talentUIRegistry.register(new WebsiteProjectTalentUI());
   talentUIRegistry.register(new WebSearchTalentUI());
   registered = true;
 }

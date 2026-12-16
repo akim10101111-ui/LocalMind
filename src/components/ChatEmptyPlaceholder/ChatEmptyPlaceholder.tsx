@@ -1,9 +1,9 @@
-import React, {useEffect, useRef, useState} from 'react';
+import React, {useEffect, useMemo, useRef, useState} from 'react';
 import {AccessibilityInfo, Animated} from 'react-native';
 import {observer} from 'mobx-react';
 import {Text} from 'react-native-paper';
 
-import {SoRaLogo} from '../../assets/icons';
+import {OndrixLogo} from '../../assets/icons';
 import {useTheme} from '../../hooks';
 import {uiStore} from '../../store';
 import {createStyles} from './styles';
@@ -30,9 +30,8 @@ export const ChatEmptyPlaceholder = observer(
   ({bottomComponentHeight}: ChatEmptyPlaceholderProps) => {
     const theme = useTheme();
     const isRu = uiStore.language === 'ru';
-    const styles = createStyles(theme);
+    const styles = useMemo(() => createStyles(theme), [theme]);
     const entrance = useRef(new Animated.Value(0)).current;
-    const logoPulse = useRef(new Animated.Value(1)).current;
     const [reduceMotion, setReduceMotion] = useState(false);
 
     useEffect(() => {
@@ -54,29 +53,6 @@ export const ChatEmptyPlaceholder = observer(
       };
     }, []);
     const greeting = getGreeting(new Date().getHours(), isRu);
-
-    useEffect(() => {
-      if (reduceMotion) {
-        logoPulse.setValue(1);
-        return;
-      }
-      const pulse = Animated.loop(
-        Animated.sequence([
-          Animated.timing(logoPulse, {
-            toValue: 1.035,
-            duration: 1450,
-            useNativeDriver: true,
-          }),
-          Animated.timing(logoPulse, {
-            toValue: 1,
-            duration: 1450,
-            useNativeDriver: true,
-          }),
-        ]),
-      );
-      pulse.start();
-      return () => pulse.stop();
-    }, [logoPulse, reduceMotion]);
 
     useEffect(() => {
       if (reduceMotion) {
@@ -108,14 +84,12 @@ export const ChatEmptyPlaceholder = observer(
             ],
           },
         ]}>
-        <Animated.View style={{transform: [{scale: logoPulse}]}}>
-          <SoRaLogo
-            width={76}
-            height={76}
-            accessibilityLabel="SoRa"
-            accessibilityRole="image"
-          />
-        </Animated.View>
+        <OndrixLogo
+          width={76}
+          height={76}
+          accessibilityLabel="Ondrix"
+          accessibilityRole="image"
+        />
         <Text accessibilityRole="header" style={styles.greeting}>
           {greeting}
         </Text>

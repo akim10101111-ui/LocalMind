@@ -536,7 +536,7 @@ describe('chat', () => {
       [
         'an assistant row',
         answer,
-        [menuLabels.regenerate, menuLabels.regenerateWith],
+        [menuLabels.regenerate],
       ],
       ['a user row', textMessage, [menuLabels.edit]],
     ])(
@@ -617,14 +617,13 @@ describe('chat', () => {
         [
           labels.copy,
           labels.regenerate,
-          labels.regenerateWith,
           labels.reportContent,
         ],
       ],
       [
         'a copyable user row (it has no footer Copy)',
         {...textMessage, metadata: {copyable: true}},
-        [labels.copy, labels.edit, labels.reportContent],
+        [labels.copy, labels.edit],
       ],
       [
         'a copyable assistant turn',
@@ -636,7 +635,7 @@ describe('chat', () => {
           steps: [{content: 'answer'}],
           metadata: {copyable: true},
         },
-        [labels.regenerate, labels.regenerateWith, labels.reportContent],
+        [labels.regenerate, labels.reportContent],
       ],
     ])('lists the items for %s', (_row, message, expected) => {
       const {shown} = openMenuFor(message as MessageType.Any);
@@ -701,7 +700,6 @@ describe('chat', () => {
 
       for (const label of [
         labels.regenerate,
-        labels.regenerateWith,
         labels.reportContent,
       ]) {
         expect(isItemDisabled(items, label)).toBe(false);
@@ -748,17 +746,13 @@ describe('chat', () => {
       expect(messageMenu(utils).props.visible).toBe(false);
     });
 
-    it('opens the menu at {10, 20} with Copy, Edit, Report on a long-press of a user row', () => {
+    it('opens the menu at {10, 20} with Copy and Edit on a long-press of a user row', () => {
       const utils = openMenuFor(textMessage);
 
       const menu = messageMenu(utils);
       expect(menu.props.visible).toBe(true);
       expect(menu.props.anchor).toEqual({x: 10, y: 20});
-      expect(utils.shown).toEqual([
-        labels.copy,
-        labels.edit,
-        labels.reportContent,
-      ]);
+      expect(utils.shown).toEqual([labels.copy, labels.edit]);
     });
 
     it.each([

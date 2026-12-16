@@ -1,9 +1,10 @@
 import React, {useLayoutEffect, useMemo, useRef} from 'react';
-import {Easing} from 'react-native';
+import {Easing} from 'react-native-reanimated';
 import {
   BottomSheetModal,
   BottomSheetView,
   type BottomSheetModalProps,
+  useBottomSheetTimingConfigs,
 } from '@gorhom/bottom-sheet';
 import {View} from 'react-native';
 import type {BottomSheetModalMethods} from '@gorhom/bottom-sheet/lib/typescript/types';
@@ -61,10 +62,13 @@ const SheetBase: React.FC<SheetProps> = ({
     [snapPoints],
   );
 
-  const animationConfigs = useMemo(
-    () => ({duration: motion.surface.enter, easing: Easing.out(Easing.cubic)}),
-    [],
-  );
+  // Gorhom executes easing on Reanimated's UI Runtime. The library hook
+  // returns a UI-runtime-safe timing worklet; a React Native Easing function
+  // here causes a Remote Function cross-runtime crash on Android.
+  const animationConfigs = useBottomSheetTimingConfigs({
+    duration: motion.surface.enter,
+    easing: Easing.out(Easing.cubic),
+  });
 
   const hasAppliedVisibilityRef = useRef(false);
   useLayoutEffect(() => {

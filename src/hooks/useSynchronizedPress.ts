@@ -5,9 +5,8 @@ import {useReducedMotion} from 'react-native-reanimated';
 import {motion} from '../theme/tokens';
 
 /**
- * One press contract for native controls: quick, restrained press-in and a
- * release that lasts as long as a surface entrance. The native driver keeps
- * this responsive while the JS thread is busy with navigation or menu state.
+ * Shared native-driver feedback for touchable and design-system pressable
+ * controls. The scale and state-layer opacity stay in sync on the UI thread.
  */
 export const useSynchronizedPress = () => {
   const scale = useRef(new Animated.Value(1)).current;
@@ -30,9 +29,7 @@ export const useSynchronizedPress = () => {
       if (reduceMotion) {
         scale.setValue(1);
         pressProgress.setValue(progressTarget);
-        if (progressTarget === 0) {
-          onFinished?.();
-        }
+        if (progressTarget === 0) onFinished?.();
         return;
       }
 
@@ -51,9 +48,7 @@ export const useSynchronizedPress = () => {
           useNativeDriver: true,
         }),
       ]).start(({finished}) => {
-        if (finished && progressTarget === 0) {
-          onFinished?.();
-        }
+        if (finished && progressTarget === 0) onFinished?.();
       });
     },
     [pressProgress, reduceMotion, scale],

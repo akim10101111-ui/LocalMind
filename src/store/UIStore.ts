@@ -1,5 +1,3 @@
-import {Appearance} from 'react-native';
-
 import {makePersistable} from 'mobx-persist-store';
 import {makeAutoObservable, runInAction} from 'mobx';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -13,7 +11,6 @@ import {
   INITIAL_ONBOARDING_STATE,
   type OnboardingState,
   type OnboardingStep,
-  type TopicKey,
 } from './onboarding/types';
 
 export class UIStore {
@@ -34,9 +31,9 @@ export class UIStore {
   // This is a flag to auto-navigate to the chat page after loading a model
   autoNavigatetoChat = true;
 
-  //colorScheme = useColorScheme();
-  colorScheme: 'light' | 'dark' =
-    Appearance.getColorScheme() === 'dark' ? 'dark' : 'light';
+  // Ondrix uses a consistent pure-black theme across devices.
+  // The legacy persisted light preference is intentionally no longer read.
+  colorScheme: 'light' | 'dark' = 'dark';
 
   // Current selected language (default to English)
   _language: AvailableLanguage = 'ru';
@@ -65,11 +62,6 @@ export class UIStore {
   // Once flipped true, the OnboardingStack never re-mounts in this app
   // lifetime.
   hasCompletedOnboarding: boolean = false;
-
-  // Frozen at onboarding completion; consumed by future Homepage
-  // pal-suggestion surfaces. Never re-edited after the single write in
-  // `completeOnboarding`.
-  onboardingTopicsSnapshot: TopicKey[] = [];
 
   // Per-session, in-memory only. Reset on completion. Not persisted.
   onboardingState: OnboardingState = {...INITIAL_ONBOARDING_STATE};
@@ -109,14 +101,12 @@ export class UIStore {
       name: 'UIStore',
       properties: [
         'pageStates',
-        'colorScheme',
         'autoNavigatetoChat',
         'displayMemUsage',
         'benchmarkShareDialog',
         '_language',
         'toolCompatWarnedModels',
         'hasCompletedOnboarding',
-        'onboardingTopicsSnapshot',
       ],
       storage: AsyncStorage,
     });
@@ -190,30 +180,9 @@ export class UIStore {
     });
   }
 
-  setOnboardingTopic(key: TopicKey | null) {
-    runInAction(() => {
-      this.onboardingState.selectedTopic = key;
-    });
-  }
-
-  setOnboardingModelId(modelId: string | null) {
-    runInAction(() => {
-      this.onboardingState.selectedModelId = modelId;
-    });
-  }
-
-  completeOnboarding({
-    topic,
-    modelId: _modelId,
-  }: {
-    topic: TopicKey | null;
-    modelId: string | null;
-  }) {
+  completeOnboarding() {
     runInAction(() => {
       this.hasCompletedOnboarding = true;
-      // Persisted snapshot stays as `TopicKey[]` for multi-tag headroom.
-      // Derive from the new scalar: null → [], else [topic].
-      this.onboardingTopicsSnapshot = topic === null ? [] : [topic];
       this.onboardingState = {...INITIAL_ONBOARDING_STATE};
     });
   }
@@ -222,14 +191,12 @@ export class UIStore {
   resetOnboarding() {
     runInAction(() => {
       this.hasCompletedOnboarding = false;
-      this.onboardingTopicsSnapshot = [];
       this.onboardingState = {...INITIAL_ONBOARDING_STATE};
     });
   }
 
-  // User-triggered replay (About → Show intro again). Re-enters the flow
-  // without nuking the persisted topic snapshot; the user's next finish
-  // will overwrite it. Distinct from `resetOnboarding` (dev/E2E nuke).
+  // User-triggered replay (About → Show intro again). Re-enters the
+  // current two-step welcome flow without changing other app preferences.
   replayOnboarding() {
     runInAction(() => {
       this.hasCompletedOnboarding = false;

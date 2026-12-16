@@ -35,7 +35,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     window = UIWindow(frame: UIScreen.main.bounds)
 
     factory.startReactNative(
-      withModuleName: "SoRa",
+      withModuleName: "Ondrix",
       in: window,
       launchOptions: launchOptions
     )
@@ -56,15 +56,15 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     }
   }
 
-  // MARK: - SoRa Deep Linking
+  // MARK: - Ondrix Deep Linking
 
   func application(
     _ app: UIApplication,
     open url: URL,
     options: [UIApplication.OpenURLOptionsKey : Any] = [:]
   ) -> Bool {
-    // Forward SoRa deep links to the React Native module
-    if url.scheme == "sora" {
+    // Forward Ondrix links and legacy SoRa links to the React Native module
+    if url.scheme == "ondrix" || url.scheme == "sora" {
       NotificationCenter.default.post(
         name: NSNotification.Name("RCTOpenURLNotification"),
         object: nil,

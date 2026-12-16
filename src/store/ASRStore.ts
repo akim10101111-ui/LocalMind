@@ -188,7 +188,7 @@ export class ASRStore {
       this.downloadProgress[ASR_DEFAULT_TIER] = installed ? 1 : 0;
       this.downloadError[ASR_DEFAULT_TIER] = installed
         ? null
-        : 'Bundled voice model is unavailable. Reinstall the latest SoRa APK.';
+        : 'Bundled voice model is unavailable. Reinstall the latest Ondrix APK.';
       if (installed) {
         this.setSelectedTier(ASR_DEFAULT_TIER);
       }

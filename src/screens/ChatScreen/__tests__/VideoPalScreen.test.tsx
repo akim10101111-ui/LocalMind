@@ -15,6 +15,7 @@ import type {Pal} from '../../../types/pal';
 import {LlamaContext} from 'llama.rn';
 import {ModelOrigin} from '../../../utils/types';
 import {mockLlamaContextParams} from '../../../../jest/fixtures/models';
+import {l10n} from '../../../locales';
 
 const render = (ui: React.ReactElement, options: any = {}) =>
   baseRender(ui, {
@@ -110,7 +111,7 @@ describe('VideoPalScreen', () => {
 
     // Title should be localized "Model not loaded" string
     const call = (alertSpy.mock.calls[0] || []) as any[];
-    expect(call[0]).toContain('Model not loaded');
+    expect(call[0]).toBe(l10n.en.chat.modelNotLoaded);
   });
 
   it('alerts when multimodal is not enabled even if a model is loaded', async () => {

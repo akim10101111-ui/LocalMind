@@ -48,7 +48,12 @@ export const createStyles = (
   const v = disabled
     ? {background: theme.colors.surfaceContainerLow, border: undefined}
     : variantTokens(theme, variant);
+  const controlSize = size === 's' ? 40 : size === 'l' ? 48 : 44;
   const root: ViewStyle = {
+    width: controlSize,
+    height: controlSize,
+    minWidth: controlSize,
+    minHeight: controlSize,
     padding: s.padding,
     borderRadius: s.borderRadius,
     backgroundColor: v.background,

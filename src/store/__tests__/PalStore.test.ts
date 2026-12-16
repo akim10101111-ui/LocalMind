@@ -70,6 +70,29 @@ describe('PalStore local assistant storage', () => {
     expect(palStore.getPalById(current.id)?.name).toBe(updated.name);
   });
 
+  it('clears the stored greeting and prompt chips when migrating the built-in assistant', async () => {
+    const assistant = localPal({
+      name: 'SoRa',
+      greeting: {
+        text: 'Привет! Я SoRa',
+        suggestedPrompts: ['Создай сайт'],
+      },
+    });
+    palStore.pals = [assistant];
+    (palRepository.updatePal as jest.Mock).mockResolvedValueOnce({
+      ...assistant,
+      name: 'Ondrix',
+      greeting: null,
+    });
+
+    await (palStore as any).initializePipPal();
+
+    expect(palRepository.updatePal).toHaveBeenCalledWith(
+      assistant.id,
+      expect.objectContaining({greeting: null}),
+    );
+  });
+
   it('deletes a local assistant only after the repository confirms deletion', async () => {
     const assistant = localPal();
     palStore.pals = [assistant];

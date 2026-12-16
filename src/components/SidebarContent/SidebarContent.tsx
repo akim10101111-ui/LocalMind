@@ -4,12 +4,12 @@ import {MotionTouchableOpacity as TouchableOpacity} from '../ui/primitives/Motio
 import {observer} from 'mobx-react';
 import {Divider, Icon, Text} from 'react-native-paper';
 import {GestureHandlerRootView} from 'react-native-gesture-handler';
-import {DrawerContentComponentProps} from '@react-navigation/drawer';
+import {DrawerContentComponentProps, useDrawerStatus} from '@react-navigation/drawer';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 
 import {useTheme} from '../../hooks';
 import {createStyles} from './styles';
-import {chatSessionStore, SessionMetaData, uiStore} from '../../store';
+import {chatSessionStore, palStore, SessionMetaData, uiStore} from '../../store';
 import {Menu} from '../Menu/Menu';
 import {RenameModal} from '../RenameModal/RenameModal';
 import {Checkbox} from '../Checkbox/Checkbox';
@@ -29,13 +29,15 @@ import {exportChatSession} from '../../utils/exportUtils';
 import {HistorySearchSheet} from '../HistorySearchSheet/HistorySearchSheet';
 
 // Session item props interface
+const EMPTY_MENU_POSITION = Object.freeze({x: 0, y: 0});
+
 interface SessionItemProps {
   session: SessionMetaData;
   isActive: boolean;
   isPinned: boolean;
   onPress: (sessionId: string) => void;
   onLongPress: (sessionId: string, event: any) => void;
-  menuVisible: string | null;
+  menuVisible: boolean;
   menuPosition: {x: number; y: number};
   onMenuDismiss: () => void;
   onPressPin: (sessionId: string) => void;
@@ -132,7 +134,7 @@ const SessionItem = React.memo<SessionItemProps>(
         </TouchableOpacity>
         {!isSelectionMode && (
           <Menu
-            visible={menuVisible === session.id}
+            visible={menuVisible}
             onDismiss={onMenuDismiss}
             anchor={menuPosition}
             style={styles.menu}
@@ -322,9 +324,20 @@ export const SidebarContent: React.FC<DrawerContentComponentProps> = observer(
     const styles = React.useMemo(() => createStyles(theme), [theme]);
     const l10n = useContext(L10nContext);
     const insets = useSafeAreaInsets();
+    const drawerStatus = useDrawerStatus();
+    const [pendingRoute, setPendingRoute] = useState<string | null>(null);
 
+    useEffect(() => {
+      if (drawerStatus === 'closed' && pendingRoute) {
+        setPendingRoute(null);
+        props.navigation.navigate(pendingRoute);
+      }
+    }, [drawerStatus, pendingRoute, props.navigation]);
     // Search the recent chat list without changing saved session metadata.
-    const normalizedSearch = searchQuery.trim().toLocaleLowerCase();
+    // Defer expensive section filtering while keystrokes are arriving. This keeps
+    // the drawer/input responsive when the archive contains many saved chats.
+    const deferredSearchQuery = React.useDeferredValue(searchQuery);
+    const normalizedSearch = deferredSearchQuery.trim().toLocaleLowerCase();
     const sections = Object.entries(chatSessionStore.groupedSessions)
       .map(([dateLabel, sessions]) => ({
         title: dateLabel,
@@ -355,10 +368,11 @@ export const SidebarContent: React.FC<DrawerContentComponentProps> = observer(
       setMenuVisible(null);
     }, []);
 
-    // The drawer router closes the drawer only when the focused route changes.
+    // Finish closing the drawer before mounting the destination screen.
+    // This keeps the drawer animation and screen transition from competing.
     const navigateTo = React.useCallback(
       (route: string) => {
-        props.navigation.navigate(route);
+        setPendingRoute(route);
         props.navigation.closeDrawer();
       },
       [props.navigation],
@@ -530,8 +544,8 @@ export const SidebarContent: React.FC<DrawerContentComponentProps> = observer(
             isPinned={item.pinned || false}
             onPress={handleSessionPress}
             onLongPress={handleSessionLongPress}
-            menuVisible={menuVisible}
-            menuPosition={menuPosition}
+            menuVisible={menuVisible === item.id}
+            menuPosition={menuVisible === item.id ? menuPosition : EMPTY_MENU_POSITION}
             onMenuDismiss={closeMenu}
             onPressPin={handlePressPin}
             onPressRename={handlePressRename}
@@ -566,15 +580,25 @@ export const SidebarContent: React.FC<DrawerContentComponentProps> = observer(
     );
 
     // List header with main menu items
-    const handleNewChat = React.useCallback(() => {
+    const handleNewChat = React.useCallback(async () => {
       chatSessionStore.exitSelectionMode();
       chatSessionStore.resetActiveSession();
+      await palStore.ready;
+      const defaultAssistant = palStore.pals.find(
+        pal => pal.name === 'Ondrix' && pal.source === 'local',
+      );
+      await chatSessionStore.setActivePal(defaultAssistant?.id);
       navigateTo(ROUTES.CHAT);
     }, [navigateTo]);
 
     const ListHeaderComponent = React.useMemo(
       () => (
         <View style={styles.menuHeader}>
+          <View style={styles.brandRow} testID="sidebar-brand-row">
+            <Text variant="titleLarge" style={styles.brandTitle} testID="sidebar-brand-title">
+              Ondrix
+            </Text>
+          </View>
           {isSearchOpen ? (
             <View style={styles.searchContainer}>
               <SearchIcon width={19} height={19} stroke={theme.colors.onSurface} />
@@ -613,7 +637,6 @@ export const SidebarContent: React.FC<DrawerContentComponentProps> = observer(
             </View>
           ) : (
             <View style={styles.headerRow}>
-              <Text style={styles.brandTitle}>SoRa</Text>
               <TouchableOpacity
                 onPress={() => setIsSearchOpen(true)}
                 activeOpacity={0.72}

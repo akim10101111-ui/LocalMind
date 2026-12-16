@@ -1,10 +1,16 @@
 import {SORA_PERSONA_PROMPT} from '../soraPersona';
 
-describe('SoRa assistant persona', () => {
-  it('identifies SoRa without supplying an unverified creator identity', () => {
-    expect(SORA_PERSONA_PROMPT).toContain('You are SoRa');
+describe('Ondrix assistant persona', () => {
+  it('identifies Ondrix without supplying an unverified creator identity', () => {
+    expect(SORA_PERSONA_PROMPT).toContain('You are Ondrix');
     expect(SORA_PERSONA_PROMPT).toContain('no verified creator attribution');
-    expect(SORA_PERSONA_PROMPT).not.toContain('Ливиу Обухов Лилиановичь');
+    expect(SORA_PERSONA_PROMPT).not.toMatch(/(?:my name is|меня зовут)\s+[^\n]+/iu);
+  });
+
+  it('requires complete, checked answers and honest verification claims', () => {
+    expect(SORA_PERSONA_PROMPT).toContain('complete the task rather than circling around it');
+    expect(SORA_PERSONA_PROMPT).toContain('check assumptions, arithmetic, units, edge cases and consistency');
+    expect(SORA_PERSONA_PROMPT).toContain('clearly label anything that has not been tested or verified');
   });
 
   it('sets Russian-first language and excludes unsolicited Chinese output', () => {
@@ -28,7 +34,7 @@ describe('SoRa assistant persona', () => {
 
   it('does not promise cross-device or cross-website memory synchronization', () => {
     expect(SORA_PERSONA_PROMPT).toContain(
-      'device-local and shared across SoRa chat sessions',
+      'device-local and shared across Ondrix chat sessions',
     );
     expect(SORA_PERSONA_PROMPT).toContain(
       'Do not claim that it synchronizes across devices',

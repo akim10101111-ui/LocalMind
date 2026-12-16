@@ -44,14 +44,27 @@ exports[`IconButton — snapshot matrix baseline (variant x size x {default,disa
     onStartShouldSetResponder={[Function]}
     style={
       [
+        [
+          {
+            "alignItems": "center",
+            "backgroundColor": "#EAEAEA",
+            "borderRadius": 12,
+            "height": 48,
+            "justifyContent": "center",
+            "minHeight": 48,
+            "minWidth": 48,
+            "padding": 8,
+            "width": 48,
+          },
+          undefined,
+        ],
         {
-          "alignItems": "center",
-          "backgroundColor": "#DEE0E6",
-          "borderRadius": 12,
-          "justifyContent": "center",
-          "padding": 8,
+          "transform": [
+            {
+              "scale": 1,
+            },
+          ],
         },
-        undefined,
       ]
     }
     testID="ui-icon-button"
@@ -107,14 +120,27 @@ exports[`IconButton — snapshot matrix baseline (variant x size x {default,disa
     onStartShouldSetResponder={[Function]}
     style={
       [
+        [
+          {
+            "alignItems": "center",
+            "backgroundColor": "#EAEAEA",
+            "borderRadius": 12,
+            "height": 48,
+            "justifyContent": "center",
+            "minHeight": 48,
+            "minWidth": 48,
+            "padding": 8,
+            "width": 48,
+          },
+          undefined,
+        ],
         {
-          "alignItems": "center",
-          "backgroundColor": "#DEE0E6",
-          "borderRadius": 12,
-          "justifyContent": "center",
-          "padding": 8,
+          "transform": [
+            {
+              "scale": 1,
+            },
+          ],
         },
-        undefined,
       ]
     }
     testID="ui-icon-button"
@@ -170,14 +196,27 @@ exports[`IconButton — snapshot matrix baseline (variant x size x {default,disa
     onStartShouldSetResponder={[Function]}
     style={
       [
+        [
+          {
+            "alignItems": "center",
+            "backgroundColor": "#fbfbf8",
+            "borderRadius": 12,
+            "height": 48,
+            "justifyContent": "center",
+            "minHeight": 48,
+            "minWidth": 48,
+            "padding": 8,
+            "width": 48,
+          },
+          undefined,
+        ],
         {
-          "alignItems": "center",
-          "backgroundColor": "rgba(51, 51, 51, 0.01)",
-          "borderRadius": 12,
-          "justifyContent": "center",
-          "padding": 8,
+          "transform": [
+            {
+              "scale": 1,
+            },
+          ],
         },
-        undefined,
       ]
     }
     testID="ui-icon-button"
@@ -233,14 +272,27 @@ exports[`IconButton — snapshot matrix baseline (variant x size x {default,disa
     onStartShouldSetResponder={[Function]}
     style={
       [
+        [
+          {
+            "alignItems": "center",
+            "backgroundColor": "#fbfbf8",
+            "borderRadius": 12,
+            "height": 48,
+            "justifyContent": "center",
+            "minHeight": 48,
+            "minWidth": 48,
+            "padding": 8,
+            "width": 48,
+          },
+          undefined,
+        ],
         {
-          "alignItems": "center",
-          "backgroundColor": "rgba(51, 51, 51, 0.01)",
-          "borderRadius": 12,
-          "justifyContent": "center",
-          "padding": 8,
+          "transform": [
+            {
+              "scale": 1,
+            },
+          ],
         },
-        undefined,
       ]
     }
     testID="ui-icon-button"
@@ -296,14 +348,27 @@ exports[`IconButton — snapshot matrix baseline (variant x size x {default,disa
     onStartShouldSetResponder={[Function]}
     style={
       [
+        [
+          {
+            "alignItems": "center",
+            "backgroundColor": "#EAEAEA",
+            "borderRadius": 8,
+            "height": 44,
+            "justifyContent": "center",
+            "minHeight": 44,
+            "minWidth": 44,
+            "padding": 4,
+            "width": 44,
+          },
+          undefined,
+        ],
         {
-          "alignItems": "center",
-          "backgroundColor": "#DEE0E6",
-          "borderRadius": 8,
-          "justifyContent": "center",
-          "padding": 4,
+          "transform": [
+            {
+              "scale": 1,
+            },
+          ],
         },
-        undefined,
       ]
     }
     testID="ui-icon-button"
@@ -359,14 +424,27 @@ exports[`IconButton — snapshot matrix baseline (variant x size x {default,disa
     onStartShouldSetResponder={[Function]}
     style={
       [
+        [
+          {
+            "alignItems": "center",
+            "backgroundColor": "#EAEAEA",
+            "borderRadius": 8,
+            "height": 44,
+            "justifyContent": "center",
+            "minHeight": 44,
+            "minWidth": 44,
+            "padding": 4,
+            "width": 44,
+          },
+          undefined,
+        ],
         {
-          "alignItems": "center",
-          "backgroundColor": "#DEE0E6",
-          "borderRadius": 8,
-          "justifyContent": "center",
-          "padding": 4,
+          "transform": [
+            {
+              "scale": 1,
+            },
+          ],
         },
-        undefined,
       ]
     }
     testID="ui-icon-button"
@@ -422,14 +500,27 @@ exports[`IconButton — snapshot matrix baseline (variant x size x {default,disa
     onStartShouldSetResponder={[Function]}
     style={
       [
+        [
+          {
+            "alignItems": "center",
+            "backgroundColor": "#fbfbf8",
+            "borderRadius": 8,
+            "height": 44,
+            "justifyContent": "center",
+            "minHeight": 44,
+            "minWidth": 44,
+            "padding": 4,
+            "width": 44,
+          },
+          undefined,
+        ],
         {
-          "alignItems": "center",
-          "backgroundColor": "rgba(51, 51, 51, 0.01)",
-          "borderRadius": 8,
-          "justifyContent": "center",
-          "padding": 4,
+          "transform": [
+            {
+              "scale": 1,
+            },
+          ],
         },
-        undefined,
       ]
     }
     testID="ui-icon-button"
@@ -485,14 +576,27 @@ exports[`IconButton — snapshot matrix baseline (variant x size x {default,disa
     onStartShouldSetResponder={[Function]}
     style={
       [
+        [
+          {
+            "alignItems": "center",
+            "backgroundColor": "#fbfbf8",
+            "borderRadius": 8,
+            "height": 44,
+            "justifyContent": "center",
+            "minHeight": 44,
+            "minWidth": 44,
+            "padding": 4,
+            "width": 44,
+          },
+          undefined,
+        ],
         {
-          "alignItems": "center",
-          "backgroundColor": "rgba(51, 51, 51, 0.01)",
-          "borderRadius": 8,
-          "justifyContent": "center",
-          "padding": 4,
+          "transform": [
+            {
+              "scale": 1,
+            },
+          ],
         },
-        undefined,
       ]
     }
     testID="ui-icon-button"
@@ -548,14 +652,27 @@ exports[`IconButton — snapshot matrix baseline (variant x size x {default,disa
     onStartShouldSetResponder={[Function]}
     style={
       [
+        [
+          {
+            "alignItems": "center",
+            "backgroundColor": "#EAEAEA",
+            "borderRadius": 8,
+            "height": 40,
+            "justifyContent": "center",
+            "minHeight": 40,
+            "minWidth": 40,
+            "padding": 4,
+            "width": 40,
+          },
+          undefined,
+        ],
         {
-          "alignItems": "center",
-          "backgroundColor": "#DEE0E6",
-          "borderRadius": 8,
-          "justifyContent": "center",
-          "padding": 4,
+          "transform": [
+            {
+              "scale": 1,
+            },
+          ],
         },
-        undefined,
       ]
     }
     testID="ui-icon-button"
@@ -611,14 +728,27 @@ exports[`IconButton — snapshot matrix baseline (variant x size x {default,disa
     onStartShouldSetResponder={[Function]}
     style={
       [
+        [
+          {
+            "alignItems": "center",
+            "backgroundColor": "#EAEAEA",
+            "borderRadius": 8,
+            "height": 40,
+            "justifyContent": "center",
+            "minHeight": 40,
+            "minWidth": 40,
+            "padding": 4,
+            "width": 40,
+          },
+          undefined,
+        ],
         {
-          "alignItems": "center",
-          "backgroundColor": "#DEE0E6",
-          "borderRadius": 8,
-          "justifyContent": "center",
-          "padding": 4,
+          "transform": [
+            {
+              "scale": 1,
+            },
+          ],
         },
-        undefined,
       ]
     }
     testID="ui-icon-button"
@@ -674,14 +804,27 @@ exports[`IconButton — snapshot matrix baseline (variant x size x {default,disa
     onStartShouldSetResponder={[Function]}
     style={
       [
+        [
+          {
+            "alignItems": "center",
+            "backgroundColor": "#fbfbf8",
+            "borderRadius": 8,
+            "height": 40,
+            "justifyContent": "center",
+            "minHeight": 40,
+            "minWidth": 40,
+            "padding": 4,
+            "width": 40,
+          },
+          undefined,
+        ],
         {
-          "alignItems": "center",
-          "backgroundColor": "rgba(51, 51, 51, 0.01)",
-          "borderRadius": 8,
-          "justifyContent": "center",
-          "padding": 4,
+          "transform": [
+            {
+              "scale": 1,
+            },
+          ],
         },
-        undefined,
       ]
     }
     testID="ui-icon-button"
@@ -737,14 +880,27 @@ exports[`IconButton — snapshot matrix baseline (variant x size x {default,disa
     onStartShouldSetResponder={[Function]}
     style={
       [
+        [
+          {
+            "alignItems": "center",
+            "backgroundColor": "#fbfbf8",
+            "borderRadius": 8,
+            "height": 40,
+            "justifyContent": "center",
+            "minHeight": 40,
+            "minWidth": 40,
+            "padding": 4,
+            "width": 40,
+          },
+          undefined,
+        ],
         {
-          "alignItems": "center",
-          "backgroundColor": "rgba(51, 51, 51, 0.01)",
-          "borderRadius": 8,
-          "justifyContent": "center",
-          "padding": 4,
+          "transform": [
+            {
+              "scale": 1,
+            },
+          ],
         },
-        undefined,
       ]
     }
     testID="ui-icon-button"
@@ -800,16 +956,29 @@ exports[`IconButton — snapshot matrix baseline (variant x size x {default,disa
     onStartShouldSetResponder={[Function]}
     style={
       [
+        [
+          {
+            "alignItems": "center",
+            "backgroundColor": "transparent",
+            "borderColor": "#e4e3de",
+            "borderRadius": 12,
+            "borderWidth": 1,
+            "height": 48,
+            "justifyContent": "center",
+            "minHeight": 48,
+            "minWidth": 48,
+            "padding": 8,
+            "width": 48,
+          },
+          undefined,
+        ],
         {
-          "alignItems": "center",
-          "backgroundColor": "transparent",
-          "borderColor": "rgba(51, 51, 51, 0.05)",
-          "borderRadius": 12,
-          "borderWidth": 1,
-          "justifyContent": "center",
-          "padding": 8,
+          "transform": [
+            {
+              "scale": 1,
+            },
+          ],
         },
-        undefined,
       ]
     }
     testID="ui-icon-button"
@@ -865,16 +1034,29 @@ exports[`IconButton — snapshot matrix baseline (variant x size x {default,disa
     onStartShouldSetResponder={[Function]}
     style={
       [
+        [
+          {
+            "alignItems": "center",
+            "backgroundColor": "transparent",
+            "borderColor": "#e4e3de",
+            "borderRadius": 12,
+            "borderWidth": 1,
+            "height": 48,
+            "justifyContent": "center",
+            "minHeight": 48,
+            "minWidth": 48,
+            "padding": 8,
+            "width": 48,
+          },
+          undefined,
+        ],
         {
-          "alignItems": "center",
-          "backgroundColor": "transparent",
-          "borderColor": "rgba(51, 51, 51, 0.05)",
-          "borderRadius": 12,
-          "borderWidth": 1,
-          "justifyContent": "center",
-          "padding": 8,
+          "transform": [
+            {
+              "scale": 1,
+            },
+          ],
         },
-        undefined,
       ]
     }
     testID="ui-icon-button"
@@ -930,14 +1112,27 @@ exports[`IconButton — snapshot matrix baseline (variant x size x {default,disa
     onStartShouldSetResponder={[Function]}
     style={
       [
+        [
+          {
+            "alignItems": "center",
+            "backgroundColor": "#fbfbf8",
+            "borderRadius": 12,
+            "height": 48,
+            "justifyContent": "center",
+            "minHeight": 48,
+            "minWidth": 48,
+            "padding": 8,
+            "width": 48,
+          },
+          undefined,
+        ],
         {
-          "alignItems": "center",
-          "backgroundColor": "rgba(51, 51, 51, 0.01)",
-          "borderRadius": 12,
-          "justifyContent": "center",
-          "padding": 8,
+          "transform": [
+            {
+              "scale": 1,
+            },
+          ],
         },
-        undefined,
       ]
     }
     testID="ui-icon-button"
@@ -993,14 +1188,27 @@ exports[`IconButton — snapshot matrix baseline (variant x size x {default,disa
     onStartShouldSetResponder={[Function]}
     style={
       [
+        [
+          {
+            "alignItems": "center",
+            "backgroundColor": "#fbfbf8",
+            "borderRadius": 12,
+            "height": 48,
+            "justifyContent": "center",
+            "minHeight": 48,
+            "minWidth": 48,
+            "padding": 8,
+            "width": 48,
+          },
+          undefined,
+        ],
         {
-          "alignItems": "center",
-          "backgroundColor": "rgba(51, 51, 51, 0.01)",
-          "borderRadius": 12,
-          "justifyContent": "center",
-          "padding": 8,
+          "transform": [
+            {
+              "scale": 1,
+            },
+          ],
         },
-        undefined,
       ]
     }
     testID="ui-icon-button"
@@ -1056,16 +1264,29 @@ exports[`IconButton — snapshot matrix baseline (variant x size x {default,disa
     onStartShouldSetResponder={[Function]}
     style={
       [
+        [
+          {
+            "alignItems": "center",
+            "backgroundColor": "transparent",
+            "borderColor": "#e4e3de",
+            "borderRadius": 8,
+            "borderWidth": 1,
+            "height": 44,
+            "justifyContent": "center",
+            "minHeight": 44,
+            "minWidth": 44,
+            "padding": 4,
+            "width": 44,
+          },
+          undefined,
+        ],
         {
-          "alignItems": "center",
-          "backgroundColor": "transparent",
-          "borderColor": "rgba(51, 51, 51, 0.05)",
-          "borderRadius": 8,
-          "borderWidth": 1,
-          "justifyContent": "center",
-          "padding": 4,
+          "transform": [
+            {
+              "scale": 1,
+            },
+          ],
         },
-        undefined,
       ]
     }
     testID="ui-icon-button"
@@ -1121,16 +1342,29 @@ exports[`IconButton — snapshot matrix baseline (variant x size x {default,disa
     onStartShouldSetResponder={[Function]}
     style={
       [
+        [
+          {
+            "alignItems": "center",
+            "backgroundColor": "transparent",
+            "borderColor": "#e4e3de",
+            "borderRadius": 8,
+            "borderWidth": 1,
+            "height": 44,
+            "justifyContent": "center",
+            "minHeight": 44,
+            "minWidth": 44,
+            "padding": 4,
+            "width": 44,
+          },
+          undefined,
+        ],
         {
-          "alignItems": "center",
-          "backgroundColor": "transparent",
-          "borderColor": "rgba(51, 51, 51, 0.05)",
-          "borderRadius": 8,
-          "borderWidth": 1,
-          "justifyContent": "center",
-          "padding": 4,
+          "transform": [
+            {
+              "scale": 1,
+            },
+          ],
         },
-        undefined,
       ]
     }
     testID="ui-icon-button"
@@ -1186,14 +1420,27 @@ exports[`IconButton — snapshot matrix baseline (variant x size x {default,disa
     onStartShouldSetResponder={[Function]}
     style={
       [
+        [
+          {
+            "alignItems": "center",
+            "backgroundColor": "#fbfbf8",
+            "borderRadius": 8,
+            "height": 44,
+            "justifyContent": "center",
+            "minHeight": 44,
+            "minWidth": 44,
+            "padding": 4,
+            "width": 44,
+          },
+          undefined,
+        ],
         {
-          "alignItems": "center",
-          "backgroundColor": "rgba(51, 51, 51, 0.01)",
-          "borderRadius": 8,
-          "justifyContent": "center",
-          "padding": 4,
+          "transform": [
+            {
+              "scale": 1,
+            },
+          ],
         },
-        undefined,
       ]
     }
     testID="ui-icon-button"
@@ -1249,14 +1496,27 @@ exports[`IconButton — snapshot matrix baseline (variant x size x {default,disa
     onStartShouldSetResponder={[Function]}
     style={
       [
+        [
+          {
+            "alignItems": "center",
+            "backgroundColor": "#fbfbf8",
+            "borderRadius": 8,
+            "height": 44,
+            "justifyContent": "center",
+            "minHeight": 44,
+            "minWidth": 44,
+            "padding": 4,
+            "width": 44,
+          },
+          undefined,
+        ],
         {
-          "alignItems": "center",
-          "backgroundColor": "rgba(51, 51, 51, 0.01)",
-          "borderRadius": 8,
-          "justifyContent": "center",
-          "padding": 4,
+          "transform": [
+            {
+              "scale": 1,
+            },
+          ],
         },
-        undefined,
       ]
     }
     testID="ui-icon-button"
@@ -1312,16 +1572,29 @@ exports[`IconButton — snapshot matrix baseline (variant x size x {default,disa
     onStartShouldSetResponder={[Function]}
     style={
       [
+        [
+          {
+            "alignItems": "center",
+            "backgroundColor": "transparent",
+            "borderColor": "#e4e3de",
+            "borderRadius": 8,
+            "borderWidth": 1,
+            "height": 40,
+            "justifyContent": "center",
+            "minHeight": 40,
+            "minWidth": 40,
+            "padding": 4,
+            "width": 40,
+          },
+          undefined,
+        ],
         {
-          "alignItems": "center",
-          "backgroundColor": "transparent",
-          "borderColor": "rgba(51, 51, 51, 0.05)",
-          "borderRadius": 8,
-          "borderWidth": 1,
-          "justifyContent": "center",
-          "padding": 4,
+          "transform": [
+            {
+              "scale": 1,
+            },
+          ],
         },
-        undefined,
       ]
     }
     testID="ui-icon-button"
@@ -1377,16 +1650,29 @@ exports[`IconButton — snapshot matrix baseline (variant x size x {default,disa
     onStartShouldSetResponder={[Function]}
     style={
       [
+        [
+          {
+            "alignItems": "center",
+            "backgroundColor": "transparent",
+            "borderColor": "#e4e3de",
+            "borderRadius": 8,
+            "borderWidth": 1,
+            "height": 40,
+            "justifyContent": "center",
+            "minHeight": 40,
+            "minWidth": 40,
+            "padding": 4,
+            "width": 40,
+          },
+          undefined,
+        ],
         {
-          "alignItems": "center",
-          "backgroundColor": "transparent",
-          "borderColor": "rgba(51, 51, 51, 0.05)",
-          "borderRadius": 8,
-          "borderWidth": 1,
-          "justifyContent": "center",
-          "padding": 4,
+          "transform": [
+            {
+              "scale": 1,
+            },
+          ],
         },
-        undefined,
       ]
     }
     testID="ui-icon-button"
@@ -1442,14 +1728,27 @@ exports[`IconButton — snapshot matrix baseline (variant x size x {default,disa
     onStartShouldSetResponder={[Function]}
     style={
       [
+        [
+          {
+            "alignItems": "center",
+            "backgroundColor": "#fbfbf8",
+            "borderRadius": 8,
+            "height": 40,
+            "justifyContent": "center",
+            "minHeight": 40,
+            "minWidth": 40,
+            "padding": 4,
+            "width": 40,
+          },
+          undefined,
+        ],
         {
-          "alignItems": "center",
-          "backgroundColor": "rgba(51, 51, 51, 0.01)",
-          "borderRadius": 8,
-          "justifyContent": "center",
-          "padding": 4,
+          "transform": [
+            {
+              "scale": 1,
+            },
+          ],
         },
-        undefined,
       ]
     }
     testID="ui-icon-button"
@@ -1505,14 +1804,27 @@ exports[`IconButton — snapshot matrix baseline (variant x size x {default,disa
     onStartShouldSetResponder={[Function]}
     style={
       [
+        [
+          {
+            "alignItems": "center",
+            "backgroundColor": "#fbfbf8",
+            "borderRadius": 8,
+            "height": 40,
+            "justifyContent": "center",
+            "minHeight": 40,
+            "minWidth": 40,
+            "padding": 4,
+            "width": 40,
+          },
+          undefined,
+        ],
         {
-          "alignItems": "center",
-          "backgroundColor": "rgba(51, 51, 51, 0.01)",
-          "borderRadius": 8,
-          "justifyContent": "center",
-          "padding": 4,
+          "transform": [
+            {
+              "scale": 1,
+            },
+          ],
         },
-        undefined,
       ]
     }
     testID="ui-icon-button"
@@ -1568,14 +1880,27 @@ exports[`IconButton — snapshot matrix baseline (variant x size x {default,disa
     onStartShouldSetResponder={[Function]}
     style={
       [
+        [
+          {
+            "alignItems": "center",
+            "backgroundColor": "transparent",
+            "borderRadius": 12,
+            "height": 48,
+            "justifyContent": "center",
+            "minHeight": 48,
+            "minWidth": 48,
+            "padding": 8,
+            "width": 48,
+          },
+          undefined,
+        ],
         {
-          "alignItems": "center",
-          "backgroundColor": "transparent",
-          "borderRadius": 12,
-          "justifyContent": "center",
-          "padding": 8,
+          "transform": [
+            {
+              "scale": 1,
+            },
+          ],
         },
-        undefined,
       ]
     }
     testID="ui-icon-button"
@@ -1631,14 +1956,27 @@ exports[`IconButton — snapshot matrix baseline (variant x size x {default,disa
     onStartShouldSetResponder={[Function]}
     style={
       [
+        [
+          {
+            "alignItems": "center",
+            "backgroundColor": "transparent",
+            "borderRadius": 12,
+            "height": 48,
+            "justifyContent": "center",
+            "minHeight": 48,
+            "minWidth": 48,
+            "padding": 8,
+            "width": 48,
+          },
+          undefined,
+        ],
         {
-          "alignItems": "center",
-          "backgroundColor": "transparent",
-          "borderRadius": 12,
-          "justifyContent": "center",
-          "padding": 8,
+          "transform": [
+            {
+              "scale": 1,
+            },
+          ],
         },
-        undefined,
       ]
     }
     testID="ui-icon-button"
@@ -1694,14 +2032,27 @@ exports[`IconButton — snapshot matrix baseline (variant x size x {default,disa
     onStartShouldSetResponder={[Function]}
     style={
       [
+        [
+          {
+            "alignItems": "center",
+            "backgroundColor": "#fbfbf8",
+            "borderRadius": 12,
+            "height": 48,
+            "justifyContent": "center",
+            "minHeight": 48,
+            "minWidth": 48,
+            "padding": 8,
+            "width": 48,
+          },
+          undefined,
+        ],
         {
-          "alignItems": "center",
-          "backgroundColor": "rgba(51, 51, 51, 0.01)",
-          "borderRadius": 12,
-          "justifyContent": "center",
-          "padding": 8,
+          "transform": [
+            {
+              "scale": 1,
+            },
+          ],
         },
-        undefined,
       ]
     }
     testID="ui-icon-button"
@@ -1757,14 +2108,27 @@ exports[`IconButton — snapshot matrix baseline (variant x size x {default,disa
     onStartShouldSetResponder={[Function]}
     style={
       [
+        [
+          {
+            "alignItems": "center",
+            "backgroundColor": "#fbfbf8",
+            "borderRadius": 12,
+            "height": 48,
+            "justifyContent": "center",
+            "minHeight": 48,
+            "minWidth": 48,
+            "padding": 8,
+            "width": 48,
+          },
+          undefined,
+        ],
         {
-          "alignItems": "center",
-          "backgroundColor": "rgba(51, 51, 51, 0.01)",
-          "borderRadius": 12,
-          "justifyContent": "center",
-          "padding": 8,
+          "transform": [
+            {
+              "scale": 1,
+            },
+          ],
         },
-        undefined,
       ]
     }
     testID="ui-icon-button"
@@ -1820,14 +2184,27 @@ exports[`IconButton — snapshot matrix baseline (variant x size x {default,disa
     onStartShouldSetResponder={[Function]}
     style={
       [
+        [
+          {
+            "alignItems": "center",
+            "backgroundColor": "transparent",
+            "borderRadius": 8,
+            "height": 44,
+            "justifyContent": "center",
+            "minHeight": 44,
+            "minWidth": 44,
+            "padding": 4,
+            "width": 44,
+          },
+          undefined,
+        ],
         {
-          "alignItems": "center",
-          "backgroundColor": "transparent",
-          "borderRadius": 8,
-          "justifyContent": "center",
-          "padding": 4,
+          "transform": [
+            {
+              "scale": 1,
+            },
+          ],
         },
-        undefined,
       ]
     }
     testID="ui-icon-button"
@@ -1883,14 +2260,27 @@ exports[`IconButton — snapshot matrix baseline (variant x size x {default,disa
     onStartShouldSetResponder={[Function]}
     style={
       [
+        [
+          {
+            "alignItems": "center",
+            "backgroundColor": "transparent",
+            "borderRadius": 8,
+            "height": 44,
+            "justifyContent": "center",
+            "minHeight": 44,
+            "minWidth": 44,
+            "padding": 4,
+            "width": 44,
+          },
+          undefined,
+        ],
         {
-          "alignItems": "center",
-          "backgroundColor": "transparent",
-          "borderRadius": 8,
-          "justifyContent": "center",
-          "padding": 4,
+          "transform": [
+            {
+              "scale": 1,
+            },
+          ],
         },
-        undefined,
       ]
     }
     testID="ui-icon-button"
@@ -1946,14 +2336,27 @@ exports[`IconButton — snapshot matrix baseline (variant x size x {default,disa
     onStartShouldSetResponder={[Function]}
     style={
       [
+        [
+          {
+            "alignItems": "center",
+            "backgroundColor": "#fbfbf8",
+            "borderRadius": 8,
+            "height": 44,
+            "justifyContent": "center",
+            "minHeight": 44,
+            "minWidth": 44,
+            "padding": 4,
+            "width": 44,
+          },
+          undefined,
+        ],
         {
-          "alignItems": "center",
-          "backgroundColor": "rgba(51, 51, 51, 0.01)",
-          "borderRadius": 8,
-          "justifyContent": "center",
-          "padding": 4,
+          "transform": [
+            {
+              "scale": 1,
+            },
+          ],
         },
-        undefined,
       ]
     }
     testID="ui-icon-button"
@@ -2009,14 +2412,27 @@ exports[`IconButton — snapshot matrix baseline (variant x size x {default,disa
     onStartShouldSetResponder={[Function]}
     style={
       [
+        [
+          {
+            "alignItems": "center",
+            "backgroundColor": "#fbfbf8",
+            "borderRadius": 8,
+            "height": 44,
+            "justifyContent": "center",
+            "minHeight": 44,
+            "minWidth": 44,
+            "padding": 4,
+            "width": 44,
+          },
+          undefined,
+        ],
         {
-          "alignItems": "center",
-          "backgroundColor": "rgba(51, 51, 51, 0.01)",
-          "borderRadius": 8,
-          "justifyContent": "center",
-          "padding": 4,
+          "transform": [
+            {
+              "scale": 1,
+            },
+          ],
         },
-        undefined,
       ]
     }
     testID="ui-icon-button"
@@ -2072,14 +2488,27 @@ exports[`IconButton — snapshot matrix baseline (variant x size x {default,disa
     onStartShouldSetResponder={[Function]}
     style={
       [
+        [
+          {
+            "alignItems": "center",
+            "backgroundColor": "transparent",
+            "borderRadius": 8,
+            "height": 40,
+            "justifyContent": "center",
+            "minHeight": 40,
+            "minWidth": 40,
+            "padding": 4,
+            "width": 40,
+          },
+          undefined,
+        ],
         {
-          "alignItems": "center",
-          "backgroundColor": "transparent",
-          "borderRadius": 8,
-          "justifyContent": "center",
-          "padding": 4,
+          "transform": [
+            {
+              "scale": 1,
+            },
+          ],
         },
-        undefined,
       ]
     }
     testID="ui-icon-button"
@@ -2135,14 +2564,27 @@ exports[`IconButton — snapshot matrix baseline (variant x size x {default,disa
     onStartShouldSetResponder={[Function]}
     style={
       [
+        [
+          {
+            "alignItems": "center",
+            "backgroundColor": "transparent",
+            "borderRadius": 8,
+            "height": 40,
+            "justifyContent": "center",
+            "minHeight": 40,
+            "minWidth": 40,
+            "padding": 4,
+            "width": 40,
+          },
+          undefined,
+        ],
         {
-          "alignItems": "center",
-          "backgroundColor": "transparent",
-          "borderRadius": 8,
-          "justifyContent": "center",
-          "padding": 4,
+          "transform": [
+            {
+              "scale": 1,
+            },
+          ],
         },
-        undefined,
       ]
     }
     testID="ui-icon-button"
@@ -2198,14 +2640,27 @@ exports[`IconButton — snapshot matrix baseline (variant x size x {default,disa
     onStartShouldSetResponder={[Function]}
     style={
       [
+        [
+          {
+            "alignItems": "center",
+            "backgroundColor": "#fbfbf8",
+            "borderRadius": 8,
+            "height": 40,
+            "justifyContent": "center",
+            "minHeight": 40,
+            "minWidth": 40,
+            "padding": 4,
+            "width": 40,
+          },
+          undefined,
+        ],
         {
-          "alignItems": "center",
-          "backgroundColor": "rgba(51, 51, 51, 0.01)",
-          "borderRadius": 8,
-          "justifyContent": "center",
-          "padding": 4,
+          "transform": [
+            {
+              "scale": 1,
+            },
+          ],
         },
-        undefined,
       ]
     }
     testID="ui-icon-button"
@@ -2261,14 +2716,27 @@ exports[`IconButton — snapshot matrix baseline (variant x size x {default,disa
     onStartShouldSetResponder={[Function]}
     style={
       [
+        [
+          {
+            "alignItems": "center",
+            "backgroundColor": "#fbfbf8",
+            "borderRadius": 8,
+            "height": 40,
+            "justifyContent": "center",
+            "minHeight": 40,
+            "minWidth": 40,
+            "padding": 4,
+            "width": 40,
+          },
+          undefined,
+        ],
         {
-          "alignItems": "center",
-          "backgroundColor": "rgba(51, 51, 51, 0.01)",
-          "borderRadius": 8,
-          "justifyContent": "center",
-          "padding": 4,
+          "transform": [
+            {
+              "scale": 1,
+            },
+          ],
         },
-        undefined,
       ]
     }
     testID="ui-icon-button"
@@ -2324,14 +2792,27 @@ exports[`IconButton — snapshot matrix non-Latin font-fallback canary (canaryVa
     onStartShouldSetResponder={[Function]}
     style={
       [
+        [
+          {
+            "alignItems": "center",
+            "backgroundColor": "transparent",
+            "borderRadius": 8,
+            "height": 40,
+            "justifyContent": "center",
+            "minHeight": 40,
+            "minWidth": 40,
+            "padding": 4,
+            "width": 40,
+          },
+          undefined,
+        ],
         {
-          "alignItems": "center",
-          "backgroundColor": "transparent",
-          "borderRadius": 8,
-          "justifyContent": "center",
-          "padding": 4,
+          "transform": [
+            {
+              "scale": 1,
+            },
+          ],
         },
-        undefined,
       ]
     }
     testID="ui-icon-button"

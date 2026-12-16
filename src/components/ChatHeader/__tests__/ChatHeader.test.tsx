@@ -17,13 +17,6 @@ jest.mock('../../HeaderRight', () => ({
   },
 }));
 
-jest.mock('../../ChatHeaderTitle', () => ({
-  ChatHeaderTitle: () => {
-    const {View} = require('react-native');
-    return <View testID="chat-header-title" />;
-  },
-}));
-
 // Create a mock store object
 const mockChatSessionStore = {
   shouldShowHeaderDivider: false,
@@ -47,7 +40,7 @@ describe('ChatHeader', () => {
     expect(getByTestId('header-view')).toBeTruthy();
     expect(getByTestId('header-left')).toBeTruthy();
     expect(getByTestId('header-right')).toBeTruthy();
-    expect(getByTestId('chat-header-title')).toBeTruthy();
+    expect(() => getByTestId('chat-header-title')).toThrow();
   });
 
   it('applies correct styles when header divider should not be shown', () => {

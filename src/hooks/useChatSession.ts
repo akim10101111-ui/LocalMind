@@ -20,6 +20,7 @@ import {
   uiStore,
   userMemoryStore,
 } from '../store';
+import {pluginStore} from '../store/PluginStore';
 import type {GenerationLease} from '../store/generationLease';
 import type {PersistedTurnTimings} from '../utils/completionTypes';
 import {
@@ -140,6 +141,7 @@ const prepareCompletion = async ({
   systemMessages,
   contextId,
   assistant,
+  pal,
   conversationIdRef,
   isMultimodalEnabled,
   l10n,
@@ -151,6 +153,7 @@ const prepareCompletion = async ({
   systemMessages: Array<{role: 'system'; content: string}>;
   contextId: string;
   assistant: User;
+  pal: {name?: string; source?: string} | null | undefined;
   conversationIdRef: string;
   isMultimodalEnabled: boolean;
   l10n: any;
@@ -244,7 +247,7 @@ const prepareCompletion = async ({
               // An old temporary picker URI may have expired after an app
               // update. It must not poison every future message in the chat.
               console.warn(
-                '[SoRa] Skipping an unavailable historical image:',
+                '[Ondrix] Skipping an unavailable historical image:',
                 error,
               );
             }
@@ -299,7 +302,7 @@ const prepareCompletion = async ({
   // Wait for local memory hydration before building the prompt so every
   // chat session sees the same saved profile, including after an app restart.
   await userMemoryStore.ready.catch(error => {
-    console.warn('[SoRa] Continuing without persistent memory:', error);
+    console.warn('[Ondrix] Continuing without persistent memory:', error);
   });
   // Search other saved chats only when the user explicitly asks to recall them.
   // This keeps ordinary requests private and avoids sending the whole archive.
@@ -308,11 +311,13 @@ const prepareCompletion = async ({
     chatSessionStore.activeSessionId,
     assistant.id,
   ).catch(error => {
-    console.warn('[SoRa] Previous-chat recall is unavailable:', error);
+    console.warn('[Ondrix] Previous-chat recall is unavailable:', error);
     return '';
   });
+  const isOndrixAssistant =
+    pal?.source === 'local' && (pal.name === 'Ondrix' || pal.name === 'SoRa');
   const systemPromptFragments = [
-    SORA_PERSONA_PROMPT,
+    ...(isOndrixAssistant ? [SORA_PERSONA_PROMPT] : []),
     ...collectSystemPromptFragments(sessionToolNames, {
       now: new Date(),
       maxToolTurns: DEFAULT_MAX_TURNS,
@@ -942,7 +947,7 @@ export const useChatSession = (
     const imageUris = message.imageUris;
     const hasImages = !!(imageUris && imageUris.length > 0);
 
-    // SoRa is a single remote cloud endpoint. Keep image attachments intact
+    // Ondrix is a single remote cloud endpoint. Keep image attachments intact
     // for the server to route through its verified vision path instead of
     // degrading every remote photo to OCR-only text when /props is absent.
     const isMultimodalEnabled =
@@ -999,6 +1004,7 @@ export const useChatSession = (
         systemMessages,
         contextId,
         assistant,
+        pal,
         conversationIdRef: conversationIdRef.current,
         isMultimodalEnabled,
         l10n,
@@ -1053,7 +1059,10 @@ export const useChatSession = (
 
     // Allowed talent names for this Pal. The runner rejects any
     // tool call whose function.name isn't in this list.
-    const palTalents = (pal?.pact?.talents ?? []).map(t => t.name);
+    await pluginStore.ready;
+    const palTalents = (pal?.pact?.talents ?? [])
+      .map(talent => talent.name)
+      .filter(name => pluginStore.isEnabled(name));
 
     const completionStartTime = Date.now();
     const timeToFirstTokenMs: {value: number | null} = {value: null};

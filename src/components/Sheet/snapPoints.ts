@@ -1,11 +1,15 @@
 import type {BottomSheetModalProps} from '@gorhom/bottom-sheet';
 
 const FULL_HEIGHT_TOP_GAP = 16;
+const MIN_SNAP_HEIGHT = 1;
 
 export const fullHeightSnapPoint = (
   containerHeight: number,
   insetsTop: number,
-) => containerHeight - insetsTop - FULL_HEIGHT_TOP_GAP;
+) => Math.max(
+    MIN_SNAP_HEIGHT,
+    containerHeight - insetsTop - FULL_HEIGHT_TOP_GAP,
+  );
 
 export const resolveSnapPoints = (
   snapPoints: BottomSheetModalProps['snapPoints'],
@@ -16,12 +20,17 @@ export const resolveSnapPoints = (
     return snapPoints;
   }
   const maxHeight = fullHeightSnapPoint(containerHeight, insetsTop);
-  return snapPoints.map(point =>
-    typeof point === 'string'
-      ? Math.min(
-          (Number(point.split('%')[0]) * containerHeight) / 100,
-          maxHeight,
-        )
-      : point,
-  );
+  return snapPoints.map(point => {
+    if (typeof point !== 'string' || !point.endsWith('%')) {
+      return point;
+    }
+    const percentage = Number(point.slice(0, -1));
+    if (!Number.isFinite(percentage)) {
+      return maxHeight;
+    }
+    return Math.max(
+      MIN_SNAP_HEIGHT,
+      Math.min((percentage * containerHeight) / 100, maxHeight),
+    );
+  });
 };

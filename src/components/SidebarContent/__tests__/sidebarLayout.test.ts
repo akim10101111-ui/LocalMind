@@ -23,6 +23,13 @@ describe('SoRa sidebar chat row layout', () => {
     expect(styles.menu).toEqual({});
   });
 
+  it('keeps the chat search control close to the drawer brand', () => {
+    expect(styles.menuHeader.paddingTop).toBe(6);
+    expect(styles.brandRow.minHeight).toBe(44);
+    expect(styles.headerRow.minHeight).toBe(48);
+    expect(styles.headerRow.marginBottom).toBe(6);
+  });
+
   it('keeps chat titles flexible and readable beside optional icons', () => {
     expect(styles.sessionTouchable).toEqual(
       expect.objectContaining({flex: 1, flexShrink: 1, minWidth: 0}),

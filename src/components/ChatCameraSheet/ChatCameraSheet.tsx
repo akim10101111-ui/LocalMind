@@ -55,7 +55,7 @@ export const ChatCameraSheet: React.FC<ChatCameraSheetProps> = ({
         setCameraError('');
       }
     } catch (error) {
-      console.warn('[SoRa Camera] Permission request failed:', error);
+      console.warn('[Ondrix Camera] Permission request failed:', error);
       setPermissionDenied(true);
     }
   }, [requestPermission]);
@@ -78,7 +78,7 @@ export const ChatCameraSheet: React.FC<ChatCameraSheetProps> = ({
 
   const handleCameraError = useCallback(
     (error: unknown) => {
-      console.warn('[SoRa Camera] Preview failed:', error);
+      console.warn('[Ondrix Camera] Preview failed:', error);
       setCameraError(
         isRu
           ? 'Не удалось запустить камеру. Закройте её и попробуйте ещё раз.'
@@ -104,7 +104,7 @@ export const ChatCameraSheet: React.FC<ChatCameraSheetProps> = ({
       await onCapture(`file://${photo.path}`);
       onClose();
     } catch (error) {
-      console.warn('[SoRa Camera] Photo capture failed:', error);
+      console.warn('[Ondrix Camera] Photo capture failed:', error);
       setCameraError(
         isRu
           ? 'Не удалось сделать снимок. Попробуйте ещё раз.'
@@ -160,13 +160,13 @@ export const ChatCameraSheet: React.FC<ChatCameraSheetProps> = ({
       title={isRu ? 'Сфотографировать' : 'Take a photo'}
       isVisible={isVisible}
       onClose={onClose}
-      snapPoints={['84%']}
+      snapPoints={['62%']}
       enablePanDownToClose={!isCapturing}>
       <Sheet.View style={styles.sheetContent}>
         <View
           style={[
             styles.preview,
-            {backgroundColor: theme.colors.surfaceVariant},
+            {backgroundColor: '#000000', borderColor: theme.colors.outlineVariant},
           ]}>
           {isVisible && hasPermission && device ? (
             <Camera
@@ -183,7 +183,7 @@ export const ChatCameraSheet: React.FC<ChatCameraSheetProps> = ({
                 setIsInitialized(true);
               }}
               onError={handleCameraError}
-              testID="sora-live-camera"
+              testID="ondrix-live-camera"
             />
           ) : null}
 
@@ -195,7 +195,7 @@ export const ChatCameraSheet: React.FC<ChatCameraSheetProps> = ({
                   styles.statusText,
                   {color: theme.colors.onSurfaceVariant},
                 ]}
-                testID="sora-camera-status">
+                testID="ondrix-camera-status">
                 {cameraStatus}
               </Text>
               {!hasPermission ? (
@@ -205,7 +205,7 @@ export const ChatCameraSheet: React.FC<ChatCameraSheetProps> = ({
                     onPress={requestCameraAccess}
                     buttonColor={theme.colors.primary}
                     textColor={theme.colors.onPrimary}
-                    testID="sora-camera-request-permission">
+                    testID="ondrix-camera-request-permission">
                     {isRu ? 'Разрешить камеру' : 'Allow camera'}
                   </Button>
                   {permissionDenied ? (
@@ -224,28 +224,44 @@ export const ChatCameraSheet: React.FC<ChatCameraSheetProps> = ({
           {hasPermission && device ? (
             <View style={styles.topControls}>
               <IconButton
-                icon={flashMode === 'off' ? 'flash-off' : 'flash'}
+                icon={
+                  flashMode === 'off'
+                    ? 'flash-off'
+                    : flashMode === 'auto'
+                      ? 'flash-auto'
+                      : 'flash'
+                }
                 mode="contained"
-                containerColor="#00000088"
-                iconColor="#FFFFFF"
-                disabled={!device.hasFlash || position === 'front'}
+                containerColor={theme.colors.surfaceVariant}
+                iconColor={theme.colors.onSurface}
+                disabled={!device.hasFlash || position === 'front' || isCapturing}
                 onPress={toggleFlash}
                 accessibilityLabel={
-                  isRu ? 'Режим вспышки' : 'Flash mode'
+                  isRu
+                    ? flashMode === 'off'
+                      ? 'Вспышка выключена'
+                      : flashMode === 'auto'
+                        ? 'Вспышка: авто'
+                        : 'Вспышка включена'
+                    : flashMode === 'off'
+                      ? 'Flash off'
+                      : flashMode === 'auto'
+                        ? 'Flash auto'
+                        : 'Flash on'
                 }
-                testID="sora-camera-flash"
+                testID="ondrix-camera-flash"
               />
               <IconButton
                 icon="camera-flip"
                 mode="contained"
-                containerColor="#00000088"
-                iconColor="#FFFFFF"
+                containerColor={theme.colors.surfaceVariant}
+                iconColor={theme.colors.onSurface}
                 disabled={isCapturing}
                 onPress={handleSwitchCamera}
                 accessibilityLabel={
                   isRu ? 'Переключить камеру' : 'Switch camera'
                 }
-                testID="sora-camera-switch"
+                testID="ondrix-camera-switch"
               />
             </View>
           ) : null}
@@ -255,7 +271,7 @@ export const ChatCameraSheet: React.FC<ChatCameraSheetProps> = ({
           <View style={styles.captureHint}>
             <Text
               variant="bodySmall"
-              style={{color: theme.colors.onSurfaceVariant}}>
+              style={{color: '#FFFFFFCC'}}>
               {isRu ? 'Снимок будет добавлен в сообщение' : 'The photo will be attached to your message'}
             </Text>
           </View>
@@ -270,25 +286,26 @@ export const ChatCameraSheet: React.FC<ChatCameraSheetProps> = ({
               ]}>
               <IconButton
                 icon="circle"
-                size={52}
-                iconColor={theme.colors.primary}
+                size={48}
+                iconColor="#FFFFFF"
+                containerColor="#FFFFFF18"
                 disabled={!isInitialized || isCapturing}
                 onPress={handleCapture}
                 accessibilityLabel={isRu ? 'Сделать снимок' : 'Take photo'}
-                testID="sora-camera-capture"
+                testID="ondrix-camera-capture"
               />
             </View>
             {isCapturing ? (
               <ActivityIndicator
                 style={styles.captureProgress}
-                color={theme.colors.primary}
+                color={theme.colors.onSurface}
               />
             ) : null}
           </View>
           <View style={styles.captureHint}>
             <Text
               variant="bodySmall"
-              style={{color: theme.colors.onSurfaceVariant}}>
+              style={{color: '#FFFFFF99'}}>
               {isRu ? 'До 1600 пикселей' : 'Up to 1600 pixels'}
             </Text>
           </View>
@@ -302,13 +319,14 @@ const styles = StyleSheet.create({
   sheetContent: {
     flex: 1,
     paddingHorizontal: 16,
-    paddingBottom: 20,
-    gap: 14,
+    paddingBottom: 16,
+    gap: 12,
   },
   preview: {
     flex: 1,
-    minHeight: 320,
-    borderRadius: 26,
+    minHeight: 240,
+    borderRadius: 24,
+    borderWidth: StyleSheet.hairlineWidth,
     overflow: 'hidden',
     position: 'relative',
   },
@@ -319,6 +337,9 @@ const styles = StyleSheet.create({
     right: 8,
     flexDirection: 'row',
     justifyContent: 'space-between',
+    padding: 4,
+    borderRadius: 28,
+    backgroundColor: '#00000044',
   },
   statusOverlay: {
     ...StyleSheet.absoluteFill,
@@ -336,7 +357,11 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   captureControls: {
-    minHeight: 88,
+    minHeight: 100,
+    paddingHorizontal: 10,
+    paddingVertical: 8,
+    borderRadius: 26,
+    backgroundColor: '#000000D9',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -348,7 +373,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 4,
   },
   shutterSlot: {
-    width: 76,
+    width: 80,
     alignItems: 'center',
     justifyContent: 'center',
   },

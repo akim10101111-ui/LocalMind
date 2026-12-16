@@ -15,6 +15,7 @@ import {
   RenderHtmlEngine,
   CalculateEngine,
   DatetimeEngine,
+  CreateWebsiteEngine,
   deriveToolSchemas,
   resetRegisteredFlag,
   talentRegistry,
@@ -97,6 +98,7 @@ describe('PACT cleanup: toToolDefinition() contract', () => {
     new RenderHtmlEngine(),
     new CalculateEngine(),
     new DatetimeEngine(),
+    new CreateWebsiteEngine(),
   ];
 
   it.each(engines.map(e => [e.name, e]))(
@@ -142,11 +144,12 @@ describe('PACT cleanup: deriveToolSchemas()', () => {
     expect(talentRegistry.getAll()).toHaveLength(0);
 
     const schemas = deriveToolSchemas();
-    expect(schemas).toHaveLength(8);
+    expect(schemas).toHaveLength(9);
 
     const names = schemas.map(s => s.function.name).sort();
     expect(names).toEqual([
       'calculate',
+      'create_website',
       'datetime',
       'forget_user_fact',
       'list_user_memory',
@@ -178,7 +181,7 @@ describe('PACT cleanup: deriveToolSchemas()', () => {
       tool_choice: 'auto' as const,
       jinja: true,
     };
-    expect(completionSettings.tools).toHaveLength(8);
+    expect(completionSettings.tools).toHaveLength(9);
     expect(completionSettings.tools[0].type).toBe('function');
   });
 });

@@ -28,7 +28,8 @@ export const createStyles = (theme: Theme, {variant, size}: CardStyleArgs) => {
     padding,
     borderRadius: theme.radius.m,
     backgroundColor: theme.colors.surface,
-    ...(variant === 'elevated' ? {elevation: 1} : {}),
+    // Ondrix uses flat surfaces; elevation is reserved for overlays only.
+
     ...(variant === 'outlined'
       ? {borderWidth: theme.stroke.sm, borderColor: theme.colors.outline}
       : {}),

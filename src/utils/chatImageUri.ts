@@ -80,11 +80,16 @@ export const persistChatImage = async (
     return uri;
   }
 
+  let fileSchemeSourcePath: string | null = null;
   if (uri.startsWith(FILE_SCHEME)) {
     const path = decodePath(uri.slice(FILE_SCHEME.length));
     if (isSoRaDocumentImage(path)) {
       return uri;
     }
+    // VisionCamera returns an app-owned file:// path. Copy it with RNFS
+    // directly; document-picker keepLocalCopy is intended for provider URIs
+    // and can fail for a camera file even though the photo was captured.
+    fileSchemeSourcePath = path;
   }
 
   const extension =
@@ -102,6 +107,12 @@ export const persistChatImage = async (
   const fileName = `${SORA_CHAT_IMAGE_PREFIX}${Date.now()}_${Math.random()
     .toString(36)
     .slice(2, 9)}.${safeExtension}`;
+
+  if (fileSchemeSourcePath) {
+    const destinationPath = `${withoutTrailingSlashes(RNFS.DocumentDirectoryPath)}/${fileName}`;
+    await RNFS.copyFile(fileSchemeSourcePath, destinationPath);
+    return `${FILE_SCHEME}${destinationPath}`;
+  }
 
   const [copy] = await keepLocalCopy({
     files: [{uri, fileName}],

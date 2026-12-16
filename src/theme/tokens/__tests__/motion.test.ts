@@ -12,7 +12,8 @@ describe('SoRa motion tokens', () => {
     expect(motion.press.scale).toBeLessThan(1);
     expect(motion.press.downDuration).toBeLessThan(motion.press.upDuration);
     expect(motion.press.upDuration).toBe(motion.surface.enter);
-    expect(motion.surface.enter).toBeGreaterThanOrEqual(260);
+    expect(motion.surface.enter).toBe(motion.duration.standard);
+    expect(motion.surface.enter).toBeGreaterThan(motion.duration.fast);
     expect(motion.surface.exit).toBe(motion.navigation.close);
     expect(motion.navigation.open).toBe(motion.surface.enter);
     expect(motion.paperAnimationScale).toBeGreaterThan(0);

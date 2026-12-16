@@ -86,8 +86,6 @@ import {ChatHeader} from '../ChatHeader/ChatHeader';
 import {ChatEmptyPlaceholder} from '../ChatEmptyPlaceholder/ChatEmptyPlaceholder';
 import {VideoPalEmptyPlaceholder} from '../VideoPalEmptyPlaceholder/VideoPalEmptyPlaceholder';
 import {ContentReportSheet} from '../ContentReportSheet/ContentReportSheet';
-import {GreetingBubble} from '../GreetingBubble/GreetingBubble';
-import {SuggestedPromptsRow} from '../SuggestedPromptsRow/SuggestedPromptsRow';
 import {
   AlertIcon,
   CopyIcon,
@@ -265,7 +263,7 @@ export const ChatView = observer(
     // ============ THEME & LOCALIZATION ============
     const l10n = React.useContext(L10nContext);
     const theme = useTheme();
-    const styles = createStyles({theme});
+    const styles = React.useMemo(() => createStyles({theme}), [theme]);
     const insets = useSafeAreaInsets();
     const isFocused = useIsFocused();
 
@@ -454,8 +452,8 @@ export const ChatView = observer(
     // the chat surface is the IME inset minus the safe-area bottom inset. One
     // expression, correct on every API level — there is no version fork (the
     // API ≤ 29 under-reservation is handled by the clamp, not a branch). The
-    // input translate, the suggested-prompts overlay, and the inverted-list
-    // bottom spacer all derive from THIS value so they never disagree.
+    // input translate and inverted-list bottom spacer share THIS value,
+    // keeping keyboard movement synchronized across platforms.
     const keyboardOcclusion = useDerivedValue(() =>
       Math.max(0, Math.abs(keyboard.height.value) - insets.bottom),
     );
@@ -468,14 +466,6 @@ export const ChatView = observer(
     const inputContainerAnimatedStyle = useAnimatedStyle(() => ({
       transform: [{translateY: -keyboardOcclusion.value}],
       paddingBottom: isKeyboardVisible.value ? 0 : insets.bottom,
-    }));
-
-    // Suggested-prompts overlay shares the input's keyboard translation but
-    // must NOT inherit paddingBottom (which the input uses to clear the
-    // home indicator). Applying it here would create a large empty gap
-    // between the chips and the input when the keyboard is closed.
-    const suggestedPromptsAnimatedStyle = useAnimatedStyle(() => ({
-      transform: [{translateY: -keyboardOcclusion.value}],
     }));
 
     // ============ SCROLL TRACKING & SCROLL-TO-BOTTOM ============
@@ -1009,14 +999,9 @@ export const ChatView = observer(
       }
 
       return (
-        <>
-          {activePal?.greeting?.text && modelStore.activeModelId ? (
-            <GreetingBubble text={activePal.greeting.text} />
-          ) : null}
-          <ChatEmptyPlaceholder
-            bottomComponentHeight={bottomComponentHeight}
-          />
-        </>
+        <ChatEmptyPlaceholder
+          bottomComponentHeight={bottomComponentHeight}
+        />
       );
     }, [bottomComponentHeight, activePal]);
 
@@ -1120,12 +1105,15 @@ export const ChatView = observer(
               scrollToBottomAnimatedStyle,
               // eslint-disable-next-line react-native/no-inline-styles
               {
-                // position: 'absolute',
-                right: 8,
-                bottom:
-                  bottomComponentHeight +
-                  40 /* button height */ +
-                  20 /* padding */,
+                position: 'absolute',
+                right: Math.max(14, insets.right + 16),
+                bottom: Math.max(14, bottomComponentHeight + insets.bottom + 16),
+                width: 40,
+                height: 40,
+                alignItems: 'center',
+                justifyContent: 'center',
+                zIndex: 20,
+                elevation: 1,
               },
             ]}>
             <KeyboardStickyView offset={{closed: 0, opened: insets.bottom}}>
@@ -1135,7 +1123,7 @@ export const ChatView = observer(
                 <Icon
                   name="chevron-down"
                   size={20}
-                  color={theme.colors.onPrimary}
+                  color={theme.colors.onSurface}
                 />
               </TouchableOpacity>
             </KeyboardStickyView>
@@ -1159,8 +1147,9 @@ export const ChatView = observer(
         isStreaming,
         scrollToBottomAnimatedStyle,
         insets.bottom,
+        insets.right,
         scrollToBottom,
-        theme.colors.onPrimary,
+        theme.colors.onSurface,
         isFollowingLatest,
       ],
     );
@@ -1251,30 +1240,6 @@ export const ChatView = observer(
                   }}
                 />
             </Reanimated.View>
-
-            {/* Suggested prompts — float above the input container, share
-                its keyboard-tracking transform so they rise together but
-                render as a sibling (no shared background / rounded top). */}
-            {messages.length === 0 &&
-            !isStreaming &&
-            modelStore.activeModelId !== undefined &&
-            activePal?.greeting?.suggestedPrompts &&
-            activePal.greeting.suggestedPrompts.length > 0 ? (
-              <Reanimated.View
-                pointerEvents="box-none"
-                style={[
-                  styles.suggestedPromptsOverlay,
-                  suggestedPromptsAnimatedStyle,
-                  {bottom: chatInputHeight.height},
-                ]}>
-                <SuggestedPromptsRow
-                  prompts={activePal.greeting.suggestedPrompts}
-                  onSelect={prompt =>
-                    wrappedOnSendPress({type: 'text', text: prompt})
-                  }
-                />
-              </Reanimated.View>
-            ) : null}
 
           </Reanimated.View>
 

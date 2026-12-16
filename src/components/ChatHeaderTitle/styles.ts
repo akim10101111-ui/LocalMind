@@ -7,6 +7,7 @@ export const styles = StyleSheet.create({
     minHeight: 42,
   },
   title: {
+    flexShrink: 1,
     fontFamily: 'serif',
     fontSize: 18,
     lineHeight: 22,

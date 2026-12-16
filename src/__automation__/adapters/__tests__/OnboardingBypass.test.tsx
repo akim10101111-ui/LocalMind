@@ -40,10 +40,7 @@ describe('OnboardingBypass adapter', () => {
     render(<OnboardingBypass />);
 
     expect(uiStore.completeOnboarding).toHaveBeenCalledTimes(1);
-    expect(uiStore.completeOnboarding).toHaveBeenCalledWith({
-      topic: null,
-      modelId: null,
-    });
+    expect(uiStore.completeOnboarding).toHaveBeenCalledWith();
   });
 
   it('is a no-op when hasCompletedOnboarding is already true (idempotency on re-mount)', () => {

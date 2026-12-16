@@ -6,9 +6,12 @@ import {l10n} from '../../../locales';
 import {PendingIndicator} from '../PendingIndicator';
 
 describe('PendingIndicator', () => {
-  it('renders the dot-row container with the documented testID', () => {
-    const {getByTestId} = render(<PendingIndicator />);
+  it('renders the Ondrix animated logo instead of the legacy dot row', () => {
+    const {getByTestId, getAllByTestId} = render(<PendingIndicator />);
     expect(getByTestId('pending-indicator')).toBeTruthy();
+    expect(getByTestId('ondrix-thinking-mark')).toBeTruthy();
+    expect(getAllByTestId('ondrix-thinking-bar')).toHaveLength(3);
+    expect(getAllByTestId('ondrix-thinking-dot')).toHaveLength(3);
   });
 
   it('renders no suffix when no tool call is in progress', () => {
