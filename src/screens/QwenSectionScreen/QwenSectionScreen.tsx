@@ -33,6 +33,7 @@ const PROJECTS_STORAGE_KEY = 'ondrix.qwen.projects.v1';
 
 const CREATE_CARDS: PromptCard[] = [
   {id:'research',titleRu:'Глубокое исследование',titleEn:'Deep Research',descriptionRu:'Изучить тему, сравнить источники и собрать выводы',descriptionEn:'Research a topic, compare sources and synthesize findings',icon:'book-search-outline',image:require('../../assets/qwen/ic_bar_deep_research.webp'),promptRu:'Проведи глубокое исследование по теме. Сначала составь план, затем разберись в вопросе, сравни факты и оформи выводы со списком источников: ',promptEn:'Research this topic in depth. Start with a plan, compare evidence, and present structured findings with sources: '},
+  {id:'voice',titleRu:'Голосовой режим',titleEn:'Voice mode',descriptionRu:'Говори — Ondrix распознает речь на устройстве',descriptionEn:'Speak and let Ondrix transcribe your voice on-device',icon:'waveform',image:require('../../assets/qwen/omni_entrance.webp'),promptRu:'',promptEn:''},
   {id:'image',titleRu:'Создать изображение',titleEn:'Create an image',descriptionRu:'Сформировать точный визуальный промпт и концепцию',descriptionEn:'Build a detailed visual prompt and concept',icon:'image-outline',image:require('../../assets/qwen/ic_bar_image.webp'),promptRu:'Помоги разработать визуальную концепцию и подробный промпт для изображения: ',promptEn:'Develop a visual concept and a detailed image-generation prompt for: '},
   {id:'image-edit',titleRu:'Редактировать изображение',titleEn:'Edit an image',descriptionRu:'Продумать правки, стиль и композицию',descriptionEn:'Plan edits, style and composition',icon:'image-edit-outline',image:require('../../assets/qwen/ic_bar_image_edit.webp'),promptRu:'Помоги составить точное задание на редактирование изображения. Сохрани исходную композицию, если я отдельно не попрошу её изменить. Что нужно изменить: ',promptEn:'Help me write a precise image-editing brief. Preserve the original composition unless I ask otherwise. Changes needed: '},
   {id:'video',titleRu:'Создать видео',titleEn:'Create a video',descriptionRu:'Сценарий, сцены и раскадровка',descriptionEn:'Script, scenes and storyboard',icon:'movie-open-outline',image:require('../../assets/qwen/ic_bar_video.webp'),promptRu:'Разработай концепцию видео: сценарий, сцены, раскадровку, движение камеры и визуальный стиль для темы: ',promptEn:'Develop a video concept with script, scenes, storyboard, camera movement and visual direction for: '},
@@ -140,6 +141,10 @@ export const QwenSectionScreen: React.FC<ScreenProps> = ({route, navigation}) =>
   };
 
   const openTool = (card: PromptCard) => {
+    if (card.id === 'voice') {
+      navigation.navigate(ROUTES.VOICE);
+      return;
+    }
     navigation.navigate(ROUTES.TOOL, {
       toolId: card.id,
       title: isRu ? card.titleRu : card.titleEn,
