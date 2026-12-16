@@ -10,6 +10,7 @@ export const ROUTES = {
   PULSE: 'Pulse',
   COMMUNITY: 'Community',
   LIBRARY: 'Library',
+  PROJECTS: 'Projects',
 
   // Dev tools route. Only available in debug mode.
   DEV_TOOLS: 'Dev Tools',
