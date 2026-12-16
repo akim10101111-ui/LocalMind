@@ -55,6 +55,7 @@ import {SettingsScreen} from './src/screens/SettingsScreen/SettingsScreen';
 import {AboutScreen} from './src/screens/AboutScreen/AboutScreen';
 import {OnboardingStack} from './src/screens/OnboardingScreens/OnboardingStack';
 import {QwenSectionScreen} from './src/screens/QwenSectionScreen/QwenSectionScreen';
+import {QwenProjectsScreen} from './src/screens/QwenProjectsScreen/QwenProjectsScreen';
 
 const Drawer = createDrawerNavigator();
 
@@ -251,6 +252,11 @@ const App = observer(() => {
                         <Drawer.Screen
                           name={ROUTES.LIBRARY}
                           component={gestureHandlerRootHOC(QwenSectionScreen)}
+                          options={{headerShown: false, drawerItemStyle: {display: 'none'}}}
+                        />
+                        <Drawer.Screen
+                          name={ROUTES.PROJECTS}
+                          component={gestureHandlerRootHOC(QwenProjectsScreen)}
                           options={{headerShown: false, drawerItemStyle: {display: 'none'}}}
                         />
                         
