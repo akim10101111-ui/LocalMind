@@ -1,6 +1,7 @@
-import React, {useMemo, useState} from 'react';
+import React, {useEffect, useMemo, useState} from 'react';
 import {Image, Pressable, ScrollView, StyleSheet, View} from 'react-native';
 import {Icon, Text} from 'react-native-paper';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import {SafeAreaView} from 'react-native-safe-area-context';
 
 import {HeaderLeft} from '../../components/HeaderLeft/HeaderLeft';
@@ -20,6 +21,15 @@ type PromptCard = {
   promptEn: string;
   image?: any;
 };
+
+type LibraryProject = {
+  id: string;
+  name: string;
+  instructions?: string;
+  memoryScope?: 'project' | 'all';
+};
+
+const PROJECTS_STORAGE_KEY = 'ondrix.qwen.projects.v1';
 
 const CREATE_CARDS: PromptCard[] = [
   {id:'research',titleRu:'Глубокое исследование',titleEn:'Deep Research',descriptionRu:'Изучить тему, сравнить источники и собрать выводы',descriptionEn:'Research a topic, compare sources and synthesize findings',icon:'book-search-outline',image:require('../../assets/qwen/ic_bar_deep_research.webp'),promptRu:'Проведи глубокое исследование по теме. Сначала составь план, затем разберись в вопросе, сравни факты и оформи выводы со списком источников: ',promptEn:'Research this topic in depth. Start with a plan, compare evidence, and present structured findings with sources: '},
@@ -89,6 +99,37 @@ export const QwenSectionScreen: React.FC<ScreenProps> = ({route, navigation}) =>
     ? cards.filter(card => CREATE_CARD_CATEGORIES[card.id] === selectedToolCategory)
     : cards;
   const pinnedSessions = chatSessionStore.sessions.filter(session => session.pinned);
+  const [savedProjects, setSavedProjects] = useState<LibraryProject[]>([]);
+  useEffect(() => {
+    let mounted = true;
+    AsyncStorage.getItem(PROJECTS_STORAGE_KEY)
+      .then(raw => {
+        if (!mounted || !raw) return;
+        const parsed: unknown = JSON.parse(raw);
+        if (!Array.isArray(parsed)) return;
+        const safeProjects = parsed.filter(
+          (item): item is LibraryProject =>
+            !!item &&
+            typeof item.id === 'string' &&
+            typeof item.name === 'string',
+        );
+        setSavedProjects(safeProjects);
+      })
+      .catch(error => {
+        console.warn('[Ondrix Library] Could not load projects:', error);
+      });
+    return () => { mounted = false; };
+  }, []);
+
+  const openProject = (project: LibraryProject) => {
+    chatSessionStore.resetActiveSession();
+    const prompt = [
+      isRu ? `Продолжим проект «${project.name}».` : `Continue the project “${project.name}”.`,
+      project.instructions ? (isRu ? `Инструкции: ${project.instructions}` : `Instructions: ${project.instructions}`) : '',
+      isRu ? 'Кратко напомни цель проекта и предложи следующий шаг.' : 'Briefly restate the project goal and suggest the next step.',
+    ].filter(Boolean).join('\\n\\n');
+    navigation.navigate(ROUTES.CHAT, {qwenPrompt: prompt, qwenRequestId: Date.now()});
+  };
 
   const startPrompt = (prompt: string) => {
     chatSessionStore.resetActiveSession();
@@ -137,20 +178,51 @@ export const QwenSectionScreen: React.FC<ScreenProps> = ({route, navigation}) =>
           </ScrollView>
         )}
         {isLibrary ? (
-          pinnedSessions.length > 0 ? (
-            <View style={styles.libraryList}>
-              {pinnedSessions.map(session => (
-                <Pressable key={session.id} style={styles.libraryRow} onPress={() => openSession(session.id)} accessibilityRole="button">
-                  <View style={styles.libraryIcon}><Icon source="message-text-outline" size={20} color={theme.colors.primary} /></View>
-                  <View style={styles.libraryCopy}>
-                    <Text numberOfLines={2} style={styles.cardTitle}>{session.title || (isRu ? 'Новый чат' : 'New chat')}</Text>
-                    <Text style={styles.cardDescription}>{isRu ? 'Закреплённый диалог' : 'Pinned conversation'}</Text>
-                  </View>
-                  <Icon source="chevron-right" size={20} color={theme.colors.onSurfaceVariant} />
-                </Pressable>
-              ))}
+          savedProjects.length > 0 || pinnedSessions.length > 0 ? (
+            <View style={styles.libraryGroups}>
+              {savedProjects.length > 0 && (
+                <>
+                  <Text style={styles.libraryGroupTitle}>{isRu ? 'Проекты' : 'Projects'}</Text>
+                  {savedProjects.map(project => (
+                    <Pressable key={project.id} style={styles.libraryRow} onPress={() => openProject(project)} accessibilityRole="button">
+                      <View style={styles.libraryIcon}><Icon source="folder-outline" size={20} color={theme.colors.primary} /></View>
+                      <View style={styles.libraryCopy}>
+                        <Text numberOfLines={1} style={styles.cardTitle}>{project.name}</Text>
+                        <Text numberOfLines={2} style={styles.cardDescription}>
+                          {project.instructions || (isRu ? 'Рабочее пространство' : 'Project workspace')}
+                        </Text>
+                      </View>
+                      <Icon source="chevron-right" size={20} color={theme.colors.onSurfaceVariant} />
+                    </Pressable>
+                  ))}
+                </>
+              )}
+              {pinnedSessions.length > 0 && (
+                <>
+                  <Text style={styles.libraryGroupTitle}>{isRu ? 'Закреплённые диалоги' : 'Pinned conversations'}</Text>
+                  {pinnedSessions.map(session => (
+                    <Pressable key={session.id} style={styles.libraryRow} onPress={() => openSession(session.id)} accessibilityRole="button">
+                      <View style={styles.libraryIcon}><Icon source="message-text-outline" size={20} color={theme.colors.primary} /></View>
+                      <View style={styles.libraryCopy}>
+                        <Text numberOfLines={2} style={styles.cardTitle}>{session.title || (isRu ? 'Новый чат' : 'New chat')}</Text>
+                        <Text style={styles.cardDescription}>{isRu ? 'Закреплённый диалог' : 'Pinned conversation'}</Text>
+                      </View>
+                      <Icon source="chevron-right" size={20} color={theme.colors.onSurfaceVariant} />
+                    </Pressable>
+                  ))}
+                </>
+              )}
             </View>
           ) : (
+            <View style={styles.emptyLibrary}>
+              <View style={styles.emptyLibraryIcon}><Icon source="bookmark-outline" size={28} color={theme.colors.primary} /></View>
+              <Text style={styles.emptyLibraryTitle}>{isRu ? 'Библиотека пока пуста' : 'Your library is empty'}</Text>
+              <Text style={styles.cardDescription}>
+                {isRu ? 'Создавай проекты и закрепляй важные диалоги — они появятся здесь.' : 'Create projects and pin important conversations to keep them here.'}
+              </Text>
+            </View>
+          )
+        ) : (
             <View style={styles.emptyLibrary}>
               <View style={styles.emptyLibraryIcon}><Icon source="bookmark-outline" size={28} color={theme.colors.primary} /></View>
               <Text style={styles.emptyLibraryTitle}>{isRu ? 'Библиотека пока пуста' : 'Your library is empty'}</Text>
@@ -220,6 +292,8 @@ const createStyles = (theme: ReturnType<typeof useTheme>) =>
     cardArrow: {position: 'absolute', right: 12, bottom: 10},
     noticeCard: {flexDirection: 'row', alignItems: 'flex-start', gap: 10, padding: 13, borderRadius: 16, backgroundColor: theme.colors.surfaceVariant, borderWidth: StyleSheet.hairlineWidth, borderColor: theme.colors.outlineVariant},
     noticeText: {flex: 1, color: theme.colors.onSurfaceVariant, fontSize: 12, lineHeight: 18},
+    libraryGroups: {gap: 9},
+    libraryGroupTitle: {color: theme.colors.onSurfaceVariant, fontSize: 12, fontWeight: '700', marginTop: 8, marginBottom: 2},
     libraryList: {gap: 8},
     libraryRow: {minHeight: 68, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 13, paddingVertical: 10, borderRadius: 16, backgroundColor: theme.colors.surface, borderWidth: StyleSheet.hairlineWidth, borderColor: theme.colors.outlineVariant},
     libraryIcon: {width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center', backgroundColor: theme.colors.primaryContainer},
