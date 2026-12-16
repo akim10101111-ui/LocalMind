@@ -85,8 +85,8 @@ export const ChatEmptyPlaceholder = observer(
           },
         ]}>
         <OndrixLogo
-          width={76}
-          height={76}
+          width={108}
+          height={108}
           accessibilityLabel="Ondrix"
           accessibilityRole="image"
         />
