@@ -58,6 +58,7 @@ import {QwenSectionScreen} from './src/screens/QwenSectionScreen/QwenSectionScre
 import {QwenProjectsScreen} from './src/screens/QwenProjectsScreen/QwenProjectsScreen';
 import {QwenToolScreen} from './src/screens/QwenToolScreen/QwenToolScreen';
 import {QwenVoiceScreen} from './src/screens/QwenVoiceScreen/QwenVoiceScreen';
+import {QwenMemoryScreen} from './src/screens/QwenMemoryScreen/QwenMemoryScreen';
 
 const Drawer = createDrawerNavigator();
 
@@ -269,6 +270,11 @@ const App = observer(() => {
                         <Drawer.Screen
                           name={ROUTES.VOICE}
                           component={gestureHandlerRootHOC(QwenVoiceScreen)}
+                          options={{headerShown: false, drawerItemStyle: {display: 'none'}}}
+                        />
+                        <Drawer.Screen
+                          name={ROUTES.MEMORY}
+                          component={gestureHandlerRootHOC(QwenMemoryScreen)}
                           options={{headerShown: false, drawerItemStyle: {display: 'none'}}}
                         />
                         
