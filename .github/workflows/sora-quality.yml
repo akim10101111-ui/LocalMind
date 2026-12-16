@@ -1,4 +1,5 @@
 name: Ondrix source checks
+# Main now runs the integrated Ondrix/Qwen screens, shared theme and touch controls.
 
 on:
   push:
