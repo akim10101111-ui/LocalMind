@@ -665,6 +665,10 @@ export const SidebarContent: React.FC<DrawerContentComponentProps> = observer(
               <Icon source="bookmark-multiple-outline" size={18} color={theme.colors.primary} />
               <Text style={styles.featureNavLabel}>{uiStore.language === 'ru' ? 'Библиотека' : 'My Library'}</Text>
             </TouchableOpacity>
+            <TouchableOpacity style={styles.featureNavItem} onPress={() => navigateTo(ROUTES.PROJECTS)} accessibilityRole="button" testID="sidebar-qwen-projects">
+              <Icon source="folder-multiple-outline" size={18} color={theme.colors.primary} />
+              <Text style={styles.featureNavLabel}>{uiStore.language === 'ru' ? 'Проекты' : 'Projects'}</Text>
+            </TouchableOpacity>
           </View>
           <Text variant="labelSmall" style={styles.menuSectionTitle}>
             {l10n.components.sidebarContent.historyLabel}
