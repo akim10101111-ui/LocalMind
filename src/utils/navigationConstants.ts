@@ -12,6 +12,7 @@ export const ROUTES = {
   LIBRARY: 'Library',
   PROJECTS: 'Projects',
   TOOL: 'Qwen Tool',
+  VOICE: 'Qwen Voice',
 
   // Dev tools route. Only available in debug mode.
   DEV_TOOLS: 'Dev Tools',
