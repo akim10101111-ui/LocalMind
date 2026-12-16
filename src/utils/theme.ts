@@ -11,6 +11,7 @@ import {
   resolveTypographyForLocale,
 } from '../theme/tokens';
 import {type AvailableLanguage} from '../locales';
+import {motion} from '../theme/tokens';
 
 // Note: the previous `AppTheme` enum ({Light, Dark, X1}) is gone. x1 was
 // dead code (UIStore.colorScheme has been typed `'light' | 'dark'` for
@@ -110,6 +111,13 @@ export const buildTheme = ({
 
   return {
     ...baseTheme,
+    // React Native Paper drives buttons, switches, menus and other shared
+    // controls from this scale. Keep their transitions on the same contract
+    // as our native pressables and bottom sheets.
+    animation: {
+      ...baseTheme.animation,
+      scale: motion.paperAnimationScale,
+    },
     roundness: 14,
     colors: {
       // Keep any Paper-internal keys (e.g. elevation tints) the tokens

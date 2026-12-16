@@ -3,11 +3,11 @@ import {
   GestureResponderEvent,
   Image,
   StyleSheet,
-  TouchableOpacity,
   TouchableOpacityProps,
 } from 'react-native';
 
 import {useTheme} from '../../hooks';
+import {MotionTouchableOpacity as TouchableOpacity} from '../ui/primitives/MotionTouchableOpacity';
 
 import {L10nContext} from '../../utils';
 

@@ -6,6 +6,14 @@ export const ROUTES = {
   BENCHMARK: 'Benchmark',
   SETTINGS: 'Settings',
   APP_INFO: 'App Info',
+  CREATE: 'Create',
+  PULSE: 'Pulse',
+  COMMUNITY: 'Community',
+  LIBRARY: 'Library',
+  PROJECTS: 'Projects',
+  TOOL: 'Ondrix Tool',
+  VOICE: 'Ondrix Voice',
+  MEMORY: 'Ondrix Memory',
 
   // Dev tools route. Only available in debug mode.
   DEV_TOOLS: 'Dev Tools',

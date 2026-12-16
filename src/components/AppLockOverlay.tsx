@@ -1,5 +1,6 @@
-import React, {useEffect} from 'react';
-import {AppState, Pressable, StyleSheet, View} from 'react-native';
+import React, {useEffect, useRef} from 'react';
+import {AppState, StyleSheet, View} from 'react-native';
+import {Pressable} from './ui/primitives/Pressable/Pressable';
 import {observer} from 'mobx-react';
 import {Text} from 'react-native-paper';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
@@ -22,12 +23,18 @@ export const AppLockOverlay: React.FC = observer(() => {
     return () => subscription.remove();
   }, []);
 
-  // Trigger the native biometric prompt as soon as the lock overlay becomes
-  // active. The button remains as a retry affordance after a failed/cancelled
-  // prompt, but is no longer required for the first attempt.
+  // Attempt automatically once per lock cycle. A cancelled biometric
+  // prompt leaves the app locked; it must not immediately reopen itself in a
+  // loop. The visible button remains the explicit retry affordance.
+  const automaticAttemptedRef = useRef(false);
   useEffect(() => {
-    if (lockInitialized && lockActive && !unlockInProgress) {
-      appLockStore.unlock();
+    if (!lockInitialized || !lockActive) {
+      automaticAttemptedRef.current = false;
+      return;
+    }
+    if (!unlockInProgress && !automaticAttemptedRef.current) {
+      automaticAttemptedRef.current = true;
+      void appLockStore.unlock();
     }
   }, [lockInitialized, lockActive, unlockInProgress]);
 

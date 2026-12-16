@@ -1,13 +1,16 @@
-import React, {useEffect, useMemo, useRef} from 'react';
+import React, {useLayoutEffect, useMemo, useRef} from 'react';
+import {Easing} from 'react-native-reanimated';
 import {
   BottomSheetModal,
   BottomSheetView,
   type BottomSheetModalProps,
+  useBottomSheetTimingConfigs,
 } from '@gorhom/bottom-sheet';
 import {View} from 'react-native';
 import type {BottomSheetModalMethods} from '@gorhom/bottom-sheet/lib/typescript/types';
 
 import {useTheme} from '../../../hooks';
+import {motion} from '../../../theme/tokens';
 import {Header} from '../Header';
 
 import type {CommonDSProps} from '../types';
@@ -59,7 +62,23 @@ const SheetBase: React.FC<SheetProps> = ({
     [snapPoints],
   );
 
-  useEffect(() => {
+  // Gorhom executes easing on Reanimated's UI Runtime. The library hook
+  // returns a UI-runtime-safe timing worklet; a React Native Easing function
+  // here causes a Remote Function cross-runtime crash on Android.
+  const animationConfigs = useBottomSheetTimingConfigs({
+    duration: motion.surface.enter,
+    easing: Easing.out(Easing.cubic),
+  });
+
+  const hasAppliedVisibilityRef = useRef(false);
+  useLayoutEffect(() => {
+    if (!hasAppliedVisibilityRef.current) {
+      hasAppliedVisibilityRef.current = true;
+      if (isVisible) {
+        ref.current?.present();
+      }
+      return;
+    }
     if (isVisible) {
       ref.current?.present();
     } else {
@@ -71,6 +90,7 @@ const SheetBase: React.FC<SheetProps> = ({
     <BottomSheetModal
       ref={ref}
       snapPoints={resolvedSnapPoints}
+      animationConfigs={animationConfigs}
       onDismiss={onDismiss}
       backgroundStyle={{backgroundColor: theme.colors.surface}}
       handleIndicatorStyle={{backgroundColor: theme.colors.outlineVariant}}>

@@ -1,5 +1,6 @@
 import React, {useContext, useEffect, useState} from 'react';
-import {ActivityIndicator, Pressable, View} from 'react-native';
+import {ActivityIndicator, View} from 'react-native';
+import {Pressable} from '../ui/primitives/Pressable/Pressable';
 
 import {observer} from 'mobx-react';
 import {Text} from 'react-native-paper';

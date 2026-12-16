@@ -5,10 +5,11 @@ import {
   TextInputProps,
   View,
   Animated,
-  TouchableOpacity,
+  Easing,
   Alert,
   ScrollView,
   Image,
+  Dimensions,
   useWindowDimensions,
 } from 'react-native';
 import {launchImageLibrary} from 'react-native-image-picker';
@@ -16,6 +17,7 @@ import ReactNativeHapticFeedback from 'react-native-haptic-feedback';
 import * as RNFS from '@dr.pogodin/react-native-fs';
 import {pick, keepLocalCopy} from '@react-native-documents/picker';
 import {extractTextFromImage, extractTextFromPdf} from '../../services/ocr';
+import {initializeSoRa} from '../../services/soRa';
 import {persistChatImage} from '../../utils/chatImageUri';
 
 import {observer} from 'mobx-react';
@@ -31,6 +33,7 @@ import {
 import {useTheme, useVoiceCapture} from '../../hooks';
 
 import {createStyles} from './styles';
+import {MotionTouchableOpacity as TouchableOpacity} from '../ui/primitives/MotionTouchableOpacity';
 import {motion} from '../../theme/tokens';
 import {ChatCameraSheet} from '../ChatCameraSheet';
 
@@ -45,15 +48,12 @@ import {
 
 import {MessageType, ModelOrigin} from '../../utils/types';
 import {L10nContext, UserContext} from '../../utils';
-import {t} from '../../locales';
 
-import {
-  SendButton,
-  StopButton,
-  Menu,
-  MicButton,
-  VoiceRecordingBar,
-} from '..';
+import {SendButton} from '../SendButton/SendButton';
+import {StopButton} from '../StopButton/StopButton';
+import {Menu} from '../Menu/Menu';
+import {MicButton} from '../MicButton/MicButton';
+import {VoiceRecordingBar} from '../VoiceRecordingBar/VoiceRecordingBar';
 
 export interface ChatInputTopLevelProps {
   /** Whether the AI is currently streaming tokens */
@@ -160,24 +160,29 @@ export const ChatInput = observer(
   }: ChatInputProps) => {
     const l10n = React.useContext(L10nContext);
     const theme = useTheme();
+    // Android adjustResize reduces the app window when the keyboard opens.
+    // Use the physical screen height as the stable composer ceiling, while
+    // retaining the window hook so orientation changes trigger a re-render.
     const {height: windowHeight} = useWindowDimensions();
+    const screenHeight = Dimensions.get('screen').height;
+    const stableLayoutHeight = Math.max(windowHeight, screenHeight);
     const maxInputHeight = Math.round(
-      Math.max(168, Math.min(320, windowHeight * 0.42)),
+      Math.max(168, Math.min(320, stableLayoutHeight * 0.38)),
     );
     const user = React.useContext(UserContext);
     const inputRef = React.useRef<TextInputInstance>(null);
     // iOS keeps the old height when only `value` is cleared: react/react-native#56291
     const clearNativeText = () => inputRef.current?.clear();
     const editBarHeight = React.useRef(new Animated.Value(0)).current;
-    const plusButtonScale = React.useRef(new Animated.Value(1)).current;
-    const animatePlusButton = (toValue: number) => {
-      Animated.spring(plusButtonScale, {
-        toValue,
-        friction: motion.press.friction,
-        tension: motion.press.tension,
-        useNativeDriver: true,
-      }).start();
-    };
+    const previousEditModeRef = React.useRef(chatSessionStore.isEditMode);
+    const cancelEditCallbackHandledRef = React.useRef(false);
+    const sendLockTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+    const modelWarningTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+
+    React.useEffect(() => () => {
+      if (sendLockTimerRef.current) clearTimeout(sendLockTimerRef.current);
+      if (modelWarningTimerRef.current) clearTimeout(modelWarningTimerRef.current);
+    }, []);
     const activePalId = chatSessionStore.activePalId;
     const currentActivePal = palStore.pals.find(pal => pal.id === activePalId);
 
@@ -193,7 +198,13 @@ export const ChatInput = observer(
     // Use `defaultValue` if provided. Track content height so multiline
     // drafts expand naturally rather than remaining a fixed one-line field.
     const [text, setText] = React.useState(textInputProps?.defaultValue ?? '');
-    const [inputContentHeight, setInputContentHeight] = React.useState(40);
+    const initialComposerText = textInputProps?.value ?? textInputProps?.defaultValue ?? '';
+    const initialComposerLines = initialComposerText.split('\n').length;
+    const [inputContentHeight, setInputContentHeight] = React.useState(
+      initialComposerText.length > 0 && initialComposerLines > 1
+        ? Math.min(maxInputHeight, initialComposerLines * 22 + 16)
+        : 40,
+    );
     const measuredInputHeight = Math.max(
       40,
       Math.min(maxInputHeight, inputContentHeight),
@@ -213,7 +224,10 @@ export const ChatInput = observer(
     const isEditMode = chatSessionStore.isEditMode;
     const isStopping = chatSessionStore.isStopping;
 
-    const styles = createStyles({theme, isEditMode, maxInputHeight});
+    const styles = React.useMemo(
+      () => createStyles({theme, isEditMode, maxInputHeight}),
+      [theme, isEditMode, maxInputHeight],
+    );
 
     React.useEffect(() => {
       if (!showCameraSheet) {
@@ -230,32 +244,65 @@ export const ChatInput = observer(
       isVideoCapable && promptText !== undefined
         ? promptText
         : (textInputProps?.value ?? text);
+    const previousValueRef = React.useRef(value);
+    const latestValueRef = React.useRef(value);
+    latestValueRef.current = value;
+
+    // Avoid a hidden duplicate Text layout pass on every keystroke. Native
+    // TextInput content-size events drive resizing; explicit newlines get a
+    // lightweight immediate floor while Android recalculates wrapped lines.
+    React.useEffect(() => {
+      const previousValue = previousValueRef.current;
+      if (value.length === 0) {
+        setInputContentHeight(current => current === 40 ? current : 40);
+      } else if (previousValue.length === 0 && value.includes('\n')) {
+        const estimate = Math.min(maxInputHeight, value.split('\n').length * 22 + 16);
+        setInputContentHeight(current => Math.max(current, estimate));
+      }
+      previousValueRef.current = value;
+    }, [value, maxInputHeight]);
 
     React.useEffect(() => {
       if (isEditMode) {
-        // Animate edit bar height
-        Animated.spring(editBarHeight, {
+        // Use the same entrance curve as menus and sheets.
+        Animated.timing(editBarHeight, {
           toValue: 28,
+          duration: motion.surface.enter,
+          easing: Easing.out(Easing.cubic),
           useNativeDriver: false,
-          friction: 8,
         }).start();
         // Focus input
         inputRef.current?.focus();
       } else {
-        Animated.spring(editBarHeight, {
+        Animated.timing(editBarHeight, {
           toValue: 0,
+          duration: motion.surface.exit,
+          easing: Easing.in(Easing.cubic),
           useNativeDriver: false,
-          friction: 8,
         }).start();
-        onCancelEdit?.();
+        if (previousEditModeRef.current) {
+          if (cancelEditCallbackHandledRef.current) {
+            cancelEditCallbackHandledRef.current = false;
+          } else {
+            onCancelEdit?.();
+          }
+        }
       }
+      previousEditModeRef.current = isEditMode;
     }, [isEditMode, editBarHeight, onCancelEdit]);
 
     const handleChangeText = (newText: string) => {
-      // Shrink the composer immediately when the draft is cleared; otherwise
-      // RN can retain the previous multiline contentSize until the next layout.
+      // Shrink immediately on clear. For explicit newlines, provide a safe
+      // floor while the native Text and TextInput layout callbacks catch up.
       if (newText.length === 0) {
         setInputContentHeight(40);
+      } else if (newText.includes('\n')) {
+        const explicitLines = newText.split('\n').length;
+        const explicitHeight = Math.min(
+          maxInputHeight,
+          explicitLines * 22 + 16,
+        );
+        setInputContentHeight(current => Math.max(current, explicitHeight));
       }
       if (isVideoCapable && onPromptTextChange) {
         onPromptTextChange(newText);
@@ -282,12 +329,16 @@ export const ChatInput = observer(
           return;
         }
         sendLockRef.current = true;
-        setTimeout(() => {
+        if (sendLockTimerRef.current) clearTimeout(sendLockTimerRef.current);
+        sendLockTimerRef.current = setTimeout(() => {
           sendLockRef.current = false;
+          sendLockTimerRef.current = null;
         }, 600);
 
         // Check if model is loaded before sending
-        if (!hasActiveModel) {
+        // Read the observable at press time so a just-completed cloud reconnect
+        // is not blocked by a stale render closure from the offline warning state.
+        if (!modelStore.activeModelId) {
           // Trigger haptic feedback to indicate the action is blocked
           ReactNativeHapticFeedback.trigger(
             'notificationWarning',
@@ -295,8 +346,25 @@ export const ChatInput = observer(
           );
           // Show warning helper text
           setShowModelWarning(true);
+          // Retry discovery when the user explicitly attempts to send while
+          // the cloud model is unavailable. Keep the draft intact; after a
+          // successful reconnect the user can send it with the same button.
+          void initializeSoRa().catch(error => {
+            console.warn('[SoRa] Reconnection from composer failed:', error);
+          });
           // Auto-hide after 3 seconds
-          setTimeout(() => setShowModelWarning(false), 3000);
+          if (modelWarningTimerRef.current) clearTimeout(modelWarningTimerRef.current);
+          modelWarningTimerRef.current = setTimeout(() => {
+            setShowModelWarning(false);
+            modelWarningTimerRef.current = null;
+          }, 3000);
+          // A blocked send is not a send attempt: release the duplicate-tap
+          // guard immediately so retrying after reconnect is never throttled.
+          if (sendLockTimerRef.current) {
+            clearTimeout(sendLockTimerRef.current);
+            sendLockTimerRef.current = null;
+          }
+          sendLockRef.current = false;
           return;
         }
 
@@ -325,7 +393,7 @@ export const ChatInput = observer(
         for (let index = 0; index < uris.length; index += 1) {
           const recognized = (await extractTextFromImage(uris[index])).trim();
           if (recognized) {
-            extracted.push(`Фото ${index + 1}:\\n${recognized}`);
+            extracted.push(`Фото ${index + 1}:\n${recognized}`);
           }
         }
       } catch (error) {
@@ -350,7 +418,7 @@ export const ChatInput = observer(
       }
 
       appendToComposer(
-        `[Текст с изображений]\\n${extracted.join('\\n\\n')}\\n[/Текст с изображений]`,
+        `[Текст с изображений]\n${extracted.join('\n\n')}\n[/Текст с изображений]`,
       );
     };
 
@@ -531,7 +599,12 @@ export const ChatInput = observer(
       clearNativeText();
       setText('');
       setInputContentHeight(40);
-      onCancelEdit?.();
+      if (onCancelEdit) {
+        cancelEditCallbackHandledRef.current = true;
+        onCancelEdit();
+      } else {
+        chatSessionStore.exitEditMode();
+      }
     };
 
     const isSendButtonVisible =
@@ -553,7 +626,7 @@ export const ChatInput = observer(
     const onSurfaceColorVariant = onSurfaceColor + '55'; // for disabled state or placeholder text
     // // Plus button state
     const isPlusButtonEnabled = !isStreaming || showThinkingToggle;
-    const plusColor = theme.colors.onSurfaceVariant;
+    const plusColor = theme.colors.primary;
 
     // Localize the current graded-effort tier through the same table the
     // model-settings chips use; fall back to the raw token for an unlisted one.
@@ -562,11 +635,20 @@ export const ChatInput = observer(
       reasoningEffort && reasoningEffort in effortLevelLabels
         ? effortLevelLabels[reasoningEffort as keyof typeof effortLevelLabels]
         : reasoningEffort;
+    const promptLabelHeight = isVideoCapable ? 22 : 0;
+    const composerInputAreaHeight = measuredInputHeight + promptLabelHeight;
+    const composerRowHeight = Math.max(58, composerInputAreaHeight + 14);
 
     const thinkingToggleLabels = l10n.components.chatInput.thinkingToggle;
     const thinkingMenuLabel =
       supportsEffort && effortValues.length > 0
-        ? t(thinkingToggleLabels.cycleEffort, {level: localizedEffort ?? ''})
+        ? isThinkingEnabled
+          ? `${uiStore.language === 'ru' ? 'Уровень рассуждений' : 'Reasoning effort'}: ${localizedEffort ??
+              effortLevelLabels[
+                effortValues[0] as keyof typeof effortLevelLabels
+              ] ??
+              effortValues[0]}`
+          : thinkingToggleLabels.thinkText
         : isThinkingEnabled
           ? thinkingToggleLabels.disableThinking
           : thinkingToggleLabels.enableThinking;
@@ -580,14 +662,23 @@ export const ChatInput = observer(
       setShowImageUploadMenu(false);
     };
 
+    const handleSearchShortcut = () => {
+      const prefix = uiStore.language === 'ru'
+        ? 'Найди в интернете и приведи проверенные источники: '
+        : 'Search the web and cite reliable sources: ';
+      const current = value.trim();
+      handleChangeText(current ? prefix + current : prefix);
+      inputRef.current?.focus();
+    };
+
     const connectionNotice =
       serverStore.error
         ? uiStore.language === 'ru'
-          ? 'Нет соединения с SoRa. Проверьте интернет.'
-          : 'SoRa is offline. Check your internet connection.'
+          ? 'Нет соединения с Ondrix. Проверьте интернет.'
+          : 'Ondrix is offline. Check your internet connection.'
         : uiStore.language === 'ru'
-          ? 'Подключаем SoRa…'
-          : 'Connecting to SoRa…';
+          ? 'Подключаем Ondrix…'
+          : 'Connecting to Ondrix…';
 
     return (
       <>
@@ -658,11 +749,13 @@ export const ChatInput = observer(
               />
             </View>
           ) : (
+            <>
             <View
               testID="composer-row"
               style={[
                 styles.composerRow,
                 isEditMode && styles.composerRowEditing,
+                {height: composerRowHeight},
               ]}>
               {/* Attachments and reasoning stay in the plus menu. */}
               <View style={styles.leftControls}>
@@ -673,24 +766,18 @@ export const ChatInput = observer(
                     anchorPosition="top"
                     anchor={
                       <TouchableOpacity
-                        style={[
-                          styles.plusButton,
-                          {transform: [{scale: plusButtonScale}]},
-                        ]}
-                        activeOpacity={0.9}
-                        onPressIn={() => animatePlusButton(0.94)}
-                        onPressOut={() => animatePlusButton(1)}
+                        testID="composer-attachment-button"
+                        hitSlop={2}
+                        style={styles.plusButton}
                         disabled={!isPlusButtonEnabled}
-                        onPress={
-                          isPlusButtonEnabled ? handlePlusButtonPress : () => {}
-                        }
+                        onPress={handlePlusButtonPress}
                         accessibilityLabel={
                           uiStore.language === 'ru'
                             ? 'Добавить вложение'
                             : 'Add attachment'
                         }
                         accessibilityRole="button">
-                        <PlusIcon width={20} height={20} stroke={plusColor} />
+                        <PlusIcon width={22} height={22} stroke={plusColor} />
                       </TouchableOpacity>
                     }>
                     {showImageUpload && (
@@ -744,6 +831,7 @@ export const ChatInput = observer(
                     {showThinkingToggle && (
                       <Menu.Item
                         label={thinkingMenuLabel}
+                        testID="thinking-toggle"
                         icon="atom"
                         onPress={handleThinkingMenuPress}
                       />
@@ -753,7 +841,15 @@ export const ChatInput = observer(
               </View>
 
               {/* Message field expands vertically only when the user types. */}
-              <View style={styles.textInputArea}>
+              <View
+                testID="composer-input-area"
+                style={[
+                  styles.textInputArea,
+                  {
+                    height: composerInputAreaHeight,
+                    maxHeight: composerInputAreaHeight,
+                  },
+                ]}>
                 {isVideoCapable && (
                   <Text
                     variant="labelSmall"
@@ -781,19 +877,17 @@ export const ChatInput = observer(
                   ]}
                   onChangeText={handleChangeText}
                   onContentSizeChange={event => {
-                    const nextHeight = Math.max(
-                      40,
-                      Math.min(
-                        maxInputHeight,
-                        Math.ceil(event.nativeEvent.contentSize.height),
-                      ),
-                    );
+                    const nativeHeight = Math.ceil(event.nativeEvent.contentSize.height + 16);
+                    const explicitLineHeight = value.includes('\n')
+                      ? Math.min(maxInputHeight, value.split('\n').length * 22 + 16)
+                      : 40;
+                    const nextHeight = Math.max(40, Math.min(maxInputHeight, Math.max(nativeHeight, explicitLineHeight)));
                     setInputContentHeight(current =>
                       Math.abs(current - nextHeight) > 1 ? nextHeight : current,
                     );
                     textInputProps?.onContentSizeChange?.(event);
                   }}
-                  scrollEnabled={inputContentHeight >= maxInputHeight}
+                  scrollEnabled={measuredInputHeight >= maxInputHeight}
                   value={value}
                   editable={
                     isVideoCapable
@@ -803,6 +897,7 @@ export const ChatInput = observer(
                   testID="chat-input"
                   accessibilityLabel="Message input"
                 />
+
               </View>
 
               {/* Voice input and Send / Stop actions */}
@@ -860,6 +955,31 @@ export const ChatInput = observer(
                 )}
               </View>
             </View>
+            <View style={styles.modeToolsRow} testID="composer-mode-tools">
+              {showThinkingToggle && (
+                <TouchableOpacity
+                  testID="composer-thinking-shortcut"
+                  accessibilityRole="button"
+                  accessibilityLabel={uiStore.language === 'ru' ? 'Режим рассуждения' : 'Thinking mode'}
+                  onPress={handleThinkingMenuPress}
+                  style={[styles.modeChip, isThinkingEnabled && styles.modeChipActive]}>
+                  <Icon source="atom" size={15} color={isThinkingEnabled ? theme.colors.primary : theme.colors.onSurfaceVariant} />
+                  <Text style={[styles.modeChipText, isThinkingEnabled && styles.modeChipTextActive]}>
+                    {uiStore.language === 'ru' ? (isThinkingEnabled ? 'Рассуждение включено' : 'Рассуждение') : (isThinkingEnabled ? 'Thinking on' : 'Thinking')}
+                  </Text>
+                </TouchableOpacity>
+              )}
+              <TouchableOpacity
+                testID="composer-search-shortcut"
+                accessibilityRole="button"
+                accessibilityLabel={uiStore.language === 'ru' ? 'Веб-поиск' : 'Web search'}
+                onPress={handleSearchShortcut}
+                style={styles.modeChip}>
+                <Icon source="web" size={15} color={theme.colors.onSurfaceVariant} />
+                <Text style={styles.modeChipText}>{uiStore.language === 'ru' ? 'Поиск' : 'Search'}</Text>
+              </TouchableOpacity>
+            </View>
+            </>
           )}
         </View>
       </View>

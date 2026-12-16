@@ -1,4 +1,4 @@
-import {fireEvent, waitFor} from '@testing-library/react-native';
+import {act, fireEvent, waitFor} from '@testing-library/react-native';
 import * as React from 'react';
 import {ScrollView, Alert, TextInput, StyleSheet} from 'react-native';
 import {launchImageLibrary} from 'react-native-image-picker';
@@ -10,14 +10,18 @@ import {UserContext} from '../../../utils';
 import {ChatInput} from '../ChatInput';
 import {render} from '../../../../jest/test-utils';
 import {
-  asrStore,
   palStore,
   chatSessionStore,
   modelStore,
   uiStore,
 } from '../../../store';
 import ReactNativeHapticFeedback from 'react-native-haptic-feedback';
-import {ModelOrigin} from '../../../utils/types';
+
+jest.mock('../../../services/soRa', () => ({
+  initializeSoRa: jest.fn().mockResolvedValue(undefined),
+}));
+
+import {initializeSoRa} from '../../../services/soRa';
 
 jest.mock('../../../utils/chatImageUri', () => ({
   persistChatImage: jest.fn(async (uri: string) => uri),
@@ -80,6 +84,55 @@ describe('input', () => {
     expect(textInput.props).toHaveProperty('value', 'text');
   });
 
+  it('retries cloud model discovery when send is pressed offline and preserves the draft', async () => {
+    const previousModelId = modelStore.activeModelId;
+    runInAction(() => {
+      modelStore.activeModelId = undefined;
+    });
+    jest.mocked(initializeSoRa).mockClear();
+
+    try {
+      const onSendPress = jest.fn();
+      const {getByTestId, getByLabelText} = render(
+        <UserContext.Provider value={user}>
+          <ChatInput
+            onSendPress={onSendPress}
+            sendButtonVisibilityMode="editing"
+          />
+        </UserContext.Provider>,
+      );
+
+      const input = getByTestId('chat-input');
+      fireEvent.changeText(input, 'keep this message');
+      fireEvent.press(
+        getByLabelText(l10n.en.components.sendButton.accessibilityLabel),
+      );
+
+      expect(initializeSoRa).toHaveBeenCalledTimes(1);
+      expect(onSendPress).not.toHaveBeenCalled();
+      expect(getByTestId('chat-input').props.value).toBe('keep this message');
+
+      // Once reconnection succeeds, the preserved draft must be sendable
+      // immediately; the offline attempt must not leave a stale debounce lock.
+      await act(async () => {
+        runInAction(() => {
+          modelStore.activeModelId = 'reconnected-model';
+        });
+      });
+      fireEvent.press(
+        getByLabelText(l10n.en.components.sendButton.accessibilityLabel),
+      );
+      expect(onSendPress).toHaveBeenCalledWith({
+        text: 'keep this message',
+        type: 'text',
+      });
+    } finally {
+      runInAction(() => {
+        modelStore.activeModelId = previousModelId;
+      });
+    }
+  });
+
   it('expands multiline input and scrolls only after reaching its height limit', () => {
     const {getByTestId} = render(
       <UserContext.Provider value={user}>
@@ -87,18 +140,87 @@ describe('input', () => {
       </UserContext.Provider>,
     );
     const textInput = getByTestId('chat-input');
+    const composerInputArea = getByTestId('composer-input-area');
+    const composerRow = getByTestId('composer-row');
 
     fireEvent(textInput, 'contentSizeChange', {
       nativeEvent: {contentSize: {height: 196, width: 280}},
     });
-    expect(StyleSheet.flatten(textInput.props.style).height).toBe(196);
+    expect(StyleSheet.flatten(textInput.props.style).height).toBe(212);
+    expect(StyleSheet.flatten(composerInputArea.props.style).height).toBe(212);
+    expect(StyleSheet.flatten(composerRow.props.style).height).toBe(226);
     expect(textInput.props.scrollEnabled).toBe(false);
 
     fireEvent(textInput, 'contentSizeChange', {
       nativeEvent: {contentSize: {height: 900, width: 280}},
     });
     expect(StyleSheet.flatten(textInput.props.style).height).toBeGreaterThan(124);
+    expect(StyleSheet.flatten(composerInputArea.props.style).height).toBe(
+      StyleSheet.flatten(textInput.props.style).height,
+    );
+    expect(StyleSheet.flatten(composerRow.props.style).height).toBe(
+      StyleSheet.flatten(composerInputArea.props.style).height + 14,
+    );
     expect(textInput.props.scrollEnabled).toBe(true);
+  });
+
+  it('grows and shrinks from native content-size events without a hidden mirror', () => {
+    const {getByTestId} = render(
+      <UserContext.Provider value={user}>
+        <ChatInput onSendPress={jest.fn()} sendButtonVisibilityMode="editing" />
+      </UserContext.Provider>,
+    );
+    const textInput = getByTestId('chat-input');
+
+    fireEvent.changeText(textInput, 'A'.repeat(600));
+    fireEvent(textInput, 'contentSizeChange', {
+      nativeEvent: {contentSize: {height: 196, width: 280}},
+    });
+    expect(StyleSheet.flatten(textInput.props.style).height).toBe(212);
+    expect(textInput.props.scrollEnabled).toBe(false);
+
+    fireEvent(textInput, 'contentSizeChange', {
+      nativeEvent: {contentSize: {height: 900, width: 280}},
+    });
+    expect(StyleSheet.flatten(textInput.props.style).height).toBeLessThanOrEqual(320);
+    expect(textInput.props.scrollEnabled).toBe(true);
+
+    fireEvent.changeText(textInput, 'short draft');
+    fireEvent(textInput, 'contentSizeChange', {
+      nativeEvent: {contentSize: {height: 44, width: 280}},
+    });
+    expect(StyleSheet.flatten(textInput.props.style).height).toBe(60);
+    expect(textInput.props.scrollEnabled).toBe(false);
+  });
+
+  it('sizes an initially multiline controlled draft and collapses after it is cleared externally', async () => {
+    const makeInput = (value: string) => (
+      <UserContext.Provider value={user}>
+        <ChatInput
+          onSendPress={jest.fn()}
+          sendButtonVisibilityMode="editing"
+          textInputProps={{value, onChangeText: jest.fn()}}
+        />
+      </UserContext.Provider>
+    );
+    const {getByTestId, rerender} = render(
+      makeInput('first line\nsecond line\nthird line'),
+    );
+    const textInput = getByTestId('chat-input');
+
+    expect(StyleSheet.flatten(textInput.props.style).height).toBe(82);
+
+    // Android may report a stale native height after the first controlled
+    // render; explicit line breaks must keep the composer from shrinking.
+    fireEvent(textInput, 'contentSizeChange', {
+      nativeEvent: {contentSize: {height: 52, width: 280}},
+    });
+    expect(StyleSheet.flatten(textInput.props.style).height).toBe(82);
+
+    rerender(makeInput(''));
+    await waitFor(() => {
+      expect(StyleSheet.flatten(getByTestId('chat-input').props.style).height).toBe(40);
+    });
   });
 
   it('sends a text message', () => {
@@ -341,7 +463,7 @@ describe('input', () => {
   });
 
   it('shows plus button for image upload when showImageUpload is true', () => {
-    expect.assertions(1);
+    expect.assertions(2);
     const onSendPress = jest.fn();
     const {getByLabelText} = render(
       <UserContext.Provider value={user}>
@@ -358,6 +480,9 @@ describe('input', () => {
 
     const plusButton = getByLabelText(attachmentButtonLabel());
     expect(plusButton).toBeDefined();
+    expect(StyleSheet.flatten(plusButton.props.style)).toEqual(
+      expect.objectContaining({width: 38, height: 38, borderRadius: 19}),
+    );
   });
 
   it('does not show plus button when showImageUpload is false', () => {
@@ -801,7 +926,7 @@ describe('input', () => {
       const onSendPress = jest.fn();
       const onChangeText = jest.fn();
       const defaultImages = ['file://image1.jpg'];
-      const {getByPlaceholderText, getByLabelText} = render(
+      const {getByLabelText} = render(
         <UserContext.Provider value={user}>
           <ChatInput
             {...{
@@ -829,6 +954,20 @@ describe('input', () => {
   describe('Edit Mode Functionality', () => {
     beforeEach(() => {
       jest.clearAllMocks();
+      runInAction(() => {
+        chatSessionStore.isEditMode = false;
+      });
+    });
+
+    it('does not clear a normal draft when the composer first mounts', () => {
+      const onCancelEdit = jest.fn();
+      render(
+        <UserContext.Provider value={user}>
+          <ChatInput onSendPress={jest.fn()} onCancelEdit={onCancelEdit} />
+        </UserContext.Provider>,
+      );
+
+      expect(onCancelEdit).not.toHaveBeenCalled();
     });
 
     it('shows edit bar when in edit mode', () => {
@@ -855,7 +994,11 @@ describe('input', () => {
 
     it('calls onCancelEdit when cancel button is pressed', () => {
       const onSendPress = jest.fn();
-      const onCancelEdit = jest.fn();
+      const onCancelEdit = jest.fn(() => {
+        runInAction(() => {
+          chatSessionStore.isEditMode = false;
+        });
+      });
 
       // Start with edit mode enabled
       runInAction(() => {
@@ -927,8 +1070,8 @@ describe('input', () => {
       expect(
         getByText(
           uiStore.language === 'ru'
-            ? 'Подключаем SoRa…'
-            : 'Connecting to SoRa…',
+            ? 'Подключаем Ondrix…'
+            : 'Connecting to Ondrix…',
         ),
       ).toBeTruthy();
 

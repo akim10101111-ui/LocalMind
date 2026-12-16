@@ -2,9 +2,7 @@ import React, {useContext, useMemo, useState} from 'react';
 import {
   View,
   ScrollView,
-  TouchableOpacity,
   Alert,
-  Pressable,
 } from 'react-native';
 
 import DeviceInfo from 'react-native-device-info';
@@ -14,14 +12,17 @@ import {SafeAreaView, useSafeAreaInsets} from 'react-native-safe-area-context';
 
 import phononNotices from '../../assets/licenses/phononThirdPartyNotices.json';
 
-import {CopyIcon, ChevronRightIcon, SoRaLogo} from '../../assets/icons';
+import {CopyIcon, ChevronRightIcon, OndrixLogo} from '../../assets/icons';
 
-import {Sheet} from '../../components';
+import {Sheet} from '../../components/Sheet/Sheet';
+import {MotionTouchableOpacity as TouchableOpacity} from '../../components/ui/primitives/MotionTouchableOpacity';
+import {Pressable} from '../../components/ui/primitives/Pressable/Pressable';
 import {useTheme} from '../../hooks';
 import {createStyles} from './styles';
 import {L10nContext} from '../../utils';
 import {uiStore} from '../../store';
 import {reflowNotice} from './reflowNotice';
+import {LegalDocumentSheet, type LegalDocument} from '../../components/LegalDocumentSheet/LegalDocumentSheet';
 
 const ChevronRightButtonIcon = ({color}: {color: string}) => (
   <ChevronRightIcon stroke={color} />
@@ -33,15 +34,30 @@ export const AboutScreen: React.FC = () => {
   const styles = createStyles(theme, insets);
   const l10n = useContext(L10nContext);
   const [showNotices, setShowNotices] = useState(false);
+  const [legalDocument, setLegalDocument] = useState<LegalDocument | null>(null);
   const noticeSections = useMemo(() => phononNotices.map(reflowNotice), []);
 
   const legalLinks: {
-    id: 'notices';
+    id: 'privacy' | 'rules' | 'notices';
     label: string;
     role: 'button';
     onPress: () => void;
     testID?: string;
   }[] = [
+    {
+      id: 'privacy',
+      label: uiStore.language === 'ru' ? 'Конфиденциальность' : 'Privacy',
+      role: 'button',
+      onPress: () => setLegalDocument('privacy'),
+      testID: 'about-open-privacy',
+    },
+    {
+      id: 'rules',
+      label: uiStore.language === 'ru' ? 'Правила' : 'Rules',
+      role: 'button',
+      onPress: () => setLegalDocument('rules'),
+      testID: 'about-open-rules',
+    },
     {
       id: 'notices',
       label: l10n.about.openSourceNotices,
@@ -81,17 +97,12 @@ export const AboutScreen: React.FC = () => {
         <View style={styles.card}>
           <View style={styles.header}>
             <View style={styles.headerContent}>
-              <SoRaLogo width={64} height={64} accessibilityLabel="SoRa" accessibilityRole="image" />
+              <OndrixLogo width={64} height={64} accessibilityLabel="Ondrix" accessibilityRole="image" />
               <Text variant="titleLarge" style={styles.title}>
-                SoRa
+                Ondrix
               </Text>
               <Text variant="bodyMedium" style={styles.description}>
                 {l10n.about.description}
-              </Text>
-              <Text variant="bodySmall" style={styles.description}>
-                {uiStore.language === 'ru'
-                  ? 'Создатель SoRa: Ливиу Обухов Лилиановичь'
-                  : 'Created by: Ливиу Обухов Лилиановичь'}
               </Text>
               <View style={styles.versionContainer}>
                 <TouchableOpacity
@@ -139,6 +150,13 @@ export const AboutScreen: React.FC = () => {
         </View>
       </ScrollView>
 
+
+      <LegalDocumentSheet
+        document={legalDocument}
+        language={uiStore.language}
+        onClose={() => setLegalDocument(null)}
+        testIDPrefix="about"
+      />
 
       <Sheet
         title={l10n.about.openSourceNotices}

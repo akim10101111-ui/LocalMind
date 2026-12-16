@@ -10,7 +10,11 @@ import {
 
 import {observer} from 'mobx-react';
 import {isHydrated} from 'mobx-persist-store';
-import {NavigationContainer} from '@react-navigation/native';
+import {
+  DarkTheme as NavigationDarkTheme,
+  DefaultTheme as NavigationLightTheme,
+  NavigationContainer,
+} from '@react-navigation/native';
 import {Provider as PaperProvider} from 'react-native-paper';
 import {BottomSheetModalProvider} from '@gorhom/bottom-sheet';
 import {createDrawerNavigator} from '@react-navigation/drawer';
@@ -53,6 +57,11 @@ import {SettingsScreen} from './src/screens/SettingsScreen/SettingsScreen';
 import {AboutScreen} from './src/screens/AboutScreen/AboutScreen';
 import {DevToolsScreen} from './src/screens/DevToolsScreen/DevToolsScreen';
 import {OnboardingStack} from './src/screens/OnboardingScreens/OnboardingStack';
+import {QwenSectionScreen} from './src/screens/QwenSectionScreen/QwenSectionScreen';
+import {QwenProjectsScreen} from './src/screens/QwenProjectsScreen/QwenProjectsScreen';
+import {QwenToolScreen} from './src/screens/QwenToolScreen/QwenToolScreen';
+import {QwenVoiceScreen} from './src/screens/QwenVoiceScreen/QwenVoiceScreen';
+import {QwenMemoryScreen} from './src/screens/QwenMemoryScreen/QwenMemoryScreen';
 
 // Check if app is in debug mode
 const isDebugMode = __DEV__;
@@ -101,6 +110,21 @@ const SwitchPoint: React.FC<SwitchPointProps> = observer(({drawer}) => {
 
 const App = observer(() => {
   const theme = useTheme();
+  const navigationTheme = React.useMemo(() => {
+    const base = theme.dark ? NavigationDarkTheme : NavigationLightTheme;
+    return {
+      ...base,
+      colors: {
+        ...base.colors,
+        primary: theme.colors.primary,
+        background: theme.colors.background,
+        card: theme.colors.surface,
+        text: theme.colors.onSurface,
+        border: theme.colors.outlineVariant,
+        notification: theme.colors.primary,
+      },
+    };
+  }, [theme]);
   const {width: screenWidth} = useWindowDimensions();
   const drawerWidth = Math.max(240, Math.min(360, Math.round(screenWidth * 0.82)));
   const themeTransitionOpacity = React.useRef(new Animated.Value(1)).current;
@@ -159,7 +183,7 @@ const App = observer(() => {
         <KeyboardProvider statusBarTranslucent navigationBarTranslucent>
           <PaperProvider theme={theme}>
             <L10nContext.Provider value={currentL10n}>
-              <NavigationContainer>
+              <NavigationContainer theme={navigationTheme}>
                 <DeepLinkHandler />
                 <BottomSheetModalProvider>
                   <SwitchPoint
@@ -219,6 +243,14 @@ const App = observer(() => {
                             title: currentL10n.screenTitles.appInfo,
                           }}
                         />
+                        <Drawer.Screen name={ROUTES.CREATE} component={gestureHandlerRootHOC(QwenSectionScreen)} options={{headerShown: false, drawerItemStyle: {display: 'none'}}} />
+                        <Drawer.Screen name={ROUTES.PULSE} component={gestureHandlerRootHOC(QwenSectionScreen)} options={{headerShown: false, drawerItemStyle: {display: 'none'}}} />
+                        <Drawer.Screen name={ROUTES.COMMUNITY} component={gestureHandlerRootHOC(QwenSectionScreen)} options={{headerShown: false, drawerItemStyle: {display: 'none'}}} />
+                        <Drawer.Screen name={ROUTES.LIBRARY} component={gestureHandlerRootHOC(QwenSectionScreen)} options={{headerShown: false, drawerItemStyle: {display: 'none'}}} />
+                        <Drawer.Screen name={ROUTES.PROJECTS} component={gestureHandlerRootHOC(QwenProjectsScreen)} options={{headerShown: false, drawerItemStyle: {display: 'none'}}} />
+                        <Drawer.Screen name={ROUTES.TOOL} component={gestureHandlerRootHOC(QwenToolScreen)} options={{headerShown: false, drawerItemStyle: {display: 'none'}}} />
+                        <Drawer.Screen name={ROUTES.VOICE} component={gestureHandlerRootHOC(QwenVoiceScreen)} options={{headerShown: false, drawerItemStyle: {display: 'none'}}} />
+                        <Drawer.Screen name={ROUTES.MEMORY} component={gestureHandlerRootHOC(QwenMemoryScreen)} options={{headerShown: false, drawerItemStyle: {display: 'none'}}} />
                         {isDebugMode && (
                           <Drawer.Screen
                             name={ROUTES.DEV_TOOLS}

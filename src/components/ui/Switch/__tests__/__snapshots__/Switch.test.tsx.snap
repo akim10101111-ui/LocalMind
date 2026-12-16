@@ -20,7 +20,6 @@ exports[`Switch — snapshot matrix baseline (variant x size x {default,disabled
         undefined,
       ]
     }
-    testID="ui-switch"
   >
     <RCTSwitch
       accessibilityLabel="x"
@@ -29,13 +28,14 @@ exports[`Switch — snapshot matrix baseline (variant x size x {default,disabled
       onChange={[Function]}
       onResponderTerminationRequest={[Function]}
       onStartShouldSetResponder={[Function]}
-      onTintColor="#333333"
+      onTintColor="#6658F5"
       style={
         {
           "alignSelf": "flex-start",
         }
       }
-      tintColor="#333333"
+      testID="ui-switch"
+      tintColor="#6658F5"
       value={false}
     />
   </View>
@@ -62,7 +62,6 @@ exports[`Switch — snapshot matrix baseline (variant x size x {default,disabled
         undefined,
       ]
     }
-    testID="ui-switch"
   >
     <RCTSwitch
       accessibilityLabel="x"
@@ -71,13 +70,14 @@ exports[`Switch — snapshot matrix baseline (variant x size x {default,disabled
       onChange={[Function]}
       onResponderTerminationRequest={[Function]}
       onStartShouldSetResponder={[Function]}
-      onTintColor="#333333"
+      onTintColor="#6658F5"
       style={
         {
           "alignSelf": "flex-start",
         }
       }
-      tintColor="#333333"
+      testID="ui-switch"
+      tintColor="#6658F5"
       value={true}
     />
   </View>
@@ -104,7 +104,6 @@ exports[`Switch — snapshot matrix baseline (variant x size x {default,disabled
         undefined,
       ]
     }
-    testID="ui-switch"
   >
     <RCTSwitch
       accessibilityLabel="x"
@@ -113,13 +112,14 @@ exports[`Switch — snapshot matrix baseline (variant x size x {default,disabled
       onChange={[Function]}
       onResponderTerminationRequest={[Function]}
       onStartShouldSetResponder={[Function]}
-      onTintColor="#333333"
+      onTintColor="#6658F5"
       style={
         {
           "alignSelf": "flex-start",
         }
       }
-      tintColor="#333333"
+      testID="ui-switch"
+      tintColor="#6658F5"
       value={false}
     />
   </View>
@@ -146,7 +146,6 @@ exports[`Switch — snapshot matrix baseline (variant x size x {default,disabled
         undefined,
       ]
     }
-    testID="ui-switch"
   >
     <RCTSwitch
       accessibilityLabel="x"
@@ -155,13 +154,14 @@ exports[`Switch — snapshot matrix baseline (variant x size x {default,disabled
       onChange={[Function]}
       onResponderTerminationRequest={[Function]}
       onStartShouldSetResponder={[Function]}
-      onTintColor="#333333"
+      onTintColor="#6658F5"
       style={
         {
           "alignSelf": "flex-start",
         }
       }
-      tintColor="#333333"
+      testID="ui-switch"
+      tintColor="#6658F5"
       value={true}
     />
   </View>
@@ -188,7 +188,6 @@ exports[`Switch — snapshot matrix baseline (variant x size x {default,disabled
         undefined,
       ]
     }
-    testID="ui-switch"
   >
     <RCTSwitch
       accessibilityLabel="x"
@@ -197,13 +196,14 @@ exports[`Switch — snapshot matrix baseline (variant x size x {default,disabled
       onChange={[Function]}
       onResponderTerminationRequest={[Function]}
       onStartShouldSetResponder={[Function]}
-      onTintColor="#333333"
+      onTintColor="#6658F5"
       style={
         {
           "alignSelf": "flex-start",
         }
       }
-      tintColor="#333333"
+      testID="ui-switch"
+      tintColor="#6658F5"
       value={false}
     />
   </View>
@@ -230,7 +230,6 @@ exports[`Switch — snapshot matrix baseline (variant x size x {default,disabled
         undefined,
       ]
     }
-    testID="ui-switch"
   >
     <RCTSwitch
       accessibilityLabel="x"
@@ -239,13 +238,14 @@ exports[`Switch — snapshot matrix baseline (variant x size x {default,disabled
       onChange={[Function]}
       onResponderTerminationRequest={[Function]}
       onStartShouldSetResponder={[Function]}
-      onTintColor="#333333"
+      onTintColor="#6658F5"
       style={
         {
           "alignSelf": "flex-start",
         }
       }
-      tintColor="#333333"
+      testID="ui-switch"
+      tintColor="#6658F5"
       value={true}
     />
   </View>
@@ -272,7 +272,6 @@ exports[`Switch — snapshot matrix baseline (variant x size x {default,disabled
         undefined,
       ]
     }
-    testID="ui-switch"
   >
     <RCTSwitch
       accessibilityLabel="x"
@@ -281,13 +280,14 @@ exports[`Switch — snapshot matrix baseline (variant x size x {default,disabled
       onChange={[Function]}
       onResponderTerminationRequest={[Function]}
       onStartShouldSetResponder={[Function]}
-      onTintColor="#333333"
+      onTintColor="#6658F5"
       style={
         {
           "alignSelf": "flex-start",
         }
       }
-      tintColor="#333333"
+      testID="ui-switch"
+      tintColor="#6658F5"
       value={false}
     />
   </View>
@@ -314,7 +314,6 @@ exports[`Switch — snapshot matrix baseline (variant x size x {default,disabled
         undefined,
       ]
     }
-    testID="ui-switch"
   >
     <RCTSwitch
       accessibilityLabel="x"
@@ -323,13 +322,14 @@ exports[`Switch — snapshot matrix baseline (variant x size x {default,disabled
       onChange={[Function]}
       onResponderTerminationRequest={[Function]}
       onStartShouldSetResponder={[Function]}
-      onTintColor="#333333"
+      onTintColor="#6658F5"
       style={
         {
           "alignSelf": "flex-start",
         }
       }
-      tintColor="#333333"
+      testID="ui-switch"
+      tintColor="#6658F5"
       value={true}
     />
   </View>
@@ -356,7 +356,6 @@ exports[`Switch — snapshot matrix non-Latin font-fallback canary (canaryVarian
         undefined,
       ]
     }
-    testID="ui-switch"
   >
     <RCTSwitch
       accessibilityLabel="x"
@@ -365,13 +364,14 @@ exports[`Switch — snapshot matrix non-Latin font-fallback canary (canaryVarian
       onChange={[Function]}
       onResponderTerminationRequest={[Function]}
       onStartShouldSetResponder={[Function]}
-      onTintColor="#333333"
+      onTintColor="#6658F5"
       style={
         {
           "alignSelf": "flex-start",
         }
       }
-      tintColor="#333333"
+      testID="ui-switch"
+      tintColor="#6658F5"
       value={false}
     />
   </View>

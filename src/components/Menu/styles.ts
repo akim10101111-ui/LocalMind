@@ -5,17 +5,13 @@ import {Theme} from '../../utils/types';
 export const createStyles = (theme: Theme) =>
   StyleSheet.create({
     menu: {
-      shadowColor: '#000000',
-      shadowOpacity: theme.dark ? 0.2 : 0.08,
-      shadowRadius: 18,
-      shadowOffset: {width: 0, height: 5},
-      elevation: 5,
+      shadowColor: 'transparent',
+      shadowOpacity: 0,
+      shadowRadius: 0,
+      shadowOffset: {width: 0, height: 0},
+      elevation: 0,
       borderRadius: 22,
       maxWidth: '90%',
-    },
-    menuWithSubmenu: {
-      elevation: 0,
-      shadowOpacity: 0,
     },
     content: {
       paddingVertical: 8,
@@ -25,9 +21,6 @@ export const createStyles = (theme: Theme) =>
       borderColor: theme.colors.outlineVariant,
       // overflow: 'hidden', This removes shadow
       marginRight: 0,
-    },
-    contentWithSubmenu: {
-      backgroundColor: theme.colors.menuBackground,
     },
     groupSeparator: {
       height: 6,

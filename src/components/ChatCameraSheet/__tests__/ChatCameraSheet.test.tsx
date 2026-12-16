@@ -72,10 +72,10 @@ describe('ChatCameraSheet', () => {
 
     expect(getByTestId('mock-camera-sheet')).toBeTruthy();
     expect(getByText(uiStore.language === 'ru' ? 'Сфотографировать' : 'Take a photo')).toBeTruthy();
-    expect(await waitFor(() => getByTestId('sora-live-camera'))).toBeTruthy();
+    expect(await waitFor(() => getByTestId('ondrix-live-camera'))).toBeTruthy();
     await waitFor(() => {
       expect(
-        getByTestId('sora-camera-capture').props.accessibilityState?.disabled,
+        getByTestId('ondrix-camera-capture').props.accessibilityState?.disabled,
       ).not.toBe(true);
     });
   });
@@ -88,12 +88,12 @@ describe('ChatCameraSheet', () => {
     );
 
     await waitFor(() => {
-      expect(getByTestId('sora-live-camera')).toBeTruthy();
+      expect(getByTestId('ondrix-live-camera')).toBeTruthy();
       expect(
-        getByTestId('sora-camera-capture').props.accessibilityState?.disabled,
+        getByTestId('ondrix-camera-capture').props.accessibilityState?.disabled,
       ).not.toBe(true);
     });
-    fireEvent.press(getByTestId('sora-camera-capture'));
+    fireEvent.press(getByTestId('ondrix-camera-capture'));
 
     await waitFor(() => {
       expect(mockTakePhoto).toHaveBeenCalledWith({
@@ -107,6 +107,81 @@ describe('ChatCameraSheet', () => {
     });
   });
 
+  it('keeps the compact camera open and shows an inline error when capture fails', async () => {
+    mockTakePhoto.mockRejectedValueOnce(new Error('camera capture failed'));
+    const onCapture = jest.fn();
+    const onClose = jest.fn();
+    const {getByTestId, getByText} = render(
+      <ChatCameraSheet isVisible onClose={onClose} onCapture={onCapture} />,
+    );
+
+    await waitFor(() => {
+      expect(getByTestId('ondrix-camera-capture').props.accessibilityState?.disabled).not.toBe(true);
+    });
+    fireEvent.press(getByTestId('ondrix-camera-capture'));
+
+    await waitFor(() => {
+      expect(
+        getByText(
+          uiStore.language === 'ru'
+            ? 'Не удалось сделать снимок. Попробуйте ещё раз.'
+            : 'Could not capture the photo. Please try again.',
+        ),
+      ).toBeTruthy();
+    });
+    expect(onCapture).not.toHaveBeenCalled();
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it('cycles the rear flash through off, auto and on with clear labels', async () => {
+    const {getByTestId} = render(
+      <ChatCameraSheet
+        isVisible
+        onClose={jest.fn()}
+        onCapture={jest.fn()}
+      />,
+    );
+
+    const flash = getByTestId('ondrix-camera-flash');
+    const labels =
+      uiStore.language === 'ru'
+        ? {
+            off: 'Вспышка выключена',
+            auto: 'Вспышка: авто',
+            on: 'Вспышка включена',
+          }
+        : {off: 'Flash off', auto: 'Flash auto', on: 'Flash on'};
+
+    expect(flash.props.accessibilityLabel).toBe(labels.off);
+
+    fireEvent.press(flash);
+    expect(flash.props.accessibilityLabel).toBe(labels.auto);
+
+    fireEvent.press(flash);
+    expect(flash.props.accessibilityLabel).toBe(labels.on);
+
+    fireEvent.press(flash);
+    expect(flash.props.accessibilityLabel).toBe(labels.off);
+  });
+
+  it('disables the flash after switching to the front camera', async () => {
+    const {getByTestId} = render(
+      <ChatCameraSheet
+        isVisible
+        onClose={jest.fn()}
+        onCapture={jest.fn()}
+      />,
+    );
+
+    fireEvent.press(getByTestId('ondrix-camera-switch'));
+    await waitFor(() => {
+      expect(getByTestId('ondrix-live-camera').props.accessibilityLabel).toBe('front');
+    });
+    expect(
+      getByTestId('ondrix-camera-flash').props.accessibilityState?.disabled,
+    ).toBe(true);
+  });
+
   it('switches between the back and front camera', async () => {
     const {getByTestId} = render(
       <ChatCameraSheet
@@ -116,9 +191,9 @@ describe('ChatCameraSheet', () => {
       />,
     );
 
-    await waitFor(() => getByTestId('sora-live-camera'));
-    fireEvent.press(getByTestId('sora-camera-switch'));
-    await waitFor(() => expect(getByTestId('sora-live-camera').props.accessibilityLabel).toBe('front'));
+    await waitFor(() => getByTestId('ondrix-live-camera'));
+    fireEvent.press(getByTestId('ondrix-camera-switch'));
+    await waitFor(() => expect(getByTestId('ondrix-live-camera').props.accessibilityLabel).toBe('front'));
   });
 
   it('shows an in-app permission action when camera access is denied', async () => {
@@ -132,7 +207,7 @@ describe('ChatCameraSheet', () => {
     );
 
     expect(getByText(uiStore.language === 'ru' ? 'Разрешите доступ к камере, чтобы сделать снимок.' : 'Allow camera access to take a photo.')).toBeTruthy();
-    expect(getByTestId('sora-camera-request-permission')).toBeTruthy();
+    expect(getByTestId('ondrix-camera-request-permission')).toBeTruthy();
     await waitFor(() => {
       expect(mockRequestCameraPermission).toHaveBeenCalledTimes(1);
     });

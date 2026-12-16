@@ -1,5 +1,7 @@
 import React, {useContext, useEffect} from 'react';
-import {Modal, TextInput, TouchableOpacity, View} from 'react-native';
+import {TextInput, View} from 'react-native';
+import {MotionModal} from '../ui/primitives/MotionModal';
+import {MotionTouchableOpacity as TouchableOpacity} from '../ui/primitives/MotionTouchableOpacity';
 import {Text, useTheme} from 'react-native-paper';
 
 import {createStyles} from './styles';
@@ -41,11 +43,11 @@ export const RenameModal: React.FC<RenameModalProps> = ({
   };
 
   return (
-    <Modal
-      transparent={true}
+    <MotionModal
+      transparent
       visible={visible}
-      onRequestClose={handleClose}
-      animationType="fade">
+      transition="fade"
+      onRequestClose={handleClose}>
       <View style={styles.modalOverlay}>
         <View style={styles.modalContent}>
           <Text style={styles.modalTitle}>{l10n.common.rename}</Text>
@@ -76,6 +78,6 @@ export const RenameModal: React.FC<RenameModalProps> = ({
           </View>
         </View>
       </View>
-    </Modal>
+    </MotionModal>
   );
 };

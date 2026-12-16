@@ -17,7 +17,6 @@ import {chatSessionStore} from '../../../store';
 const ChatScreen = () => <Text>Chat Screen</Text>;
 const ModelsScreen = () => <Text>Models Screen</Text>;
 const SettingsScreen = () => <Text>Settings Screen</Text>;
-
 const Drawer = createDrawerNavigator();
 
 const renderSidebarContent = (props: DrawerContentComponentProps) => (
@@ -54,14 +53,19 @@ const DrawerStatusNavigator = () => (
 );
 
 describe('SidebarContent Component', () => {
-  it('shows SoRa navigation without retired Pals and Plus sections', () => {
-    const {getByText, getByTestId, queryByText, queryByTestId} = render(<TestNavigator />);
+  it('shows the Ondrix text brand without logo artwork or retired sections', () => {
+    const {getByTestId, queryByText, queryByTestId} = render(<TestNavigator />);
 
-    expect(getByText('SoRa')).toBeTruthy();
+    expect(getByTestId('sidebar-brand-title').props.children).toBe('Ondrix');
+    expect(queryByTestId('sidebar-brand-logo')).toBeNull();
     expect(getByTestId('sidebar-new-chat')).toBeTruthy();
     expect(getByTestId('sidebar-search-toggle')).toBeTruthy();
     expect(queryByTestId('sidebar-search-input')).toBeNull();
     expect(getByTestId('sidebar-settings')).toBeTruthy();
+    expect(queryByTestId('sidebar-plugins')).toBeNull();
+    expect(queryByTestId('sidebar-code')).toBeNull();
+    expect(queryByText('Plugins')).toBeNull();
+    expect(queryByText('Code')).toBeNull();
     expect(queryByTestId('drawer-item-chat')).toBeNull();
     expect(queryByText('Pals')).toBeNull();
     expect(queryByText('PocketPal Plus')).toBeNull();
@@ -74,14 +78,16 @@ describe('SidebarContent Component', () => {
     expect(chatSessionStore.loadSessionList).toHaveBeenCalledTimes(1);
   });
 
-  it('renders session groups and items correctly', () => {
-    const {getByText} = render(<TestNavigator />);
+  it('renders session groups and readable chat title rows', () => {
+    const {getByText, getByTestId} = render(<TestNavigator />);
 
     expect(getByText('Today')).toBeTruthy();
     expect(getByText('Yesterday')).toBeTruthy();
 
     expect(getByText('Session 1')).toBeTruthy();
     expect(getByText('Session 2')).toBeTruthy();
+    expect(getByTestId('sidebar-session-title-session-1').props.numberOfLines).toBe(2);
+    expect(getByTestId('sidebar-session-title-session-2').props.numberOfLines).toBe(2);
   });
 
   it('starts a fresh chat from the sidebar action', async () => {

@@ -4,11 +4,9 @@ import {StyleSheet, View} from 'react-native';
 import {observer} from 'mobx-react';
 import {runInAction} from 'mobx';
 
-import {
-  Bubble,
-  ChatView,
-  ErrorSnackbar,
-} from '../../components';
+import {Bubble} from '../../components/Bubble/Bubble';
+import {ChatView} from '../../components/ChatView/ChatView';
+import {ErrorSnackbar} from '../../components/ErrorSnackbar/ErrorSnackbar';
 
 import {useChatSession} from '../../hooks';
 import {usePendingMessage} from '../../hooks/useDeepLinking';
@@ -48,18 +46,59 @@ const renderBubble = ({
   />
 );
 
-export const ChatScreen: React.FC = observer(() => {
+type ChatScreenProps = {
+  route?: {params?: {qwenPrompt?: string; qwenRequestId?: number}};
+};
+
+export const ChatScreen: React.FC<ChatScreenProps> = observer(({route}) => {
   const currentMessageInfo = useRef<{
     createdAt: number;
     id: string;
     sessionId: string;
   } | null>(null);
   const l10n = React.useContext(L10nContext);
+  const [shortcutText, setShortcutText] = useState<string | undefined>();
+  const routePrompt = route?.params?.qwenPrompt;
+  const routePromptId = route?.params?.qwenRequestId;
+
+  React.useEffect(() => {
+    if (routePrompt?.trim()) setShortcutText(routePrompt);
+  }, [routePrompt, routePromptId]);
+
 
   const activePalId = chatSessionStore.activePalId;
   const activePal = activePalId
     ? palStore.pals.find(p => p.id === activePalId)
     : undefined;
+
+  // Give new chats the built-in Ondrix profile by default so connected tools
+  // are available. Never override an existing session or a selected Code Pal.
+  React.useEffect(() => {
+    if (activePalId) {
+      return;
+    }
+    let mounted = true;
+    void palStore.ready
+      .then(async () => {
+        if (!mounted || chatSessionStore.activePalId) {
+          return;
+        }
+        const defaultPal = palStore.pals.find(
+          pal =>
+            (pal.name === 'Ondrix' || pal.name === 'SoRa' || pal.name === 'Pip') &&
+            pal.source === 'local',
+        );
+        if (defaultPal) {
+          await chatSessionStore.setActivePal(defaultPal.id);
+        }
+      })
+      .catch(error => {
+        console.warn('[Ondrix] Could not select the default assistant:', error);
+      });
+    return () => {
+      mounted = false;
+    };
+  }, [activePalId]);
   const isVideoPal = activePal && hasVideoCapability(activePal);
 
   const {handleSendPress, handleStopPress} = useChatSession(
@@ -71,6 +110,11 @@ export const ChatScreen: React.FC = observer(() => {
   // Handle deep linking for message prefill
   const {pendingMessage, clearPendingMessage} = usePendingMessage();
 
+  const handleInitialTextConsumed = React.useCallback(() => {
+    clearPendingMessage();
+    setShortcutText(undefined);
+  }, [clearPendingMessage]);
+
   // Resolver is the single source of truth for reasoning capability.
   // Pill is reachable whenever the model is not known to be non-reasoning
   // (fail-open on 'unknown' so remote + missed-local models are reachable).
@@ -81,7 +125,7 @@ export const ChatScreen: React.FC = observer(() => {
   const thinkingSupported =
     !!modelStore.activeModel && reasoningCapability.isReasoning !== 'no';
 
-  const [thinkingEnabled, setThinkingEnabled] = useState(true);
+  const [thinkingEnabled, setThinkingEnabled] = useState(false);
   const [storedEffort, setStoredEffort] = useState<string | undefined>(
     undefined,
   );
@@ -98,7 +142,7 @@ export const ChatScreen: React.FC = observer(() => {
       .getCurrentCompletionSettings()
       .then(settings => {
         if (!cancelled) {
-          setThinkingEnabled(settings.enable_thinking ?? true);
+          setThinkingEnabled(settings.enable_thinking ?? false);
           setStoredEffort(settings.reasoning?.effort);
         }
       })
@@ -263,8 +307,9 @@ export const ChatScreen: React.FC = observer(() => {
           isStreaming={modelStore.isStreaming}
           sendButtonVisibilityMode="editing"
           showImageUpload={true}
-          initialInputText={pendingMessage || undefined}
-          onInitialTextConsumed={clearPendingMessage}
+          initialInputText={pendingMessage || shortcutText || undefined}
+          onInitialTextConsumed={handleInitialTextConsumed}
+          onPromptShortcut={setShortcutText}
           inputProps={{
             showThinkingToggle: thinkingSupported,
             isThinkingEnabled: thinkingEnabled,

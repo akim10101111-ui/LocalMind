@@ -7,8 +7,6 @@ import {
   Text,
   View,
   Image,
-  TouchableOpacity,
-  Modal,
 } from 'react-native';
 import {IconButton} from 'react-native-paper';
 
@@ -23,6 +21,8 @@ import {useTheme} from '../../hooks';
 
 import {styles} from './styles';
 import {MarkdownView} from '../MarkdownView';
+import {MotionModal} from '../ui/primitives/MotionModal';
+import {MotionTouchableOpacity as TouchableOpacity} from '../ui/primitives/MotionTouchableOpacity';
 
 import {AgentStep, MessageType} from '../../utils/types';
 import {
@@ -31,6 +31,7 @@ import {
   UserContext,
 } from '../../utils';
 import {visibleStepContent} from '../../utils/chat';
+import {motion} from '../../theme/tokens';
 
 export interface TextMessageTopLevelProps {
   /** @see {@link LinkPreviewProps.onPreviewDataFetched} */
@@ -104,7 +105,7 @@ export const TextMessage = ({
     }
     const animation = Animated.timing(entrance, {
       toValue: 1,
-      duration: 220,
+      duration: motion.surface.enter,
       easing: Easing.out(Easing.cubic),
       useNativeDriver: true,
     });
@@ -252,17 +253,13 @@ export const TextMessage = ({
   };
 
   // Render image preview modal
-  const renderImagePreview = () => {
-    if (selectedImageIndex === null) {
-      return null;
-    }
-
-    return (
-      <Modal
-        visible={selectedImageIndex !== null}
-        transparent={true}
-        animationType="fade"
-        onRequestClose={() => setSelectedImageIndex(null)}>
+  const renderImagePreview = () => (
+    <MotionModal
+      visible={selectedImageIndex !== null}
+      transparent
+      transition="fade"
+      onRequestClose={() => setSelectedImageIndex(null)}>
+      {selectedImageIndex !== null ? (
         <View style={imagePreviewModal}>
           <IconButton
             icon="close"
@@ -270,6 +267,7 @@ export const TextMessage = ({
             iconColor="white"
             style={imagePreviewCloseButton}
             onPress={() => setSelectedImageIndex(null)}
+            accessibilityLabel="Close image preview"
           />
           <Image
             source={{uri: imageUris[selectedImageIndex]}}
@@ -277,9 +275,9 @@ export const TextMessage = ({
             resizeMode="contain"
           />
         </View>
-      </Modal>
-    );
-  };
+      ) : null}
+    </MotionModal>
+  );
 
   // Link preview only meaningful for legacy Text messages (image-bearing
   // user messages, multimodal). AssistantTurn rendering uses the inline

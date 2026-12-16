@@ -40,8 +40,9 @@ export const Switch: React.FC<SwitchProps> = ({
   warnIfNoA11yLabel('Switch', undefined, accessibilityLabel);
   const styles = createStyles(theme);
   return (
-    <View testID={testID} style={[styles.root, style]}>
+    <View style={[styles.root, style]}>
       <PaperSwitch
+        testID={testID}
         value={value}
         onValueChange={onValueChange}
         disabled={disabled}

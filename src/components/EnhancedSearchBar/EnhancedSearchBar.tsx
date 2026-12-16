@@ -1,5 +1,6 @@
 import React, {useState, useContext, useCallback, useMemo} from 'react';
-import {View, TouchableOpacity, ScrollView, TextInput} from 'react-native';
+import {View, ScrollView, TextInput} from 'react-native';
+import {MotionTouchableOpacity as TouchableOpacity} from '../ui/primitives/MotionTouchableOpacity';
 
 import {Text} from 'react-native-paper';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';

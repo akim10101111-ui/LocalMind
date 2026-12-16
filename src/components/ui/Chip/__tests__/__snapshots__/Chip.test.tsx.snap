@@ -18,7 +18,7 @@ exports[`Chip — snapshot matrix baseline (variant x size x {default,disabled} 
         {
           "alignItems": "center",
           "alignSelf": "flex-start",
-          "backgroundColor": "rgba(51, 51, 51, 0.02)",
+          "backgroundColor": "#F5F5FA",
           "borderRadius": 8,
           "flexDirection": "row",
           "gap": 4,
@@ -33,7 +33,7 @@ exports[`Chip — snapshot matrix baseline (variant x size x {default,disabled} 
     <Text
       style={
         {
-          "color": "#333333",
+          "color": "#20202A",
           "fontFamily": "Inter-Regular",
           "fontSize": 12,
           "fontWeight": "400",
@@ -65,7 +65,7 @@ exports[`Chip — snapshot matrix baseline (variant x size x {default,disabled} 
         {
           "alignItems": "center",
           "alignSelf": "flex-start",
-          "backgroundColor": "rgba(51, 51, 51, 0.02)",
+          "backgroundColor": "#F5F5FA",
           "borderRadius": 8,
           "flexDirection": "row",
           "gap": 4,
@@ -80,7 +80,7 @@ exports[`Chip — snapshot matrix baseline (variant x size x {default,disabled} 
     <Text
       style={
         {
-          "color": "#333333",
+          "color": "#20202A",
           "fontFamily": "Inter-Regular",
           "fontSize": 12,
           "fontWeight": "400",
@@ -112,7 +112,7 @@ exports[`Chip — snapshot matrix baseline (variant x size x {default,disabled} 
         {
           "alignItems": "center",
           "alignSelf": "flex-start",
-          "backgroundColor": "rgba(51, 51, 51, 0.01)",
+          "backgroundColor": "#FAFAFC",
           "borderRadius": 8,
           "flexDirection": "row",
           "gap": 4,
@@ -127,7 +127,7 @@ exports[`Chip — snapshot matrix baseline (variant x size x {default,disabled} 
     <Text
       style={
         {
-          "color": "#646466",
+          "color": "#747483",
           "fontFamily": "Inter-Regular",
           "fontSize": 12,
           "fontWeight": "400",
@@ -159,7 +159,7 @@ exports[`Chip — snapshot matrix baseline (variant x size x {default,disabled} 
         {
           "alignItems": "center",
           "alignSelf": "flex-start",
-          "backgroundColor": "rgba(51, 51, 51, 0.01)",
+          "backgroundColor": "#FAFAFC",
           "borderRadius": 8,
           "flexDirection": "row",
           "gap": 4,
@@ -174,7 +174,7 @@ exports[`Chip — snapshot matrix baseline (variant x size x {default,disabled} 
     <Text
       style={
         {
-          "color": "#646466",
+          "color": "#747483",
           "fontFamily": "Inter-Regular",
           "fontSize": 12,
           "fontWeight": "400",
@@ -206,7 +206,7 @@ exports[`Chip — snapshot matrix baseline (variant x size x {default,disabled} 
         {
           "alignItems": "center",
           "alignSelf": "flex-start",
-          "backgroundColor": "rgba(51, 51, 51, 0.02)",
+          "backgroundColor": "#F5F5FA",
           "borderRadius": 4,
           "flexDirection": "row",
           "gap": 2,
@@ -221,7 +221,7 @@ exports[`Chip — snapshot matrix baseline (variant x size x {default,disabled} 
     <Text
       style={
         {
-          "color": "#333333",
+          "color": "#20202A",
           "fontFamily": "Inter-Regular",
           "fontSize": 11,
           "fontWeight": "400",
@@ -253,7 +253,7 @@ exports[`Chip — snapshot matrix baseline (variant x size x {default,disabled} 
         {
           "alignItems": "center",
           "alignSelf": "flex-start",
-          "backgroundColor": "rgba(51, 51, 51, 0.02)",
+          "backgroundColor": "#F5F5FA",
           "borderRadius": 4,
           "flexDirection": "row",
           "gap": 2,
@@ -268,7 +268,7 @@ exports[`Chip — snapshot matrix baseline (variant x size x {default,disabled} 
     <Text
       style={
         {
-          "color": "#333333",
+          "color": "#20202A",
           "fontFamily": "Inter-Regular",
           "fontSize": 11,
           "fontWeight": "400",
@@ -300,7 +300,7 @@ exports[`Chip — snapshot matrix baseline (variant x size x {default,disabled} 
         {
           "alignItems": "center",
           "alignSelf": "flex-start",
-          "backgroundColor": "rgba(51, 51, 51, 0.01)",
+          "backgroundColor": "#FAFAFC",
           "borderRadius": 4,
           "flexDirection": "row",
           "gap": 2,
@@ -315,7 +315,7 @@ exports[`Chip — snapshot matrix baseline (variant x size x {default,disabled} 
     <Text
       style={
         {
-          "color": "#646466",
+          "color": "#747483",
           "fontFamily": "Inter-Regular",
           "fontSize": 11,
           "fontWeight": "400",
@@ -347,7 +347,7 @@ exports[`Chip — snapshot matrix baseline (variant x size x {default,disabled} 
         {
           "alignItems": "center",
           "alignSelf": "flex-start",
-          "backgroundColor": "rgba(51, 51, 51, 0.01)",
+          "backgroundColor": "#FAFAFC",
           "borderRadius": 4,
           "flexDirection": "row",
           "gap": 2,
@@ -362,7 +362,7 @@ exports[`Chip — snapshot matrix baseline (variant x size x {default,disabled} 
     <Text
       style={
         {
-          "color": "#646466",
+          "color": "#747483",
           "fontFamily": "Inter-Regular",
           "fontSize": 11,
           "fontWeight": "400",
@@ -420,17 +420,26 @@ exports[`Chip — snapshot matrix baseline (variant x size x {default,disabled} 
     onStartShouldSetResponder={[Function]}
     style={
       [
+        [
+          {
+            "alignItems": "center",
+            "alignSelf": "flex-start",
+            "backgroundColor": "#F1F1F7",
+            "borderRadius": 8,
+            "flexDirection": "row",
+            "gap": 4,
+            "paddingHorizontal": 12,
+            "paddingVertical": 4,
+          },
+          undefined,
+        ],
         {
-          "alignItems": "center",
-          "alignSelf": "flex-start",
-          "backgroundColor": "rgba(51, 51, 51, 0.03)",
-          "borderRadius": 8,
-          "flexDirection": "row",
-          "gap": 4,
-          "paddingHorizontal": 12,
-          "paddingVertical": 4,
+          "transform": [
+            {
+              "scale": 1,
+            },
+          ],
         },
-        undefined,
       ]
     }
     testID="ui-chip"
@@ -438,7 +447,7 @@ exports[`Chip — snapshot matrix baseline (variant x size x {default,disabled} 
     <Text
       style={
         {
-          "color": "#333333",
+          "color": "#20202A",
           "fontFamily": "Inter-Regular",
           "fontSize": 12,
           "fontWeight": "400",
@@ -496,17 +505,26 @@ exports[`Chip — snapshot matrix baseline (variant x size x {default,disabled} 
     onStartShouldSetResponder={[Function]}
     style={
       [
+        [
+          {
+            "alignItems": "center",
+            "alignSelf": "flex-start",
+            "backgroundColor": "#F1F1F7",
+            "borderRadius": 8,
+            "flexDirection": "row",
+            "gap": 4,
+            "paddingHorizontal": 12,
+            "paddingVertical": 4,
+          },
+          undefined,
+        ],
         {
-          "alignItems": "center",
-          "alignSelf": "flex-start",
-          "backgroundColor": "rgba(51, 51, 51, 0.03)",
-          "borderRadius": 8,
-          "flexDirection": "row",
-          "gap": 4,
-          "paddingHorizontal": 12,
-          "paddingVertical": 4,
+          "transform": [
+            {
+              "scale": 1,
+            },
+          ],
         },
-        undefined,
       ]
     }
     testID="ui-chip"
@@ -514,7 +532,7 @@ exports[`Chip — snapshot matrix baseline (variant x size x {default,disabled} 
     <Text
       style={
         {
-          "color": "#333333",
+          "color": "#20202A",
           "fontFamily": "Inter-Regular",
           "fontSize": 12,
           "fontWeight": "400",
@@ -572,17 +590,26 @@ exports[`Chip — snapshot matrix baseline (variant x size x {default,disabled} 
     onStartShouldSetResponder={[Function]}
     style={
       [
+        [
+          {
+            "alignItems": "center",
+            "alignSelf": "flex-start",
+            "backgroundColor": "#FAFAFC",
+            "borderRadius": 8,
+            "flexDirection": "row",
+            "gap": 4,
+            "paddingHorizontal": 12,
+            "paddingVertical": 4,
+          },
+          undefined,
+        ],
         {
-          "alignItems": "center",
-          "alignSelf": "flex-start",
-          "backgroundColor": "rgba(51, 51, 51, 0.01)",
-          "borderRadius": 8,
-          "flexDirection": "row",
-          "gap": 4,
-          "paddingHorizontal": 12,
-          "paddingVertical": 4,
+          "transform": [
+            {
+              "scale": 1,
+            },
+          ],
         },
-        undefined,
       ]
     }
     testID="ui-chip"
@@ -590,7 +617,7 @@ exports[`Chip — snapshot matrix baseline (variant x size x {default,disabled} 
     <Text
       style={
         {
-          "color": "#646466",
+          "color": "#747483",
           "fontFamily": "Inter-Regular",
           "fontSize": 12,
           "fontWeight": "400",
@@ -648,17 +675,26 @@ exports[`Chip — snapshot matrix baseline (variant x size x {default,disabled} 
     onStartShouldSetResponder={[Function]}
     style={
       [
+        [
+          {
+            "alignItems": "center",
+            "alignSelf": "flex-start",
+            "backgroundColor": "#FAFAFC",
+            "borderRadius": 8,
+            "flexDirection": "row",
+            "gap": 4,
+            "paddingHorizontal": 12,
+            "paddingVertical": 4,
+          },
+          undefined,
+        ],
         {
-          "alignItems": "center",
-          "alignSelf": "flex-start",
-          "backgroundColor": "rgba(51, 51, 51, 0.01)",
-          "borderRadius": 8,
-          "flexDirection": "row",
-          "gap": 4,
-          "paddingHorizontal": 12,
-          "paddingVertical": 4,
+          "transform": [
+            {
+              "scale": 1,
+            },
+          ],
         },
-        undefined,
       ]
     }
     testID="ui-chip"
@@ -666,7 +702,7 @@ exports[`Chip — snapshot matrix baseline (variant x size x {default,disabled} 
     <Text
       style={
         {
-          "color": "#646466",
+          "color": "#747483",
           "fontFamily": "Inter-Regular",
           "fontSize": 12,
           "fontWeight": "400",
@@ -724,17 +760,26 @@ exports[`Chip — snapshot matrix baseline (variant x size x {default,disabled} 
     onStartShouldSetResponder={[Function]}
     style={
       [
+        [
+          {
+            "alignItems": "center",
+            "alignSelf": "flex-start",
+            "backgroundColor": "#F1F1F7",
+            "borderRadius": 4,
+            "flexDirection": "row",
+            "gap": 2,
+            "paddingHorizontal": 8,
+            "paddingVertical": 2,
+          },
+          undefined,
+        ],
         {
-          "alignItems": "center",
-          "alignSelf": "flex-start",
-          "backgroundColor": "rgba(51, 51, 51, 0.03)",
-          "borderRadius": 4,
-          "flexDirection": "row",
-          "gap": 2,
-          "paddingHorizontal": 8,
-          "paddingVertical": 2,
+          "transform": [
+            {
+              "scale": 1,
+            },
+          ],
         },
-        undefined,
       ]
     }
     testID="ui-chip"
@@ -742,7 +787,7 @@ exports[`Chip — snapshot matrix baseline (variant x size x {default,disabled} 
     <Text
       style={
         {
-          "color": "#333333",
+          "color": "#20202A",
           "fontFamily": "Inter-Regular",
           "fontSize": 11,
           "fontWeight": "400",
@@ -800,17 +845,26 @@ exports[`Chip — snapshot matrix baseline (variant x size x {default,disabled} 
     onStartShouldSetResponder={[Function]}
     style={
       [
+        [
+          {
+            "alignItems": "center",
+            "alignSelf": "flex-start",
+            "backgroundColor": "#F1F1F7",
+            "borderRadius": 4,
+            "flexDirection": "row",
+            "gap": 2,
+            "paddingHorizontal": 8,
+            "paddingVertical": 2,
+          },
+          undefined,
+        ],
         {
-          "alignItems": "center",
-          "alignSelf": "flex-start",
-          "backgroundColor": "rgba(51, 51, 51, 0.03)",
-          "borderRadius": 4,
-          "flexDirection": "row",
-          "gap": 2,
-          "paddingHorizontal": 8,
-          "paddingVertical": 2,
+          "transform": [
+            {
+              "scale": 1,
+            },
+          ],
         },
-        undefined,
       ]
     }
     testID="ui-chip"
@@ -818,7 +872,7 @@ exports[`Chip — snapshot matrix baseline (variant x size x {default,disabled} 
     <Text
       style={
         {
-          "color": "#333333",
+          "color": "#20202A",
           "fontFamily": "Inter-Regular",
           "fontSize": 11,
           "fontWeight": "400",
@@ -876,17 +930,26 @@ exports[`Chip — snapshot matrix baseline (variant x size x {default,disabled} 
     onStartShouldSetResponder={[Function]}
     style={
       [
+        [
+          {
+            "alignItems": "center",
+            "alignSelf": "flex-start",
+            "backgroundColor": "#FAFAFC",
+            "borderRadius": 4,
+            "flexDirection": "row",
+            "gap": 2,
+            "paddingHorizontal": 8,
+            "paddingVertical": 2,
+          },
+          undefined,
+        ],
         {
-          "alignItems": "center",
-          "alignSelf": "flex-start",
-          "backgroundColor": "rgba(51, 51, 51, 0.01)",
-          "borderRadius": 4,
-          "flexDirection": "row",
-          "gap": 2,
-          "paddingHorizontal": 8,
-          "paddingVertical": 2,
+          "transform": [
+            {
+              "scale": 1,
+            },
+          ],
         },
-        undefined,
       ]
     }
     testID="ui-chip"
@@ -894,7 +957,7 @@ exports[`Chip — snapshot matrix baseline (variant x size x {default,disabled} 
     <Text
       style={
         {
-          "color": "#646466",
+          "color": "#747483",
           "fontFamily": "Inter-Regular",
           "fontSize": 11,
           "fontWeight": "400",
@@ -952,17 +1015,26 @@ exports[`Chip — snapshot matrix baseline (variant x size x {default,disabled} 
     onStartShouldSetResponder={[Function]}
     style={
       [
+        [
+          {
+            "alignItems": "center",
+            "alignSelf": "flex-start",
+            "backgroundColor": "#FAFAFC",
+            "borderRadius": 4,
+            "flexDirection": "row",
+            "gap": 2,
+            "paddingHorizontal": 8,
+            "paddingVertical": 2,
+          },
+          undefined,
+        ],
         {
-          "alignItems": "center",
-          "alignSelf": "flex-start",
-          "backgroundColor": "rgba(51, 51, 51, 0.01)",
-          "borderRadius": 4,
-          "flexDirection": "row",
-          "gap": 2,
-          "paddingHorizontal": 8,
-          "paddingVertical": 2,
+          "transform": [
+            {
+              "scale": 1,
+            },
+          ],
         },
-        undefined,
       ]
     }
     testID="ui-chip"
@@ -970,7 +1042,7 @@ exports[`Chip — snapshot matrix baseline (variant x size x {default,disabled} 
     <Text
       style={
         {
-          "color": "#646466",
+          "color": "#747483",
           "fontFamily": "Inter-Regular",
           "fontSize": 11,
           "fontWeight": "400",
@@ -1028,17 +1100,26 @@ exports[`Chip — snapshot matrix baseline (variant x size x {default,disabled} 
     onStartShouldSetResponder={[Function]}
     style={
       [
+        [
+          {
+            "alignItems": "center",
+            "alignSelf": "flex-start",
+            "backgroundColor": "#F3F3F8",
+            "borderRadius": 8,
+            "flexDirection": "row",
+            "gap": 4,
+            "paddingHorizontal": 12,
+            "paddingVertical": 4,
+          },
+          undefined,
+        ],
         {
-          "alignItems": "center",
-          "alignSelf": "flex-start",
-          "backgroundColor": "#E0E0E0",
-          "borderRadius": 8,
-          "flexDirection": "row",
-          "gap": 4,
-          "paddingHorizontal": 12,
-          "paddingVertical": 4,
+          "transform": [
+            {
+              "scale": 1,
+            },
+          ],
         },
-        undefined,
       ]
     }
     testID="ui-chip"
@@ -1046,7 +1127,7 @@ exports[`Chip — snapshot matrix baseline (variant x size x {default,disabled} 
     <Text
       style={
         {
-          "color": "#424242",
+          "color": "#2A2A36",
           "fontFamily": "Inter-Regular",
           "fontSize": 12,
           "fontWeight": "400",
@@ -1104,17 +1185,26 @@ exports[`Chip — snapshot matrix baseline (variant x size x {default,disabled} 
     onStartShouldSetResponder={[Function]}
     style={
       [
+        [
+          {
+            "alignItems": "center",
+            "alignSelf": "flex-start",
+            "backgroundColor": "#F3F3F8",
+            "borderRadius": 8,
+            "flexDirection": "row",
+            "gap": 4,
+            "paddingHorizontal": 12,
+            "paddingVertical": 4,
+          },
+          undefined,
+        ],
         {
-          "alignItems": "center",
-          "alignSelf": "flex-start",
-          "backgroundColor": "#E0E0E0",
-          "borderRadius": 8,
-          "flexDirection": "row",
-          "gap": 4,
-          "paddingHorizontal": 12,
-          "paddingVertical": 4,
+          "transform": [
+            {
+              "scale": 1,
+            },
+          ],
         },
-        undefined,
       ]
     }
     testID="ui-chip"
@@ -1122,7 +1212,7 @@ exports[`Chip — snapshot matrix baseline (variant x size x {default,disabled} 
     <Text
       style={
         {
-          "color": "#424242",
+          "color": "#2A2A36",
           "fontFamily": "Inter-Regular",
           "fontSize": 12,
           "fontWeight": "400",
@@ -1180,17 +1270,26 @@ exports[`Chip — snapshot matrix baseline (variant x size x {default,disabled} 
     onStartShouldSetResponder={[Function]}
     style={
       [
+        [
+          {
+            "alignItems": "center",
+            "alignSelf": "flex-start",
+            "backgroundColor": "#FAFAFC",
+            "borderRadius": 8,
+            "flexDirection": "row",
+            "gap": 4,
+            "paddingHorizontal": 12,
+            "paddingVertical": 4,
+          },
+          undefined,
+        ],
         {
-          "alignItems": "center",
-          "alignSelf": "flex-start",
-          "backgroundColor": "rgba(51, 51, 51, 0.01)",
-          "borderRadius": 8,
-          "flexDirection": "row",
-          "gap": 4,
-          "paddingHorizontal": 12,
-          "paddingVertical": 4,
+          "transform": [
+            {
+              "scale": 1,
+            },
+          ],
         },
-        undefined,
       ]
     }
     testID="ui-chip"
@@ -1198,7 +1297,7 @@ exports[`Chip — snapshot matrix baseline (variant x size x {default,disabled} 
     <Text
       style={
         {
-          "color": "#646466",
+          "color": "#747483",
           "fontFamily": "Inter-Regular",
           "fontSize": 12,
           "fontWeight": "400",
@@ -1256,17 +1355,26 @@ exports[`Chip — snapshot matrix baseline (variant x size x {default,disabled} 
     onStartShouldSetResponder={[Function]}
     style={
       [
+        [
+          {
+            "alignItems": "center",
+            "alignSelf": "flex-start",
+            "backgroundColor": "#FAFAFC",
+            "borderRadius": 8,
+            "flexDirection": "row",
+            "gap": 4,
+            "paddingHorizontal": 12,
+            "paddingVertical": 4,
+          },
+          undefined,
+        ],
         {
-          "alignItems": "center",
-          "alignSelf": "flex-start",
-          "backgroundColor": "rgba(51, 51, 51, 0.01)",
-          "borderRadius": 8,
-          "flexDirection": "row",
-          "gap": 4,
-          "paddingHorizontal": 12,
-          "paddingVertical": 4,
+          "transform": [
+            {
+              "scale": 1,
+            },
+          ],
         },
-        undefined,
       ]
     }
     testID="ui-chip"
@@ -1274,7 +1382,7 @@ exports[`Chip — snapshot matrix baseline (variant x size x {default,disabled} 
     <Text
       style={
         {
-          "color": "#646466",
+          "color": "#747483",
           "fontFamily": "Inter-Regular",
           "fontSize": 12,
           "fontWeight": "400",
@@ -1332,17 +1440,26 @@ exports[`Chip — snapshot matrix baseline (variant x size x {default,disabled} 
     onStartShouldSetResponder={[Function]}
     style={
       [
+        [
+          {
+            "alignItems": "center",
+            "alignSelf": "flex-start",
+            "backgroundColor": "#F3F3F8",
+            "borderRadius": 4,
+            "flexDirection": "row",
+            "gap": 2,
+            "paddingHorizontal": 8,
+            "paddingVertical": 2,
+          },
+          undefined,
+        ],
         {
-          "alignItems": "center",
-          "alignSelf": "flex-start",
-          "backgroundColor": "#E0E0E0",
-          "borderRadius": 4,
-          "flexDirection": "row",
-          "gap": 2,
-          "paddingHorizontal": 8,
-          "paddingVertical": 2,
+          "transform": [
+            {
+              "scale": 1,
+            },
+          ],
         },
-        undefined,
       ]
     }
     testID="ui-chip"
@@ -1350,7 +1467,7 @@ exports[`Chip — snapshot matrix baseline (variant x size x {default,disabled} 
     <Text
       style={
         {
-          "color": "#424242",
+          "color": "#2A2A36",
           "fontFamily": "Inter-Regular",
           "fontSize": 11,
           "fontWeight": "400",
@@ -1408,17 +1525,26 @@ exports[`Chip — snapshot matrix baseline (variant x size x {default,disabled} 
     onStartShouldSetResponder={[Function]}
     style={
       [
+        [
+          {
+            "alignItems": "center",
+            "alignSelf": "flex-start",
+            "backgroundColor": "#F3F3F8",
+            "borderRadius": 4,
+            "flexDirection": "row",
+            "gap": 2,
+            "paddingHorizontal": 8,
+            "paddingVertical": 2,
+          },
+          undefined,
+        ],
         {
-          "alignItems": "center",
-          "alignSelf": "flex-start",
-          "backgroundColor": "#E0E0E0",
-          "borderRadius": 4,
-          "flexDirection": "row",
-          "gap": 2,
-          "paddingHorizontal": 8,
-          "paddingVertical": 2,
+          "transform": [
+            {
+              "scale": 1,
+            },
+          ],
         },
-        undefined,
       ]
     }
     testID="ui-chip"
@@ -1426,7 +1552,7 @@ exports[`Chip — snapshot matrix baseline (variant x size x {default,disabled} 
     <Text
       style={
         {
-          "color": "#424242",
+          "color": "#2A2A36",
           "fontFamily": "Inter-Regular",
           "fontSize": 11,
           "fontWeight": "400",
@@ -1484,17 +1610,26 @@ exports[`Chip — snapshot matrix baseline (variant x size x {default,disabled} 
     onStartShouldSetResponder={[Function]}
     style={
       [
+        [
+          {
+            "alignItems": "center",
+            "alignSelf": "flex-start",
+            "backgroundColor": "#FAFAFC",
+            "borderRadius": 4,
+            "flexDirection": "row",
+            "gap": 2,
+            "paddingHorizontal": 8,
+            "paddingVertical": 2,
+          },
+          undefined,
+        ],
         {
-          "alignItems": "center",
-          "alignSelf": "flex-start",
-          "backgroundColor": "rgba(51, 51, 51, 0.01)",
-          "borderRadius": 4,
-          "flexDirection": "row",
-          "gap": 2,
-          "paddingHorizontal": 8,
-          "paddingVertical": 2,
+          "transform": [
+            {
+              "scale": 1,
+            },
+          ],
         },
-        undefined,
       ]
     }
     testID="ui-chip"
@@ -1502,7 +1637,7 @@ exports[`Chip — snapshot matrix baseline (variant x size x {default,disabled} 
     <Text
       style={
         {
-          "color": "#646466",
+          "color": "#747483",
           "fontFamily": "Inter-Regular",
           "fontSize": 11,
           "fontWeight": "400",
@@ -1560,17 +1695,26 @@ exports[`Chip — snapshot matrix baseline (variant x size x {default,disabled} 
     onStartShouldSetResponder={[Function]}
     style={
       [
+        [
+          {
+            "alignItems": "center",
+            "alignSelf": "flex-start",
+            "backgroundColor": "#FAFAFC",
+            "borderRadius": 4,
+            "flexDirection": "row",
+            "gap": 2,
+            "paddingHorizontal": 8,
+            "paddingVertical": 2,
+          },
+          undefined,
+        ],
         {
-          "alignItems": "center",
-          "alignSelf": "flex-start",
-          "backgroundColor": "rgba(51, 51, 51, 0.01)",
-          "borderRadius": 4,
-          "flexDirection": "row",
-          "gap": 2,
-          "paddingHorizontal": 8,
-          "paddingVertical": 2,
+          "transform": [
+            {
+              "scale": 1,
+            },
+          ],
         },
-        undefined,
       ]
     }
     testID="ui-chip"
@@ -1578,7 +1722,7 @@ exports[`Chip — snapshot matrix baseline (variant x size x {default,disabled} 
     <Text
       style={
         {
-          "color": "#646466",
+          "color": "#747483",
           "fontFamily": "Inter-Regular",
           "fontSize": 11,
           "fontWeight": "400",
@@ -1636,17 +1780,26 @@ exports[`Chip — snapshot matrix non-Latin font-fallback canary (canaryVariant 
     onStartShouldSetResponder={[Function]}
     style={
       [
+        [
+          {
+            "alignItems": "center",
+            "alignSelf": "flex-start",
+            "backgroundColor": "#F3F3F8",
+            "borderRadius": 4,
+            "flexDirection": "row",
+            "gap": 2,
+            "paddingHorizontal": 8,
+            "paddingVertical": 2,
+          },
+          undefined,
+        ],
         {
-          "alignItems": "center",
-          "alignSelf": "flex-start",
-          "backgroundColor": "#E0E0E0",
-          "borderRadius": 4,
-          "flexDirection": "row",
-          "gap": 2,
-          "paddingHorizontal": 8,
-          "paddingVertical": 2,
+          "transform": [
+            {
+              "scale": 1,
+            },
+          ],
         },
-        undefined,
       ]
     }
     testID="ui-chip"
@@ -1654,7 +1807,7 @@ exports[`Chip — snapshot matrix non-Latin font-fallback canary (canaryVariant 
     <Text
       style={
         {
-          "color": "#424242",
+          "color": "#2A2A36",
           "fontFamily": "Inter-Regular",
           "fontSize": 11,
           "fontWeight": "400",

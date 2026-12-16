@@ -25,52 +25,32 @@ const TALENT_LABEL_KEYS: Record<
   'buildingPage' | 'calculating' | 'lookingUpTime'
 > = {
   render_html: 'buildingPage',
+  create_website: 'buildingPage',
   calculate: 'calculating',
   datetime: 'lookingUpTime',
 };
 
-interface DotProps {
+interface LogoDotProps {
   delay: number;
-  theme: Theme;
 }
 
-const Dot: React.FC<DotProps> = ({delay, theme}) => {
-  const opacity = useRef(new Animated.Value(0.35)).current;
-  const scale = useRef(new Animated.Value(0.82)).current;
+const LogoDot: React.FC<LogoDotProps> = ({delay}) => {
+  const opacity = useRef(new Animated.Value(0.25)).current;
+  const scale = useRef(new Animated.Value(0.72)).current;
 
   useEffect(() => {
     const pulse = Animated.loop(
       Animated.sequence([
+        Animated.delay(delay),
         Animated.parallel([
-          Animated.timing(opacity, {
-            toValue: 1,
-            duration: 430,
-            delay,
-            easing: Easing.inOut(Easing.ease),
-            useNativeDriver: true,
-          }),
-          Animated.timing(scale, {
-            toValue: 1.4,
-            duration: 430,
-            delay,
-            easing: Easing.inOut(Easing.ease),
-            useNativeDriver: true,
-          }),
+          Animated.timing(opacity, {toValue: 1, duration: 360, easing: Easing.inOut(Easing.ease), useNativeDriver: true}),
+          Animated.timing(scale, {toValue: 1.35, duration: 360, easing: Easing.inOut(Easing.ease), useNativeDriver: true}),
         ]),
         Animated.parallel([
-          Animated.timing(opacity, {
-            toValue: 0.35,
-            duration: 430,
-            easing: Easing.inOut(Easing.ease),
-            useNativeDriver: true,
-          }),
-          Animated.timing(scale, {
-            toValue: 0.82,
-            duration: 430,
-            easing: Easing.inOut(Easing.ease),
-            useNativeDriver: true,
-          }),
+          Animated.timing(opacity, {toValue: 0.25, duration: 360, easing: Easing.inOut(Easing.ease), useNativeDriver: true}),
+          Animated.timing(scale, {toValue: 0.72, duration: 360, easing: Easing.inOut(Easing.ease), useNativeDriver: true}),
         ]),
+        Animated.delay(360 - delay),
       ]),
     );
     pulse.start();
@@ -79,17 +59,31 @@ const Dot: React.FC<DotProps> = ({delay, theme}) => {
 
   return (
     <Animated.View
-      style={[
-        styles.dot,
-        {
-          backgroundColor: theme.colors.onSurfaceVariant,
-          opacity,
-          transform: [{scale}],
-        },
-      ]}
+      testID="ondrix-thinking-dot"
+      style={[styles.logoDot, {opacity, transform: [{scale}]}]}
     />
   );
 };
+
+const OndrixThinkingMark: React.FC<{theme: Theme}> = ({theme}) => (
+  <View
+    testID="ondrix-thinking-mark"
+    accessible
+    accessibilityRole="image"
+    accessibilityLabel="Ondrix is thinking"
+    style={styles.thinkingMark}>
+    <View style={styles.logoBars}>
+      <View testID="ondrix-thinking-bar" style={[styles.logoBar, styles.logoBarShort, {backgroundColor: theme.colors.onSurface}]} />
+      <View testID="ondrix-thinking-bar" style={[styles.logoBar, styles.logoBarTall, {backgroundColor: theme.colors.onSurface}]} />
+      <View testID="ondrix-thinking-bar" style={[styles.logoBar, styles.logoBarShort, {backgroundColor: theme.colors.onSurface}]} />
+    </View>
+    <View style={styles.logoDotRow}>
+      <LogoDot delay={0} />
+      <LogoDot delay={180} />
+      <LogoDot delay={360} />
+    </View>
+  </View>
+);
 
 interface PendingIndicatorProps {
   /**
@@ -175,9 +169,7 @@ export const PendingIndicator: React.FC<PendingIndicatorProps> = ({
 
   return (
     <View style={styles.container} testID="pending-indicator">
-      <Dot delay={0} theme={theme} />
-      <Dot delay={200} theme={theme} />
-      <Dot delay={400} theme={theme} />
+      <OndrixThinkingMark theme={theme} />
       {suffix !== null && (
         <Text style={countStyle} testID="pending-indicator-suffix">
           {suffix}

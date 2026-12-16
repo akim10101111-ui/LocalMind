@@ -1,5 +1,6 @@
 import React from 'react';
-import {View, TouchableOpacity} from 'react-native';
+import {View} from 'react-native';
+import {MotionTouchableOpacity as TouchableOpacity} from '../ui/primitives/MotionTouchableOpacity';
 import {Text, IconButton} from 'react-native-paper';
 
 import {useTheme} from '../../hooks';

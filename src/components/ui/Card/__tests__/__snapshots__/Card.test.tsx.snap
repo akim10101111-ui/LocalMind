@@ -15,9 +15,8 @@ exports[`Card — snapshot matrix baseline (variant x size x {default,disabled} 
     style={
       [
         {
-          "backgroundColor": "#F9FAFB",
+          "backgroundColor": "#FFFFFF",
           "borderRadius": 12,
-          "elevation": 1,
           "padding": 24,
         },
         undefined,
@@ -47,9 +46,8 @@ exports[`Card — snapshot matrix baseline (variant x size x {default,disabled} 
     style={
       [
         {
-          "backgroundColor": "#F9FAFB",
+          "backgroundColor": "#FFFFFF",
           "borderRadius": 12,
-          "elevation": 1,
           "padding": 24,
         },
         undefined,
@@ -79,9 +77,8 @@ exports[`Card — snapshot matrix baseline (variant x size x {default,disabled} 
     style={
       [
         {
-          "backgroundColor": "#F9FAFB",
+          "backgroundColor": "#FFFFFF",
           "borderRadius": 12,
-          "elevation": 1,
           "padding": 24,
         },
         undefined,
@@ -111,9 +108,8 @@ exports[`Card — snapshot matrix baseline (variant x size x {default,disabled} 
     style={
       [
         {
-          "backgroundColor": "#F9FAFB",
+          "backgroundColor": "#FFFFFF",
           "borderRadius": 12,
-          "elevation": 1,
           "padding": 24,
         },
         undefined,
@@ -143,9 +139,8 @@ exports[`Card — snapshot matrix baseline (variant x size x {default,disabled} 
     style={
       [
         {
-          "backgroundColor": "#F9FAFB",
+          "backgroundColor": "#FFFFFF",
           "borderRadius": 12,
-          "elevation": 1,
           "padding": 16,
         },
         undefined,
@@ -175,9 +170,8 @@ exports[`Card — snapshot matrix baseline (variant x size x {default,disabled} 
     style={
       [
         {
-          "backgroundColor": "#F9FAFB",
+          "backgroundColor": "#FFFFFF",
           "borderRadius": 12,
-          "elevation": 1,
           "padding": 16,
         },
         undefined,
@@ -207,9 +201,8 @@ exports[`Card — snapshot matrix baseline (variant x size x {default,disabled} 
     style={
       [
         {
-          "backgroundColor": "#F9FAFB",
+          "backgroundColor": "#FFFFFF",
           "borderRadius": 12,
-          "elevation": 1,
           "padding": 16,
         },
         undefined,
@@ -239,9 +232,8 @@ exports[`Card — snapshot matrix baseline (variant x size x {default,disabled} 
     style={
       [
         {
-          "backgroundColor": "#F9FAFB",
+          "backgroundColor": "#FFFFFF",
           "borderRadius": 12,
-          "elevation": 1,
           "padding": 16,
         },
         undefined,
@@ -271,9 +263,8 @@ exports[`Card — snapshot matrix baseline (variant x size x {default,disabled} 
     style={
       [
         {
-          "backgroundColor": "#F9FAFB",
+          "backgroundColor": "#FFFFFF",
           "borderRadius": 12,
-          "elevation": 1,
           "padding": 8,
         },
         undefined,
@@ -303,9 +294,8 @@ exports[`Card — snapshot matrix baseline (variant x size x {default,disabled} 
     style={
       [
         {
-          "backgroundColor": "#F9FAFB",
+          "backgroundColor": "#FFFFFF",
           "borderRadius": 12,
-          "elevation": 1,
           "padding": 8,
         },
         undefined,
@@ -335,9 +325,8 @@ exports[`Card — snapshot matrix baseline (variant x size x {default,disabled} 
     style={
       [
         {
-          "backgroundColor": "#F9FAFB",
+          "backgroundColor": "#FFFFFF",
           "borderRadius": 12,
-          "elevation": 1,
           "padding": 8,
         },
         undefined,
@@ -367,9 +356,8 @@ exports[`Card — snapshot matrix baseline (variant x size x {default,disabled} 
     style={
       [
         {
-          "backgroundColor": "#F9FAFB",
+          "backgroundColor": "#FFFFFF",
           "borderRadius": 12,
-          "elevation": 1,
           "padding": 8,
         },
         undefined,
@@ -399,7 +387,7 @@ exports[`Card — snapshot matrix baseline (variant x size x {default,disabled} 
     style={
       [
         {
-          "backgroundColor": "#F9FAFB",
+          "backgroundColor": "#FFFFFF",
           "borderRadius": 12,
           "padding": 24,
         },
@@ -430,7 +418,7 @@ exports[`Card — snapshot matrix baseline (variant x size x {default,disabled} 
     style={
       [
         {
-          "backgroundColor": "#F9FAFB",
+          "backgroundColor": "#FFFFFF",
           "borderRadius": 12,
           "padding": 24,
         },
@@ -461,7 +449,7 @@ exports[`Card — snapshot matrix baseline (variant x size x {default,disabled} 
     style={
       [
         {
-          "backgroundColor": "#F9FAFB",
+          "backgroundColor": "#FFFFFF",
           "borderRadius": 12,
           "padding": 24,
         },
@@ -492,7 +480,7 @@ exports[`Card — snapshot matrix baseline (variant x size x {default,disabled} 
     style={
       [
         {
-          "backgroundColor": "#F9FAFB",
+          "backgroundColor": "#FFFFFF",
           "borderRadius": 12,
           "padding": 24,
         },
@@ -523,7 +511,7 @@ exports[`Card — snapshot matrix baseline (variant x size x {default,disabled} 
     style={
       [
         {
-          "backgroundColor": "#F9FAFB",
+          "backgroundColor": "#FFFFFF",
           "borderRadius": 12,
           "padding": 16,
         },
@@ -554,7 +542,7 @@ exports[`Card — snapshot matrix baseline (variant x size x {default,disabled} 
     style={
       [
         {
-          "backgroundColor": "#F9FAFB",
+          "backgroundColor": "#FFFFFF",
           "borderRadius": 12,
           "padding": 16,
         },
@@ -585,7 +573,7 @@ exports[`Card — snapshot matrix baseline (variant x size x {default,disabled} 
     style={
       [
         {
-          "backgroundColor": "#F9FAFB",
+          "backgroundColor": "#FFFFFF",
           "borderRadius": 12,
           "padding": 16,
         },
@@ -616,7 +604,7 @@ exports[`Card — snapshot matrix baseline (variant x size x {default,disabled} 
     style={
       [
         {
-          "backgroundColor": "#F9FAFB",
+          "backgroundColor": "#FFFFFF",
           "borderRadius": 12,
           "padding": 16,
         },
@@ -647,7 +635,7 @@ exports[`Card — snapshot matrix baseline (variant x size x {default,disabled} 
     style={
       [
         {
-          "backgroundColor": "#F9FAFB",
+          "backgroundColor": "#FFFFFF",
           "borderRadius": 12,
           "padding": 8,
         },
@@ -678,7 +666,7 @@ exports[`Card — snapshot matrix baseline (variant x size x {default,disabled} 
     style={
       [
         {
-          "backgroundColor": "#F9FAFB",
+          "backgroundColor": "#FFFFFF",
           "borderRadius": 12,
           "padding": 8,
         },
@@ -709,7 +697,7 @@ exports[`Card — snapshot matrix baseline (variant x size x {default,disabled} 
     style={
       [
         {
-          "backgroundColor": "#F9FAFB",
+          "backgroundColor": "#FFFFFF",
           "borderRadius": 12,
           "padding": 8,
         },
@@ -740,7 +728,7 @@ exports[`Card — snapshot matrix baseline (variant x size x {default,disabled} 
     style={
       [
         {
-          "backgroundColor": "#F9FAFB",
+          "backgroundColor": "#FFFFFF",
           "borderRadius": 12,
           "padding": 8,
         },
@@ -771,8 +759,8 @@ exports[`Card — snapshot matrix baseline (variant x size x {default,disabled} 
     style={
       [
         {
-          "backgroundColor": "#F9FAFB",
-          "borderColor": "rgba(51, 51, 51, 0.05)",
+          "backgroundColor": "#FFFFFF",
+          "borderColor": "#E2E2EB",
           "borderRadius": 12,
           "borderWidth": 1,
           "padding": 24,
@@ -804,8 +792,8 @@ exports[`Card — snapshot matrix baseline (variant x size x {default,disabled} 
     style={
       [
         {
-          "backgroundColor": "#F9FAFB",
-          "borderColor": "rgba(51, 51, 51, 0.05)",
+          "backgroundColor": "#FFFFFF",
+          "borderColor": "#E2E2EB",
           "borderRadius": 12,
           "borderWidth": 1,
           "padding": 24,
@@ -837,8 +825,8 @@ exports[`Card — snapshot matrix baseline (variant x size x {default,disabled} 
     style={
       [
         {
-          "backgroundColor": "#F9FAFB",
-          "borderColor": "rgba(51, 51, 51, 0.05)",
+          "backgroundColor": "#FFFFFF",
+          "borderColor": "#E2E2EB",
           "borderRadius": 12,
           "borderWidth": 1,
           "padding": 24,
@@ -870,8 +858,8 @@ exports[`Card — snapshot matrix baseline (variant x size x {default,disabled} 
     style={
       [
         {
-          "backgroundColor": "#F9FAFB",
-          "borderColor": "rgba(51, 51, 51, 0.05)",
+          "backgroundColor": "#FFFFFF",
+          "borderColor": "#E2E2EB",
           "borderRadius": 12,
           "borderWidth": 1,
           "padding": 24,
@@ -903,8 +891,8 @@ exports[`Card — snapshot matrix baseline (variant x size x {default,disabled} 
     style={
       [
         {
-          "backgroundColor": "#F9FAFB",
-          "borderColor": "rgba(51, 51, 51, 0.05)",
+          "backgroundColor": "#FFFFFF",
+          "borderColor": "#E2E2EB",
           "borderRadius": 12,
           "borderWidth": 1,
           "padding": 16,
@@ -936,8 +924,8 @@ exports[`Card — snapshot matrix baseline (variant x size x {default,disabled} 
     style={
       [
         {
-          "backgroundColor": "#F9FAFB",
-          "borderColor": "rgba(51, 51, 51, 0.05)",
+          "backgroundColor": "#FFFFFF",
+          "borderColor": "#E2E2EB",
           "borderRadius": 12,
           "borderWidth": 1,
           "padding": 16,
@@ -969,8 +957,8 @@ exports[`Card — snapshot matrix baseline (variant x size x {default,disabled} 
     style={
       [
         {
-          "backgroundColor": "#F9FAFB",
-          "borderColor": "rgba(51, 51, 51, 0.05)",
+          "backgroundColor": "#FFFFFF",
+          "borderColor": "#E2E2EB",
           "borderRadius": 12,
           "borderWidth": 1,
           "padding": 16,
@@ -1002,8 +990,8 @@ exports[`Card — snapshot matrix baseline (variant x size x {default,disabled} 
     style={
       [
         {
-          "backgroundColor": "#F9FAFB",
-          "borderColor": "rgba(51, 51, 51, 0.05)",
+          "backgroundColor": "#FFFFFF",
+          "borderColor": "#E2E2EB",
           "borderRadius": 12,
           "borderWidth": 1,
           "padding": 16,
@@ -1035,8 +1023,8 @@ exports[`Card — snapshot matrix baseline (variant x size x {default,disabled} 
     style={
       [
         {
-          "backgroundColor": "#F9FAFB",
-          "borderColor": "rgba(51, 51, 51, 0.05)",
+          "backgroundColor": "#FFFFFF",
+          "borderColor": "#E2E2EB",
           "borderRadius": 12,
           "borderWidth": 1,
           "padding": 8,
@@ -1068,8 +1056,8 @@ exports[`Card — snapshot matrix baseline (variant x size x {default,disabled} 
     style={
       [
         {
-          "backgroundColor": "#F9FAFB",
-          "borderColor": "rgba(51, 51, 51, 0.05)",
+          "backgroundColor": "#FFFFFF",
+          "borderColor": "#E2E2EB",
           "borderRadius": 12,
           "borderWidth": 1,
           "padding": 8,
@@ -1101,8 +1089,8 @@ exports[`Card — snapshot matrix baseline (variant x size x {default,disabled} 
     style={
       [
         {
-          "backgroundColor": "#F9FAFB",
-          "borderColor": "rgba(51, 51, 51, 0.05)",
+          "backgroundColor": "#FFFFFF",
+          "borderColor": "#E2E2EB",
           "borderRadius": 12,
           "borderWidth": 1,
           "padding": 8,
@@ -1134,8 +1122,8 @@ exports[`Card — snapshot matrix baseline (variant x size x {default,disabled} 
     style={
       [
         {
-          "backgroundColor": "#F9FAFB",
-          "borderColor": "rgba(51, 51, 51, 0.05)",
+          "backgroundColor": "#FFFFFF",
+          "borderColor": "#E2E2EB",
           "borderRadius": 12,
           "borderWidth": 1,
           "padding": 8,
@@ -1167,7 +1155,7 @@ exports[`Card — snapshot matrix non-Latin font-fallback canary (canaryVariant 
     style={
       [
         {
-          "backgroundColor": "#F9FAFB",
+          "backgroundColor": "#FFFFFF",
           "borderRadius": 12,
           "padding": 8,
         },

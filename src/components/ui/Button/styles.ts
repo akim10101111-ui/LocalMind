@@ -81,7 +81,9 @@ export const createStyles = (
         foreground: theme.colors.onSurfaceVariant,
       }
     : variantTokens(theme, variant);
+  const controlHeight = size === 's' ? 40 : size === 'l' ? 48 : 44;
   const root: ViewStyle = {
+    minHeight: controlHeight,
     paddingHorizontal: s.paddingHorizontal,
     paddingVertical: s.paddingVertical,
     borderRadius: s.borderRadius,

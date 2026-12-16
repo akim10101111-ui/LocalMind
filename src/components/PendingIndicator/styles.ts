@@ -21,6 +21,39 @@ export const styles = StyleSheet.create({
     height: 4,
     borderRadius: 2,
   },
+  thinkingMark: {
+    width: 30,
+    height: 27,
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  logoBars: {
+    height: 17,
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+    gap: 4,
+  },
+  logoBar: {
+    width: 5,
+    borderRadius: 2.5,
+  },
+  logoBarShort: {
+    height: 11,
+  },
+  logoBarTall: {
+    height: 17,
+  },
+  logoDotRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+  },
+  logoDot: {
+    width: 4.2,
+    height: 4.2,
+    borderRadius: 2.1,
+    backgroundColor: '#FF6A00',
+  },
 });
 
 export const createCountStyle = (theme: Theme) =>

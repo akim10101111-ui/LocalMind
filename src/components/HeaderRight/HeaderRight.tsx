@@ -5,7 +5,6 @@ import {observer} from 'mobx-react';
 import {IconButton, useTheme} from 'react-native-paper';
 
 import {
-  // ClockFastForwardIcon,
   DotsVerticalIcon,
   DuplicateIcon,
   EditBoxIcon,
@@ -30,7 +29,8 @@ import {
   exportAllChatSessions,
 } from '../../utils/exportUtils';
 
-import {RenameModal, UsageStats} from '..';
+import {RenameModal} from '../RenameModal/RenameModal';
+import {UsageStats} from '../UsageStats/UsageStats';
 import {ChatSearchSheet} from '../ChatSearchSheet/ChatSearchSheet';
 
 export const HeaderRight: React.FC = observer(() => {
@@ -66,7 +66,6 @@ export const HeaderRight: React.FC = observer(() => {
             text: l10n.common.delete,
             style: 'destructive',
             onPress: async () => {
-              chatSessionStore.resetActiveSession();
               await chatSessionStore.deleteSession(session.id);
               closeMenu();
             },
@@ -78,8 +77,21 @@ export const HeaderRight: React.FC = observer(() => {
   };
 
   const onPressDuplicate = async () => {
-    if (session?.id) {
+    if (!session?.id) {
+      closeMenu();
+      return;
+    }
+    try {
       await chatSessionStore.duplicateSession(session.id);
+    } catch (error) {
+      console.error('Error duplicating current session:', error);
+      Alert.alert(
+        l10n.common.error,
+        uiStore.language === 'ru'
+          ? 'Не удалось создать копию чата. Попробуй ещё раз.'
+          : 'Could not duplicate this chat. Please try again.',
+      );
+    } finally {
       closeMenu();
     }
   };
@@ -95,7 +107,12 @@ export const HeaderRight: React.FC = observer(() => {
         await exportChatSession(session.id);
       } catch (error) {
         console.error('Error exporting current session:', error);
-        Alert.alert('Export Error', 'Failed to export the current session.');
+        Alert.alert(
+          l10n.common.error,
+          uiStore.language === 'ru'
+            ? 'Не удалось экспортировать текущий чат.'
+            : 'Could not export the current chat.',
+        );
       }
     }
     closeMenu();
@@ -118,7 +135,12 @@ export const HeaderRight: React.FC = observer(() => {
       await exportAllChatSessions();
     } catch (error) {
       console.error('Error exporting all sessions:', error);
-      Alert.alert('Export Error', 'Failed to export all sessions.');
+      Alert.alert(
+        l10n.common.error,
+        uiStore.language === 'ru'
+          ? 'Не удалось экспортировать историю чатов.'
+          : 'Could not export chat history.',
+      );
     }
     closeMenu();
   };
@@ -128,7 +150,7 @@ export const HeaderRight: React.FC = observer(() => {
       const count = await importChatSessions();
       if (count > 0) {
         Alert.alert(
-          'Import Success',
+          uiStore.language === 'ru' ? 'Импорт завершён' : 'Import complete',
           t(l10n.settings.importSuccess, {count: count.toString()}),
         );
         // Refresh the chat sessions
@@ -136,7 +158,7 @@ export const HeaderRight: React.FC = observer(() => {
       }
     } catch (error) {
       console.error('Error importing sessions:', error);
-      Alert.alert('Import Error', l10n.settings.importError);
+      Alert.alert(l10n.common.error, l10n.settings.importError);
     }
     closeMenu();
   };

@@ -2,7 +2,6 @@ import React, {useContext, useState} from 'react';
 import {
   ActivityIndicator,
   Platform,
-  Pressable,
   type StyleProp,
   type ViewStyle,
 } from 'react-native';
@@ -16,6 +15,7 @@ import {L10nContext} from '../../utils';
 import {MicrophoneIcon, VoiceWaveformIcon} from '../../assets/icons';
 
 import {styles} from './styles';
+import {Pressable} from '../ui/primitives/Pressable/Pressable';
 
 interface MicButtonProps {
   /** Start a voice capture. */
@@ -90,6 +90,7 @@ export const MicButton: React.FC<MicButtonProps> = observer(
     if (Platform.OS === 'android') {
       return (
         <Pressable
+          hitSlop={2}
           style={[styles.button, variantStyle, style]}
           onPress={handleStart}
           disabled={disabled}
@@ -109,6 +110,7 @@ export const MicButton: React.FC<MicButtonProps> = observer(
     if (asrStore.isSelectedTierReady) {
       return (
         <Pressable
+          hitSlop={2}
           style={[styles.button, variantStyle, style]}
           onPress={handleStart}
           disabled={disabled}
@@ -123,6 +125,7 @@ export const MicButton: React.FC<MicButtonProps> = observer(
     return (
       <>
         <Pressable
+          hitSlop={2}
           style={[styles.button, variantStyle, style]}
           onPress={() => setSetupOpen(true)}
           accessibilityRole="button"

@@ -6,10 +6,10 @@
 import {lightColors, darkColors} from '../colors';
 import {brightenHexColor} from '../../../utils/colorUtils';
 
-describe('twelve-percent palette lift', () => {
-  it('lifts each RGB channel toward white by twelve percent', () => {
-    expect(brightenHexColor('#000000', 0.12)).toBe('#1f1f1f');
-    expect(brightenHexColor('#D97757', 0.12)).toBe('#de876b');
+describe('twenty-seven-percent palette lift', () => {
+  it('lifts each RGB channel toward white by twenty-seven percent', () => {
+    expect(brightenHexColor('#000000', 0.27)).toBe('#454545');
+    expect(brightenHexColor('#111111', 0.27)).toBe('#515151');
   });
 
   it('clamps the lift amount and keeps unsupported formats unchanged', () => {
@@ -32,6 +32,19 @@ describe('design-token colors', () => {
     it('differs between light and dark', () => {
       expect(lightColors.accent.peach).not.toBe(darkColors.accent.peach);
     });
+  });
+
+  it('uses Qwen-inspired violet accents over neutral light and charcoal dark surfaces', () => {
+    expect(lightColors.background).toBe('#FFFFFF');
+    expect(lightColors.primary).toBe('#6658F5');
+    expect(darkColors.background).toBe('#111116');
+    expect(darkColors.surfaceContainerLowest).toBe('#19191F');
+    expect(darkColors.primary).toBe('#8B80FF');
+    expect(darkColors.onPrimary).toBe('#FFFFFF');
+    expect(darkColors.onSurface).toBe('#FFFFFF');
+    expect(darkColors.text).toBe('#FFFFFF');
+    expect(darkColors.surface).toBe('#19191F');
+    expect(darkColors.accent.peach).not.toMatch(/D97757|F4E0D4|A66A50/i);
   });
 
   describe('statusLoaded', () => {

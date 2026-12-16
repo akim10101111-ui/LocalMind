@@ -1,6 +1,8 @@
 import React, {useEffect, useState} from 'react';
-import {ActivityIndicator, FlatList, Modal, Pressable, StyleSheet, TextInput, View} from 'react-native';
+import {ActivityIndicator, FlatList, StyleSheet, TextInput, View} from 'react-native';
 import {Text} from 'react-native-paper';
+import {MotionModal} from '../ui/primitives/MotionModal';
+import {Pressable} from '../ui/primitives/Pressable/Pressable';
 import {useTheme} from '../../hooks';
 import {chatSessionStore, uiStore} from '../../store';
 import type {ChatHistorySearchResult} from '../../store/ChatSessionStore';
@@ -17,6 +19,7 @@ interface HistorySearchSheetProps {
 export const HistorySearchSheet: React.FC<HistorySearchSheetProps> = ({isVisible, initialQuery = '', onClose, onSelect}) => {
   const theme = useTheme();
   const isRu = uiStore.language === 'ru';
+  const dateLocale = uiStore.language.replace('_', '-');
   const [query, setQuery] = useState(initialQuery);
   const [results, setResults] = useState<ChatHistorySearchResult[]>([]);
   const [loading, setLoading] = useState(false);
@@ -41,7 +44,7 @@ export const HistorySearchSheet: React.FC<HistorySearchSheetProps> = ({isVisible
       }).catch(() => {
         if (!cancelled) { setResults([]); setLoading(false); }
       });
-    }, 220);
+    }, 120);
     return () => { cancelled = true; clearTimeout(timer); };
   }, [isVisible, query]);
 
@@ -56,7 +59,7 @@ export const HistorySearchSheet: React.FC<HistorySearchSheetProps> = ({isVisible
       <View style={styles.resultTopRow}>
         <Text style={[styles.sessionTitle, {color: theme.colors.onSurface}]} numberOfLines={1}>{item.sessionTitle}</Text>
         <Text style={[styles.date, {color: theme.colors.onSurfaceVariant}]}>
-          {item.createdAt ? new Date(item.createdAt).toLocaleDateString(uiStore.language) : ''}
+          {item.createdAt ? new Date(item.createdAt).toLocaleDateString(dateLocale) : ''}
         </Text>
       </View>
       <Text style={[styles.author, {color: theme.colors.primary}]}>
@@ -67,7 +70,7 @@ export const HistorySearchSheet: React.FC<HistorySearchSheetProps> = ({isVisible
   );
 
   return (
-    <Modal visible={isVisible} transparent animationType="slide" statusBarTranslucent onRequestClose={close}>
+    <MotionModal visible={isVisible} transparent transition="slide" statusBarTranslucent onRequestClose={close}>
       <View style={styles.overlay}>
         <Pressable style={StyleSheet.absoluteFill} onPress={close} accessibilityLabel={isRu ? 'Закрыть поиск' : 'Close search'} />
         <View style={[styles.sheet, {backgroundColor: theme.colors.surface, borderColor: theme.colors.outlineVariant}]}>
@@ -110,7 +113,7 @@ export const HistorySearchSheet: React.FC<HistorySearchSheetProps> = ({isVisible
           )}
         </View>
       </View>
-    </Modal>
+    </MotionModal>
   );
 };
 

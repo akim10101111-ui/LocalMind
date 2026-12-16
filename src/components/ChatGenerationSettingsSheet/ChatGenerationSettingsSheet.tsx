@@ -148,25 +148,42 @@ const ChatGenerationSettingsSheetImpl = ({
 
   // Load appropriate settings based on source
   useEffect(() => {
+    let cancelled = false;
+
     const loadSettings = async () => {
-      if (isUsingPalSettings && effectivePalId) {
-        const resolved = await chatSessionStore.resolveCompletionSettings(
-          session?.id, // Can be undefined for new sessions
-          effectivePalId,
-        );
-        setSettings(resolved);
-      } else {
-        const customSettings =
-          session?.completionSettings ??
-          chatSessionStore.newChatCompletionSettings;
-        setSettings(customSettings);
+      try {
+        if (isUsingPalSettings && effectivePalId) {
+          const resolved = await chatSessionStore.resolveCompletionSettings(
+            session?.id, // Can be undefined for new sessions
+            effectivePalId,
+          );
+          if (!cancelled) {
+            setSettings(resolved);
+          }
+        } else {
+          const customSettings =
+            session?.completionSettings ??
+            chatSessionStore.newChatCompletionSettings;
+          if (!cancelled) {
+            setSettings(customSettings);
+          }
+        }
+      } catch (error) {
+        if (!cancelled) {
+          console.warn('[SoRa] Could not load generation settings:', error);
+        }
       }
     };
 
-    // Only load settings when the sheet is visible
+    // Only load settings when visible. A late response from a previous
+    // session must not overwrite the settings for the newly selected chat.
     if (isVisible) {
       loadSettings();
     }
+
+    return () => {
+      cancelled = true;
+    };
   }, [
     session,
     effectiveSettingsSource,

@@ -7,15 +7,19 @@ export const styles = ({theme}: {theme: Theme}) =>
     container: {
       flexDirection: 'row',
       alignItems: 'center',
-      paddingBottom: 12,
-      gap: 5,
+      minHeight: 44,
+      paddingHorizontal: 0,
+      paddingBottom: 10,
+      gap: 8,
     },
     copyButton: {
-      minWidth: 36,
-      minHeight: 36,
-      marginVertical: -8,
-      paddingHorizontal: 9,
-      borderRadius: 10,
+      width: 44,
+      height: 44,
+      minWidth: 44,
+      minHeight: 44,
+      marginVertical: 0,
+      paddingHorizontal: 0,
+      borderRadius: 14,
       borderWidth: 1,
       borderColor: theme.colors.outlineVariant,
       backgroundColor: theme.colors.surfaceVariant,
@@ -24,10 +28,15 @@ export const styles = ({theme}: {theme: Theme}) =>
       flexShrink: 0,
     },
     copyLeading: {
-      marginStart: -14,
+      marginStart: 0,
     },
     textGroup: {
+      // Keep timings at their natural width so the overflow menu follows the
+      // footer content instead of being pushed to the far edge of the screen.
+      flexGrow: 0,
       flexShrink: 1,
+      flexBasis: 'auto',
+      minWidth: 0,
       flexDirection: 'row',
       flexWrap: 'wrap',
       columnGap: 5,

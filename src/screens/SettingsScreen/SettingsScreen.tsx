@@ -4,8 +4,10 @@ import {observer} from 'mobx-react';
 import {useNavigation} from '@react-navigation/native';
 import {Button, Divider, Switch, Text} from 'react-native-paper';
 import {SafeAreaView} from 'react-native-safe-area-context';
+import {OndrixLogo} from '../../assets/icons';
+import {LegalDocumentSheet, type LegalDocument} from '../../components/LegalDocumentSheet/LegalDocumentSheet';
 
-import {LanguageSelector} from '../../components';
+import {LanguageSelector} from '../../components/LanguageSelector/LanguageSelector';
 import {useTheme} from '../../hooks';
 import {
   asrStore,
@@ -19,6 +21,7 @@ import {
 import {ROUTES} from '../../utils/navigationConstants';
 
 export const SettingsScreen: React.FC = observer(() => {
+  const [legalDocument, setLegalDocument] = React.useState<LegalDocument | null>(null);
   const theme = useTheme();
   const navigation = useNavigation<any>();
   const isRu = uiStore.language === 'ru';
@@ -28,15 +31,16 @@ export const SettingsScreen: React.FC = observer(() => {
       StyleSheet.create({
         root: {flex: 1, backgroundColor: theme.colors.background},
         content: {
-          paddingHorizontal: 20,
-          paddingTop: 22,
-          paddingBottom: 40,
-          gap: 20,
+          paddingHorizontal: 18,
+          paddingTop: 18,
+          paddingBottom: 32,
+          gap: 18,
           width: '100%',
           maxWidth: 680,
           alignSelf: 'center',
         },
-        header: {gap: 6, paddingBottom: 2},
+        header: {flexDirection: 'row', alignItems: 'center', gap: 12, paddingBottom: 2},
+        headerCopy: {flex: 1, minWidth: 0, gap: 6},
         heading: {
           color: theme.colors.onBackground,
           fontFamily: 'Inter-Medium',
@@ -51,7 +55,7 @@ export const SettingsScreen: React.FC = observer(() => {
           lineHeight: 20,
           maxWidth: 420,
         },
-        section: {gap: 9},
+        section: {gap: 8},
         sectionTitle: {
           color: theme.colors.onSurfaceVariant,
           fontSize: 12,
@@ -62,15 +66,15 @@ export const SettingsScreen: React.FC = observer(() => {
           textTransform: 'uppercase',
         },
         group: {
-          borderRadius: 22,
-          paddingHorizontal: 18,
+          borderRadius: 20,
+          paddingHorizontal: 16,
           backgroundColor: theme.colors.surface,
           borderWidth: StyleSheet.hairlineWidth,
           borderColor: theme.colors.outlineVariant,
           overflow: 'hidden',
         },
         row: {
-          minHeight: 64,
+          minHeight: 60,
           flexDirection: 'row',
           alignItems: 'center',
           justifyContent: 'space-between',
@@ -99,10 +103,19 @@ export const SettingsScreen: React.FC = observer(() => {
           textAlign: 'right',
         },
         action: {
+          minHeight: 40,
           alignSelf: 'flex-start',
           marginTop: 3,
           marginBottom: 8,
           borderRadius: 12,
+          justifyContent: 'center',
+          paddingHorizontal: 10,
+        },
+        legalAction: {
+          minHeight: 44,
+          minWidth: 64,
+          justifyContent: 'center',
+          paddingHorizontal: 10,
         },
         footer: {
           color: theme.colors.onSurfaceVariant,
@@ -139,34 +152,22 @@ export const SettingsScreen: React.FC = observer(() => {
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}>
         <View style={styles.header}>
-          <Text accessibilityRole="header" style={styles.heading}>
-            {isRu ? 'Настройки' : 'Settings'}
-          </Text>
-          <Text style={styles.intro}>
-            {isRu
-              ? 'Настрой приложение так, как удобно тебе.'
-              : 'Make the app feel right for you.'}
-          </Text>
+          <OndrixLogo width={42} height={42} accessibilityLabel="Ondrix" accessibilityRole="image" />
+          <View style={styles.headerCopy}>
+            <Text accessibilityRole="header" style={styles.heading}>
+              {isRu ? 'Настройки' : 'Settings'}
+            </Text>
+            <Text style={styles.intro}>
+              {isRu
+                ? 'Настрой приложение так, как удобно тебе.'
+                : 'Make the app feel right for you.'}
+            </Text>
+          </View>
         </View>
 
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>{isRu ? 'Внешний вид' : 'Appearance'}</Text>
+          <Text style={styles.sectionTitle}>{isRu ? 'Основные' : 'General'}</Text>
           <View style={styles.group}>
-            <View style={styles.row}>
-              <View style={styles.rowCopy}>
-                <Text style={styles.rowTitle}>{isRu ? 'Тёмная тема' : 'Dark theme'}</Text>
-                <Text style={styles.rowDescription}>
-                  {isRu ? 'Комфортное оформление с тёмным фоном.' : 'A comfortable dark appearance.'}
-                </Text>
-              </View>
-              <Switch
-                accessibilityLabel={isRu ? 'Тёмная тема' : 'Dark theme'}
-                testID="sora-dark-mode"
-                value={uiStore.colorScheme === 'dark'}
-                onValueChange={value => uiStore.setColorScheme(value ? 'dark' : 'light')}
-              />
-            </View>
-            <Divider style={styles.divider} />
             <View style={styles.row}>
               <View style={styles.rowCopy}>
                 <Text style={styles.rowTitle}>{isRu ? 'Язык приложения' : 'App language'}</Text>
@@ -232,7 +233,7 @@ export const SettingsScreen: React.FC = observer(() => {
                 <Text style={styles.rowDescription}>
                   {isRu
                     ? 'Сохранять факты, которые ты попросишь запомнить. Они хранятся на устройстве и используются как контекст ответов.'
-                    : 'Save facts you ask SoRa to remember. They stay on this device and can be used as reply context.'}
+                    : 'Save facts you ask Ondrix to remember. They stay on this device and can be used as reply context.'}
                 </Text>
               </View>
               <Switch
@@ -261,8 +262,17 @@ export const SettingsScreen: React.FC = observer(() => {
               textColor={theme.colors.error}
               contentStyle={{justifyContent: 'flex-start'}}
               style={styles.action}
-              testID="sora-memory-clear">
+              testID="ondrix-memory-clear">
               {isRu ? 'Очистить память' : 'Clear memory'}
+            </Button>
+            <Button
+              mode="text"
+              onPress={() => navigation.navigate(ROUTES.MEMORY)}
+              textColor={theme.colors.primary}
+              contentStyle={{justifyContent: 'flex-start'}}
+              style={styles.action}
+              testID="ondrix-memory-manage">
+              {isRu ? 'Управлять сохранёнными фактами' : 'Manage saved memories'}
             </Button>
           </View>
           <Text style={styles.rowDescription}>
@@ -277,7 +287,7 @@ export const SettingsScreen: React.FC = observer(() => {
           <View style={styles.group}>
             <View style={styles.row}>
               <View style={styles.rowCopy}>
-                <Text style={styles.rowTitle}>{isRu ? 'Блокировка SoRa' : 'App lock'}</Text>
+                <Text style={styles.rowTitle}>{isRu ? 'Блокировка Ondrix' : 'App lock'}</Text>
                 <Text style={styles.rowDescription}>
                   {appLockStore.available
                     ? isRu
@@ -297,7 +307,7 @@ export const SettingsScreen: React.FC = observer(() => {
                 </Text>
               </View>
               <Switch
-                accessibilityLabel={isRu ? 'Блокировка SoRa' : 'App lock'}
+                accessibilityLabel={isRu ? 'Блокировка Ondrix' : 'App lock'}
                 testID="sora-app-lock-enabled"
                 value={appLockStore.enabled}
                 disabled={!appLockStore.available && !appLockStore.enabled}
@@ -346,11 +356,32 @@ export const SettingsScreen: React.FC = observer(() => {
         </View>
 
         <View style={styles.section}>
+          <Text style={styles.sectionTitle}>{isRu ? 'Конфиденциальность и правила' : 'Privacy and terms'}</Text>
+          <View style={styles.group}>
+            <View style={styles.row}>
+              <View style={styles.rowCopy}>
+                <Text style={styles.rowTitle}>{isRu ? 'Конфиденциальность' : 'Privacy'}</Text>
+                <Text style={styles.rowDescription}>{isRu ? 'Что приложение хранит и отправляет.' : 'What the app stores and sends.'}</Text>
+              </View>
+              <Button mode="text" compact onPress={() => setLegalDocument('privacy')} testID="settings-privacy-open" style={styles.legalAction}>{isRu ? 'Просмотреть' : 'Read'}</Button>
+            </View>
+            <Divider style={styles.divider} />
+            <View style={styles.row}>
+              <View style={styles.rowCopy}>
+                <Text style={styles.rowTitle}>{isRu ? 'Правила использования' : 'Terms of use'}</Text>
+                <Text style={styles.rowDescription}>{isRu ? 'Основные условия безопасного использования.' : 'Basic conditions for responsible use.'}</Text>
+              </View>
+              <Button mode="text" compact onPress={() => setLegalDocument('rules')} testID="settings-rules-open" style={styles.legalAction}>{isRu ? 'Просмотреть' : 'Read'}</Button>
+            </View>
+          </View>
+        </View>
+
+        <View style={styles.section}>
           <Text style={styles.sectionTitle}>{isRu ? 'О приложении' : 'About'}</Text>
           <View style={styles.group}>
             <View style={styles.row}>
               <View style={styles.rowCopy}>
-                <Text style={styles.rowTitle}>SoRa</Text>
+                <Text style={styles.rowTitle}>Ondrix</Text>
                 <Text style={styles.rowDescription}>
                   {isRu ? 'Информация о приложении и версия.' : 'App information and version.'}
                 </Text>
@@ -359,7 +390,8 @@ export const SettingsScreen: React.FC = observer(() => {
                 mode="text"
                 compact
                 onPress={() => navigation.navigate(ROUTES.APP_INFO)}
-                textColor={theme.colors.primary}>
+                textColor={theme.colors.primary}
+                style={styles.legalAction}>
                 {isRu ? 'Открыть' : 'Open'}
               </Button>
             </View>
@@ -367,9 +399,15 @@ export const SettingsScreen: React.FC = observer(() => {
         </View>
 
         <Text style={styles.footer}>
-          {isRu ? 'SoRa · Твои настройки остаются под твоим контролем.' : 'SoRa · Your preferences stay under your control.'}
+          {isRu ? 'Ondrix · Твои настройки остаются под твоим контролем.' : 'Ondrix · Your preferences stay under your control.'}
         </Text>
       </ScrollView>
+      <LegalDocumentSheet
+        document={legalDocument}
+        language={uiStore.language}
+        onClose={() => setLegalDocument(null)}
+        testIDPrefix="settings"
+      />
     </SafeAreaView>
   );
 });
