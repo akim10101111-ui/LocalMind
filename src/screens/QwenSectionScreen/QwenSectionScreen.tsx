@@ -47,11 +47,11 @@ const CREATE_CARDS: PromptCard[] = [
 ];
 
 const PULSE_CARDS: PromptCard[] = [
-  {id:'learn',titleRu:'Узнать новое',titleEn:'Learn something new',descriptionRu:'Понятное объяснение сложной темы',descriptionEn:'A clear explanation of a complex topic',icon:'lightbulb-on-outline',promptRu:'Объясни простыми словами тему, затем приведи точный пример и короткую проверку понимания: ',promptEn:'Explain this topic clearly, give a concrete example and finish with a short comprehension check: '},
-  {id:'ideas',titleRu:'Идеи дня',titleEn:'Ideas of the day',descriptionRu:'Необычные концепции и направления',descriptionEn:'Unusual concepts and directions',icon:'creation-outline',promptRu:'Предложи 10 небанальных идей для: ',promptEn:'Suggest 10 non-obvious ideas for: '},
-  {id:'analyze',titleRu:'Разобрать материал',titleEn:'Analyze material',descriptionRu:'Суть, аргументы и спорные места',descriptionEn:'Key points, arguments and open questions',icon:'text-box-search-outline',promptRu:'Проанализируй материал: выдели главную мысль, факты, аргументы, противоречия и выводы: ',promptEn:'Analyze this material: extract the main idea, facts, arguments, contradictions and conclusions: '},
-  {id:'plan',titleRu:'Составить план',titleEn:'Build a plan',descriptionRu:'Пошаговые действия с приоритетами',descriptionEn:'Prioritized step-by-step actions',icon:'calendar-check-outline',promptRu:'Составь реалистичный пошаговый план с приоритетами, сроками и критериями результата для: ',promptEn:'Create a realistic step-by-step plan with priorities, milestones and success criteria for: '},
-  {id:'travel',titleRu:'Открыть новое место',titleEn:'Discover a place',descriptionRu:'Подобрать направления и сценарии поездки',descriptionEn:'Find destinations and trip ideas',icon:'map-marker-radius-outline',image:require('../../assets/qwen/ic_bar_travel.webp'),promptRu:'Предложи интересные направления для поездки и сравни их по атмосфере, логистике и бюджету: ',promptEn:'Suggest interesting destinations and compare their atmosphere, logistics and budget: '},
+  {id:'learn',titleRu:'Узнать новое',titleEn:'Learn something new',descriptionRu:'Понятное объяснение сложной темы',descriptionEn:'A clear explanation of a complex topic',icon:'lightbulb-on-outline',image:require('../../assets/qwen/pulse1.webp'),promptRu:'Объясни простыми словами тему, затем приведи точный пример и короткую проверку понимания: ',promptEn:'Explain this topic clearly, give a concrete example and finish with a short comprehension check: '},
+  {id:'ideas',titleRu:'Идеи дня',titleEn:'Ideas of the day',descriptionRu:'Необычные концепции и направления',descriptionEn:'Unusual concepts and directions',icon:'creation-outline',image:require('../../assets/qwen/pulse2.webp'),promptRu:'Предложи 10 небанальных идей для: ',promptEn:'Suggest 10 non-obvious ideas for: '},
+  {id:'analyze',titleRu:'Разобрать материал',titleEn:'Analyze material',descriptionRu:'Суть, аргументы и спорные места',descriptionEn:'Key points, arguments and open questions',icon:'text-box-search-outline',image:require('../../assets/qwen/pulse3.webp'),promptRu:'Проанализируй материал: выдели главную мысль, факты, аргументы, противоречия и выводы: ',promptEn:'Analyze this material: extract the main idea, facts, arguments, contradictions and conclusions: '},
+  {id:'plan',titleRu:'Составить план',titleEn:'Build a plan',descriptionRu:'Пошаговые действия с приоритетами',descriptionEn:'Prioritized step-by-step actions',icon:'calendar-check-outline',image:require('../../assets/qwen/pulse4.webp'),promptRu:'Составь реалистичный пошаговый план с приоритетами, сроками и критериями результата для: ',promptEn:'Create a realistic step-by-step plan with priorities, milestones and success criteria for: '},
+  {id:'travel',titleRu:'Открыть новое место',titleEn:'Discover a place',descriptionRu:'Подобрать направления и сценарии поездки',descriptionEn:'Find destinations and trip ideas',icon:'map-marker-radius-outline',image:require('../../assets/qwen/pulse5.webp'),promptRu:'Предложи интересные направления для поездки и сравни их по атмосфере, логистике и бюджету: ',promptEn:'Suggest interesting destinations and compare their atmosphere, logistics and budget: '},
 ];
 
 const CREATE_CARD_CATEGORIES: Record<string, string> = {
@@ -239,10 +239,14 @@ export const QwenSectionScreen: React.FC<ScreenProps> = ({route, navigation}) =>
             )}
             <View style={styles.cardGrid}>
               {visibleCards.map(card => (
-                <Pressable key={card.id} style={({pressed}) => [styles.actionCard, pressed && styles.actionCardPressed]} onPress={() => openTool(card)} accessibilityRole="button" accessibilityLabel={isRu ? card.titleRu : card.titleEn}>
-                  <View style={styles.actionIcon}>
-                    {card.image ? <Image source={card.image} resizeMode="contain" style={styles.actionImage} /> : <Icon source={card.icon} size={21} color={theme.colors.primary} />}
-                  </View>
+                <Pressable key={card.id} style={({pressed}) => [styles.actionCard, isPulse && styles.pulseActionCard, pressed && styles.actionCardPressed]} onPress={() => openTool(card)} accessibilityRole="button" accessibilityLabel={isRu ? card.titleRu : card.titleEn}>
+                  {isPulse && card.image ? (
+                    <Image source={card.image} resizeMode="cover" style={styles.pulseImage} />
+                  ) : (
+                    <View style={styles.actionIcon}>
+                      {card.image ? <Image source={card.image} resizeMode="contain" style={styles.actionImage} /> : <Icon source={card.icon} size={21} color={theme.colors.primary} />}
+                    </View>
+                  )}
                   <Text style={styles.cardTitle}>{isRu ? card.titleRu : card.titleEn}</Text>
                   <Text style={styles.cardDescription}>{isRu ? card.descriptionRu : card.descriptionEn}</Text>
                   <View style={styles.cardArrow}><Icon source="arrow-up-right" size={17} color={theme.colors.onSurfaceVariant} /></View>
@@ -283,6 +287,8 @@ const createStyles = (theme: ReturnType<typeof useTheme>) =>
     filterChipTextActive: {color: theme.colors.primary},
     actionCard: {width: '48%', minHeight: 154, padding: 14, borderRadius: 18, backgroundColor: theme.colors.surface, borderWidth: StyleSheet.hairlineWidth, borderColor: theme.colors.outlineVariant, gap: 8},
     actionCardPressed: {backgroundColor: theme.colors.primaryContainer, opacity: 0.9},
+    pulseActionCard: {minHeight: 208, padding: 9, gap: 7},
+    pulseImage: {width: '100%', height: 102, borderRadius: 12, backgroundColor: theme.colors.surfaceVariant},
     actionIcon: {width: 42, height: 42, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: theme.colors.surfaceVariant, overflow: 'hidden'},
     actionImage: {width: 42, height: 42},
     cardTitle: {color: theme.colors.onSurface, fontSize: 14, lineHeight: 19, fontWeight: '700'},
