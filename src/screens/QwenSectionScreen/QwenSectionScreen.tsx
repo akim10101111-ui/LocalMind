@@ -1,5 +1,5 @@
 import React, {useEffect, useMemo, useState} from 'react';
-import {Image, Pressable, ScrollView, StyleSheet, View} from 'react-native';
+import {Image, Pressable, ScrollView, StyleSheet, TextInput, View} from 'react-native';
 import {Icon, Text} from 'react-native-paper';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {SafeAreaView} from 'react-native-safe-area-context';
@@ -100,6 +100,14 @@ export const QwenSectionScreen: React.FC<ScreenProps> = ({route, navigation}) =>
     : cards;
   const pinnedSessions = chatSessionStore.sessions.filter(session => session.pinned);
   const [savedProjects, setSavedProjects] = useState<LibraryProject[]>([]);
+  const [libraryQuery, setLibraryQuery] = useState('');
+  const normalizedLibraryQuery = libraryQuery.trim().toLocaleLowerCase();
+  const visibleProjects = normalizedLibraryQuery
+    ? savedProjects.filter(project => `${project.name} ${project.instructions ?? ''}`.toLocaleLowerCase().includes(normalizedLibraryQuery))
+    : savedProjects;
+  const visiblePinnedSessions = normalizedLibraryQuery
+    ? pinnedSessions.filter(session => (session.title ?? '').toLocaleLowerCase().includes(normalizedLibraryQuery))
+    : pinnedSessions;
   useEffect(() => {
     let mounted = true;
     AsyncStorage.getItem(PROJECTS_STORAGE_KEY)
@@ -127,7 +135,7 @@ export const QwenSectionScreen: React.FC<ScreenProps> = ({route, navigation}) =>
       isRu ? `Продолжим проект «${project.name}».` : `Continue the project “${project.name}”.`,
       project.instructions ? (isRu ? `Инструкции: ${project.instructions}` : `Instructions: ${project.instructions}`) : '',
       isRu ? 'Кратко напомни цель проекта и предложи следующий шаг.' : 'Briefly restate the project goal and suggest the next step.',
-    ].filter(Boolean).join('\\n\\n');
+    ].filter(Boolean).join('\n\n');
     navigation.navigate(ROUTES.CHAT, {qwenPrompt: prompt, qwenRequestId: Date.now()});
   };
 
@@ -183,12 +191,30 @@ export const QwenSectionScreen: React.FC<ScreenProps> = ({route, navigation}) =>
           </ScrollView>
         )}
         {isLibrary ? (
-          savedProjects.length > 0 || pinnedSessions.length > 0 ? (
+          <>
+            <View style={styles.librarySearch}>
+              <Icon source="magnify" size={19} color={theme.colors.onSurfaceVariant} />
+              <TextInput
+                value={libraryQuery}
+                onChangeText={setLibraryQuery}
+                placeholder={isRu ? 'Поиск в библиотеке' : 'Search library'}
+                placeholderTextColor={theme.colors.onSurfaceVariant}
+                style={styles.librarySearchInput}
+                returnKeyType="search"
+                accessibilityLabel={isRu ? 'Поиск в библиотеке' : 'Search library'}
+              />
+              {libraryQuery.length > 0 && (
+                <Pressable onPress={() => setLibraryQuery('')} style={styles.libraryClearButton} accessibilityRole="button" accessibilityLabel={isRu ? 'Очистить поиск' : 'Clear search'}>
+                  <Icon source="close" size={17} color={theme.colors.onSurfaceVariant} />
+                </Pressable>
+              )}
+            </View>
+            {visibleProjects.length > 0 || visiblePinnedSessions.length > 0 ? (
             <View style={styles.libraryGroups}>
-              {savedProjects.length > 0 && (
+              {visibleProjects.length > 0 && (
                 <>
                   <Text style={styles.libraryGroupTitle}>{isRu ? 'Проекты' : 'Projects'}</Text>
-                  {savedProjects.map(project => (
+                  {visibleProjects.map(project => (
                     <Pressable key={project.id} style={styles.libraryRow} onPress={() => openProject(project)} accessibilityRole="button">
                       <View style={styles.libraryIcon}><Icon source="folder-outline" size={20} color={theme.colors.primary} /></View>
                       <View style={styles.libraryCopy}>
@@ -202,10 +228,10 @@ export const QwenSectionScreen: React.FC<ScreenProps> = ({route, navigation}) =>
                   ))}
                 </>
               )}
-              {pinnedSessions.length > 0 && (
+              {visiblePinnedSessions.length > 0 && (
                 <>
                   <Text style={styles.libraryGroupTitle}>{isRu ? 'Закреплённые диалоги' : 'Pinned conversations'}</Text>
-                  {pinnedSessions.map(session => (
+                  {visiblePinnedSessions.map(session => (
                     <Pressable key={session.id} style={styles.libraryRow} onPress={() => openSession(session.id)} accessibilityRole="button">
                       <View style={styles.libraryIcon}><Icon source="message-text-outline" size={20} color={theme.colors.primary} /></View>
                       <View style={styles.libraryCopy}>
@@ -218,7 +244,13 @@ export const QwenSectionScreen: React.FC<ScreenProps> = ({route, navigation}) =>
                 </>
               )}
             </View>
-          ) : (
+            ) : normalizedLibraryQuery ? (
+              <View style={styles.emptyLibrary}>
+                <View style={styles.emptyLibraryIcon}><Icon source="magnify-close" size={28} color={theme.colors.primary} /></View>
+                <Text style={styles.emptyLibraryTitle}>{isRu ? 'Ничего не найдено' : 'No results found'}</Text>
+                <Text style={styles.cardDescription}>{isRu ? 'Попробуй изменить поисковый запрос.' : 'Try a different search term.'}</Text>
+              </View>
+            ) : (
             <View style={styles.emptyLibrary}>
               <View style={styles.emptyLibraryIcon}><Icon source="bookmark-outline" size={28} color={theme.colors.primary} /></View>
               <Text style={styles.emptyLibraryTitle}>{isRu ? 'Библиотека пока пуста' : 'Your library is empty'}</Text>
@@ -226,7 +258,8 @@ export const QwenSectionScreen: React.FC<ScreenProps> = ({route, navigation}) =>
                 {isRu ? 'Создавай проекты и закрепляй важные диалоги — они появятся здесь.' : 'Create projects and pin important conversations to keep them here.'}
               </Text>
             </View>
-          )
+            )}
+          </>
         ) : (
           <>
             {isCommunity && (
@@ -296,6 +329,9 @@ const createStyles = (theme: ReturnType<typeof useTheme>) =>
     cardArrow: {position: 'absolute', right: 12, bottom: 10},
     noticeCard: {flexDirection: 'row', alignItems: 'flex-start', gap: 10, padding: 13, borderRadius: 16, backgroundColor: theme.colors.surfaceVariant, borderWidth: StyleSheet.hairlineWidth, borderColor: theme.colors.outlineVariant},
     noticeText: {flex: 1, color: theme.colors.onSurfaceVariant, fontSize: 12, lineHeight: 18},
+    librarySearch: {minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 9, paddingHorizontal: 13, borderRadius: 15, backgroundColor: theme.colors.surface, borderWidth: StyleSheet.hairlineWidth, borderColor: theme.colors.outlineVariant},
+    librarySearchInput: {flex: 1, minWidth: 0, paddingVertical: 8, color: theme.colors.onSurface, fontSize: 13},
+    libraryClearButton: {width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center'},
     libraryGroups: {gap: 9},
     libraryGroupTitle: {color: theme.colors.onSurfaceVariant, fontSize: 12, fontWeight: '700', marginTop: 8, marginBottom: 2},
     libraryList: {gap: 8},
