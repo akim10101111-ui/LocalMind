@@ -321,6 +321,9 @@ class PalStore {
         const updates: PalUpdate = {
           pact: {talents: mergedTalents},
         };
+        if (existing.greeting !== undefined && existing.greeting !== null) {
+          updates.greeting = null;
+        }
         if (existing.name !== 'Ondrix') {
           updates.name = 'Ondrix';
         }
@@ -330,6 +333,7 @@ class PalStore {
         }
         if (
           mergedTalents.length !== currentTalents.length ||
+          (existing.greeting !== undefined && existing.greeting !== null) ||
           existing.name !== 'Ondrix' ||
           (!existing.isSystemPromptChanged &&
             (existing.systemPrompt !== ONDRIX_SYSTEM_PROMPT ||
@@ -364,14 +368,6 @@ class PalStore {
             necessity: 'optional' as const,
           })),
         },
-        greeting: {
-          text: 'Привет! Я Ondrix. Чем займёмся сегодня?',
-          suggestedPrompts: [
-            'Создай современный сайт для моего проекта',
-            'Найди актуальную информацию в интернете',
-            'Помоги разобраться с кодом',
-          ],
-        },
         color: ['#FFFFFF', '#090909'],
         source: 'local',
       };
@@ -401,8 +397,15 @@ class PalStore {
             .filter(name => !names.has(name))
             .map(name => ({name, necessity: 'optional' as const})),
         ];
+        const updates: PalUpdate = {};
         if (merged.length !== currentTalents.length) {
-          await this.updatePal(existing.id, {pact: {talents: merged}});
+          updates.pact = {talents: merged};
+        }
+        if (existing.greeting !== undefined && existing.greeting !== null) {
+          updates.greeting = null;
+        }
+        if (Object.keys(updates).length > 0) {
+          await this.updatePal(existing.id, updates);
         }
         return;
       }
@@ -422,14 +425,6 @@ class PalStore {
             name,
             necessity: 'optional' as const,
           })),
-        },
-        greeting: {
-          text: 'Что будем создавать? Опиши сайт или веб-приложение — я подготовлю файлы проекта и открою предпросмотр прямо здесь.',
-          suggestedPrompts: [
-            'Создай минималистичный сайт-портфолио',
-            'Сделай адаптивный интернет-магазин',
-            'Создай красивый дашборд с графиками',
-          ],
         },
         color: ['#FFFFFF', '#090909'],
         source: 'local',
