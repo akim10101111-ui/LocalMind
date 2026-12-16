@@ -22,7 +22,7 @@ jest.mock('../../../store', () => ({
 }));
 
 jest.mock('../../../assets/icons', () => ({
-  OndrixLogo: 'OndrixLogo',
+  OndrixLogo: () => null,
 }));
 
 describe('ChatEmptyPlaceholder', () => {
