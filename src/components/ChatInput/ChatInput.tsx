@@ -749,6 +749,7 @@ export const ChatInput = observer(
               />
             </View>
           ) : (
+            <>
             <View
               testID="composer-row"
               style={[
@@ -978,6 +979,7 @@ export const ChatInput = observer(
                 <Text style={styles.modeChipText}>{uiStore.language === 'ru' ? 'Поиск' : 'Search'}</Text>
               </TouchableOpacity>
             </View>
+            </>
           )}
         </View>
       </View>
