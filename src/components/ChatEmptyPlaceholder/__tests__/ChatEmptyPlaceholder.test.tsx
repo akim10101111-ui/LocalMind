@@ -1,5 +1,6 @@
 import React from 'react';
 import {render, fireEvent} from '@testing-library/react-native';
+import {StyleSheet} from 'react-native';
 import {ChatEmptyPlaceholder} from '../ChatEmptyPlaceholder';
 
 jest.mock('../../../hooks', () => ({
@@ -40,8 +41,6 @@ describe('ChatEmptyPlaceholder', () => {
   it('keeps the existing empty-state identity and respects the input safe gap', () => {
     const {getByTestId} = render(<ChatEmptyPlaceholder bottomComponentHeight={120} />);
     expect(getByTestId('sora-empty-state')).toBeTruthy();
-    expect(getByTestId('sora-empty-state').props.style).toEqual(
-      expect.arrayContaining([expect.objectContaining({marginBottom: 48})]),
-    );
+    expect(StyleSheet.flatten(getByTestId('sora-empty-state').props.style).marginBottom).toBe(48);
   });
 });
