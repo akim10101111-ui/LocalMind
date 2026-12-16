@@ -223,9 +223,9 @@ export const createStyles = ({
       elevation: 0,
     },
     stopButton: {
-      width: 40,
-      height: 40,
-      borderRadius: 20,
+      width: 38,
+      height: 38,
+      borderRadius: 19,
       justifyContent: 'center',
       alignItems: 'center',
     },

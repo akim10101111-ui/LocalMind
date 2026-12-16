@@ -28,14 +28,14 @@ exports[`Switch — snapshot matrix baseline (variant x size x {default,disabled
       onChange={[Function]}
       onResponderTerminationRequest={[Function]}
       onStartShouldSetResponder={[Function]}
-      onTintColor="#111111"
+      onTintColor="#6658F5"
       style={
         {
           "alignSelf": "flex-start",
         }
       }
       testID="ui-switch"
-      tintColor="#111111"
+      tintColor="#6658F5"
       value={false}
     />
   </View>
@@ -70,14 +70,14 @@ exports[`Switch — snapshot matrix baseline (variant x size x {default,disabled
       onChange={[Function]}
       onResponderTerminationRequest={[Function]}
       onStartShouldSetResponder={[Function]}
-      onTintColor="#111111"
+      onTintColor="#6658F5"
       style={
         {
           "alignSelf": "flex-start",
         }
       }
       testID="ui-switch"
-      tintColor="#111111"
+      tintColor="#6658F5"
       value={true}
     />
   </View>
@@ -112,14 +112,14 @@ exports[`Switch — snapshot matrix baseline (variant x size x {default,disabled
       onChange={[Function]}
       onResponderTerminationRequest={[Function]}
       onStartShouldSetResponder={[Function]}
-      onTintColor="#111111"
+      onTintColor="#6658F5"
       style={
         {
           "alignSelf": "flex-start",
         }
       }
       testID="ui-switch"
-      tintColor="#111111"
+      tintColor="#6658F5"
       value={false}
     />
   </View>
@@ -154,14 +154,14 @@ exports[`Switch — snapshot matrix baseline (variant x size x {default,disabled
       onChange={[Function]}
       onResponderTerminationRequest={[Function]}
       onStartShouldSetResponder={[Function]}
-      onTintColor="#111111"
+      onTintColor="#6658F5"
       style={
         {
           "alignSelf": "flex-start",
         }
       }
       testID="ui-switch"
-      tintColor="#111111"
+      tintColor="#6658F5"
       value={true}
     />
   </View>
@@ -196,14 +196,14 @@ exports[`Switch — snapshot matrix baseline (variant x size x {default,disabled
       onChange={[Function]}
       onResponderTerminationRequest={[Function]}
       onStartShouldSetResponder={[Function]}
-      onTintColor="#111111"
+      onTintColor="#6658F5"
       style={
         {
           "alignSelf": "flex-start",
         }
       }
       testID="ui-switch"
-      tintColor="#111111"
+      tintColor="#6658F5"
       value={false}
     />
   </View>
@@ -238,14 +238,14 @@ exports[`Switch — snapshot matrix baseline (variant x size x {default,disabled
       onChange={[Function]}
       onResponderTerminationRequest={[Function]}
       onStartShouldSetResponder={[Function]}
-      onTintColor="#111111"
+      onTintColor="#6658F5"
       style={
         {
           "alignSelf": "flex-start",
         }
       }
       testID="ui-switch"
-      tintColor="#111111"
+      tintColor="#6658F5"
       value={true}
     />
   </View>
@@ -280,14 +280,14 @@ exports[`Switch — snapshot matrix baseline (variant x size x {default,disabled
       onChange={[Function]}
       onResponderTerminationRequest={[Function]}
       onStartShouldSetResponder={[Function]}
-      onTintColor="#111111"
+      onTintColor="#6658F5"
       style={
         {
           "alignSelf": "flex-start",
         }
       }
       testID="ui-switch"
-      tintColor="#111111"
+      tintColor="#6658F5"
       value={false}
     />
   </View>
@@ -322,14 +322,14 @@ exports[`Switch — snapshot matrix baseline (variant x size x {default,disabled
       onChange={[Function]}
       onResponderTerminationRequest={[Function]}
       onStartShouldSetResponder={[Function]}
-      onTintColor="#111111"
+      onTintColor="#6658F5"
       style={
         {
           "alignSelf": "flex-start",
         }
       }
       testID="ui-switch"
-      tintColor="#111111"
+      tintColor="#6658F5"
       value={true}
     />
   </View>
@@ -364,14 +364,14 @@ exports[`Switch — snapshot matrix non-Latin font-fallback canary (canaryVarian
       onChange={[Function]}
       onResponderTerminationRequest={[Function]}
       onStartShouldSetResponder={[Function]}
-      onTintColor="#111111"
+      onTintColor="#6658F5"
       style={
         {
           "alignSelf": "flex-start",
         }
       }
       testID="ui-switch"
-      tintColor="#111111"
+      tintColor="#6658F5"
       value={false}
     />
   </View>

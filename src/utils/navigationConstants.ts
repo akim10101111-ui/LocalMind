@@ -10,6 +10,10 @@ export const ROUTES = {
   PULSE: 'Pulse',
   COMMUNITY: 'Community',
   LIBRARY: 'Library',
+  PROJECTS: 'Projects',
+  TOOL: 'Qwen Tool',
+  VOICE: 'Qwen Voice',
+  MEMORY: 'Qwen Memory',
 
   // Dev tools route. Only available in debug mode.
   DEV_TOOLS: 'Dev Tools',

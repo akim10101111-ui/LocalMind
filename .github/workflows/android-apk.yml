@@ -2,7 +2,7 @@ name: Ondrix Android APK (ARM64-only verified)
 
 on:
   push:
-    branches: [main, 'refactor/cloud-only-cleanup', 'ondrix/ui-fixes-pass2', 'experiment/qwenchat-design-port']
+    branches: [main, 'refactor/cloud-only-cleanup', 'ondrix/ui-fixes-pass2', 'experiment/qwenchat-design-port', 'experiment/qwenchat-design-pages']
     paths-ignore:
       - '**/__tests__/**'
       - '**/__snapshots__/**'

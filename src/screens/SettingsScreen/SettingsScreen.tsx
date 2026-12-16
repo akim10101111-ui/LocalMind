@@ -266,6 +266,15 @@ export const SettingsScreen: React.FC = observer(() => {
               testID="ondrix-memory-clear">
               {isRu ? 'Очистить память' : 'Clear memory'}
             </Button>
+            <Button
+              mode="text"
+              onPress={() => navigation.navigate(ROUTES.MEMORY)}
+              textColor={theme.colors.primary}
+              contentStyle={{justifyContent: 'flex-start'}}
+              style={styles.action}
+              testID="ondrix-memory-manage">
+              {isRu ? 'Управлять сохранёнными фактами' : 'Manage saved memories'}
+            </Button>
           </View>
           <Text style={styles.rowDescription}>
             {isRu

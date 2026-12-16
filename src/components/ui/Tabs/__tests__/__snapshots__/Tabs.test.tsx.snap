@@ -59,7 +59,7 @@ exports[`Tabs — snapshot matrix baseline (variant x size x {default,disabled} 
         [
           {
             "alignItems": "center",
-            "backgroundColor": "#EAEAEA",
+            "backgroundColor": "#F3F3F8",
             "borderRadius": 20,
             "flexDirection": "row",
             "justifyContent": "center",
@@ -80,7 +80,7 @@ exports[`Tabs — snapshot matrix baseline (variant x size x {default,disabled} 
       <Text
         style={
           {
-            "color": "#111111",
+            "color": "#6658F5",
             "fontFamily": "Inter-Medium",
             "fontSize": 14,
             "fontWeight": "500",
@@ -161,7 +161,7 @@ exports[`Tabs — snapshot matrix baseline (variant x size x {default,disabled} 
       <Text
         style={
           {
-            "color": "#6E6B64",
+            "color": "#747483",
             "fontFamily": "Inter-Medium",
             "fontSize": 14,
             "fontWeight": "500",
@@ -242,7 +242,7 @@ exports[`Tabs — snapshot matrix baseline (variant x size x {default,disabled} 
       <Text
         style={
           {
-            "color": "#6E6B64",
+            "color": "#747483",
             "fontFamily": "Inter-Medium",
             "fontSize": 14,
             "fontWeight": "500",
@@ -329,7 +329,7 @@ exports[`Tabs — snapshot matrix baseline (variant x size x {default,disabled} 
         [
           {
             "alignItems": "center",
-            "backgroundColor": "#EAEAEA",
+            "backgroundColor": "#F3F3F8",
             "borderRadius": 20,
             "flexDirection": "row",
             "justifyContent": "center",
@@ -350,7 +350,7 @@ exports[`Tabs — snapshot matrix baseline (variant x size x {default,disabled} 
       <Text
         style={
           {
-            "color": "#111111",
+            "color": "#6658F5",
             "fontFamily": "Inter-Medium",
             "fontSize": 14,
             "fontWeight": "500",
@@ -431,7 +431,7 @@ exports[`Tabs — snapshot matrix baseline (variant x size x {default,disabled} 
       <Text
         style={
           {
-            "color": "#6E6B64",
+            "color": "#747483",
             "fontFamily": "Inter-Medium",
             "fontSize": 14,
             "fontWeight": "500",
@@ -512,7 +512,7 @@ exports[`Tabs — snapshot matrix baseline (variant x size x {default,disabled} 
       <Text
         style={
           {
-            "color": "#6E6B64",
+            "color": "#747483",
             "fontFamily": "Inter-Medium",
             "fontSize": 14,
             "fontWeight": "500",
@@ -599,7 +599,7 @@ exports[`Tabs — snapshot matrix baseline (variant x size x {default,disabled} 
         [
           {
             "alignItems": "center",
-            "backgroundColor": "#EAEAEA",
+            "backgroundColor": "#F3F3F8",
             "borderRadius": 20,
             "flexDirection": "row",
             "justifyContent": "center",
@@ -620,7 +620,7 @@ exports[`Tabs — snapshot matrix baseline (variant x size x {default,disabled} 
       <Text
         style={
           {
-            "color": "#111111",
+            "color": "#6658F5",
             "fontFamily": "Inter-Medium",
             "fontSize": 14,
             "fontWeight": "500",
@@ -701,7 +701,7 @@ exports[`Tabs — snapshot matrix baseline (variant x size x {default,disabled} 
       <Text
         style={
           {
-            "color": "#6E6B64",
+            "color": "#747483",
             "fontFamily": "Inter-Medium",
             "fontSize": 14,
             "fontWeight": "500",
@@ -782,7 +782,7 @@ exports[`Tabs — snapshot matrix baseline (variant x size x {default,disabled} 
       <Text
         style={
           {
-            "color": "#6E6B64",
+            "color": "#747483",
             "fontFamily": "Inter-Medium",
             "fontSize": 14,
             "fontWeight": "500",
@@ -869,7 +869,7 @@ exports[`Tabs — snapshot matrix baseline (variant x size x {default,disabled} 
         [
           {
             "alignItems": "center",
-            "backgroundColor": "#EAEAEA",
+            "backgroundColor": "#F3F3F8",
             "borderRadius": 20,
             "flexDirection": "row",
             "justifyContent": "center",
@@ -890,7 +890,7 @@ exports[`Tabs — snapshot matrix baseline (variant x size x {default,disabled} 
       <Text
         style={
           {
-            "color": "#111111",
+            "color": "#6658F5",
             "fontFamily": "Inter-Medium",
             "fontSize": 14,
             "fontWeight": "500",
@@ -971,7 +971,7 @@ exports[`Tabs — snapshot matrix baseline (variant x size x {default,disabled} 
       <Text
         style={
           {
-            "color": "#6E6B64",
+            "color": "#747483",
             "fontFamily": "Inter-Medium",
             "fontSize": 14,
             "fontWeight": "500",
@@ -1052,7 +1052,7 @@ exports[`Tabs — snapshot matrix baseline (variant x size x {default,disabled} 
       <Text
         style={
           {
-            "color": "#6E6B64",
+            "color": "#747483",
             "fontFamily": "Inter-Medium",
             "fontSize": 14,
             "fontWeight": "500",
@@ -1139,7 +1139,7 @@ exports[`Tabs — snapshot matrix baseline (variant x size x {default,disabled} 
         [
           {
             "alignItems": "center",
-            "backgroundColor": "#EAEAEA",
+            "backgroundColor": "#F3F3F8",
             "borderRadius": 20,
             "flexDirection": "row",
             "justifyContent": "center",
@@ -1160,7 +1160,7 @@ exports[`Tabs — snapshot matrix baseline (variant x size x {default,disabled} 
       <Text
         style={
           {
-            "color": "#111111",
+            "color": "#6658F5",
             "fontFamily": "Inter-Medium",
             "fontSize": 12,
             "fontWeight": "500",
@@ -1241,7 +1241,7 @@ exports[`Tabs — snapshot matrix baseline (variant x size x {default,disabled} 
       <Text
         style={
           {
-            "color": "#6E6B64",
+            "color": "#747483",
             "fontFamily": "Inter-Medium",
             "fontSize": 12,
             "fontWeight": "500",
@@ -1322,7 +1322,7 @@ exports[`Tabs — snapshot matrix baseline (variant x size x {default,disabled} 
       <Text
         style={
           {
-            "color": "#6E6B64",
+            "color": "#747483",
             "fontFamily": "Inter-Medium",
             "fontSize": 12,
             "fontWeight": "500",
@@ -1409,7 +1409,7 @@ exports[`Tabs — snapshot matrix baseline (variant x size x {default,disabled} 
         [
           {
             "alignItems": "center",
-            "backgroundColor": "#EAEAEA",
+            "backgroundColor": "#F3F3F8",
             "borderRadius": 20,
             "flexDirection": "row",
             "justifyContent": "center",
@@ -1430,7 +1430,7 @@ exports[`Tabs — snapshot matrix baseline (variant x size x {default,disabled} 
       <Text
         style={
           {
-            "color": "#111111",
+            "color": "#6658F5",
             "fontFamily": "Inter-Medium",
             "fontSize": 12,
             "fontWeight": "500",
@@ -1511,7 +1511,7 @@ exports[`Tabs — snapshot matrix baseline (variant x size x {default,disabled} 
       <Text
         style={
           {
-            "color": "#6E6B64",
+            "color": "#747483",
             "fontFamily": "Inter-Medium",
             "fontSize": 12,
             "fontWeight": "500",
@@ -1592,7 +1592,7 @@ exports[`Tabs — snapshot matrix baseline (variant x size x {default,disabled} 
       <Text
         style={
           {
-            "color": "#6E6B64",
+            "color": "#747483",
             "fontFamily": "Inter-Medium",
             "fontSize": 12,
             "fontWeight": "500",
@@ -1679,7 +1679,7 @@ exports[`Tabs — snapshot matrix baseline (variant x size x {default,disabled} 
         [
           {
             "alignItems": "center",
-            "backgroundColor": "#EAEAEA",
+            "backgroundColor": "#F3F3F8",
             "borderRadius": 20,
             "flexDirection": "row",
             "justifyContent": "center",
@@ -1700,7 +1700,7 @@ exports[`Tabs — snapshot matrix baseline (variant x size x {default,disabled} 
       <Text
         style={
           {
-            "color": "#111111",
+            "color": "#6658F5",
             "fontFamily": "Inter-Medium",
             "fontSize": 12,
             "fontWeight": "500",
@@ -1781,7 +1781,7 @@ exports[`Tabs — snapshot matrix baseline (variant x size x {default,disabled} 
       <Text
         style={
           {
-            "color": "#6E6B64",
+            "color": "#747483",
             "fontFamily": "Inter-Medium",
             "fontSize": 12,
             "fontWeight": "500",
@@ -1862,7 +1862,7 @@ exports[`Tabs — snapshot matrix baseline (variant x size x {default,disabled} 
       <Text
         style={
           {
-            "color": "#6E6B64",
+            "color": "#747483",
             "fontFamily": "Inter-Medium",
             "fontSize": 12,
             "fontWeight": "500",
@@ -1949,7 +1949,7 @@ exports[`Tabs — snapshot matrix baseline (variant x size x {default,disabled} 
         [
           {
             "alignItems": "center",
-            "backgroundColor": "#EAEAEA",
+            "backgroundColor": "#F3F3F8",
             "borderRadius": 20,
             "flexDirection": "row",
             "justifyContent": "center",
@@ -1970,7 +1970,7 @@ exports[`Tabs — snapshot matrix baseline (variant x size x {default,disabled} 
       <Text
         style={
           {
-            "color": "#111111",
+            "color": "#6658F5",
             "fontFamily": "Inter-Medium",
             "fontSize": 12,
             "fontWeight": "500",
@@ -2051,7 +2051,7 @@ exports[`Tabs — snapshot matrix baseline (variant x size x {default,disabled} 
       <Text
         style={
           {
-            "color": "#6E6B64",
+            "color": "#747483",
             "fontFamily": "Inter-Medium",
             "fontSize": 12,
             "fontWeight": "500",
@@ -2132,7 +2132,7 @@ exports[`Tabs — snapshot matrix baseline (variant x size x {default,disabled} 
       <Text
         style={
           {
-            "color": "#6E6B64",
+            "color": "#747483",
             "fontFamily": "Inter-Medium",
             "fontSize": 12,
             "fontWeight": "500",
@@ -2238,7 +2238,7 @@ exports[`Tabs — snapshot matrix baseline (variant x size x {default,disabled} 
       <Text
         style={
           {
-            "color": "#111111",
+            "color": "#6658F5",
             "fontFamily": "Inter-Medium",
             "fontSize": 14,
             "fontWeight": "500",
@@ -2252,7 +2252,7 @@ exports[`Tabs — snapshot matrix baseline (variant x size x {default,disabled} 
         pointerEvents="none"
         style={
           {
-            "backgroundColor": "#111111",
+            "backgroundColor": "#6658F5",
             "bottom": 0,
             "height": 1.5,
             "left": 0,
@@ -2317,7 +2317,7 @@ exports[`Tabs — snapshot matrix baseline (variant x size x {default,disabled} 
       <Text
         style={
           {
-            "color": "#6E6B64",
+            "color": "#747483",
             "fontFamily": "Inter-Medium",
             "fontSize": 14,
             "fontWeight": "500",
@@ -2396,7 +2396,7 @@ exports[`Tabs — snapshot matrix baseline (variant x size x {default,disabled} 
       <Text
         style={
           {
-            "color": "#6E6B64",
+            "color": "#747483",
             "fontFamily": "Inter-Medium",
             "fontSize": 14,
             "fontWeight": "500",
@@ -2502,7 +2502,7 @@ exports[`Tabs — snapshot matrix baseline (variant x size x {default,disabled} 
       <Text
         style={
           {
-            "color": "#111111",
+            "color": "#6658F5",
             "fontFamily": "Inter-Medium",
             "fontSize": 14,
             "fontWeight": "500",
@@ -2516,7 +2516,7 @@ exports[`Tabs — snapshot matrix baseline (variant x size x {default,disabled} 
         pointerEvents="none"
         style={
           {
-            "backgroundColor": "#111111",
+            "backgroundColor": "#6658F5",
             "bottom": 0,
             "height": 1.5,
             "left": 0,
@@ -2581,7 +2581,7 @@ exports[`Tabs — snapshot matrix baseline (variant x size x {default,disabled} 
       <Text
         style={
           {
-            "color": "#6E6B64",
+            "color": "#747483",
             "fontFamily": "Inter-Medium",
             "fontSize": 14,
             "fontWeight": "500",
@@ -2660,7 +2660,7 @@ exports[`Tabs — snapshot matrix baseline (variant x size x {default,disabled} 
       <Text
         style={
           {
-            "color": "#6E6B64",
+            "color": "#747483",
             "fontFamily": "Inter-Medium",
             "fontSize": 14,
             "fontWeight": "500",
@@ -2766,7 +2766,7 @@ exports[`Tabs — snapshot matrix baseline (variant x size x {default,disabled} 
       <Text
         style={
           {
-            "color": "#111111",
+            "color": "#6658F5",
             "fontFamily": "Inter-Medium",
             "fontSize": 14,
             "fontWeight": "500",
@@ -2780,7 +2780,7 @@ exports[`Tabs — snapshot matrix baseline (variant x size x {default,disabled} 
         pointerEvents="none"
         style={
           {
-            "backgroundColor": "#111111",
+            "backgroundColor": "#6658F5",
             "bottom": 0,
             "height": 1.5,
             "left": 0,
@@ -2845,7 +2845,7 @@ exports[`Tabs — snapshot matrix baseline (variant x size x {default,disabled} 
       <Text
         style={
           {
-            "color": "#6E6B64",
+            "color": "#747483",
             "fontFamily": "Inter-Medium",
             "fontSize": 14,
             "fontWeight": "500",
@@ -2924,7 +2924,7 @@ exports[`Tabs — snapshot matrix baseline (variant x size x {default,disabled} 
       <Text
         style={
           {
-            "color": "#6E6B64",
+            "color": "#747483",
             "fontFamily": "Inter-Medium",
             "fontSize": 14,
             "fontWeight": "500",
@@ -3030,7 +3030,7 @@ exports[`Tabs — snapshot matrix baseline (variant x size x {default,disabled} 
       <Text
         style={
           {
-            "color": "#111111",
+            "color": "#6658F5",
             "fontFamily": "Inter-Medium",
             "fontSize": 14,
             "fontWeight": "500",
@@ -3044,7 +3044,7 @@ exports[`Tabs — snapshot matrix baseline (variant x size x {default,disabled} 
         pointerEvents="none"
         style={
           {
-            "backgroundColor": "#111111",
+            "backgroundColor": "#6658F5",
             "bottom": 0,
             "height": 1.5,
             "left": 0,
@@ -3109,7 +3109,7 @@ exports[`Tabs — snapshot matrix baseline (variant x size x {default,disabled} 
       <Text
         style={
           {
-            "color": "#6E6B64",
+            "color": "#747483",
             "fontFamily": "Inter-Medium",
             "fontSize": 14,
             "fontWeight": "500",
@@ -3188,7 +3188,7 @@ exports[`Tabs — snapshot matrix baseline (variant x size x {default,disabled} 
       <Text
         style={
           {
-            "color": "#6E6B64",
+            "color": "#747483",
             "fontFamily": "Inter-Medium",
             "fontSize": 14,
             "fontWeight": "500",
@@ -3294,7 +3294,7 @@ exports[`Tabs — snapshot matrix baseline (variant x size x {default,disabled} 
       <Text
         style={
           {
-            "color": "#111111",
+            "color": "#6658F5",
             "fontFamily": "Inter-Medium",
             "fontSize": 12,
             "fontWeight": "500",
@@ -3308,7 +3308,7 @@ exports[`Tabs — snapshot matrix baseline (variant x size x {default,disabled} 
         pointerEvents="none"
         style={
           {
-            "backgroundColor": "#111111",
+            "backgroundColor": "#6658F5",
             "bottom": 0,
             "height": 1.5,
             "left": 0,
@@ -3373,7 +3373,7 @@ exports[`Tabs — snapshot matrix baseline (variant x size x {default,disabled} 
       <Text
         style={
           {
-            "color": "#6E6B64",
+            "color": "#747483",
             "fontFamily": "Inter-Medium",
             "fontSize": 12,
             "fontWeight": "500",
@@ -3452,7 +3452,7 @@ exports[`Tabs — snapshot matrix baseline (variant x size x {default,disabled} 
       <Text
         style={
           {
-            "color": "#6E6B64",
+            "color": "#747483",
             "fontFamily": "Inter-Medium",
             "fontSize": 12,
             "fontWeight": "500",
@@ -3558,7 +3558,7 @@ exports[`Tabs — snapshot matrix baseline (variant x size x {default,disabled} 
       <Text
         style={
           {
-            "color": "#111111",
+            "color": "#6658F5",
             "fontFamily": "Inter-Medium",
             "fontSize": 12,
             "fontWeight": "500",
@@ -3572,7 +3572,7 @@ exports[`Tabs — snapshot matrix baseline (variant x size x {default,disabled} 
         pointerEvents="none"
         style={
           {
-            "backgroundColor": "#111111",
+            "backgroundColor": "#6658F5",
             "bottom": 0,
             "height": 1.5,
             "left": 0,
@@ -3637,7 +3637,7 @@ exports[`Tabs — snapshot matrix baseline (variant x size x {default,disabled} 
       <Text
         style={
           {
-            "color": "#6E6B64",
+            "color": "#747483",
             "fontFamily": "Inter-Medium",
             "fontSize": 12,
             "fontWeight": "500",
@@ -3716,7 +3716,7 @@ exports[`Tabs — snapshot matrix baseline (variant x size x {default,disabled} 
       <Text
         style={
           {
-            "color": "#6E6B64",
+            "color": "#747483",
             "fontFamily": "Inter-Medium",
             "fontSize": 12,
             "fontWeight": "500",
@@ -3822,7 +3822,7 @@ exports[`Tabs — snapshot matrix baseline (variant x size x {default,disabled} 
       <Text
         style={
           {
-            "color": "#111111",
+            "color": "#6658F5",
             "fontFamily": "Inter-Medium",
             "fontSize": 12,
             "fontWeight": "500",
@@ -3836,7 +3836,7 @@ exports[`Tabs — snapshot matrix baseline (variant x size x {default,disabled} 
         pointerEvents="none"
         style={
           {
-            "backgroundColor": "#111111",
+            "backgroundColor": "#6658F5",
             "bottom": 0,
             "height": 1.5,
             "left": 0,
@@ -3901,7 +3901,7 @@ exports[`Tabs — snapshot matrix baseline (variant x size x {default,disabled} 
       <Text
         style={
           {
-            "color": "#6E6B64",
+            "color": "#747483",
             "fontFamily": "Inter-Medium",
             "fontSize": 12,
             "fontWeight": "500",
@@ -3980,7 +3980,7 @@ exports[`Tabs — snapshot matrix baseline (variant x size x {default,disabled} 
       <Text
         style={
           {
-            "color": "#6E6B64",
+            "color": "#747483",
             "fontFamily": "Inter-Medium",
             "fontSize": 12,
             "fontWeight": "500",
@@ -4086,7 +4086,7 @@ exports[`Tabs — snapshot matrix baseline (variant x size x {default,disabled} 
       <Text
         style={
           {
-            "color": "#111111",
+            "color": "#6658F5",
             "fontFamily": "Inter-Medium",
             "fontSize": 12,
             "fontWeight": "500",
@@ -4100,7 +4100,7 @@ exports[`Tabs — snapshot matrix baseline (variant x size x {default,disabled} 
         pointerEvents="none"
         style={
           {
-            "backgroundColor": "#111111",
+            "backgroundColor": "#6658F5",
             "bottom": 0,
             "height": 1.5,
             "left": 0,
@@ -4165,7 +4165,7 @@ exports[`Tabs — snapshot matrix baseline (variant x size x {default,disabled} 
       <Text
         style={
           {
-            "color": "#6E6B64",
+            "color": "#747483",
             "fontFamily": "Inter-Medium",
             "fontSize": 12,
             "fontWeight": "500",
@@ -4244,7 +4244,7 @@ exports[`Tabs — snapshot matrix baseline (variant x size x {default,disabled} 
       <Text
         style={
           {
-            "color": "#6E6B64",
+            "color": "#747483",
             "fontFamily": "Inter-Medium",
             "fontSize": 12,
             "fontWeight": "500",
@@ -4350,7 +4350,7 @@ exports[`Tabs — snapshot matrix non-Latin font-fallback canary (canaryVariant 
       <Text
         style={
           {
-            "color": "#111111",
+            "color": "#6658F5",
             "fontFamily": "Inter-Medium",
             "fontSize": 12,
             "fontWeight": "500",
@@ -4364,7 +4364,7 @@ exports[`Tabs — snapshot matrix non-Latin font-fallback canary (canaryVariant 
         pointerEvents="none"
         style={
           {
-            "backgroundColor": "#111111",
+            "backgroundColor": "#6658F5",
             "bottom": 0,
             "height": 1.5,
             "left": 0,
@@ -4429,7 +4429,7 @@ exports[`Tabs — snapshot matrix non-Latin font-fallback canary (canaryVariant 
       <Text
         style={
           {
-            "color": "#6E6B64",
+            "color": "#747483",
             "fontFamily": "Inter-Medium",
             "fontSize": 12,
             "fontWeight": "500",
@@ -4508,7 +4508,7 @@ exports[`Tabs — snapshot matrix non-Latin font-fallback canary (canaryVariant 
       <Text
         style={
           {
-            "color": "#6E6B64",
+            "color": "#747483",
             "fontFamily": "Inter-Medium",
             "fontSize": 12,
             "fontWeight": "500",
