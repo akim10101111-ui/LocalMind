@@ -8,7 +8,7 @@ import {useTheme} from '../../hooks';
 import {chatSessionStore, uiStore} from '../../store';
 import {ROUTES} from '../../utils/navigationConstants';
 
-type ScreenProps = {route: {name: string}; navigation: any};
+type ScreenProps = any;
 type PromptCard = {
   id: string;
   titleRu: string;
