@@ -88,11 +88,11 @@ export const createStyles = (theme: MD3Theme) =>
     // Paper menus render in a portal; never reserve a fixed column beside a title.
     menu: {},
     menuHeader: {
-      paddingTop: 10,
+      paddingTop: 6,
       paddingBottom: 5,
     },
     brandRow: {
-      minHeight: 48,
+      minHeight: 44,
       justifyContent: 'center',
       paddingHorizontal: 20,
       paddingTop: 4,
@@ -106,9 +106,9 @@ export const createStyles = (theme: MD3Theme) =>
       letterSpacing: -0.55,
     },
     headerRow: {
-      minHeight: 52,
+      minHeight: 48,
       paddingHorizontal: 20,
-      marginBottom: 10,
+      marginBottom: 6,
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'flex-end',
