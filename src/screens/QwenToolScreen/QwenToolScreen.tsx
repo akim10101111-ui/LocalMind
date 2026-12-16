@@ -128,7 +128,7 @@ export const QwenToolScreen: React.FC<ToolScreenProps> = ({navigation, route}) =
           showsVerticalScrollIndicator={false}>
           <View style={styles.hero}>
             {banner ? (
-              <Image source={banner} resizeMode="cover" style={styles.heroImage} />
+              <Image source={banner} resizeMode="contain" style={styles.heroImage} />
             ) : (
               <View style={styles.heroFallback}>
                 <Icon source={icon} size={40} color={theme.colors.primary} />
@@ -247,7 +247,7 @@ const createStyles = (theme: ReturnType<typeof useTheme>) =>
     topBarIcon: {width: 36, height: 36, alignItems: 'center', justifyContent: 'center', borderRadius: 12, backgroundColor: theme.colors.primaryContainer},
     content: {paddingHorizontal: 18, paddingTop: 18, paddingBottom: 24, gap: 17},
     hero: {borderRadius: 22, overflow: 'hidden', backgroundColor: theme.colors.surface, borderWidth: StyleSheet.hairlineWidth, borderColor: theme.colors.outlineVariant},
-    heroImage: {width: '100%', height: 178, backgroundColor: theme.colors.surfaceVariant, resizeMode: 'contain'},
+    heroImage: {width: '100%', height: 178, backgroundColor: theme.colors.surfaceVariant},
     heroFallback: {height: 146, alignItems: 'center', justifyContent: 'center', backgroundColor: theme.colors.primaryContainer},
     heroText: {padding: 17, gap: 6},
     eyebrow: {color: theme.colors.primary, fontSize: 10, fontWeight: '800', letterSpacing: 1.15},
