@@ -34,8 +34,8 @@ export const styles = StyleSheet.create({
     gap: 4,
   },
   logoBar: {
-    width: 4,
-    borderRadius: 1,
+    width: 5,
+    borderRadius: 2.5,
   },
   logoBarShort: {
     height: 11,
@@ -49,9 +49,9 @@ export const styles = StyleSheet.create({
     gap: 4,
   },
   logoDot: {
-    width: 3.5,
-    height: 3.5,
-    borderRadius: 2,
+    width: 4.2,
+    height: 4.2,
+    borderRadius: 2.1,
     backgroundColor: '#FF6A00',
   },
 });

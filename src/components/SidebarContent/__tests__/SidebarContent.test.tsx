@@ -53,10 +53,11 @@ const DrawerStatusNavigator = () => (
 );
 
 describe('SidebarContent Component', () => {
-  it('shows a clean history sidebar without brand artwork or retired sections', () => {
+  it('shows the Ondrix text brand without logo artwork or retired sections', () => {
     const {getByTestId, queryByText, queryByTestId} = render(<TestNavigator />);
 
-    expect(queryByText('Ondrix')).toBeNull();
+    expect(getByTestId('sidebar-brand-title').props.children).toBe('Ondrix');
+    expect(queryByTestId('sidebar-brand-logo')).toBeNull();
     expect(getByTestId('sidebar-new-chat')).toBeTruthy();
     expect(getByTestId('sidebar-search-toggle')).toBeTruthy();
     expect(queryByTestId('sidebar-search-input')).toBeNull();

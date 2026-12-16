@@ -594,6 +594,11 @@ export const SidebarContent: React.FC<DrawerContentComponentProps> = observer(
     const ListHeaderComponent = React.useMemo(
       () => (
         <View style={styles.menuHeader}>
+          <View style={styles.brandRow} testID="sidebar-brand-row">
+            <Text variant="titleLarge" style={styles.brandTitle} testID="sidebar-brand-title">
+              Ondrix
+            </Text>
+          </View>
           {isSearchOpen ? (
             <View style={styles.searchContainer}>
               <SearchIcon width={19} height={19} stroke={theme.colors.onSurface} />

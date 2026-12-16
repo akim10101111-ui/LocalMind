@@ -91,6 +91,20 @@ export const createStyles = (theme: MD3Theme) =>
       paddingTop: 10,
       paddingBottom: 5,
     },
+    brandRow: {
+      minHeight: 48,
+      justifyContent: 'center',
+      paddingHorizontal: 20,
+      paddingTop: 4,
+      paddingBottom: 8,
+    },
+    brandTitle: {
+      color: theme.colors.onSurface,
+      fontSize: 22,
+      lineHeight: 28,
+      fontWeight: '700',
+      letterSpacing: -0.55,
+    },
     headerRow: {
       minHeight: 52,
       paddingHorizontal: 20,
