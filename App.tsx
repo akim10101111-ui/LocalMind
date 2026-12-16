@@ -57,6 +57,7 @@ import {OnboardingStack} from './src/screens/OnboardingScreens/OnboardingStack';
 import {QwenSectionScreen} from './src/screens/QwenSectionScreen/QwenSectionScreen';
 import {QwenProjectsScreen} from './src/screens/QwenProjectsScreen/QwenProjectsScreen';
 import {QwenToolScreen} from './src/screens/QwenToolScreen/QwenToolScreen';
+import {QwenVoiceScreen} from './src/screens/QwenVoiceScreen/QwenVoiceScreen';
 
 const Drawer = createDrawerNavigator();
 
@@ -263,6 +264,11 @@ const App = observer(() => {
                         <Drawer.Screen
                           name={ROUTES.TOOL}
                           component={gestureHandlerRootHOC(QwenToolScreen)}
+                          options={{headerShown: false, drawerItemStyle: {display: 'none'}}}
+                        />
+                        <Drawer.Screen
+                          name={ROUTES.VOICE}
+                          component={gestureHandlerRootHOC(QwenVoiceScreen)}
                           options={{headerShown: false, drawerItemStyle: {display: 'none'}}}
                         />
                         
