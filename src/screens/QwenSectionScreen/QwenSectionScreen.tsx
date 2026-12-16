@@ -1,4 +1,4 @@
-import React, {useMemo} from 'react';
+import React, {useMemo, useState} from 'react';
 import {Pressable, ScrollView, StyleSheet, View} from 'react-native';
 import {Icon, Text} from 'react-native-paper';
 import {SafeAreaView} from 'react-native-safe-area-context';
@@ -43,6 +43,20 @@ const PULSE_CARDS: PromptCard[] = [
   {id:'travel',titleRu:'Открыть новое место',titleEn:'Discover a place',descriptionRu:'Подобрать направления и сценарии поездки',descriptionEn:'Find destinations and trip ideas',icon:'map-marker-radius-outline',promptRu:'Предложи интересные направления для поездки и сравни их по атмосфере, логистике и бюджету: ',promptEn:'Suggest interesting destinations and compare their atmosphere, logistics and budget: '},
 ];
 
+const CREATE_CARD_CATEGORIES: Record<string, string> = {
+  research: 'research', pdf: 'research',
+  image: 'media', 'image-edit': 'media', video: 'media', podcast: 'media',
+  artifacts: 'work', slides: 'work', website: 'work', travel: 'work',
+  code: 'work', project: 'work',
+};
+
+const CREATE_FILTERS = [
+  {id:'all',ru:'Все инструменты',en:'All tools'},
+  {id:'research',ru:'Исследования',en:'Research'},
+  {id:'media',ru:'Медиа',en:'Media'},
+  {id:'work',ru:'Работа',en:'Work'},
+];
+
 const COMMUNITY_CARDS: PromptCard[] = [
   {id:'study',titleRu:'Учёба и знания',titleEn:'Learning',descriptionRu:'Учебные маршруты, объяснения и практика',descriptionEn:'Learning paths, explanations and practice',icon:'school-outline',promptRu:'Составь учебный маршрут по теме с уровнями сложности, практикой и проверкой знаний: ',promptEn:'Create a learning path with difficulty levels, practice and knowledge checks for: '},
   {id:'work',titleRu:'Работа и проекты',titleEn:'Work and projects',descriptionRu:'Идеи, документы и рабочие процессы',descriptionEn:'Ideas, documents and workflows',icon:'briefcase-outline',promptRu:'Помоги организовать рабочий процесс или проект: ',promptEn:'Help organize this workflow or project: '},
@@ -69,6 +83,10 @@ export const QwenSectionScreen: React.FC<ScreenProps> = ({route, navigation}) =>
     : isCommunity ? (isRu ? 'Полезные сценарии для общих задач' : 'Useful scenarios for shared work')
     : (isRu ? 'Закреплённые диалоги и важные материалы' : 'Pinned conversations and useful material');
   const cards = isCreate ? CREATE_CARDS : isPulse ? PULSE_CARDS : COMMUNITY_CARDS;
+  const [selectedToolCategory, setSelectedToolCategory] = useState('all');
+  const visibleCards = isCreate && selectedToolCategory !== 'all'
+    ? cards.filter(card => CREATE_CARD_CATEGORIES[card.id] === selectedToolCategory)
+    : cards;
   const pinnedSessions = chatSessionStore.sessions.filter(session => session.pinned);
 
   const startPrompt = (prompt: string) => {
@@ -97,6 +115,25 @@ export const QwenSectionScreen: React.FC<ScreenProps> = ({route, navigation}) =>
           <Text accessibilityRole="header" style={styles.pageTitle}>{title}</Text>
           <Text style={styles.pageSubtitle}>{subtitle}</Text>
         </View>
+        {isCreate && (
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filterRow}>
+            {CREATE_FILTERS.map(filter => {
+              const selected = selectedToolCategory === filter.id;
+              return (
+                <Pressable
+                  key={filter.id}
+                  onPress={() => setSelectedToolCategory(filter.id)}
+                  accessibilityRole="button"
+                  accessibilityState={{selected}}
+                  style={[styles.filterChip, selected && styles.filterChipActive]}>
+                  <Text style={[styles.filterChipText, selected && styles.filterChipTextActive]}>
+                    {isRu ? filter.ru : filter.en}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </ScrollView>
+        )}
         {isLibrary ? (
           pinnedSessions.length > 0 ? (
             <View style={styles.libraryList}>
@@ -129,7 +166,7 @@ export const QwenSectionScreen: React.FC<ScreenProps> = ({route, navigation}) =>
               </View>
             )}
             <View style={styles.cardGrid}>
-              {cards.map(card => (
+              {visibleCards.map(card => (
                 <Pressable key={card.id} style={({pressed}) => [styles.actionCard, pressed && styles.actionCardPressed]} onPress={() => startPrompt(isRu ? card.promptRu : card.promptEn)} accessibilityRole="button" accessibilityLabel={isRu ? card.titleRu : card.titleEn}>
                   <View style={styles.actionIcon}><Icon source={card.icon} size={21} color={theme.colors.primary} /></View>
                   <Text style={styles.cardTitle}>{isRu ? card.titleRu : card.titleEn}</Text>
@@ -164,6 +201,11 @@ const createStyles = (theme: ReturnType<typeof useTheme>) =>
     pageTitle: {color: theme.colors.onBackground, fontSize: 27, lineHeight: 34, fontWeight: '700', letterSpacing: -0.7},
     pageSubtitle: {color: theme.colors.onSurfaceVariant, fontSize: 14, lineHeight: 20},
     cardGrid: {flexDirection: 'row', flexWrap: 'wrap', gap: 10, justifyContent: 'space-between'},
+    filterRow: {flexDirection: 'row', alignItems: 'center', gap: 8, paddingRight: 18},
+    filterChip: {minHeight: 34, justifyContent: 'center', paddingHorizontal: 14, borderRadius: 18, backgroundColor: theme.colors.surface, borderWidth: StyleSheet.hairlineWidth, borderColor: theme.colors.outlineVariant},
+    filterChipActive: {backgroundColor: theme.colors.primaryContainer, borderColor: theme.colors.primary},
+    filterChipText: {color: theme.colors.onSurfaceVariant, fontSize: 12, fontWeight: '600'},
+    filterChipTextActive: {color: theme.colors.primary},
     actionCard: {width: '48%', minHeight: 154, padding: 14, borderRadius: 18, backgroundColor: theme.colors.surface, borderWidth: StyleSheet.hairlineWidth, borderColor: theme.colors.outlineVariant, gap: 8},
     actionCardPressed: {backgroundColor: theme.colors.primaryContainer, opacity: 0.9},
     actionIcon: {width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: theme.colors.primaryContainer},
