@@ -6,6 +6,7 @@ import {SafeAreaView} from 'react-native-safe-area-context';
 
 import {useTheme} from '../../hooks';
 import {uiStore, userMemoryStore} from '../../store';
+import {ROUTES} from '../../utils/navigationConstants';
 
 type ScreenProps = any;
 
@@ -65,7 +66,7 @@ export const QwenMemoryScreen: React.FC<ScreenProps> = observer(({navigation}) =
     );
   };
 
-  const back = () => navigation?.canGoBack?.() ? navigation.goBack() : navigation.navigate('Settings');
+  const back = () => navigation?.canGoBack?.() ? navigation.goBack() : navigation.navigate(ROUTES.SETTINGS);
 
   return (
     <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
