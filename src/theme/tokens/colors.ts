@@ -1,5 +1,4 @@
 import {
-  brightenHexColor,
   withOpacity,
   stateLayerOpacity,
 } from '../../utils/colorUtils';
