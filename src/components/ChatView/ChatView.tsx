@@ -170,6 +170,8 @@ export interface ChatProps extends Omit<ChatTopLevelProps, 'onSendPress'> {
   initialInputText?: string;
   /** Callback when initial text is consumed */
   onInitialTextConsumed?: () => void;
+  /** Prefill the composer from a Qwen-style quick action. */
+  onPromptShortcut?: (prompt: string) => void;
   /**
    * Allows you to customize the time format. IMPORTANT: only for the time,
    * do not return date here. @see {@link ChatProps.dateFormat} to customize the date format.
@@ -255,6 +257,7 @@ export const ChatView = observer(
     showImageUpload = false,
     initialInputText,
     onInitialTextConsumed,
+    onPromptShortcut,
     textInputProps,
     timeFormat,
     usePreviewData = true,
@@ -1001,9 +1004,10 @@ export const ChatView = observer(
       return (
         <ChatEmptyPlaceholder
           bottomComponentHeight={bottomComponentHeight}
+          onPromptShortcut={onPromptShortcut}
         />
       );
-    }, [bottomComponentHeight, activePal]);
+    }, [bottomComponentHeight, activePal, onPromptShortcut]);
 
     // Render footer (loading indicator or spacer)
     const renderListFooterComponent = React.useCallback(

@@ -1,6 +1,7 @@
 import React from 'react';
 import {Platform, View} from 'react-native';
 import {observer} from 'mobx-react';
+import {Icon, Text} from 'react-native-paper';
 
 import {createStyles} from './styles';
 import {HeaderRight} from '../HeaderRight';
@@ -31,6 +32,10 @@ export const ChatHeader: React.FC = observer(() => {
     <View testID="header-view" style={[styles.container, headerStyle]}>
       <View style={styles.leftSection}>
         <HeaderLeft />
+        <View style={styles.assistantSelector} testID="qwen-assistant-selector">
+          <Text style={styles.assistantSelectorText}>Ondrix</Text>
+          <Icon source="chevron-down" size={16} color={theme.colors.onSurfaceVariant} />
+        </View>
       </View>
       <HeaderRight />
     </View>

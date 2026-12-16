@@ -46,13 +46,29 @@ const renderBubble = ({
   />
 );
 
-export const ChatScreen: React.FC = observer(() => {
+type ChatScreenProps = {
+  route?: {params?: {qwenPrompt?: string; qwenRequestId?: number}};
+};
+
+export const ChatScreen: React.FC<ChatScreenProps> = observer(({route}) => {
   const currentMessageInfo = useRef<{
     createdAt: number;
     id: string;
     sessionId: string;
   } | null>(null);
   const l10n = React.useContext(L10nContext);
+  const [shortcutText, setShortcutText] = useState<string | undefined>();
+  const routePrompt = route?.params?.qwenPrompt;
+  const routePromptId = route?.params?.qwenRequestId;
+
+  React.useEffect(() => {
+    if (routePrompt?.trim()) setShortcutText(routePrompt);
+  }, [routePrompt, routePromptId]);
+
+  const handleInitialTextConsumed = React.useCallback(() => {
+    clearPendingMessage();
+    setShortcutText(undefined);
+  }, [clearPendingMessage]);
 
   const activePalId = chatSessionStore.activePalId;
   const activePal = activePalId
@@ -290,8 +306,9 @@ export const ChatScreen: React.FC = observer(() => {
           isStreaming={modelStore.isStreaming}
           sendButtonVisibilityMode="editing"
           showImageUpload={true}
-          initialInputText={pendingMessage || undefined}
-          onInitialTextConsumed={clearPendingMessage}
+          initialInputText={pendingMessage || shortcutText || undefined}
+          onInitialTextConsumed={handleInitialTextConsumed}
+          onPromptShortcut={setShortcutText}
           inputProps={{
             showThinkingToggle: thinkingSupported,
             isThinkingEnabled: thinkingEnabled,

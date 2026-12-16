@@ -648,12 +648,30 @@ export const SidebarContent: React.FC<DrawerContentComponentProps> = observer(
               </TouchableOpacity>
             </View>
           )}
+          <View style={styles.featureNavigation} testID="qwen-feature-navigation">
+            <TouchableOpacity style={styles.featureNavItem} onPress={() => navigateTo(ROUTES.CREATE)} accessibilityRole="button" testID="sidebar-qwen-create">
+              <Icon source="creation" size={18} color={theme.colors.primary} />
+              <Text style={styles.featureNavLabel}>{uiStore.language === 'ru' ? 'Создать' : 'Create'}</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={styles.featureNavItem} onPress={() => navigateTo(ROUTES.PULSE)} accessibilityRole="button" testID="sidebar-qwen-pulse">
+              <Icon source="lightning-bolt-outline" size={18} color={theme.colors.primary} />
+              <Text style={styles.featureNavLabel}>{uiStore.language === 'ru' ? 'Лента' : 'Pulse'}</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={styles.featureNavItem} onPress={() => navigateTo(ROUTES.COMMUNITY)} accessibilityRole="button" testID="sidebar-qwen-community">
+              <Icon source="account-group-outline" size={18} color={theme.colors.primary} />
+              <Text style={styles.featureNavLabel}>{uiStore.language === 'ru' ? 'Сообщество' : 'Community'}</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={styles.featureNavItem} onPress={() => navigateTo(ROUTES.LIBRARY)} accessibilityRole="button" testID="sidebar-qwen-library">
+              <Icon source="bookmark-multiple-outline" size={18} color={theme.colors.primary} />
+              <Text style={styles.featureNavLabel}>{uiStore.language === 'ru' ? 'Библиотека' : 'My Library'}</Text>
+            </TouchableOpacity>
+          </View>
           <Text variant="labelSmall" style={styles.menuSectionTitle}>
             {l10n.components.sidebarContent.historyLabel}
           </Text>
         </View>
       ),
-      [l10n, theme, styles, searchQuery, isSearchOpen],
+      [l10n, theme, styles, searchQuery, isSearchOpen, navigateTo],
     );
 
     return (
@@ -717,7 +735,7 @@ export const SidebarContent: React.FC<DrawerContentComponentProps> = observer(
                 accessibilityRole="button"
                 accessibilityLabel={l10n.chat.contextNewChat}
                 testID="sidebar-new-chat">
-                <PlusIcon width={19} height={19} stroke={theme.colors.primary} />
+                <PlusIcon width={19} height={19} stroke={theme.colors.onPrimary} />
                 <Text variant="titleSmall" style={styles.newChatLabel}>
                   {l10n.chat.contextNewChat}
                 </Text>

@@ -34,14 +34,16 @@ describe('design-token colors', () => {
     });
   });
 
-  it('uses a charcoal monochrome foundation with white text', () => {
-    expect(darkColors.background).toBe('#0A0A0A');
-    expect(darkColors.surfaceContainerLowest).toBe('#151515');
-    expect(darkColors.primary).toBe('#FFFFFF');
-    expect(darkColors.onPrimary).toBe('#000000');
+  it('uses Qwen-inspired violet accents over neutral light and charcoal dark surfaces', () => {
+    expect(lightColors.background).toBe('#FFFFFF');
+    expect(lightColors.primary).toBe('#6658F5');
+    expect(darkColors.background).toBe('#111116');
+    expect(darkColors.surfaceContainerLowest).toBe('#19191F');
+    expect(darkColors.primary).toBe('#8B80FF');
+    expect(darkColors.onPrimary).toBe('#FFFFFF');
     expect(darkColors.onSurface).toBe('#FFFFFF');
     expect(darkColors.text).toBe('#FFFFFF');
-    expect(darkColors.surface).toBe('#151515');
+    expect(darkColors.surface).toBe('#19191F');
     expect(darkColors.accent.peach).not.toMatch(/D97757|F4E0D4|A66A50/i);
   });
 

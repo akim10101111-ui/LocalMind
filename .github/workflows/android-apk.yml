@@ -2,7 +2,7 @@ name: Ondrix Android APK (ARM64-only verified)
 
 on:
   push:
-    branches: [main, 'refactor/cloud-only-cleanup', 'ondrix/ui-fixes-pass2']
+    branches: [main, 'refactor/cloud-only-cleanup', 'ondrix/ui-fixes-pass2', 'experiment/qwenchat-design-port']
     paths-ignore:
       - '**/__tests__/**'
       - '**/__snapshots__/**'
@@ -555,24 +555,24 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
-          if gh release view android-apk-latest >/dev/null 2>&1; then
+          if gh release view qwenchat-design-experiment >/dev/null 2>&1; then
             while IFS= read -r asset; do
               case "$asset" in
                 Ondrix-Android-APK.zip|SoRa-Android-APK.zip|SoRa-Full-Improved-Source.zip)
-                  gh release delete-asset android-apk-latest "$asset" --yes
+                  gh release delete-asset qwenchat-design-experiment "$asset" --yes
                   ;;
               esac
-            done < <(gh release view android-apk-latest --json assets --jq '.assets[].name')
+            done < <(gh release view qwenchat-design-experiment --json assets --jq '.assets[].name')
           fi
 
       - name: Publish direct APK download
         if: success()
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: android-apk-latest
+          tag_name: qwenchat-design-experiment
           name: Ondrix Android APK
           body: |
-            Latest verified Ondrix 64-bit Android APK. Includes the bundled offline Whisper base model. This build targets ARM64 devices.
+            Experimental Qwen-inspired Ondrix UI build. This separate preview release does not replace the stable Ondrix APK. Includes the bundled offline Whisper base model and targets ARM64 devices.
             Download Ondrix-Android-ARM64.apk directly. It is a standalone APK and does not need ZIP extraction.
             The stable app-prod-debug.apk asset is retained so already-installed versions can update safely.
             Version: ${{ github.event.head_commit.message }}

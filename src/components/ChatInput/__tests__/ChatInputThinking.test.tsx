@@ -125,7 +125,7 @@ describe('ChatInput reasoning menu', () => {
     expect(getByTestId('menu-separator')).toBeTruthy();
   });
 
-  it('places the reasoning action inside the plus menu instead of beside the composer', () => {
+  it('shows a Qwen-style reasoning chip while keeping the reasoning action in the plus menu', () => {
     const {getByLabelText, getByText, queryByLabelText} = render(
       <UserContext.Provider value={mockUser}>
         <ChatInput
@@ -136,9 +136,25 @@ describe('ChatInput reasoning menu', () => {
         />
       </UserContext.Provider>,
     );
-    expect(queryByLabelText(/thinking mode/i)).toBeNull();
+    expect(queryByLabelText(/thinking mode/i)).toBeTruthy();
     openComposerMenu(getByLabelText);
     expect(getByText('Enable thinking mode')).toBeTruthy();
+  });
+
+  it('enables reasoning from the inline composer chip', () => {
+    const onThinkingToggle = jest.fn();
+    const {getByTestId} = render(
+      <UserContext.Provider value={mockUser}>
+        <ChatInput
+          {...defaultProps}
+          showThinkingToggle
+          isThinkingEnabled={false}
+          onThinkingToggle={onThinkingToggle}
+        />
+      </UserContext.Provider>,
+    );
+    fireEvent.press(getByTestId('composer-thinking-shortcut'));
+    expect(onThinkingToggle).toHaveBeenCalledWith(true);
   });
 
   it('enables reasoning from the plus menu', () => {

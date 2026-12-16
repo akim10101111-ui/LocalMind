@@ -662,6 +662,15 @@ export const ChatInput = observer(
       setShowImageUploadMenu(false);
     };
 
+    const handleSearchShortcut = () => {
+      const prefix = uiStore.language === 'ru'
+        ? 'Найди в интернете и приведи проверенные источники: '
+        : 'Search the web and cite reliable sources: ';
+      const current = value.trim();
+      handleChangeText(current ? prefix + current : prefix);
+      inputRef.current?.focus();
+    };
+
     const connectionNotice =
       serverStore.error
         ? uiStore.language === 'ru'
@@ -944,6 +953,30 @@ export const ChatInput = observer(
                   )
                 )}
               </View>
+            </View>
+            <View style={styles.modeToolsRow} testID="composer-mode-tools">
+              {showThinkingToggle && (
+                <TouchableOpacity
+                  testID="composer-thinking-shortcut"
+                  accessibilityRole="button"
+                  accessibilityLabel={uiStore.language === 'ru' ? 'Режим рассуждения' : 'Thinking mode'}
+                  onPress={handleThinkingMenuPress}
+                  style={[styles.modeChip, isThinkingEnabled && styles.modeChipActive]}>
+                  <Icon source="atom" size={15} color={isThinkingEnabled ? theme.colors.primary : theme.colors.onSurfaceVariant} />
+                  <Text style={[styles.modeChipText, isThinkingEnabled && styles.modeChipTextActive]}>
+                    {uiStore.language === 'ru' ? (isThinkingEnabled ? 'Рассуждение включено' : 'Рассуждение') : (isThinkingEnabled ? 'Thinking on' : 'Thinking')}
+                  </Text>
+                </TouchableOpacity>
+              )}
+              <TouchableOpacity
+                testID="composer-search-shortcut"
+                accessibilityRole="button"
+                accessibilityLabel={uiStore.language === 'ru' ? 'Веб-поиск' : 'Web search'}
+                onPress={handleSearchShortcut}
+                style={styles.modeChip}>
+                <Icon source="web" size={15} color={theme.colors.onSurfaceVariant} />
+                <Text style={styles.modeChipText}>{uiStore.language === 'ru' ? 'Поиск' : 'Search'}</Text>
+              </TouchableOpacity>
             </View>
           )}
         </View>

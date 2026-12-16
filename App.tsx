@@ -54,6 +54,7 @@ import {AppUpdatePrompt} from './src/components/AppUpdatePrompt';
 import {SettingsScreen} from './src/screens/SettingsScreen/SettingsScreen';
 import {AboutScreen} from './src/screens/AboutScreen/AboutScreen';
 import {OnboardingStack} from './src/screens/OnboardingScreens/OnboardingStack';
+import {QwenSectionScreen} from './src/screens/QwenSectionScreen/QwenSectionScreen';
 
 const Drawer = createDrawerNavigator();
 
@@ -231,6 +232,26 @@ const App = observer(() => {
                             headerStyle: styles.headerWithoutDivider,
                             title: currentL10n.screenTitles.appInfo,
                           }}
+                        />
+                        <Drawer.Screen
+                          name={ROUTES.CREATE}
+                          component={gestureHandlerRootHOC(QwenSectionScreen)}
+                          options={{headerShown: false, drawerItemStyle: {display: 'none'}}}
+                        />
+                        <Drawer.Screen
+                          name={ROUTES.PULSE}
+                          component={gestureHandlerRootHOC(QwenSectionScreen)}
+                          options={{headerShown: false, drawerItemStyle: {display: 'none'}}}
+                        />
+                        <Drawer.Screen
+                          name={ROUTES.COMMUNITY}
+                          component={gestureHandlerRootHOC(QwenSectionScreen)}
+                          options={{headerShown: false, drawerItemStyle: {display: 'none'}}}
+                        />
+                        <Drawer.Screen
+                          name={ROUTES.LIBRARY}
+                          component={gestureHandlerRootHOC(QwenSectionScreen)}
+                          options={{headerShown: false, drawerItemStyle: {display: 'none'}}}
                         />
                         
                         
