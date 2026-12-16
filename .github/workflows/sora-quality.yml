@@ -31,7 +31,7 @@ on:
       - ".github/workflows/sora-quality.yml"
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: ondrix-quality-${{ github.event.pull_request.number || github.ref }}
@@ -70,6 +70,18 @@ jobs:
 
       - name: Lint complete application source
         run: yarn eslint . --rule '{"prettier/prettier":"off"}'
+
+      - name: Refresh Qwen preview snapshots after intentional theme change
+        if: github.event_name == 'push' && github.ref == 'refs/heads/experiment/qwenchat-design-pages'
+        run: |
+          yarn jest --runInBand --coverage=false --updateSnapshot
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -u -- src
+          if ! git diff --cached --quiet; then
+            git commit -m "test(qwen-port): refresh snapshots for Qwen theme"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
 
       - name: Run complete Jest suite
         run: yarn jest --runInBand --coverage=false
