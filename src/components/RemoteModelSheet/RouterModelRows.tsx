@@ -1,5 +1,6 @@
 import React, {useContext} from 'react';
-import {Alert, TouchableOpacity, View} from 'react-native';
+import {Alert, View} from 'react-native';
+import {MotionTouchableOpacity as TouchableOpacity} from '../ui/primitives/MotionTouchableOpacity';
 import {
   ActivityIndicator,
   Button,

@@ -6,7 +6,8 @@ import React, {
   useMemo,
   useRef,
 } from 'react';
-import {Alert, Keyboard, TouchableOpacity, View} from 'react-native';
+import {Alert, Keyboard, View} from 'react-native';
+import {MotionTouchableOpacity as TouchableOpacity} from '../ui/primitives/MotionTouchableOpacity';
 import {
   Text,
   Button,

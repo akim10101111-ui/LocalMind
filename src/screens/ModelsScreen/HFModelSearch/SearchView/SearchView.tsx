@@ -1,5 +1,6 @@
 import React, {useState, useContext, useCallback, useRef} from 'react';
-import {TouchableOpacity, View} from 'react-native';
+import {View} from 'react-native';
+import {MotionTouchableOpacity as TouchableOpacity} from '../../../../components/ui/primitives/MotionTouchableOpacity';
 
 import {observer} from 'mobx-react';
 import {Text, Chip, Button} from 'react-native-paper';

@@ -1,5 +1,6 @@
 import React from 'react';
-import {View, TouchableOpacity, ScrollView} from 'react-native';
+import {View, ScrollView} from 'react-native';
+import {MotionTouchableOpacity as TouchableOpacity} from '../../ui/primitives/MotionTouchableOpacity';
 import {observer} from 'mobx-react-lite';
 import {useFormContext, Controller} from 'react-hook-form';
 

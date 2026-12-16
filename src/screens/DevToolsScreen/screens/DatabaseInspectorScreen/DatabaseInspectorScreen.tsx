@@ -4,10 +4,10 @@ import {
   Text,
   StyleSheet,
   ScrollView,
-  TouchableOpacity,
   SafeAreaView,
   Alert,
 } from 'react-native';
+import {MotionTouchableOpacity as TouchableOpacity} from '../../../../components/ui/primitives/MotionTouchableOpacity';
 import {Card, Button} from 'react-native-paper';
 import {database} from '../../../../database';
 import {chatSessionRepository} from '../../../../repositories/ChatSessionRepository';

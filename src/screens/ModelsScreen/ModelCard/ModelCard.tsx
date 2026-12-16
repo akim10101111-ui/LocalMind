@@ -3,11 +3,11 @@ import {
   Alert,
   Linking,
   View,
-  TouchableOpacity,
   LayoutAnimation,
   UIManager,
   Platform,
 } from 'react-native';
+import {MotionTouchableOpacity as TouchableOpacity} from '../../../components/ui/primitives/MotionTouchableOpacity';
 
 import {observer} from 'mobx-react-lite';
 import {useNavigation} from '@react-navigation/native';
