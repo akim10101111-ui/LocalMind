@@ -28,11 +28,7 @@ type Project = {
   updatedAt: number;
 };
 
-type ScreenProps = {
-  navigation: {
-    navigate: (route: string, params?: Record<string, unknown>) => void;
-  };
-};
+type ScreenProps = {navigation: any};
 
 const STORAGE_KEY = 'ondrix.qwen.projects.v1';
 
