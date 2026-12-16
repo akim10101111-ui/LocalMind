@@ -1,6 +1,7 @@
 import React, {useCallback, useEffect, useMemo, useState} from 'react';
 import {
   Alert,
+  Image,
   KeyboardAvoidingView,
   Modal,
   Platform,
@@ -28,7 +29,7 @@ type Project = {
   updatedAt: number;
 };
 
-type ScreenProps = {navigation: any};
+type ScreenProps = any;
 
 const STORAGE_KEY = 'ondrix.qwen.projects.v1';
 
@@ -172,6 +173,7 @@ export const QwenProjectsScreen: React.FC<ScreenProps> = ({navigation}) => {
     <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
       <View style={styles.topBar}>
         <HeaderLeft />
+        <Image source={require('../../assets/qwen/qwen_mark.webp')} resizeMode="contain" style={styles.qwenMark} />
         <View style={styles.topBarTitle}>
           <Text style={styles.topBarHeading}>Ondrix</Text>
           <Text style={styles.topBarSubheading}>{isRu ? 'Проекты' : 'Projects'}</Text>
@@ -360,6 +362,7 @@ const createStyles = (theme: ReturnType<typeof useTheme>) =>
   StyleSheet.create({
     root: {flex: 1, backgroundColor: theme.colors.background},
     topBar: {minHeight: 58, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: theme.colors.outlineVariant},
+    qwenMark: {width: 34, height: 34, borderRadius: 10},
     topBarTitle: {flex: 1, minWidth: 0},
     topBarHeading: {color: theme.colors.onSurface, fontSize: 16, fontWeight: '700'},
     topBarSubheading: {color: theme.colors.onSurfaceVariant, fontSize: 11, marginTop: 1},
