@@ -131,9 +131,14 @@ export const QwenSectionScreen: React.FC<ScreenProps> = ({route, navigation}) =>
     navigation.navigate(ROUTES.CHAT, {qwenPrompt: prompt, qwenRequestId: Date.now()});
   };
 
-  const startPrompt = (prompt: string) => {
-    chatSessionStore.resetActiveSession();
-    navigation.navigate(ROUTES.CHAT, {qwenPrompt: prompt, qwenRequestId: Date.now()});
+  const openTool = (card: PromptCard) => {
+    navigation.navigate(ROUTES.TOOL, {
+      toolId: card.id,
+      title: isRu ? card.titleRu : card.titleEn,
+      description: isRu ? card.descriptionRu : card.descriptionEn,
+      prompt: isRu ? card.promptRu : card.promptEn,
+      icon: card.icon,
+    });
   };
   const openSession = async (sessionId: string) => {
     await chatSessionStore.setActiveSession(sessionId);
@@ -234,7 +239,7 @@ export const QwenSectionScreen: React.FC<ScreenProps> = ({route, navigation}) =>
             )}
             <View style={styles.cardGrid}>
               {visibleCards.map(card => (
-                <Pressable key={card.id} style={({pressed}) => [styles.actionCard, pressed && styles.actionCardPressed]} onPress={() => startPrompt(isRu ? card.promptRu : card.promptEn)} accessibilityRole="button" accessibilityLabel={isRu ? card.titleRu : card.titleEn}>
+                <Pressable key={card.id} style={({pressed}) => [styles.actionCard, pressed && styles.actionCardPressed]} onPress={() => openTool(card)} accessibilityRole="button" accessibilityLabel={isRu ? card.titleRu : card.titleEn}>
                   <View style={styles.actionIcon}>
                     {card.image ? <Image source={card.image} resizeMode="contain" style={styles.actionImage} /> : <Icon source={card.icon} size={21} color={theme.colors.primary} />}
                   </View>
