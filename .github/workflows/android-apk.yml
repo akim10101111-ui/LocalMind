@@ -545,6 +545,7 @@ jobs:
                   prefix + "yarn.lock",
                   prefix + "android/gradlew",
                   prefix + "android/app/src/main/AndroidManifest.xml",
+                  prefix + "scripts/generate-debug-keystore.sh",
                   prefix + "SOURCE_COMMIT.txt",
                   prefix + "src/components/ChatInput/ChatInput.tsx",
               ]
