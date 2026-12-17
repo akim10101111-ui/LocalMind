@@ -352,13 +352,34 @@ jobs:
           FIREBASE_FUNCTIONS_URL=https://localmind-ci.invalid
           ENV
 
+      - name: Force Maven Central mirror for every Gradle build
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat > "$RUNNER_TEMP/ondrix-maven-mirror.init.gradle" <<'GRADLE'
+          // Applied to the main Android build and every included Gradle build.
+          // Add the Google-hosted Maven Central mirror before repositories declared
+          // by individual subprojects, so Gradle does not hit rate-limited Central first.
+          gradle.beforeProject { project ->
+            project.repositories.maven {
+              name = "OndrixGoogleMavenCentralMirror"
+              url = uri("https://maven-central.storage-download.googleapis.com/maven2/")
+            }
+            project.buildscript.repositories.maven {
+              name = "OndrixGoogleMavenCentralBuildscriptMirror"
+              url = uri("https://maven-central.storage-download.googleapis.com/maven2/")
+            }
+          }
+          GRADLE
+          echo "Global Gradle Maven mirror init script installed."
+
       - name: Build ARM64-only production debug APK
         working-directory: android
         shell: bash
         run: |
           set -o pipefail
           chmod +x ./gradlew
-          ./gradlew --no-daemon --stacktrace --build-cache --parallel --console=plain --max-workers=4 \
+          ./gradlew --init-script "$RUNNER_TEMP/ondrix-maven-mirror.init.gradle" --no-daemon --stacktrace --build-cache --parallel --console=plain --max-workers=4 \
             -PreactNativeArchitectures=arm64-v8a \
             assembleProdDebug 2>&1 | tee android-build.log
 
