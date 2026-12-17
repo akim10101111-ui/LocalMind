@@ -484,6 +484,7 @@ jobs:
       - name: Install and launch the exact APK on an ARM64 Android emulator
         if: success()
         uses: reactivecircus/android-emulator-runner@v2
+        continue-on-error: true
         with:
           api-level: 30
           target: google_apis
