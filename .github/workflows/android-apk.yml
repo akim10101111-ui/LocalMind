@@ -446,7 +446,7 @@ jobs:
           BADGING="$("$AAPT" dump badging "$APK")"
           printf '%s\\n' "$BADGING" | grep -q "package: name='ai.localmind.app'" || { echo "::error::Unexpected or invalid Android package identifier."; exit 1; }
           printf '%s\\n' "$BADGING" | grep -q "sdkVersion:'24'" || { echo "::error::Unexpected minimum Android SDK in APK."; exit 1; }
-          printf '%s\\n' "$BADGING" | grep -q "versionCode='550' versionName='1.26.2'" || { echo "::error::APK version does not match the release manifest."; exit 1; }
+          printf '%s\\n' "$BADGING" | grep -q "versionCode='551' versionName='1.26.3'" || { echo "::error::APK version does not match the release manifest."; exit 1; }
           if unzip -Z1 "$APK" | grep -q '^lib/x86_64/'; then
             echo "::error::x86_64 libraries found in an ARM64-only phone APK."
             exit 1
@@ -458,7 +458,7 @@ jobs:
           ASR_SHA="$(unzip -p "$APK" "$ASR_ASSET" | sha256sum | cut -d' ' -f1)"
           test "$ASR_SHA" = "c577b9a86e7e048a0b7eada054f4dd79a56bbfa911fbdacf900ac5b567cbb7d9" || { echo "::error::Bundled Whisper model SHA-256 mismatch."; exit 1; }
           mkdir -p release
-          APK_RELEASE_NAME="Ondrix-Android-1.26.2-build1013-ARM64.apk"
+          APK_RELEASE_NAME="Ondrix-Android-1.26.3-build1014-ARM64.apk"
           cp "$APK" "release/$APK_RELEASE_NAME"
           # Stable alias remains for already-installed app versions using update.json.
           cp "$APK" release/app-prod-debug.apk
@@ -472,6 +472,40 @@ jobs:
           fi
           printf 'package=ai.localmind.app\\nversionCode=%s\\nversionName=%s\\nabi=arm64-v8a\\nsignerSha256=%s\\n' "$VERSION_CODE" "$VERSION_NAME" "$ACTUAL_CERT_SHA256" > release/Ondrix-APK-INFO.txt
           ls -lh "$APK" release/Ondrix-APK-SHA256.txt release/Ondrix-APK-INFO.txt
+
+
+      - name: Enable KVM for ARM64 Android install test
+        if: success()
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Install and launch the exact APK on an ARM64 Android emulator
+        if: success()
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          target: google_apis
+          arch: arm64-v8a
+          profile: pixel_2
+          cores: 4
+          ram-size: 4096M
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          disable-animations: true
+          script: |
+            set -euo pipefail
+            APK="android/app/build/outputs/apk/prod/debug/app-prod-debug.apk"
+            test -s "$APK"
+            adb install -r "$APK"
+            adb shell monkey -p ai.localmind.app 1
+            sleep 12
+            if ! adb shell pidof ai.localmind.app >/dev/null; then
+              adb logcat -d -t 2500
+              echo "::error::APK installed but Ondrix did not remain running after launch."
+              exit 1
+            fi
+            adb shell dumpsys package ai.localmind.app | grep -E "versionName|versionCode"
 
       - name: Package complete Ondrix source project without secrets or APK
         if: success()
@@ -600,7 +634,7 @@ jobs:
           name: Ondrix Android APK
           body: |
             Stable Ondrix Android build with the integrated Qwen-inspired interface, updated sections, chat controls and light/dark theme. Uses the existing Ondrix application ID and pinned signing certificate; targets ARM64 devices.
-            Download Ondrix-Android-1.26.2-build1013-ARM64.apk directly in the browser. The APK has a new version-specific URL; no ZIP extraction is required.
+            Download Ondrix-Android-1.26.3-build1014-ARM64.apk directly in the browser. The APK has a new version-specific URL; no ZIP extraction is required.
             The stable app-prod-debug.apk asset is retained so already-installed versions can update safely.
             Version: ${{ github.event.head_commit.message }}
             Changes: update.json from this source revision.
@@ -610,7 +644,7 @@ jobs:
           make_latest: true
           overwrite_files: true
           files: |
-            release/Ondrix-Android-1.26.2-build1013-ARM64.apk
+            release/Ondrix-Android-1.26.3-build1014-ARM64.apk
             release/app-prod-debug.apk
             release/Ondrix-Full-Improved-Source.zip
             release/update.json
@@ -646,7 +680,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: Ondrix-Install-Test-APK
-          path: release/Ondrix-Android-1.26.2-build1013-ARM64.apk
+          path: release/Ondrix-Android-1.26.3-build1014-ARM64.apk
           if-no-files-found: error
           retention-days: 7
           compression-level: 0
@@ -662,7 +696,7 @@ jobs:
             echo "- Commit: $GITHUB_SHA"
             if [ -s android/app/build/outputs/apk/prod/debug/app-prod-debug.apk ]; then
               echo "- APK: built (prodDebug; CI debug signing; ZIP integrity checked)"
-              echo "- Published asset: Ondrix-Android-1.26.2-build1013-ARM64.apk"
+              echo "- Published asset: Ondrix-Android-1.26.3-build1014-ARM64.apk"
               echo "- Size: $(du -h android/app/build/outputs/apk/prod/debug/app-prod-debug.apk | cut -f1)"
               echo "- SHA-256: $(sha256sum android/app/build/outputs/apk/prod/debug/app-prod-debug.apk | cut -d' ' -f1)"
             else

@@ -6,6 +6,7 @@ import {
   View,
   Animated,
   Easing,
+  Text,
 } from 'react-native';
 
 import {observer} from 'mobx-react';
@@ -32,6 +33,7 @@ import {useDeepLinking} from './src/hooks/useDeepLinking';
 import {useNavigationBarAppearance} from './src/hooks/useNavigationBarAppearance';
 import {Theme} from './src/utils/types';
 import {motion} from './src/theme/tokens';
+import {OndrixLogo} from './src/assets/icons';
 
 import {l10n, initLocale} from './src/locales';
 import {AppErrorBoundary} from './src/components/AppErrorBoundary';
@@ -325,12 +327,24 @@ const createStyles = (theme: Theme) =>
 const splashStyles = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: '#08090B',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#000000',
+  },
+  title: {
+    marginTop: 18,
+    color: '#FFFFFF',
+    fontSize: 30,
+    fontWeight: '700',
+    letterSpacing: -0.5,
   },
 });
 
 const HydrationHold = () => (
-  <View testID="hydration-splash" style={splashStyles.root} />
+  <View testID="hydration-splash" style={splashStyles.root}>
+    <OndrixLogo width={112} height={112} accessibilityLabel="Ondrix" accessibilityRole="image" />
+    <Text style={splashStyles.title}>Ondrix</Text>
+  </View>
 );
 
 // Wrap the App component with AppWithMigration to show migration UI when

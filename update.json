@@ -1,11 +1,11 @@
 {
-  "version": "1.26.2",
-  "title": "Ondrix 1.26.2",
+  "version": "1.26.3",
+  "title": "Ondrix 1.26.3",
   "notes": [
     "Qwen-интерфейс уже интегрирован в основное приложение Ondrix: основные разделы, проекты, инструменты, голосовой экран и память.",
     "Сохранены история чатов, настройки, локальные функции и существующие возможности Ondrix.",
     "Новая сборка использует основной Android package ID ai.localmind.app, а не экспериментальный qwenpreview.",
     "Публикация APK будет завершена только после проверки подписи, ARM64-библиотек и состава пакета."
   ],
-  "downloadUrl": "https://github.com/akim10101111-ui/LocalMind/releases/download/android-apk-latest/app-prod-debug.apk"
+  "downloadUrl": "https://github.com/akim10101111-ui/LocalMind/releases/download/android-apk-latest/Ondrix-Android-1.26.3-build1014-ARM64.apk"
 }
