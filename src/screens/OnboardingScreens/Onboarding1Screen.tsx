@@ -1,8 +1,9 @@
 import React, {useEffect, useRef} from 'react';
-import {Animated, StyleSheet} from 'react-native';
+import {Animated, Easing, StyleSheet} from 'react-native';
 import {observer} from 'mobx-react';
 
-import {SoRaLogo} from '../../assets/icons';
+import {OndrixLogo} from '../../assets/icons';
+import {motion} from '../../theme/tokens';
 import {OnboardingScaffold} from './components/OnboardingScaffold';
 import {OnboardingBottomBar} from './components/OnboardingBottomBar';
 import {OnboardingContent} from './components/OnboardingContent';
@@ -15,14 +16,19 @@ export const Onboarding1Screen: React.FC = observer(() => {
   const t = l10n.onboarding;
   const entrance = useRef(new Animated.Value(0)).current;
   useEffect(() => {
-    Animated.spring(entrance, {toValue: 1, useNativeDriver: true, speed: 18, bounciness: 5}).start();
+    Animated.timing(entrance, {
+      toValue: 1,
+      duration: motion.surface.enter,
+      easing: Easing.out(Easing.cubic),
+      useNativeDriver: true,
+    }).start();
   }, [entrance]);
   return (
     <OnboardingScaffold
       step={1}
       illustration={
         <Animated.View style={[brandStyles.hero, {opacity: entrance, transform: [{scale: entrance.interpolate({inputRange: [0, 1], outputRange: [0.88, 1]})}]}]}>
-          <SoRaLogo width={88} height={88} accessibilityLabel="SoRa" accessibilityRole="image" />
+          <OndrixLogo width={88} height={88} accessibilityLabel="Ondrix" accessibilityRole="image" />
         </Animated.View>
       }
       content={
