@@ -26,7 +26,8 @@ jobs:
     # Unit-test-only commits do not change the APK; keep native builds fast.
     if: ${{ !contains(github.event.head_commit.message, '[tests-only]') && !contains(github.event.head_commit.message, '[skip android]') }}
     name: Build and verify Android 64-bit APK
-    runs-on: ubuntu-24.04
+    # ARM64-only APKs must be tested on a matching ARM64 host; x86_64 QEMU cannot boot an ARM64 AVD.
+    runs-on: ubuntu-24.04-arm
     timeout-minutes: 150
     env:
       CI: "true"
@@ -487,9 +488,8 @@ jobs:
       - name: Install and launch the exact APK on an ARM64 Android emulator
         if: success()
         uses: reactivecircus/android-emulator-runner@v2
-        continue-on-error: true
         with:
-          api-level: 30
+          api-level: 36
           target: google_apis
           arch: arm64-v8a
           profile: pixel_2
