@@ -122,18 +122,18 @@ import java.util.Date
 import java.util.Locale
 import java.util.UUID
 
-private val SoraBlue = Color(0xFF4D7CFE)
-private val SoraBlueSoft = Color(0xFF8DAAFF)
-private val DarkBg = Color(0xFF0B0E14)
-private val DarkPanel = Color(0xFF141923)
-private val DarkPanel2 = Color(0xFF1B2230)
-private val DarkText = Color(0xFFF2F5FB)
-private val DarkMuted = Color(0xFF9AA5B7)
-private val LightBg = Color(0xFFF5F7FB)
+private val SoraBlue = Color(0xFF4D6BFE)
+private val SoraBlueSoft = Color(0xFF8EA2FF)
+private val DarkBg = Color(0xFF17181D)
+private val DarkPanel = Color(0xFF202127)
+private val DarkPanel2 = Color(0xFF2B2D34)
+private val DarkText = Color(0xFFF3F4F6)
+private val DarkMuted = Color(0xFF9CA1AB)
+private val LightBg = Color(0xFFFFFFFF)
 private val LightPanel = Color(0xFFFFFFFF)
-private val LightPanel2 = Color(0xFFEAF0FA)
-private val LightText = Color(0xFF172033)
-private val LightMuted = Color(0xFF68758A)
+private val LightPanel2 = Color(0xFFF3F4F6)
+private val LightText = Color(0xFF202124)
+private val LightMuted = Color(0xFF858A95)
 
 data class SoraMessage(
     val id: String,
@@ -226,7 +226,7 @@ private object SoraLocalData {
     }
 
     fun isDark(context: Context): Boolean =
-        preferences(context).getBoolean(DARK, true)
+        preferences(context).getBoolean(DARK, false)
 
     fun setDark(context: Context, value: Boolean) {
         preferences(context).edit().putBoolean(DARK, value).apply()
@@ -276,7 +276,8 @@ private fun SoraApp() {
     var showDeleteAll by remember { mutableStateOf(false) }
     var pendingThinking by remember { mutableStateOf(false) }
     var pendingSearch by remember { mutableStateOf(false) }
-    var keyRevision by remember { mutableStateOf(0) }\n    val clipboard = androidx.compose.ui.platform.LocalClipboardManager.current
+    var keyRevision by remember { mutableStateOf(0) }
+    val clipboard = androidx.compose.ui.platform.LocalClipboardManager.current
 
     val colors = if (isDark) {
         darkColorScheme(
@@ -520,7 +521,7 @@ private fun SoraApp() {
                     title = when (page) {
                         "settings" -> "Настройки"
                         "about" -> "О Sora"
-                        else -> activeChat?.title ?: "Новый чат"
+                        else -> activeChat?.title ?: "Sora"
                     },
                     onMenu = { scope.launch { drawerState.open() } },
                     onNewChat = { startNewChat() },
@@ -540,9 +541,9 @@ private fun SoraApp() {
                             attachmentName = null
                         },
                         thinking = pendingThinking,
-                        onThinkingChange = { pendingThinking = it; if (it) pendingSearch = false },
+                        onThinkingChange = { pendingThinking = it },
                         webSearch = pendingSearch,
-                        onWebSearchChange = { pendingSearch = it; if (it) pendingThinking = false },
+                        onWebSearchChange = { pendingSearch = it },
                         sending = isSending,
                         onAttach = {
                             filePicker.launch(
@@ -658,31 +659,42 @@ private fun SoraTopBar(
 ) {
     val panel = if (isDark) DarkBg else LightBg
     val text = if (isDark) DarkText else LightText
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(panel)
-            .padding(horizontal = 8.dp, vertical = 7.dp),
-        verticalAlignment = Alignment.CenterVertically
+    Surface(
+        color = panel,
+        shadowElevation = 0.dp
     ) {
-        IconButton(onClick = if (showBack) onBack else onMenu) {
-            Icon(
-                if (showBack) Icons.AutoMirrored.Filled.ArrowBack else Icons.Default.Menu,
-                contentDescription = if (showBack) "Назад" else "Открыть меню",
-                tint = text
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(56.dp)
+                .padding(horizontal = 8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            IconButton(onClick = if (showBack) onBack else onMenu) {
+                Icon(
+                    if (showBack) Icons.AutoMirrored.Filled.ArrowBack else Icons.Default.Menu,
+                    contentDescription = if (showBack) "Назад" else "Открыть меню",
+                    tint = text,
+                    modifier = Modifier.size(22.dp)
+                )
+            }
+            Text(
+                text = title,
+                modifier = Modifier.weight(1f),
+                fontSize = 16.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = text,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
             )
-        }
-        Text(
-            text = title,
-            modifier = Modifier.weight(1f),
-            fontSize = 16.sp,
-            fontWeight = FontWeight.SemiBold,
-            color = text,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis
-        )
-        IconButton(onClick = onNewChat) {
-            Icon(Icons.Default.Edit, contentDescription = "Новый чат", tint = text)
+            IconButton(onClick = onNewChat) {
+                Icon(
+                    Icons.Default.Edit,
+                    contentDescription = "Новый чат",
+                    tint = text,
+                    modifier = Modifier.size(20.dp)
+                )
+            }
         }
     }
 }
@@ -701,31 +713,39 @@ private fun DrawerContent(
 ) {
     val text = if (isDark) DarkText else LightText
     val muted = if (isDark) DarkMuted else LightMuted
+    val panel = if (isDark) DarkPanel else Color(0xFFFAFBFC)
     var menuFor by remember { mutableStateOf<String?>(null) }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(if (isDark) DarkPanel else LightPanel)
-            .padding(horizontal = 15.dp, vertical = 16.dp)
+            .background(panel)
+            .padding(horizontal = 15.dp, vertical = 17.dp)
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            SoraLogo(size = 36.dp)
+        Row(
+            modifier = Modifier.padding(start = 4.dp, bottom = 22.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            SoraLogo(size = 34.dp)
             Spacer(Modifier.width(10.dp))
             Text("Sora", color = text, fontSize = 21.sp, fontWeight = FontWeight.Bold)
-            Spacer(Modifier.weight(1f))
-            Text("AI", color = SoraBlue, fontSize = 12.sp, fontWeight = FontWeight.Bold)
         }
-        Spacer(Modifier.height(24.dp))
+
         Button(
             onClick = onNewChat,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().height(46.dp),
             shape = RoundedCornerShape(14.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = SoraBlue)
+            colors = ButtonDefaults.buttonColors(
+                containerColor = if (isDark) Color(0xFF29395F) else Color(0xFFE8EEFF),
+                contentColor = if (isDark) Color(0xFFB7C6FF) else SoraBlue
+            ),
+            elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp)
         ) {
-            Icon(Icons.Default.Add, contentDescription = null)
-            Spacer(Modifier.width(8.dp))
-            Text("Новый чат")
+            Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(19.dp))
+            Spacer(Modifier.width(9.dp))
+            Text("Новый чат", fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
         }
+
         Spacer(Modifier.height(13.dp))
         OutlinedTextField(
             value = search,
@@ -733,21 +753,32 @@ private fun DrawerContent(
             modifier = Modifier.fillMaxWidth(),
             singleLine = true,
             placeholder = { Text("Поиск по истории", color = muted, fontSize = 13.sp) },
-            leadingIcon = { Icon(Icons.Default.Search, null, tint = muted) },
-            shape = RoundedCornerShape(14.dp)
+            leadingIcon = { Icon(Icons.Default.Search, null, tint = muted, modifier = Modifier.size(19.dp)) },
+            shape = RoundedCornerShape(13.dp),
+            colors = TextFieldDefaults.colors(
+                focusedContainerColor = if (isDark) DarkPanel2 else Color.White,
+                unfocusedContainerColor = if (isDark) DarkPanel2 else Color.White,
+                focusedIndicatorColor = SoraBlue,
+                unfocusedIndicatorColor = if (isDark) Color(0xFF3A3D46) else Color(0xFFE5E7EB)
+            )
         )
-        Spacer(Modifier.height(17.dp))
-        Text("ИСТОРИЯ", color = muted, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+
+        Spacer(Modifier.height(20.dp))
+        Text("ИСТОРИЯ", color = muted, fontSize = 10.sp, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(8.dp))
-        LazyColumn(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+
+        LazyColumn(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(2.dp)
+        ) {
             val filtered = chats.filter { it.title.contains(search, ignoreCase = true) }
             items(filtered, key = { it.id }) { chat ->
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(12.dp))
+                        .clip(RoundedCornerShape(11.dp))
                         .clickable { onOpenChat(chat.id) }
-                        .padding(start = 11.dp, end = 2.dp, top = 10.dp, bottom = 10.dp),
+                        .padding(start = 10.dp, end = 2.dp, top = 9.dp, bottom = 9.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Icon(Icons.Default.Forum, null, tint = muted, modifier = Modifier.size(17.dp))
@@ -762,7 +793,7 @@ private fun DrawerContent(
                     )
                     Box {
                         IconButton(onClick = { menuFor = chat.id }, modifier = Modifier.size(30.dp)) {
-                            Icon(Icons.Default.MoreHoriz, "Действия", tint = muted)
+                            Icon(Icons.Default.MoreHoriz, "Действия", tint = muted, modifier = Modifier.size(18.dp))
                         }
                         DropdownMenu(expanded = menuFor == chat.id, onDismissRequest = { menuFor = null }) {
                             DropdownMenuItem(
@@ -788,7 +819,9 @@ private fun DrawerContent(
                 }
             }
         }
-        Divider(color = if (isDark) Color(0xFF293242) else Color(0xFFE3E8F0))
+
+        Divider(color = if (isDark) Color(0xFF363941) else Color(0xFFE8E9ED))
+        Spacer(Modifier.height(7.dp))
         DrawerAction(Icons.Default.Settings, "Настройки", text, muted, onOpenSettings)
         DrawerAction(Icons.Default.Info, "О Sora", text, muted, onOpenAbout)
     }
@@ -828,47 +861,61 @@ private fun ChatBody(
 ) {
     val text = if (isDark) DarkText else LightText
     val muted = if (isDark) DarkMuted else LightMuted
-    val panel = if (isDark) DarkPanel else LightPanel
     val messages = conversation?.messages.orEmpty()
 
     if (messages.isEmpty()) {
         Column(
             modifier = modifier
                 .fillMaxSize()
-                .padding(horizontal = 23.dp, vertical = 24.dp),
+                .padding(horizontal = 22.dp, vertical = 20.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
-            SoraLogo(size = 76.dp)
-            Spacer(Modifier.height(24.dp))
-            Text("Привет! Я Sora.", color = text, fontSize = 25.sp, fontWeight = FontWeight.Bold)
-            Spacer(Modifier.height(9.dp))
+            Box(
+                modifier = Modifier
+                    .size(76.dp)
+                    .clip(CircleShape)
+                    .background(if (isDark) Color(0xFF252F4A) else Color(0xFFF0F3FF)),
+                contentAlignment = Alignment.Center
+            ) {
+                SoraLogo(size = 58.dp)
+            }
+            Spacer(Modifier.height(22.dp))
             Text(
-                "Чем займёмся сегодня?",
-                color = muted,
-                fontSize = 16.sp
+                "Привет! Я Sora.",
+                color = text,
+                fontSize = 27.sp,
+                fontWeight = FontWeight.SemiBold
             )
-            Spacer(Modifier.height(32.dp))
-            SuggestionCard("Объясни сложную тему простыми словами", isDark) {
-                onSuggestion("Объясни сложную тему простыми словами: ")
-            }
-            SuggestionCard("Помоги написать или исправить код", isDark) {
-                onSuggestion("Помоги написать или исправить код: ")
-            }
-            SuggestionCard("Найди актуальную информацию", isDark) {
-                onSuggestion("Найди актуальную информацию о ")
+            Spacer(Modifier.height(8.dp))
+            Text(
+                "Чем могу помочь сегодня?",
+                color = muted,
+                fontSize = 15.sp
+            )
+            Spacer(Modifier.height(28.dp))
+            Column(modifier = Modifier.fillMaxWidth()) {
+                SuggestionCard("Объясни сложную тему простыми словами", isDark) {
+                    onSuggestion("Объясни сложную тему простыми словами: ")
+                }
+                SuggestionCard("Помоги написать или исправить код", isDark) {
+                    onSuggestion("Помоги написать или исправить код: ")
+                }
+                SuggestionCard("Составь план и разложи задачу по шагам", isDark) {
+                    onSuggestion("Составь план и разложи задачу по шагам: ")
+                }
             }
         }
     } else {
         LazyColumn(
             modifier = modifier.fillMaxSize(),
             contentPadding = androidx.compose.foundation.layout.PaddingValues(
-                start = 16.dp,
-                end = 16.dp,
-                top = 16.dp,
-                bottom = 22.dp
+                start = 17.dp,
+                end = 17.dp,
+                top = 17.dp,
+                bottom = 28.dp
             ),
-            verticalArrangement = Arrangement.spacedBy(18.dp)
+            verticalArrangement = Arrangement.spacedBy(19.dp)
         ) {
             items(messages, key = { it.id }) { message ->
                 MessageCard(
@@ -882,11 +929,11 @@ private fun ChatBody(
                 item {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         CircularProgressIndicator(
-                            modifier = Modifier.size(18.dp),
+                            modifier = Modifier.size(17.dp),
                             color = SoraBlue,
                             strokeWidth = 2.dp
                         )
-                        Spacer(Modifier.width(11.dp))
+                        Spacer(Modifier.width(10.dp))
                         Text("Sora готовит ответ…", color = muted, fontSize = 13.sp)
                     }
                 }
@@ -901,16 +948,24 @@ private fun SuggestionCard(
     isDark: Boolean,
     onClick: () -> Unit
 ) {
-    OutlinedButton(
+    Surface(
         onClick = onClick,
         modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
         shape = RoundedCornerShape(15.dp),
-        border = BorderStroke(1.dp, if (isDark) Color(0xFF2C3749) else Color(0xFFDCE4F1)),
-        colors = ButtonDefaults.outlinedButtonColors(
-            contentColor = if (isDark) DarkText else LightText
-        )
+        color = if (isDark) Color(0xFF20232B) else Color.White,
+        border = BorderStroke(
+            1.dp,
+            if (isDark) Color(0xFF353945) else Color(0xFFE7E9ED)
+        ),
+        tonalElevation = 0.dp
     ) {
-        Text(label, modifier = Modifier.fillMaxWidth(), fontSize = 13.sp)
+        Text(
+            label,
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 15.dp, vertical = 14.dp),
+            color = if (isDark) DarkText else LightText,
+            fontSize = 13.sp,
+            lineHeight = 18.sp
+        )
     }
 }
 
@@ -924,7 +979,7 @@ private fun MessageCard(
     val user = message.role == "user"
     val text = if (isDark) DarkText else LightText
     val muted = if (isDark) DarkMuted else LightMuted
-    val userPanel = if (isDark) Color(0xFF1B263A) else Color(0xFFE8EFFD)
+    val userPanel = if (isDark) Color(0xFF292D38) else Color(0xFFF1F2F4)
     var showReasoning by remember(message.id) { mutableStateOf(false) }
     var feedback by remember(message.id) { mutableStateOf(0) }
 
@@ -1049,51 +1104,63 @@ private fun ChatComposer(
     onSend: () -> Unit,
     isDark: Boolean
 ) {
-    val panel = if (isDark) DarkPanel else LightPanel
+    val panel = if (isDark) DarkBg else LightBg
+    val field = if (isDark) Color(0xFF24262D) else Color(0xFFF3F4F6)
     val textColor = if (isDark) DarkText else LightText
     val muted = if (isDark) DarkMuted else LightMuted
+
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .background(panel)
-            .padding(start = 12.dp, end = 12.dp, top = 9.dp, bottom = 8.dp)
+            .padding(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 7.dp)
     ) {
         if (!attachmentName.isNullOrBlank()) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(bottom = 7.dp)
-                    .clip(RoundedCornerShape(10.dp))
-                    .background(if (isDark) DarkPanel2 else LightPanel2)
-                    .padding(horizontal = 10.dp, vertical = 7.dp),
+                    .padding(bottom = 8.dp)
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(field)
+                    .padding(horizontal = 11.dp, vertical = 7.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Icon(Icons.Default.Description, null, tint = SoraBlue, modifier = Modifier.size(17.dp))
                 Spacer(Modifier.width(7.dp))
-                Text(attachmentName, color = textColor, fontSize = 12.sp, maxLines = 1, modifier = Modifier.weight(1f))
-                IconButton(onClick = onRemoveAttachment, modifier = Modifier.size(25.dp)) {
+                Text(
+                    attachmentName,
+                    color = textColor,
+                    fontSize = 12.sp,
+                    maxLines = 1,
+                    modifier = Modifier.weight(1f)
+                )
+                IconButton(onClick = onRemoveAttachment, modifier = Modifier.size(28.dp)) {
                     Icon(Icons.Default.Close, "Удалить вложение", tint = muted, modifier = Modifier.size(16.dp))
                 }
             }
         }
-        Row(
+
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(22.dp))
-                .background(if (isDark) Color(0xFF202633) else Color(0xFFF0F3F8))
-                .padding(start = 13.dp, end = 7.dp, top = 8.dp, bottom = 7.dp),
-            verticalAlignment = Alignment.Bottom
+                .clip(RoundedCornerShape(23.dp))
+                .background(field)
+                .padding(start = 14.dp, end = 7.dp, top = 8.dp, bottom = 6.dp)
         ) {
             BasicTextField(
                 value = text,
                 onValueChange = onTextChange,
                 modifier = Modifier
-                    .weight(1f)
-                    .padding(top = 6.dp, bottom = 7.dp),
-                textStyle = MaterialTheme.typography.bodyLarge.copy(color = textColor, fontSize = 15.sp),
+                    .fillMaxWidth()
+                    .padding(top = 5.dp, bottom = 5.dp, end = 5.dp),
+                textStyle = MaterialTheme.typography.bodyLarge.copy(
+                    color = textColor,
+                    fontSize = 15.sp,
+                    lineHeight = 21.sp
+                ),
                 cursorBrush = androidx.compose.ui.graphics.SolidColor(SoraBlue),
                 minLines = 1,
-                maxLines = 5,
+                maxLines = 4,
                 keyboardOptions = KeyboardOptions(
                     capitalization = KeyboardCapitalization.Sentences,
                     keyboardType = KeyboardType.Text
@@ -1107,39 +1174,51 @@ private fun ChatComposer(
                     }
                 }
             )
-            IconButton(onClick = onAttach, modifier = Modifier.size(38.dp)) {
-                Icon(Icons.Default.Add, "Прикрепить файл", tint = muted)
-            }
-            if (text.isBlank() && attachmentName.isNullOrBlank()) {
-                IconButton(onClick = onVoice, modifier = Modifier.size(38.dp)) {
-                    Icon(Icons.Default.Mic, "Голосовой ввод", tint = muted)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                IconButton(onClick = onAttach, modifier = Modifier.size(35.dp)) {
+                    Icon(Icons.Default.Add, "Прикрепить файл", tint = muted, modifier = Modifier.size(21.dp))
                 }
-            } else {
-                IconButton(
-                    onClick = onSend,
-                    enabled = !sending,
-                    modifier = Modifier
-                        .size(38.dp)
-                        .clip(CircleShape)
-                        .background(SoraBlue)
-                ) {
-                    if (sending) {
-                        CircularProgressIndicator(
-                            modifier = Modifier.size(17.dp),
-                            color = Color.White,
-                            strokeWidth = 2.dp
-                        )
-                    } else {
-                        Icon(Icons.AutoMirrored.Filled.Send, "Отправить", tint = Color.White, modifier = Modifier.size(19.dp))
+                Spacer(Modifier.weight(1f))
+                if (text.isBlank() && attachmentName.isNullOrBlank()) {
+                    IconButton(onClick = onVoice, modifier = Modifier.size(35.dp)) {
+                        Icon(Icons.Default.Mic, "Голосовой ввод", tint = muted, modifier = Modifier.size(20.dp))
+                    }
+                } else {
+                    IconButton(
+                        onClick = onSend,
+                        enabled = !sending,
+                        modifier = Modifier
+                            .size(35.dp)
+                            .clip(CircleShape)
+                            .background(SoraBlue)
+                    ) {
+                        if (sending) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(16.dp),
+                                color = Color.White,
+                                strokeWidth = 2.dp
+                            )
+                        } else {
+                            Icon(
+                                Icons.AutoMirrored.Filled.Send,
+                                "Отправить",
+                                tint = Color.White,
+                                modifier = Modifier.size(18.dp)
+                            )
+                        }
                     }
                 }
             }
         }
+
         Spacer(Modifier.height(8.dp))
         Row(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 2.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+            horizontalArrangement = Arrangement.spacedBy(7.dp)
         ) {
             ModeChip(
                 label = "Думать",
@@ -1156,7 +1235,7 @@ private fun ChatComposer(
                 isDark = isDark
             )
             Spacer(Modifier.weight(1f))
-            Text("Sora может ошибаться", color = muted, fontSize = 10.sp)
+            Text("Sora может ошибаться", color = muted, fontSize = 9.sp)
         }
     }
 }
@@ -1169,23 +1248,35 @@ private fun ModeChip(
     onClick: () -> Unit,
     isDark: Boolean
 ) {
-    val background = if (selected) {
-        if (isDark) Color(0xFF20365F) else Color(0xFFE2EBFF)
+    val selectedBg = if (isDark) Color(0xFF26365E) else Color(0xFFE8EEFF)
+    val idleBg = if (isDark) Color(0xFF24262D) else Color.White
+    val foreground = if (selected) {
+        if (isDark) Color(0xFFB6C5FF) else SoraBlue
     } else {
-        if (isDark) DarkPanel2 else LightPanel2
+        if (isDark) DarkMuted else Color(0xFF5F6672)
     }
-    val foreground = if (selected) SoraBlueSoft else if (isDark) DarkMuted else LightMuted
-    Row(
-        modifier = Modifier
-            .clip(RoundedCornerShape(50))
-            .background(background)
-            .clickable(onClick = onClick)
-            .padding(horizontal = 12.dp, vertical = 7.dp),
-        verticalAlignment = Alignment.CenterVertically
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(50),
+        color = if (selected) selectedBg else idleBg,
+        border = BorderStroke(
+            1.dp,
+            if (selected) {
+                if (isDark) Color(0xFF3F548D) else Color(0xFFD8E1FF)
+            } else {
+                if (isDark) Color(0xFF3A3D46) else Color(0xFFE6E8EC)
+            }
+        ),
+        tonalElevation = 0.dp
     ) {
-        Icon(icon, null, tint = foreground, modifier = Modifier.size(15.dp))
-        Spacer(Modifier.width(6.dp))
-        Text(label, color = if (selected) foreground else if (isDark) DarkText else LightText, fontSize = 12.sp)
+        Row(
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(icon, null, tint = foreground, modifier = Modifier.size(14.dp))
+            Spacer(Modifier.width(6.dp))
+            Text(label, color = foreground, fontSize = 11.sp, fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal)
+        }
     }
 }
 
