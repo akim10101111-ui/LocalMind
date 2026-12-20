@@ -160,8 +160,13 @@ object DeepSeekApi {
             .put("messages", messages)
             .put("thinking", JSONObject().put("type", if (thinking) "enabled" else "disabled"))
             .put("safety_check", JSONObject().put("level", "high"))
-            .put("title", JSONObject().put("enabled", true))
             .put("stream", false)
+
+        // DeepSeek returns conversation titles inside choices[0].message.title.
+        // Request a title only on the first user turn, as recommended by the API.
+        if (turns.count { it.role == "user" } == 1) {
+            body.put("title", JSONObject().put("enabled", true))
+        }
 
         if (webSearch) {
             val tools = JSONArray()
@@ -190,7 +195,7 @@ object DeepSeekApi {
                 .getJSONObject("message")
             val content = message.optString("content").trim()
             val reasoning = message.optString("reasoning_content").trim()
-            val title = root.optString("title").takeIf { it.isNotBlank() && it != "null" }
+            val title = message.optString("title").takeIf { it.isNotBlank() && it != "null" }
             if (content.isBlank() && reasoning.isBlank()) {
                 throw IllegalStateException("Сервис вернул пустой ответ. Попробуй ещё раз.")
             }
