@@ -478,9 +478,7 @@ private fun SoraApp() {
     }
 
     ModalNavigationDrawer(
-        drawerState = androidx.compose.material3.rememberDrawerState(
-            if (drawerOpen) androidx.compose.material3.DrawerValue.Open else androidx.compose.material3.DrawerValue.Closed
-        ),
+        drawerState = drawerState,
         drawerContent = {
             ModalDrawerSheet(
                 drawerContainerColor = colors.surface,
@@ -495,7 +493,7 @@ private fun SoraApp() {
                     onOpenChat = {
                         activeChatId = it
                         page = "chat"
-                        drawerOpen = false
+                        scope.launch { drawerState.close() }
                     },
                     onOpenSettings = {
                         page = "settings"
