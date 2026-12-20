@@ -926,6 +926,7 @@ private fun MessageCard(
     val muted = if (isDark) DarkMuted else LightMuted
     val userPanel = if (isDark) Color(0xFF1B263A) else Color(0xFFE8EFFD)
     var showReasoning by remember(message.id) { mutableStateOf(false) }
+    var feedback by remember(message.id) { mutableStateOf(0) }
 
     Column(
         modifier = Modifier.fillMaxWidth(),
@@ -1010,11 +1011,21 @@ private fun MessageCard(
                     IconButton(onClick = onSpeak, modifier = Modifier.size(34.dp)) {
                         Icon(Icons.Default.VolumeUp, "Прочитать вслух", tint = muted, modifier = Modifier.size(18.dp))
                     }
-                    IconButton(onClick = {}, modifier = Modifier.size(34.dp)) {
-                        Icon(Icons.Default.ThumbUp, "Полезный ответ", tint = muted, modifier = Modifier.size(17.dp))
+                    IconButton(onClick = { feedback = if (feedback == 1) 0 else 1 }, modifier = Modifier.size(34.dp)) {
+                        Icon(
+                            Icons.Default.ThumbUp,
+                            "Полезный ответ",
+                            tint = if (feedback == 1) SoraBlue else muted,
+                            modifier = Modifier.size(17.dp)
+                        )
                     }
-                    IconButton(onClick = {}, modifier = Modifier.size(34.dp)) {
-                        Icon(Icons.Default.ThumbDown, "Неполезный ответ", tint = muted, modifier = Modifier.size(17.dp))
+                    IconButton(onClick = { feedback = if (feedback == -1) 0 else -1 }, modifier = Modifier.size(34.dp)) {
+                        Icon(
+                            Icons.Default.ThumbDown,
+                            "Неполезный ответ",
+                            tint = if (feedback == -1) SoraBlue else muted,
+                            modifier = Modifier.size(17.dp)
+                        )
                     }
                 }
             }
