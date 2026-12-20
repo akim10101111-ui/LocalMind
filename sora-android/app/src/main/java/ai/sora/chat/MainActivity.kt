@@ -266,7 +266,7 @@ private fun SoraApp() {
     var chats by remember { mutableStateOf(SoraLocalData.loadChats(context)) }
     var activeChatId by remember { mutableStateOf<String?>(null) }
     var page by remember { mutableStateOf("chat") }
-    var drawerOpen by remember { mutableStateOf(false) }
+    val drawerState = androidx.compose.material3.rememberDrawerState(androidx.compose.material3.DrawerValue.Closed)
     var draft by remember { mutableStateOf("") }
     var attachmentUri by remember { mutableStateOf<Uri?>(null) }
     var attachmentName by remember { mutableStateOf<String?>(null) }
@@ -276,7 +276,7 @@ private fun SoraApp() {
     var showDeleteAll by remember { mutableStateOf(false) }
     var pendingThinking by remember { mutableStateOf(false) }
     var pendingSearch by remember { mutableStateOf(false) }
-    var keyRevision by remember { mutableStateOf(0) }
+    var keyRevision by remember { mutableStateOf(0) }\n    val clipboard = androidx.compose.ui.platform.LocalClipboardManager.current
 
     val colors = if (isDark) {
         darkColorScheme(
@@ -317,7 +317,7 @@ private fun SoraApp() {
         draft = ""
         attachmentUri = null
         attachmentName = null
-        drawerOpen = false
+        scope.launch { drawerState.close() }
     }
 
     val activeChat = chats.firstOrNull { it.id == activeChatId }
@@ -524,7 +524,7 @@ private fun SoraApp() {
                         "about" -> "О Sora"
                         else -> activeChat?.title ?: "Новый чат"
                     },
-                    onMenu = { drawerOpen = true },
+                    onMenu = { scope.launch { drawerState.open() } },
                     onNewChat = { startNewChat() },
                     showBack = page != "chat",
                     onBack = { page = "chat" },
@@ -616,7 +616,7 @@ private fun SoraApp() {
                     isDark = isDark,
                     onSuggestion = { draft = it },
                     onCopy = { text ->
-                        androidx.compose.ui.platform.LocalClipboardManager.current.setText(AnnotatedString(text))
+                        clipboard.setText(AnnotatedString(text))
                     },
                     onSpeak = { text ->
                         tts?.speak(text, TextToSpeech.QUEUE_FLUSH, null, "sora-answer")
