@@ -497,11 +497,11 @@ private fun SoraApp() {
                     },
                     onOpenSettings = {
                         page = "settings"
-                        drawerOpen = false
+                        scope.launch { drawerState.close() }
                     },
                     onOpenAbout = {
                         page = "about"
-                        drawerOpen = false
+                        scope.launch { drawerState.close() }
                     },
                     onDeleteChat = { id ->
                         persist(chats.filterNot { it.id == id })
