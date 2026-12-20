@@ -106,7 +106,7 @@ object DeepSeekApi {
             }
             val response = readResponse(connection)
             val id = JSONObject(response).optString("id")
-            require(id.startsWith("file-api-")) {
+            require(id.isNotBlank() && id != "null") {
                 "Сервис не вернул идентификатор файла"
             }
             UploadedSoraFile(id, fileName, mimeType)
